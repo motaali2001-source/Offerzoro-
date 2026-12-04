@@ -1,9 +1,10 @@
 import { drizzle } from 'drizzle-orm/node-postgres'
 import { Pool, type PoolClient } from 'pg'
 import * as schema from './schema'
+import { databaseUrl } from './url'
 
 export const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
+  connectionString: databaseUrl(),
   max: 10,
   // Keep open connections for a minute between requests. Opening a new one
   // (TCP + TLS + login) costs several round trips to the database; the

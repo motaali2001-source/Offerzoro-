@@ -3,6 +3,7 @@ import { ensureBaseSchema } from "@/lib/db/bootstrap"
 import { isLiveOffer } from "@/lib/live-offers"
 import { db } from "@/lib/db"
 import { offer } from "@/lib/db/schema"
+import { hasDatabase } from "@/lib/db/url"
 import {
   getDefaultPointsPerDollar,
   getDefaultPublisherCutPercent,
@@ -191,7 +192,7 @@ async function loadStats(): Promise<LandingStats> {
 }
 
 export async function getLandingData(): Promise<LandingData> {
-  if (!process.env.DATABASE_URL) return EMPTY
+  if (!hasDatabase()) return EMPTY
   await ensureBaseSchema()
 
   const [offers, stats] = await Promise.allSettled([

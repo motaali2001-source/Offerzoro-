@@ -1,7 +1,8 @@
 // Runs once when a server instance starts (Next.js skips it during builds).
 export async function register() {
   if (process.env.NEXT_RUNTIME === 'nodejs') {
-    if (!process.env.DATABASE_URL) return
+    const { hasDatabase } = await import('./lib/db/url')
+    if (!hasDatabase()) return
     try {
       const { ensureBaseSchema } = await import('./lib/db/bootstrap')
       const { ensureConversionColumns } = await import('./lib/db/ensure-schema')

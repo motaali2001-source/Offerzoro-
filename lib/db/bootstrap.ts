@@ -1,5 +1,6 @@
 import { pool } from '@/lib/db'
 import { BASE_SCHEMA_SQL } from './base-schema'
+import { hasDatabase } from './url'
 
 /**
  * Creates every OfferZoro table the first time the app meets an EMPTY
@@ -15,7 +16,7 @@ const TABLES_EXIST = `SELECT to_regclass('public."user"') IS NOT NULL AS ok`
 let ready: Promise<void> | null = null
 
 export function ensureBaseSchema(): Promise<void> {
-  if (!process.env.DATABASE_URL) return Promise.resolve()
+  if (!hasDatabase()) return Promise.resolve()
   if (!ready) {
     ready = createTablesIfMissing().catch((error) => {
       // Allow a retry on the next call (e.g. the database was still waking up).
