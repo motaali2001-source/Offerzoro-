@@ -10,19 +10,19 @@ const badgeVariants = cva(
     variants: {
       variant: {
         default:
-          'bg-[#EAE6FF] text-[#4A3BC9] [a&]:hover:bg-[#D7D0FF]',
+          'bg-[#DDF3FC] text-[#0B5A80] [a&]:hover:bg-[#C6ECFB]',
         secondary:
-          'bg-[#0B0A1F]/[0.06] text-[#0B0A1F]/70 [a&]:hover:bg-[#0B0A1F]/[0.09]',
+          'bg-[#001F33]/[0.06] text-[#001F33]/70 [a&]:hover:bg-[#001F33]/[0.09]',
         destructive:
           'bg-red-50 text-red-700 ring-1 ring-inset ring-red-200/70 [a&]:hover:bg-red-100',
         outline:
-          'bg-white text-[#0B0A1F]/70 ring-1 ring-inset ring-[#0B0A1F]/10 [a&]:hover:bg-[#F7F6FC]',
+          'bg-white text-[#001F33]/70 ring-1 ring-inset ring-[#001F33]/10 [a&]:hover:bg-[#F4F9FC]',
         success:
           'bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-200/70',
         warning:
           'bg-amber-50 text-amber-700 ring-1 ring-inset ring-amber-200/80',
         solid:
-          'bg-[#6C5CFF] text-white [a&]:hover:bg-[#7B6CFF]',
+          'bg-[#0279B0] text-white [a&]:hover:bg-[#0A8BCB]',
       },
     },
     defaultVariants: {

@@ -31,7 +31,7 @@ const statusConfig: Record<StatusVariant, { label: string; className: string }> 
   },
   processing: {
     label: "Processing",
-    className: "bg-purple-500/10 text-purple-500 border-purple-500/20 hover:bg-purple-500/20",
+    className: "bg-sky-500/10 text-sky-600 border-sky-500/20 hover:bg-sky-500/20",
   },
   paid: {
     label: "Paid",

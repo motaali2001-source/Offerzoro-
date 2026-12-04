@@ -54,10 +54,10 @@ function copy(text: string, label: string) {
 
 function Section({ icon: Icon, title, action, children }: { icon: typeof User; title: string; action?: React.ReactNode; children: React.ReactNode }) {
   return (
-    <section className="rounded-[22px] bg-white p-4 ring-1 ring-[#0B0A1F]/[0.06] sm:p-5">
+    <section className="rounded-[22px] bg-white p-4 ring-1 ring-[#001F33]/[0.06] sm:p-5">
       <div className="mb-3 flex items-center justify-between gap-2">
         <h3 className="flex items-center gap-2 text-[14.5px] font-semibold tracking-[-0.01em]">
-          <Icon className="h-4 w-4 text-[#5B4BF0]" />
+          <Icon className="h-4 w-4 text-[#03679A]" />
           {title}
         </h3>
         {action}
@@ -70,11 +70,11 @@ function Section({ icon: Icon, title, action, children }: { icon: typeof User; t
 function Field({ label, value, mono, copyable }: { label: string; value: React.ReactNode; mono?: boolean; copyable?: string | null }) {
   return (
     <div className="min-w-0">
-      <dt className="text-[11.5px] font-medium text-[#6B6A80]">{label}</dt>
-      <dd className={cn("mt-0.5 flex min-w-0 items-center gap-1.5 text-[13.5px] text-[#0B0A1F]", mono && "font-mono text-[12.5px]")}>
+      <dt className="text-[11.5px] font-medium text-[#546878]">{label}</dt>
+      <dd className={cn("mt-0.5 flex min-w-0 items-center gap-1.5 text-[13.5px] text-[#001F33]", mono && "font-mono text-[12.5px]")}>
         <span className="min-w-0 truncate">{value ?? "—"}</span>
         {copyable && (
-          <button type="button" onClick={() => copy(copyable, label)} className="shrink-0 rounded-md p-1 text-[#0B0A1F]/35 hover:bg-[#0B0A1F]/[0.06] hover:text-[#0B0A1F]" aria-label={`Copy ${label}`}>
+          <button type="button" onClick={() => copy(copyable, label)} className="shrink-0 rounded-md p-1 text-[#001F33]/35 hover:bg-[#001F33]/[0.06] hover:text-[#001F33]" aria-label={`Copy ${label}`}>
             <Copy className="h-3.5 w-3.5" />
           </button>
         )}
@@ -97,12 +97,12 @@ function ScoreRing({ score, verdict }: { score: number; verdict: "good" | "revie
   return (
     <div className="relative h-[76px] w-[76px] shrink-0">
       <svg viewBox="0 0 76 76" className="h-full w-full -rotate-90">
-        <circle cx="38" cy="38" r={r} fill="none" stroke="#0B0A1F" strokeOpacity="0.07" strokeWidth="7" />
+        <circle cx="38" cy="38" r={r} fill="none" stroke="#001F33" strokeOpacity="0.07" strokeWidth="7" />
         <circle cx="38" cy="38" r={r} fill="none" stroke={color} strokeWidth="7" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - score / 100)} />
       </svg>
       <span className="absolute inset-0 flex flex-col items-center justify-center">
         <span className="text-[20px] font-semibold leading-none tabular-nums">{score}</span>
-        <span className="mt-0.5 text-[9.5px] font-semibold uppercase tracking-wide text-[#0B0A1F]/40">/100</span>
+        <span className="mt-0.5 text-[9.5px] font-semibold uppercase tracking-wide text-[#001F33]/40">/100</span>
       </span>
     </div>
   )
@@ -150,7 +150,7 @@ function IpQuality({ details, intel, loading, onRecheck }: { details: Conversion
           >
             {a.label}
           </p>
-          <p className="mt-0.5 text-[12.5px] text-[#6B6A80]">
+          <p className="mt-0.5 text-[12.5px] text-[#546878]">
             {loading ? (
               <span className="inline-flex items-center gap-1.5">
                 <Loader2 className="h-3.5 w-3.5 animate-spin" /> Checking this IP…
@@ -195,7 +195,7 @@ function IpQuality({ details, intel, loading, onRecheck }: { details: Conversion
         <Field label="IP time zone" value={intel?.timezone} />
       </dl>
 
-      <div className="mt-4 grid grid-cols-3 gap-2 rounded-2xl bg-[#F7F6FC] p-3 text-center sm:grid-cols-6">
+      <div className="mt-4 grid grid-cols-3 gap-2 rounded-2xl bg-[#F4F9FC] p-3 text-center sm:grid-cols-6">
         {[
           ["Conv. today", s.sameIp24h],
           ["Conv. 7 days", s.sameIp7d],
@@ -206,11 +206,11 @@ function IpQuality({ details, intel, loading, onRecheck }: { details: Conversion
         ].map(([k, v]) => (
           <div key={k as string} className="min-w-0">
             <p className="truncate text-[15px] font-semibold tabular-nums">{v}</p>
-            <p className="truncate text-[10.5px] font-medium text-[#6B6A80]">{k}</p>
+            <p className="truncate text-[10.5px] font-medium text-[#546878]">{k}</p>
           </div>
         ))}
       </div>
-      <p className="mt-1.5 text-[11px] text-[#0B0A1F]/40">Counts are for this IP across all of OfferZoro.</p>
+      <p className="mt-1.5 text-[11px] text-[#001F33]/40">Counts are for this IP across all of OfferZoro.</p>
 
       {a.reasons.length > 0 && (
         <ul className="mt-4 space-y-2">
@@ -221,7 +221,7 @@ function IpQuality({ details, intel, loading, onRecheck }: { details: Conversion
                 <t.icon className={cn("mt-0.5 h-4 w-4 shrink-0", t.cls)} />
                 <span className="min-w-0">
                   <span className="block text-[13.5px] font-semibold">{r.label}</span>
-                  <span className="block text-[12.5px] leading-relaxed text-[#6B6A80]">{r.detail}</span>
+                  <span className="block text-[12.5px] leading-relaxed text-[#546878]">{r.detail}</span>
                 </span>
               </li>
             )
@@ -264,7 +264,7 @@ function Body({ d, intel, ipLoading, onRecheck }: { d: ConversionDetails; intel:
               label="Website"
               value={
                 d.publisher.website ? (
-                  <a href={d.publisher.website} target="_blank" rel="noopener noreferrer" className="text-[#5B4BF0] hover:underline">
+                  <a href={d.publisher.website} target="_blank" rel="noopener noreferrer" className="text-[#03679A] hover:underline">
                     {d.publisher.website.replace(/^https?:\/\//, "")}
                   </a>
                 ) : null
@@ -275,7 +275,7 @@ function Body({ d, intel, ipLoading, onRecheck }: { d: ConversionDetails; intel:
             <Field label="Conversions" value={d.publisher.totalConversions.toLocaleString("en-US")} />
           </dl>
         ) : (
-          <p className="text-[13.5px] text-[#6B6A80]">Not matched to a publisher.</p>
+          <p className="text-[13.5px] text-[#546878]">Not matched to a publisher.</p>
         )}
       </Section>
 
@@ -303,12 +303,12 @@ function Body({ d, intel, ipLoading, onRecheck }: { d: ConversionDetails; intel:
           <Field label="Referrer" value={d.click?.referrer} />
         </dl>
         {d.click?.userAgent && (
-          <p className="mt-3 break-all rounded-xl bg-[#F7F6FC] px-3 py-2 font-mono text-[11.5px] leading-relaxed text-[#0B0A1F]/70">{d.click.userAgent}</p>
+          <p className="mt-3 break-all rounded-xl bg-[#F4F9FC] px-3 py-2 font-mono text-[11.5px] leading-relaxed text-[#001F33]/70">{d.click.userAgent}</p>
         )}
       </Section>
 
       <Section icon={Clock3} title="Timeline">
-        <ol className="relative space-y-3 pl-6 before:absolute before:bottom-2 before:left-[7px] before:top-2 before:w-px before:bg-[#0B0A1F]/10">
+        <ol className="relative space-y-3 pl-6 before:absolute before:bottom-2 before:left-[7px] before:top-2 before:w-px before:bg-[#001F33]/10">
           {[
             { label: "Clicked", at: d.click?.createdAt, extra: null, icon: MousePointerClick },
             { label: "Converted", at: c.createdAt, extra: ctit !== null ? `${formatDuration(ctit)} after the click` : null, icon: CheckCircle2 },
@@ -320,9 +320,9 @@ function Body({ d, intel, ipLoading, onRecheck }: { d: ConversionDetails; intel:
             },
           ].map((step) => (
             <li key={step.label} className="relative">
-              <span className="absolute -left-6 top-0.5 flex h-[15px] w-[15px] items-center justify-center rounded-full bg-white ring-2 ring-[#6C5CFF]" />
+              <span className="absolute -left-6 top-0.5 flex h-[15px] w-[15px] items-center justify-center rounded-full bg-white ring-2 ring-[#0279B0]" />
               <p className="text-[13.5px] font-semibold">{step.label}</p>
-              <p className="text-[12.5px] text-[#6B6A80]">
+              <p className="text-[12.5px] text-[#546878]">
                 {step.at ? <LocalTime value={step.at} mode="datetime" /> : "—"}
                 {step.extra ? ` · ${step.extra}` : ""}
               </p>
@@ -337,17 +337,17 @@ function Body({ d, intel, ipLoading, onRecheck }: { d: ConversionDetails; intel:
             {c.postbackStatus || "not sent"}
           </Badge>
           {c.postbackSentAt && (
-            <span className="text-[12.5px] text-[#6B6A80]">
+            <span className="text-[12.5px] text-[#546878]">
               <LocalTime value={c.postbackSentAt} mode="short" />
             </span>
           )}
         </div>
-        {c.postbackUrl && <p className="mt-3 break-all rounded-xl bg-[#F7F6FC] px-3 py-2 font-mono text-[11.5px] leading-relaxed">{c.postbackUrl}</p>}
-        {c.postbackResponse && <p className="mt-2 break-all text-[12.5px] text-[#6B6A80]">Response: {c.postbackResponse}</p>}
+        {c.postbackUrl && <p className="mt-3 break-all rounded-xl bg-[#F4F9FC] px-3 py-2 font-mono text-[11.5px] leading-relaxed">{c.postbackUrl}</p>}
+        {c.postbackResponse && <p className="mt-2 break-all text-[12.5px] text-[#546878]">Response: {c.postbackResponse}</p>}
         {c.rawPostback && (
-          <details className="mt-3 rounded-xl bg-[#F7F6FC] px-3 py-2">
-            <summary className="cursor-pointer select-none text-[12.5px] font-semibold text-[#0B0A1F]/70">Raw postback from the network</summary>
-            <p className="mt-2 break-all font-mono text-[11.5px] leading-relaxed text-[#0B0A1F]/70">{c.rawPostback}</p>
+          <details className="mt-3 rounded-xl bg-[#F4F9FC] px-3 py-2">
+            <summary className="cursor-pointer select-none text-[12.5px] font-semibold text-[#001F33]/70">Raw postback from the network</summary>
+            <p className="mt-2 break-all font-mono text-[11.5px] leading-relaxed text-[#001F33]/70">{c.rawPostback}</p>
           </details>
         )}
       </Section>
@@ -423,8 +423,8 @@ export function ConversionDetailsDialog({
 
   return (
     <Dialog open={conversionId !== null} onOpenChange={onOpenChange}>
-      <DialogContent className="flex max-h-[94dvh] flex-col gap-0 overflow-hidden bg-[#F2F1F8] p-0 sm:max-w-2xl">
-        <div className="portal-glow shrink-0 bg-[#0B0A1F] px-5 pb-5 pt-6 text-white sm:px-6">
+      <DialogContent className="flex max-h-[94dvh] flex-col gap-0 overflow-hidden bg-[#EEF6FA] p-0 sm:max-w-2xl">
+        <div className="portal-glow shrink-0 bg-[#001F33] px-5 pb-5 pt-6 text-white sm:px-6">
           <div className="flex items-start gap-3.5 pr-8">
             {details ? (
               <OfferIcon src={details.offer?.image} name={details.offer?.name || c?.offerName || "Offer"} className="h-14 w-14 shrink-0 rounded-[18px] text-lg ring-4 ring-white/10" />
@@ -479,7 +479,7 @@ export function ConversionDetailsDialog({
           ) : (
             <div className="space-y-3">
               {[0, 1, 2].map((i) => (
-                <div key={i} className="rounded-[22px] bg-white p-5 ring-1 ring-[#0B0A1F]/[0.06]">
+                <div key={i} className="rounded-[22px] bg-white p-5 ring-1 ring-[#001F33]/[0.06]">
                   <Shimmer className="h-4 w-32" />
                   <div className="mt-4 grid grid-cols-3 gap-3">
                     {[0, 1, 2, 3, 4, 5].map((j) => (
@@ -493,7 +493,7 @@ export function ConversionDetailsDialog({
         </div>
 
         {c && c.status === "pending" && (
-          <div className="flex shrink-0 gap-2 border-t border-[#0B0A1F]/[0.06] bg-white px-4 py-3 pb-[max(12px,env(safe-area-inset-bottom))] sm:px-5">
+          <div className="flex shrink-0 gap-2 border-t border-[#001F33]/[0.06] bg-white px-4 py-3 pb-[max(12px,env(safe-area-inset-bottom))] sm:px-5">
             <Button className="flex-1 bg-emerald-600 shadow-none hover:bg-emerald-500" onClick={() => decide("approved")} disabled={busy}>
               {busy ? <Loader2 className="animate-spin" /> : <Check />} Approve
             </Button>

@@ -1,4 +1,5 @@
 import { and, desc, eq, isNotNull, sql } from "drizzle-orm"
+import { ensureBaseSchema } from "@/lib/db/bootstrap"
 import { isLiveOffer } from "@/lib/live-offers"
 import { db } from "@/lib/db"
 import { offer } from "@/lib/db/schema"
@@ -191,6 +192,7 @@ async function loadStats(): Promise<LandingStats> {
 
 export async function getLandingData(): Promise<LandingData> {
   if (!process.env.DATABASE_URL) return EMPTY
+  await ensureBaseSchema()
 
   const [offers, stats] = await Promise.allSettled([
     withTimeout(loadOffers(), 8000),

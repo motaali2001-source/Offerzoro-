@@ -36,7 +36,7 @@ export default async function PublisherRootLayout({
   if (!profile || profile.status !== "active") {
     return (
       <div className="min-h-screen bg-canvas text-ink">
-        <header className="bg-[#0B0A1F]">
+        <header className="bg-[#001F33]">
           <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6">
             <Link href="/" aria-label="OfferZoro home">
               <BrandLockup />

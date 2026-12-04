@@ -12,7 +12,14 @@ import { ShieldAlert, ArrowLeft, MailCheck } from 'lucide-react'
 
 type Step = 'credentials' | 'verify-email' | 'login-otp' | 'forgot-email' | 'reset-otp'
 
-export function PublisherAuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
+export function PublisherAuthForm({
+  mode,
+  emailCodes = true,
+}: {
+  mode: 'sign-in' | 'sign-up'
+  /** False until SMTP is set up: then email + password alone signs people in. */
+  emailCodes?: boolean
+}) {
   const [step, setStep] = useState<Step>('credentials')
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
@@ -96,6 +103,11 @@ export function PublisherAuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
         setLoading(false)
         return
       }
+      if (!emailCodes) {
+        // No email set up yet: the account is created and signed in at once.
+        window.location.href = '/publisher'
+        return
+      }
       // Account created (not signed in due to requireEmailVerification). Send OTP.
       const otpResult = await authClient.emailOtp.sendVerificationOtp({ email, type: 'email-verification' })
       if (otpResult.error) {
@@ -118,6 +130,24 @@ export function PublisherAuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
     e.preventDefault()
     setError(null)
     setLoading(true)
+
+    if (!emailCodes) {
+      // No email set up yet: plain email + password sign-in.
+      try {
+        const result = await authClient.signIn.email({ email, password })
+        if (result.error) {
+          setError(result.error.message ?? 'Invalid email or password')
+          setLoading(false)
+          return
+        }
+        // The publisher area sends admins on to the admin dashboard.
+        window.location.href = '/publisher'
+      } catch {
+        setError('An unexpected error occurred. Please try again.')
+        setLoading(false)
+      }
+      return
+    }
 
     try {
       const res = await fetch('/api/auth-verify-password', {
@@ -280,11 +310,11 @@ export function PublisherAuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
             </div>
           </div>
           <h1 className="text-[28px] font-semibold tracking-[-0.03em] text-red-600">Access Blocked</h1>
-          <p className="mt-4 text-sm text-[#6B6A80]">
+          <p className="mt-4 text-sm text-[#546878]">
             We&apos;ve detected that you&apos;re using a VPN, proxy, or similar service.
             To protect our platform from fraud, we don&apos;t allow sign-ups from these connections.
           </p>
-          <p className="mt-4 text-sm text-[#6B6A80]">
+          <p className="mt-4 text-sm text-[#546878]">
             Please disable your VPN/proxy and refresh the page to continue.
           </p>
           <Button
@@ -293,11 +323,11 @@ export function PublisherAuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
               setError(null)
               checkProxy()
             }}
-            className="mt-6 rounded-full bg-[#6C5CFF] text-white hover:bg-[#7B6CFF]"
+            className="mt-6 rounded-full bg-[#0279B0] text-white hover:bg-[#0A8BCB]"
           >
             Try Again
           </Button>
-          <p className="mt-6 text-center text-sm text-[#6B6A80]">
+          <p className="mt-6 text-center text-sm text-[#546878]">
             Already have an account?{' '}
             <Link href="/sign-in" className="font-medium text-brand-600 underline-offset-4 hover:underline">
               Sign in
@@ -360,7 +390,7 @@ export function PublisherAuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
             <h1 className="text-[28px] font-semibold tracking-[-0.03em] text-ink">
               {isReset ? 'Reset your password' : step === 'login-otp' ? 'Verify it\u2019s you' : 'Verify your email'}
             </h1>
-            <p className="mt-2 text-sm text-[#6B6A80]">
+            <p className="mt-2 text-sm text-[#546878]">
               {isReset
                 ? 'Enter the code we sent and your new password.'
                 : 'Enter the 6-digit code we emailed you to continue.'}
@@ -373,7 +403,7 @@ export function PublisherAuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
 
             {isReset && (
               <div className="space-y-2">
-                <Label htmlFor="newPassword" className="text-sm text-[#0B0A1F]/80">New password</Label>
+                <Label htmlFor="newPassword" className="text-sm text-[#001F33]/80">New password</Label>
                 <Input
                   id="newPassword"
                   type="password"
@@ -383,7 +413,7 @@ export function PublisherAuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
                   minLength={8}
                   autoComplete="new-password"
                   placeholder="Min. 8 characters"
-                  className="h-12 rounded-xl border-[#E4E2EE] bg-[#F7F6FC] px-4 text-[15px] focus:border-brand-500 focus:ring-brand-500"
+                  className="h-12 rounded-xl border-[#DCE7EE] bg-[#F4F9FC] px-4 text-[15px] focus:border-brand-500 focus:ring-brand-500"
                 />
               </div>
             )}
@@ -391,19 +421,19 @@ export function PublisherAuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
             <Button
               type="submit"
               disabled={loading || otp.length !== 6 || (isReset && newPassword.length < 8)}
-              className="h-12 w-full rounded-full border-0 bg-[#6C5CFF] text-[15px] font-semibold text-white shadow-[0_12px_30px_-12px_rgba(108,92,255,0.9)] hover:bg-[#7B6CFF]"
+              className="h-12 w-full rounded-full border-0 bg-[#001F33] text-[15px] font-semibold text-white shadow-[0_14px_30px_-14px_rgba(0,31,51,0.85)] hover:bg-[#0B3350]"
             >
               {loading ? 'Please wait...' : isReset ? 'Reset password' : 'Verify'}
             </Button>
           </form>
 
-          <div className="mt-4 text-center text-sm text-[#6B6A80]">
+          <div className="mt-4 text-center text-sm text-[#546878]">
             Didn&apos;t get a code?{' '}
             <button
               type="button"
               onClick={() => resendCode(resendType)}
               disabled={resendIn > 0}
-              className="font-medium text-brand-600 underline-offset-4 hover:underline disabled:text-[#0B0A1F]/40 disabled:no-underline"
+              className="font-medium text-brand-600 underline-offset-4 hover:underline disabled:text-[#001F33]/40 disabled:no-underline"
             >
               {resendIn > 0 ? `Resend in ${resendIn}s` : 'Resend code'}
             </button>
@@ -412,7 +442,7 @@ export function PublisherAuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
           <button
             type="button"
             onClick={backToCredentials}
-            className="mt-6 flex w-full items-center justify-center gap-1 text-sm text-[#6B6A80] hover:text-[#0B0A1F]/80"
+            className="mt-6 flex w-full items-center justify-center gap-1 text-sm text-[#546878] hover:text-[#001F33]/80"
           >
             <ArrowLeft className="h-4 w-4" /> Back
           </button>
@@ -429,14 +459,14 @@ export function PublisherAuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
           {Logo}
           <div className="mb-8 text-center">
             <h1 className="text-[28px] font-semibold tracking-[-0.03em] text-ink">Forgot password</h1>
-            <p className="mt-2 text-sm text-[#6B6A80]">
+            <p className="mt-2 text-sm text-[#546878]">
               Enter your email and we&apos;ll send you a reset code.
             </p>
           </div>
           <form onSubmit={handleForgotSend} className="space-y-4">
             {Messages}
             <div className="space-y-2">
-              <Label htmlFor="email" className="text-sm text-[#0B0A1F]/80">Email</Label>
+              <Label htmlFor="email" className="text-sm text-[#001F33]/80">Email</Label>
               <Input
                 id="email"
                 type="email"
@@ -445,13 +475,13 @@ export function PublisherAuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
                 required
                 autoComplete="email"
                 placeholder="you@example.com"
-                className="h-12 rounded-xl border-[#E4E2EE] bg-[#F7F6FC] px-4 text-[15px] focus:border-brand-500 focus:ring-brand-500"
+                className="h-12 rounded-xl border-[#DCE7EE] bg-[#F4F9FC] px-4 text-[15px] focus:border-brand-500 focus:ring-brand-500"
               />
             </div>
             <Button
               type="submit"
               disabled={loading}
-              className="h-12 w-full rounded-full border-0 bg-[#6C5CFF] text-[15px] font-semibold text-white shadow-[0_12px_30px_-12px_rgba(108,92,255,0.9)] hover:bg-[#7B6CFF]"
+              className="h-12 w-full rounded-full border-0 bg-[#001F33] text-[15px] font-semibold text-white shadow-[0_14px_30px_-14px_rgba(0,31,51,0.85)] hover:bg-[#0B3350]"
             >
               {loading ? 'Please wait...' : 'Send reset code'}
             </Button>
@@ -459,7 +489,7 @@ export function PublisherAuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
           <button
             type="button"
             onClick={backToCredentials}
-            className="mt-6 flex w-full items-center justify-center gap-1 text-sm text-[#6B6A80] hover:text-[#0B0A1F]/80"
+            className="mt-6 flex w-full items-center justify-center gap-1 text-sm text-[#546878] hover:text-[#001F33]/80"
           >
             <ArrowLeft className="h-4 w-4" /> Back to sign in
           </button>
@@ -477,7 +507,7 @@ export function PublisherAuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
           <h1 className="text-[28px] font-semibold tracking-[-0.03em] text-ink">
             {isSignUp ? 'Create your account' : 'Welcome back'}
           </h1>
-          <p className="mt-2 text-sm text-[#6B6A80]">
+          <p className="mt-2 text-sm text-[#546878]">
             {isSignUp ? 'Start earning commissions as a publisher' : 'Sign in to your publisher account'}
           </p>
         </div>
@@ -491,7 +521,7 @@ export function PublisherAuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
           {Messages}
           {isSignUp && (
             <div className="space-y-2">
-              <Label htmlFor="name" className="text-sm text-[#0B0A1F]/80">Name</Label>
+              <Label htmlFor="name" className="text-sm text-[#001F33]/80">Name</Label>
               <Input
                 id="name"
                 value={name}
@@ -499,12 +529,12 @@ export function PublisherAuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
                 required
                 autoComplete="name"
                 placeholder="Your name"
-                className="h-12 rounded-xl border-[#E4E2EE] bg-[#F7F6FC] px-4 text-[15px] focus:border-brand-500 focus:ring-brand-500"
+                className="h-12 rounded-xl border-[#DCE7EE] bg-[#F4F9FC] px-4 text-[15px] focus:border-brand-500 focus:ring-brand-500"
               />
             </div>
           )}
           <div className="space-y-2">
-            <Label htmlFor="email" className="text-sm text-[#0B0A1F]/80">Email</Label>
+            <Label htmlFor="email" className="text-sm text-[#001F33]/80">Email</Label>
             <Input
               id="email"
               type="email"
@@ -513,13 +543,13 @@ export function PublisherAuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
               required
               autoComplete="email"
               placeholder="you@example.com"
-              className="h-12 rounded-xl border-[#E4E2EE] bg-[#F7F6FC] px-4 text-[15px] focus:border-brand-500 focus:ring-brand-500"
+              className="h-12 rounded-xl border-[#DCE7EE] bg-[#F4F9FC] px-4 text-[15px] focus:border-brand-500 focus:ring-brand-500"
             />
           </div>
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <Label htmlFor="password" className="text-sm text-[#0B0A1F]/80">Password</Label>
-              {!isSignUp && (
+              <Label htmlFor="password" className="text-sm text-[#001F33]/80">Password</Label>
+              {!isSignUp && emailCodes && (
                 <button
                   type="button"
                   onClick={() => {
@@ -542,20 +572,20 @@ export function PublisherAuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
               minLength={8}
               autoComplete={isSignUp ? 'new-password' : 'current-password'}
               placeholder="Min. 8 characters"
-              className="h-12 rounded-xl border-[#E4E2EE] bg-[#F7F6FC] px-4 text-[15px] focus:border-brand-500 focus:ring-brand-500"
+              className="h-12 rounded-xl border-[#DCE7EE] bg-[#F4F9FC] px-4 text-[15px] focus:border-brand-500 focus:ring-brand-500"
             />
           </div>
 
           <Button
             type="submit"
             disabled={loading}
-            className="h-12 w-full rounded-full border-0 bg-[#6C5CFF] text-[15px] font-semibold text-white shadow-[0_12px_30px_-12px_rgba(108,92,255,0.9)] hover:bg-[#7B6CFF]"
+            className="h-12 w-full rounded-full border-0 bg-[#001F33] text-[15px] font-semibold text-white shadow-[0_14px_30px_-14px_rgba(0,31,51,0.85)] hover:bg-[#0B3350]"
           >
             {loading ? 'Please wait...' : isSignUp ? 'Create account' : 'Sign in'}
           </Button>
         </form>
 
-        <p className="mt-6 text-center text-sm text-[#6B6A80]">
+        <p className="mt-6 text-center text-sm text-[#546878]">
           {isSignUp ? 'Already have an account? ' : "Don't have an account? "}
           <Link
             href={isSignUp ? '/sign-in' : '/sign-up'}

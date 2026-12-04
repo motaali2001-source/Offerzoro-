@@ -192,7 +192,7 @@ export default async function PublisherPage() {
       <section aria-label="Performance">
         <div className="mb-3 flex items-end justify-between px-1">
           <h2 className="text-[19px] font-semibold tracking-[-0.025em]">Performance</h2>
-          <Link href="/publisher/statistics" className="inline-flex items-center gap-1 text-[13.5px] font-semibold text-[#5B4BF0] hover:text-[#4A3BC9]">
+          <Link href="/publisher/statistics" className="inline-flex items-center gap-1 text-[13.5px] font-semibold text-[#03679A] hover:text-[#0B5A80]">
             Full statistics <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>
@@ -231,19 +231,19 @@ export default async function PublisherPage() {
               }
             />
           ) : (
-            <ul className="divide-y divide-[#0B0A1F]/[0.05]">
+            <ul className="divide-y divide-[#001F33]/[0.05]">
               {recent.map((c) => (
-                <li key={c.id} className="flex items-center gap-3 rounded-2xl px-2.5 py-3 transition-colors hover:bg-[#F7F6FC]">
+                <li key={c.id} className="flex items-center gap-3 rounded-2xl px-2.5 py-3 transition-colors hover:bg-[#F4F9FC]">
                   <OfferIcon src={c.offerImage} name={c.offerName || "Offer"} className="h-11 w-11 shrink-0 rounded-[14px] text-[15px]" />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-[14.5px] font-semibold tracking-[-0.01em]">{c.offerName}</p>
-                    <p className="mt-0.5 truncate text-[12.5px] text-[#6B6A80]">
+                    <p className="mt-0.5 truncate text-[12.5px] text-[#546878]">
                       {timeAgo(c.createdAt)} · {c.country || "—"}
                     </p>
                   </div>
                   <div className="flex shrink-0 flex-col items-end gap-1">
                     <span className="text-[15px] font-semibold tabular-nums">{money(parseFloat(String(c.payout ?? 0)))}</span>
-                    <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-semibold capitalize", STATUS_PILL[c.status || ""] || "bg-[#0B0A1F]/[0.06] text-[#0B0A1F]/60")}>
+                    <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-semibold capitalize", STATUS_PILL[c.status || ""] || "bg-[#001F33]/[0.06] text-[#001F33]/60")}>
                       {c.status}
                     </span>
                   </div>
@@ -257,22 +257,22 @@ export default async function PublisherPage() {
           <Panel title="Next payout" icon={DollarSign} description="Paid out on NET 45 once you pass the minimum">
             <div className="flex items-end justify-between gap-3">
               <div>
-                <p className="text-[12.5px] font-medium text-[#6B6A80]">Available to withdraw</p>
+                <p className="text-[12.5px] font-medium text-[#546878]">Available to withdraw</p>
                 <p className="mt-1 text-[30px] font-semibold leading-none tracking-[-0.04em] tabular-nums">{money(approvedBalance)}</p>
               </div>
               <span
                 className={cn(
                   "rounded-full px-2.5 py-1 text-[12px] font-semibold",
-                  canWithdraw ? "bg-emerald-50 text-emerald-700" : "bg-[#F4F2FF] text-[#5B4BF0]",
+                  canWithdraw ? "bg-emerald-50 text-emerald-700" : "bg-[#EEF9FE] text-[#03679A]",
                 )}
               >
                 {canWithdraw ? "Ready" : `${money(PAYOUT_MINIMUM - approvedBalance)} to go`}
               </span>
             </div>
-            <div className="mt-4 h-2.5 overflow-hidden rounded-full bg-[#0B0A1F]/[0.06]">
-              <div className="h-full rounded-full bg-gradient-to-r from-[#8B7CFF] to-[#5B4BF0]" style={{ width: `${progress}%` }} />
+            <div className="mt-4 h-2.5 overflow-hidden rounded-full bg-[#001F33]/[0.06]">
+              <div className="h-full rounded-full bg-gradient-to-r from-[#22A6DE] to-[#03679A]" style={{ width: `${progress}%` }} />
             </div>
-            <p className="mt-2 text-[12.5px] text-[#6B6A80]">
+            <p className="mt-2 text-[12.5px] text-[#546878]">
               {canWithdraw ? "You've passed the $50 minimum." : "Payouts unlock at $50 in approved earnings."}
             </p>
             <Button asChild variant={canWithdraw ? "default" : "outline"} className="mt-4 w-full">
@@ -288,16 +288,16 @@ export default async function PublisherPage() {
                 <Link
                   key={href}
                   href={href}
-                  className="pressable group flex items-center gap-3 rounded-2xl p-2.5 ring-1 ring-inset ring-[#0B0A1F]/[0.06] hover:bg-[#F7F6FC]"
+                  className="pressable group flex items-center gap-3 rounded-2xl p-2.5 ring-1 ring-inset ring-[#001F33]/[0.06] hover:bg-[#F4F9FC]"
                 >
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#0B0A1F] text-[#C9C2FF]">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#001F33] text-[#AEE5FA]">
                     <Icon className="h-[18px] w-[18px]" />
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[14px] font-semibold">{title}</span>
-                    <span className="block truncate text-[12.5px] text-[#6B6A80]">{text}</span>
+                    <span className="block truncate text-[12.5px] text-[#546878]">{text}</span>
                   </span>
-                  <ArrowRight className="h-4 w-4 shrink-0 text-[#0B0A1F]/30 transition-transform group-hover:translate-x-0.5 group-hover:text-[#5B4BF0]" />
+                  <ArrowRight className="h-4 w-4 shrink-0 text-[#001F33]/30 transition-transform group-hover:translate-x-0.5 group-hover:text-[#03679A]" />
                 </Link>
               ))}
             </div>
@@ -310,9 +310,9 @@ export default async function PublisherPage() {
           <div className="mb-3 flex items-end justify-between px-1">
             <div>
               <h2 className="text-[19px] font-semibold tracking-[-0.025em]">Popular right now</h2>
-              <p className="text-[13px] text-[#6B6A80]">Offers getting the most clicks across OfferZoro</p>
+              <p className="text-[13px] text-[#546878]">Offers getting the most clicks across OfferZoro</p>
             </div>
-            <Link href="/publisher/offers" className="inline-flex items-center gap-1 text-[13.5px] font-semibold text-[#5B4BF0] hover:text-[#4A3BC9]">
+            <Link href="/publisher/offers" className="inline-flex items-center gap-1 text-[13.5px] font-semibold text-[#03679A] hover:text-[#0B5A80]">
               All offers <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
@@ -321,19 +321,19 @@ export default async function PublisherPage() {
               <Link
                 key={o.id}
                 href={`/publisher/offers?q=${encodeURIComponent(o.name)}`}
-                className="pressable w-[46%] shrink-0 snap-start rounded-[22px] bg-white p-3 ring-1 ring-[#0B0A1F]/[0.06] shadow-[0_14px_34px_-30px_rgba(11,10,31,0.35)] hover:ring-[#6C5CFF]/30 sm:w-auto"
+                className="pressable w-[46%] shrink-0 snap-start rounded-[22px] bg-white p-3 ring-1 ring-[#001F33]/[0.06] shadow-[0_14px_34px_-30px_rgba(0,31,51,0.35)] hover:ring-[#0279B0]/30 sm:w-auto"
               >
-                <div className="relative aspect-[1/0.8] overflow-hidden rounded-[16px] bg-[#F2F1F8]">
+                <div className="relative aspect-[1/0.8] overflow-hidden rounded-[16px] bg-[#EEF6FA]">
                   <OfferIcon src={o.image} name={o.name} className="absolute inset-0 h-full w-full text-[28px]" />
-                  <span className="absolute left-2 top-2 rounded-full bg-[#0B0A1F]/70 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">
+                  <span className="absolute left-2 top-2 rounded-full bg-[#001F33]/70 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">
                     {o.payoutType || "CPA"}
                   </span>
                 </div>
                 <p className="mt-2.5 truncate text-[13.5px] font-semibold">{o.name}</p>
-                <p className="mt-0.5 flex items-center gap-1 text-[12.5px] text-[#6B6A80]">
+                <p className="mt-0.5 flex items-center gap-1 text-[12.5px] text-[#546878]">
                   <MousePointerClick className="h-3 w-3" /> {(o.totalClicks || 0).toLocaleString("en-US")} clicks
                 </p>
-                <p className="mt-2 text-[15px] font-semibold tabular-nums text-[#5B4BF0]">{money(Number(o.payoutAmount || 0))}</p>
+                <p className="mt-2 text-[15px] font-semibold tabular-nums text-[#03679A]">{money(Number(o.payoutAmount || 0))}</p>
               </Link>
             ))}
           </div>

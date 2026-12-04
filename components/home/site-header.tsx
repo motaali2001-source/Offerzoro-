@@ -2,18 +2,22 @@
 
 import Link from "next/link"
 import { useEffect, useState } from "react"
-import { ArrowRight, LogIn, Menu, X } from "lucide-react"
+import { ArrowRight, Menu, X } from "lucide-react"
 import { BrandLockup } from "@/components/home/brand"
 import { cn } from "@/lib/utils"
 
 const NAV = [
-  { href: "#publishers", label: "Publishers" },
-  { href: "#advertisers", label: "Advertisers" },
-  { href: "#integration", label: "Integration" },
-  { href: "#faq", label: "FAQ" },
+  { href: "/#publishers", label: "Publishers" },
+  { href: "/#advertisers", label: "Advertisers" },
+  { href: "/#how-it-works", label: "How it works" },
+  { href: "/#faq", label: "FAQ" },
   { href: "/docs", label: "Docs" },
 ]
 
+/**
+ * Floating pill navigation. It sits on the light sky hero, so pages that use
+ * it start with a light background behind the top 84px (see header-offset.ts).
+ */
 export function SiteHeader() {
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
@@ -38,70 +42,62 @@ export function SiteHeader() {
   }, [open])
 
   return (
-    <header
-      className={cn(
-        "sticky top-0 z-50 w-full border-b transition-colors duration-300",
-        scrolled || open
-          ? "border-white/10 bg-[#0B0A1F]/85 backdrop-blur-xl"
-          : "border-transparent bg-[#0B0A1F]",
-      )}
-    >
-      <div className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-4 sm:h-[72px] sm:px-6">
-        <button
-          type="button"
-          onClick={() => setOpen((v) => !v)}
-          aria-label={open ? "Close menu" : "Open menu"}
-          aria-expanded={open}
-          aria-controls="home-mobile-menu"
-          className="-ml-1.5 flex h-10 w-10 items-center justify-center rounded-full text-white/80 transition hover:bg-white/10 hover:text-white lg:hidden"
-        >
-          {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-        </button>
-
+    <header className="sticky top-0 z-50 h-[76px] w-full px-3 pt-3 sm:h-[84px] sm:px-6">
+      <div
+        className={cn(
+          "mx-auto flex h-[60px] max-w-[1180px] items-center gap-2 rounded-full pl-4 pr-2 ring-1 ring-inset transition-all duration-300 sm:h-[64px] sm:pl-6",
+          scrolled || open
+            ? "bg-white/90 shadow-[0_12px_40px_-18px_rgba(0,31,51,0.35)] ring-[#001F33]/[0.06] backdrop-blur-xl"
+            : "bg-white/70 ring-white/80 backdrop-blur-md",
+        )}
+      >
         <Link href="/" aria-label="OfferZoro home" className="flex items-center">
-          <BrandLockup />
+          <BrandLockup tone="brand" />
         </Link>
 
-        <nav aria-label="Main" className="ml-10 hidden items-center gap-1 lg:flex">
+        <nav aria-label="Main" className="mx-auto hidden items-center gap-0.5 lg:flex">
           {NAV.map((item) => (
             <Link
               key={item.href}
               href={item.href}
-              className="rounded-full px-3.5 py-2 text-[14px] font-medium text-white/65 transition hover:bg-white/[0.06] hover:text-white"
+              className="rounded-full px-4 py-2 text-[15px] font-medium text-[#001F33]/80 transition hover:bg-[#001F33]/[0.05] hover:text-[#001F33]"
             >
               {item.label}
             </Link>
           ))}
         </nav>
 
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex items-center gap-2 lg:ml-0">
           <Link
             href="/sign-in"
-            className="hidden rounded-full px-4 py-2 text-[14px] font-medium text-white/75 transition hover:text-white lg:inline-flex"
+            className="hidden rounded-full bg-[#EEF1F2] px-5 py-2.5 text-[15px] font-medium text-[#001F33] transition hover:bg-[#E2E7EA] sm:inline-flex"
           >
             Log in
           </Link>
           <Link
             href="/sign-up"
-            className="hidden items-center gap-1.5 rounded-full bg-[#6C5CFF] px-5 py-2.5 text-[14px] font-semibold text-white shadow-[0_8px_24px_-8px_rgba(108,92,255,0.9)] transition hover:bg-[#7B6CFF] lg:inline-flex"
+            className="group hidden items-center gap-2 rounded-full bg-[#001F33] px-5 py-2.5 text-[15px] font-medium text-white transition hover:bg-[#0B3350] sm:inline-flex"
           >
             Get started
-            <ArrowRight className="h-4 w-4" />
+            <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
           </Link>
-          <Link
-            href="/sign-in"
-            className="inline-flex items-center gap-2 rounded-full bg-[#6C5CFF]/25 px-4 py-2 text-[15px] font-semibold text-[#C9C2FF] ring-1 ring-inset ring-[#8B7CFF]/40 transition hover:bg-[#6C5CFF]/35 lg:hidden"
+          <button
+            type="button"
+            onClick={() => setOpen((v) => !v)}
+            aria-label={open ? "Close menu" : "Open menu"}
+            aria-expanded={open}
+            aria-controls="home-mobile-menu"
+            className="flex h-11 w-11 items-center justify-center rounded-full bg-[#001F33] text-white transition hover:bg-[#0B3350] lg:hidden"
           >
-            <LogIn className="h-4 w-4" />
-            Log in
-          </Link>
+            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
         </div>
       </div>
 
       {open && (
         <div
           id="home-mobile-menu"
-          className="h-[calc(100dvh-64px)] overflow-y-auto border-t border-white/10 bg-[#0B0A1F] px-4 pb-10 pt-4 lg:hidden"
+          className="mx-auto mt-2 max-h-[calc(100dvh-96px)] max-w-[1180px] overflow-y-auto rounded-[28px] bg-white p-3 shadow-[0_30px_80px_-30px_rgba(0,31,51,0.45)] ring-1 ring-[#001F33]/[0.06] lg:hidden"
         >
           <nav aria-label="Mobile" className="flex flex-col">
             {NAV.map((item) => (
@@ -109,18 +105,18 @@ export function SiteHeader() {
                 key={item.href}
                 href={item.href}
                 onClick={() => setOpen(false)}
-                className="flex items-center justify-between border-b border-white/[0.07] py-4 text-[22px] font-medium tracking-tight text-white"
+                className="flex items-center justify-between rounded-2xl px-4 py-4 text-[19px] font-semibold tracking-tight text-[#001F33] hover:bg-[#F2F8FB]"
               >
                 {item.label}
-                <ArrowRight className="h-5 w-5 text-white/30" />
+                <ArrowRight className="h-5 w-5 text-[#001F33]/25" />
               </Link>
             ))}
           </nav>
-          <div className="mt-8 grid gap-3">
+          <div className="mt-3 grid gap-2 border-t border-[#001F33]/[0.07] pt-4">
             <Link
               href="/sign-up"
               onClick={() => setOpen(false)}
-              className="flex items-center justify-center gap-2 rounded-full bg-[#6C5CFF] py-4 text-[16px] font-semibold text-white"
+              className="flex items-center justify-center gap-2 rounded-full bg-[#001F33] py-4 text-[16px] font-semibold text-white"
             >
               Create free account
               <ArrowRight className="h-4 w-4" />
@@ -128,7 +124,7 @@ export function SiteHeader() {
             <Link
               href="/sign-in"
               onClick={() => setOpen(false)}
-              className="flex items-center justify-center rounded-full bg-white/[0.07] py-4 text-[16px] font-semibold text-white ring-1 ring-inset ring-white/10"
+              className="flex items-center justify-center rounded-full bg-[#EEF1F2] py-4 text-[16px] font-semibold text-[#001F33]"
             >
               Log in
             </Link>
@@ -138,3 +134,4 @@ export function SiteHeader() {
     </header>
   )
 }
+

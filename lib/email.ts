@@ -78,12 +78,12 @@ export async function sendEmail({ to, subject, html, text }: EmailOptions) {
 
 // Common email footer for CAN-SPAM compliance
 const emailFooter = `
-  <div style="margin: 8px 32px 0; padding: 20px 0 28px; border-top: 1px solid #E4E2EE;">
-    <p style="text-align: center; color: #5E5C75; font-size: 11px; line-height: 1.5; margin: 0;">
+  <div style="margin: 8px 32px 0; padding: 20px 0 28px; border-top: 1px solid #DCE7EE;">
+    <p style="text-align: center; color: #4B5F6F; font-size: 11px; line-height: 1.5; margin: 0;">
       This email was sent by OfferZoro.<br>
       If you have questions, reply to this email or contact us at support@offerzoro.com<br><br>
       You received this email because you have an account with OfferZoro.<br>
-      <a href="${APP_URL}/unsubscribe" style="color: #5E5C75; text-decoration: underline;">Unsubscribe</a> from these emails.
+      <a href="${APP_URL}/unsubscribe" style="color: #4B5F6F; text-decoration: underline;">Unsubscribe</a> from these emails.
     </p>
   </div>
 `
@@ -115,22 +115,22 @@ This email was sent by OfferZoro. If you have questions, reply to this email.`
           <meta http-equiv="X-UA-Compatible" content="IE=edge">
           <title>Welcome to OfferZoro</title>
         </head>
-        <body style="font-family: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #F2F1F8; color: #0B0A1F; padding: 40px 16px; margin: 0; -webkit-font-smoothing: antialiased;">
-          <div style="max-width: 520px; margin: 0 auto; background-color: #ffffff; border-radius: 24px; overflow: hidden; border: 1px solid #E4E2EE;">
-            <div style="background-color: #0B0A1F; background-image: radial-gradient(120% 140% at 100% 100%, rgba(108, 92, 255, 0.55), rgba(11, 10, 31, 0) 60%); padding: 28px 32px; text-align: left;">
-              <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse;"><tr><td style="width: 36px; height: 36px; border-radius: 11px; background-color: #6C5CFF; background-image: linear-gradient(135deg, #8B7CFF, #5B4BF0); text-align: center; vertical-align: middle; color: #ffffff; font-weight: 700; font-size: 17px; font-family: &#39;Geist&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif;">A</td><td style="padding-left: 10px; color: #ffffff; font-size: 20px; font-weight: 700; letter-spacing: -0.4px; font-family: &#39;Geist&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif;">OfferZoro</td></tr></table>
+        <body style="font-family: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #EEF6FA; color: #001F33; padding: 40px 16px; margin: 0; -webkit-font-smoothing: antialiased;">
+          <div style="max-width: 520px; margin: 0 auto; background-color: #ffffff; border-radius: 24px; overflow: hidden; border: 1px solid #DCE7EE;">
+            <div style="background-color: #001F33; background-image: radial-gradient(120% 140% at 100% 100%, rgba(2,121,176, 0.55), rgba(0,31,51, 0) 60%); padding: 28px 32px; text-align: left;">
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse;"><tr><td style="width: 36px; height: 36px; border-radius: 11px; background-color: #0279B0; background-image: linear-gradient(135deg, #22A6DE, #03679A); text-align: center; vertical-align: middle; color: #ffffff; font-weight: 700; font-size: 17px; font-family: &#39;Geist&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif;">A</td><td style="padding-left: 10px; color: #ffffff; font-size: 20px; font-weight: 700; letter-spacing: -0.4px; font-family: &#39;Geist&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif;">OfferZoro</td></tr></table>
             </div>
             <div style="padding: 32px;">
-              <h2 style="font-size: 22px; font-weight: 600; letter-spacing: -0.3px; margin: 0 0 14px; color: #0B0A1F;">Welcome, ${name}!</h2>
-              <p style="color: #5E5C75; line-height: 1.6; margin: 0 0 24px; font-size: 15px;">
+              <h2 style="font-size: 22px; font-weight: 600; letter-spacing: -0.3px; margin: 0 0 14px; color: #001F33;">Welcome, ${name}!</h2>
+              <p style="color: #4B5F6F; line-height: 1.6; margin: 0 0 24px; font-size: 15px;">
                 Your publisher account has been created successfully. You can now start promoting offers and earning commissions.
               </p>
               <div style="text-align: center; margin: 32px 0;">
-                <a href="${APP_URL}/publisher" style="display: inline-block; background-color: #6C5CFF; color: #ffffff; text-decoration: none; padding: 14px 30px; border-radius: 999px; font-weight: 600; font-size: 15px;">
+                <a href="${APP_URL}/publisher" style="display: inline-block; background-color: #0279B0; color: #ffffff; text-decoration: none; padding: 14px 30px; border-radius: 999px; font-weight: 600; font-size: 15px;">
                   Go to Dashboard
                 </a>
               </div>
-              <p style="color: #8A889E; line-height: 1.6; margin: 0; font-size: 14px;">
+              <p style="color: #7C909F; line-height: 1.6; margin: 0; font-size: 14px;">
                 Thank you for joining OfferZoro!
               </p>
             </div>
@@ -164,20 +164,20 @@ This email was sent by OfferZoro.`
           <meta name="viewport" content="width=device-width, initial-scale=1.0">
           <title>Account Approved</title>
         </head>
-        <body style="font-family: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #F2F1F8; color: #0B0A1F; padding: 40px 16px; margin: 0;">
-          <div style="max-width: 520px; margin: 0 auto; background-color: #ffffff; border-radius: 24px; overflow: hidden; border: 1px solid #E4E2EE;">
-            <div style="background-color: #0B0A1F; background-image: radial-gradient(120% 140% at 100% 100%, rgba(108, 92, 255, 0.55), rgba(11, 10, 31, 0) 60%); padding: 28px 32px; text-align: left;">
-              <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse;"><tr><td style="width: 36px; height: 36px; border-radius: 11px; background-color: #6C5CFF; background-image: linear-gradient(135deg, #8B7CFF, #5B4BF0); text-align: center; vertical-align: middle; color: #ffffff; font-weight: 700; font-size: 17px; font-family: &#39;Geist&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif;">A</td><td style="padding-left: 10px; color: #ffffff; font-size: 20px; font-weight: 700; letter-spacing: -0.4px; font-family: &#39;Geist&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif;">OfferZoro</td></tr></table>
+        <body style="font-family: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #EEF6FA; color: #001F33; padding: 40px 16px; margin: 0;">
+          <div style="max-width: 520px; margin: 0 auto; background-color: #ffffff; border-radius: 24px; overflow: hidden; border: 1px solid #DCE7EE;">
+            <div style="background-color: #001F33; background-image: radial-gradient(120% 140% at 100% 100%, rgba(2,121,176, 0.55), rgba(0,31,51, 0) 60%); padding: 28px 32px; text-align: left;">
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse;"><tr><td style="width: 36px; height: 36px; border-radius: 11px; background-color: #0279B0; background-image: linear-gradient(135deg, #22A6DE, #03679A); text-align: center; vertical-align: middle; color: #ffffff; font-weight: 700; font-size: 17px; font-family: &#39;Geist&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif;">A</td><td style="padding-left: 10px; color: #ffffff; font-size: 20px; font-weight: 700; letter-spacing: -0.4px; font-family: &#39;Geist&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif;">OfferZoro</td></tr></table>
             </div>
             <div style="padding: 32px; text-align: center;">
               <div style="display: inline-block; background-color: #dcfce7; color: #166534; padding: 8px 16px; border-radius: 9999px; font-size: 13px; font-weight: 600; margin-bottom: 20px;">
                 Approved
               </div>
-              <h2 style="font-size: 22px; font-weight: 600; letter-spacing: -0.3px; margin: 0 0 14px; color: #0B0A1F;">Congratulations, ${name}!</h2>
-              <p style="color: #5E5C75; line-height: 1.6; margin: 0 0 24px; font-size: 15px;">
+              <h2 style="font-size: 22px; font-weight: 600; letter-spacing: -0.3px; margin: 0 0 14px; color: #001F33;">Congratulations, ${name}!</h2>
+              <p style="color: #4B5F6F; line-height: 1.6; margin: 0 0 24px; font-size: 15px;">
                 Your publisher account has been approved. You can now browse offers, get your tracking links, and start earning commissions.
               </p>
-              <a href="${APP_URL}/publisher/offers" style="display: inline-block; background-color: #6C5CFF; color: #ffffff; text-decoration: none; padding: 14px 30px; border-radius: 999px; font-weight: 600; font-size: 15px;">
+              <a href="${APP_URL}/publisher/offers" style="display: inline-block; background-color: #0279B0; color: #ffffff; text-decoration: none; padding: 14px 30px; border-radius: 999px; font-weight: 600; font-size: 15px;">
                 Browse Offers
               </a>
             </div>
@@ -213,25 +213,25 @@ This email was sent by OfferZoro.`
           <meta name="viewport" content="width=device-width, initial-scale=1.0">
           <title>Offer Approved</title>
         </head>
-        <body style="font-family: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #F2F1F8; color: #0B0A1F; padding: 40px 16px; margin: 0;">
-          <div style="max-width: 520px; margin: 0 auto; background-color: #ffffff; border-radius: 24px; overflow: hidden; border: 1px solid #E4E2EE;">
-            <div style="background-color: #0B0A1F; background-image: radial-gradient(120% 140% at 100% 100%, rgba(108, 92, 255, 0.55), rgba(11, 10, 31, 0) 60%); padding: 28px 32px; text-align: left;">
-              <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse;"><tr><td style="width: 36px; height: 36px; border-radius: 11px; background-color: #6C5CFF; background-image: linear-gradient(135deg, #8B7CFF, #5B4BF0); text-align: center; vertical-align: middle; color: #ffffff; font-weight: 700; font-size: 17px; font-family: &#39;Geist&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif;">A</td><td style="padding-left: 10px; color: #ffffff; font-size: 20px; font-weight: 700; letter-spacing: -0.4px; font-family: &#39;Geist&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif;">OfferZoro</td></tr></table>
+        <body style="font-family: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #EEF6FA; color: #001F33; padding: 40px 16px; margin: 0;">
+          <div style="max-width: 520px; margin: 0 auto; background-color: #ffffff; border-radius: 24px; overflow: hidden; border: 1px solid #DCE7EE;">
+            <div style="background-color: #001F33; background-image: radial-gradient(120% 140% at 100% 100%, rgba(2,121,176, 0.55), rgba(0,31,51, 0) 60%); padding: 28px 32px; text-align: left;">
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse;"><tr><td style="width: 36px; height: 36px; border-radius: 11px; background-color: #0279B0; background-image: linear-gradient(135deg, #22A6DE, #03679A); text-align: center; vertical-align: middle; color: #ffffff; font-weight: 700; font-size: 17px; font-family: &#39;Geist&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif;">A</td><td style="padding-left: 10px; color: #ffffff; font-size: 20px; font-weight: 700; letter-spacing: -0.4px; font-family: &#39;Geist&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif;">OfferZoro</td></tr></table>
             </div>
             <div style="padding: 32px;">
               <div style="text-align: center; margin-bottom: 20px;">
                 <span style="display: inline-block; background-color: #dcfce7; color: #166534; padding: 8px 16px; border-radius: 9999px; font-size: 13px; font-weight: 600;">Approved</span>
               </div>
-              <h2 style="font-size: 22px; font-weight: 600; letter-spacing: -0.3px; margin: 0 0 14px; color: #0B0A1F;">Hi ${name},</h2>
-              <p style="color: #5E5C75; line-height: 1.6; margin: 0 0 16px; font-size: 15px;">
-                Great news! Your application for <strong style="color: #0B0A1F;">${offerName}</strong> has been approved.
+              <h2 style="font-size: 22px; font-weight: 600; letter-spacing: -0.3px; margin: 0 0 14px; color: #001F33;">Hi ${name},</h2>
+              <p style="color: #4B5F6F; line-height: 1.6; margin: 0 0 16px; font-size: 15px;">
+                Great news! Your application for <strong style="color: #001F33;">${offerName}</strong> has been approved.
               </p>
-              <div style="background-color: #F2F1F8; border-radius: 8px; padding: 16px; margin-bottom: 24px;">
-                <p style="color: #8A889E; font-size: 12px; margin: 0 0 8px;">Your Tracking Link</p>
+              <div style="background-color: #EEF6FA; border-radius: 8px; padding: 16px; margin-bottom: 24px;">
+                <p style="color: #7C909F; font-size: 12px; margin: 0 0 8px;">Your Tracking Link</p>
                 <code style="color: #166534; font-size: 12px; word-break: break-all;">${trackingLink}</code>
               </div>
               <div style="text-align: center;">
-                <a href="${APP_URL}/publisher" style="display: inline-block; background-color: #6C5CFF; color: #ffffff; text-decoration: none; padding: 14px 30px; border-radius: 999px; font-weight: 600; font-size: 15px;">
+                <a href="${APP_URL}/publisher" style="display: inline-block; background-color: #0279B0; color: #ffffff; text-decoration: none; padding: 14px 30px; border-radius: 999px; font-weight: 600; font-size: 15px;">
                   View Dashboard
                 </a>
               </div>
@@ -268,27 +268,27 @@ This email was sent by OfferZoro.`
           <meta name="viewport" content="width=device-width, initial-scale=1.0">
           <title>Application Update</title>
         </head>
-        <body style="font-family: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #F2F1F8; color: #0B0A1F; padding: 40px 16px; margin: 0;">
-          <div style="max-width: 520px; margin: 0 auto; background-color: #ffffff; border-radius: 24px; overflow: hidden; border: 1px solid #E4E2EE;">
-            <div style="background-color: #0B0A1F; background-image: radial-gradient(120% 140% at 100% 100%, rgba(108, 92, 255, 0.55), rgba(11, 10, 31, 0) 60%); padding: 28px 32px; text-align: left;">
-              <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse;"><tr><td style="width: 36px; height: 36px; border-radius: 11px; background-color: #6C5CFF; background-image: linear-gradient(135deg, #8B7CFF, #5B4BF0); text-align: center; vertical-align: middle; color: #ffffff; font-weight: 700; font-size: 17px; font-family: &#39;Geist&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif;">A</td><td style="padding-left: 10px; color: #ffffff; font-size: 20px; font-weight: 700; letter-spacing: -0.4px; font-family: &#39;Geist&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif;">OfferZoro</td></tr></table>
+        <body style="font-family: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #EEF6FA; color: #001F33; padding: 40px 16px; margin: 0;">
+          <div style="max-width: 520px; margin: 0 auto; background-color: #ffffff; border-radius: 24px; overflow: hidden; border: 1px solid #DCE7EE;">
+            <div style="background-color: #001F33; background-image: radial-gradient(120% 140% at 100% 100%, rgba(2,121,176, 0.55), rgba(0,31,51, 0) 60%); padding: 28px 32px; text-align: left;">
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse;"><tr><td style="width: 36px; height: 36px; border-radius: 11px; background-color: #0279B0; background-image: linear-gradient(135deg, #22A6DE, #03679A); text-align: center; vertical-align: middle; color: #ffffff; font-weight: 700; font-size: 17px; font-family: &#39;Geist&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif;">A</td><td style="padding-left: 10px; color: #ffffff; font-size: 20px; font-weight: 700; letter-spacing: -0.4px; font-family: &#39;Geist&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif;">OfferZoro</td></tr></table>
             </div>
             <div style="padding: 32px;">
-              <h2 style="font-size: 22px; font-weight: 600; letter-spacing: -0.3px; margin: 0 0 14px; color: #0B0A1F;">Hi ${name},</h2>
-              <p style="color: #5E5C75; line-height: 1.6; margin: 0 0 16px; font-size: 15px;">
-                Unfortunately, your application for <strong style="color: #0B0A1F;">${offerName}</strong> was not approved at this time.
+              <h2 style="font-size: 22px; font-weight: 600; letter-spacing: -0.3px; margin: 0 0 14px; color: #001F33;">Hi ${name},</h2>
+              <p style="color: #4B5F6F; line-height: 1.6; margin: 0 0 16px; font-size: 15px;">
+                Unfortunately, your application for <strong style="color: #001F33;">${offerName}</strong> was not approved at this time.
               </p>
               ${reason ? `
               <div style="background-color: #fef2f2; border-radius: 8px; padding: 16px; margin-bottom: 24px;">
-                <p style="color: #8A889E; font-size: 12px; margin: 0 0 8px;">Reason</p>
+                <p style="color: #7C909F; font-size: 12px; margin: 0 0 8px;">Reason</p>
                 <p style="color: #991b1b; margin: 0;">${reason}</p>
               </div>
               ` : ''}
-              <p style="color: #5E5C75; line-height: 1.6; margin: 0 0 24px; font-size: 14px;">
+              <p style="color: #4B5F6F; line-height: 1.6; margin: 0 0 24px; font-size: 14px;">
                 You can browse other offers that might be a better fit.
               </p>
               <div style="text-align: center;">
-                <a href="${APP_URL}/publisher/offers" style="display: inline-block; background-color: #6C5CFF; color: #ffffff; text-decoration: none; padding: 14px 30px; border-radius: 999px; font-weight: 600; font-size: 15px;">
+                <a href="${APP_URL}/publisher/offers" style="display: inline-block; background-color: #0279B0; color: #ffffff; text-decoration: none; padding: 14px 30px; border-radius: 999px; font-weight: 600; font-size: 15px;">
                   Browse Offers
                 </a>
               </div>
@@ -325,25 +325,25 @@ This email was sent by OfferZoro.`
           <meta name="viewport" content="width=device-width, initial-scale=1.0">
           <title>Payout Request Received</title>
         </head>
-        <body style="font-family: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #F2F1F8; color: #0B0A1F; padding: 40px 16px; margin: 0;">
-          <div style="max-width: 520px; margin: 0 auto; background-color: #ffffff; border-radius: 24px; overflow: hidden; border: 1px solid #E4E2EE;">
-            <div style="background-color: #0B0A1F; background-image: radial-gradient(120% 140% at 100% 100%, rgba(108, 92, 255, 0.55), rgba(11, 10, 31, 0) 60%); padding: 28px 32px; text-align: left;">
-              <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse;"><tr><td style="width: 36px; height: 36px; border-radius: 11px; background-color: #6C5CFF; background-image: linear-gradient(135deg, #8B7CFF, #5B4BF0); text-align: center; vertical-align: middle; color: #ffffff; font-weight: 700; font-size: 17px; font-family: &#39;Geist&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif;">A</td><td style="padding-left: 10px; color: #ffffff; font-size: 20px; font-weight: 700; letter-spacing: -0.4px; font-family: &#39;Geist&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif;">OfferZoro</td></tr></table>
+        <body style="font-family: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #EEF6FA; color: #001F33; padding: 40px 16px; margin: 0;">
+          <div style="max-width: 520px; margin: 0 auto; background-color: #ffffff; border-radius: 24px; overflow: hidden; border: 1px solid #DCE7EE;">
+            <div style="background-color: #001F33; background-image: radial-gradient(120% 140% at 100% 100%, rgba(2,121,176, 0.55), rgba(0,31,51, 0) 60%); padding: 28px 32px; text-align: left;">
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse;"><tr><td style="width: 36px; height: 36px; border-radius: 11px; background-color: #0279B0; background-image: linear-gradient(135deg, #22A6DE, #03679A); text-align: center; vertical-align: middle; color: #ffffff; font-weight: 700; font-size: 17px; font-family: &#39;Geist&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif;">A</td><td style="padding-left: 10px; color: #ffffff; font-size: 20px; font-weight: 700; letter-spacing: -0.4px; font-family: &#39;Geist&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif;">OfferZoro</td></tr></table>
             </div>
             <div style="padding: 32px;">
-              <h2 style="font-size: 22px; font-weight: 600; letter-spacing: -0.3px; margin: 0 0 14px; color: #0B0A1F;">Hi ${name},</h2>
-              <p style="color: #5E5C75; line-height: 1.6; margin: 0 0 20px; font-size: 15px;">
+              <h2 style="font-size: 22px; font-weight: 600; letter-spacing: -0.3px; margin: 0 0 14px; color: #001F33;">Hi ${name},</h2>
+              <p style="color: #4B5F6F; line-height: 1.6; margin: 0 0 20px; font-size: 15px;">
                 We have received your payout request.
               </p>
-              <div style="background-color: #F2F1F8; border-radius: 8px; padding: 20px; margin-bottom: 24px; text-align: center;">
-                <p style="color: #8A889E; font-size: 13px; margin: 0 0 8px;">Requested Amount</p>
+              <div style="background-color: #EEF6FA; border-radius: 8px; padding: 20px; margin-bottom: 24px; text-align: center;">
+                <p style="color: #7C909F; font-size: 13px; margin: 0 0 8px;">Requested Amount</p>
                 <p style="color: #166534; font-size: 32px; font-weight: 700; margin: 0;">${amount}</p>
               </div>
-              <p style="color: #5E5C75; line-height: 1.6; margin: 0 0 24px; font-size: 14px;">
+              <p style="color: #4B5F6F; line-height: 1.6; margin: 0 0 24px; font-size: 14px;">
                 <strong>Payment terms: Net 45.</strong> You will receive payment within 45 days of the request date.
               </p>
               <div style="text-align: center;">
-                <a href="${APP_URL}/publisher" style="display: inline-block; background-color: #6C5CFF; color: #ffffff; text-decoration: none; padding: 14px 30px; border-radius: 999px; font-weight: 600; font-size: 15px;">
+                <a href="${APP_URL}/publisher" style="display: inline-block; background-color: #0279B0; color: #ffffff; text-decoration: none; padding: 14px 30px; border-radius: 999px; font-weight: 600; font-size: 15px;">
                   View Publisher Dashboard
                 </a>
               </div>
@@ -382,36 +382,36 @@ This email was sent by OfferZoro.`
           <meta name="viewport" content="width=device-width, initial-scale=1.0">
           <title>Payout Processed</title>
         </head>
-        <body style="font-family: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #F2F1F8; color: #0B0A1F; padding: 40px 16px; margin: 0;">
-          <div style="max-width: 520px; margin: 0 auto; background-color: #ffffff; border-radius: 24px; overflow: hidden; border: 1px solid #E4E2EE;">
-            <div style="background-color: #0B0A1F; background-image: radial-gradient(120% 140% at 100% 100%, rgba(108, 92, 255, 0.55), rgba(11, 10, 31, 0) 60%); padding: 28px 32px; text-align: left;">
-              <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse;"><tr><td style="width: 36px; height: 36px; border-radius: 11px; background-color: #6C5CFF; background-image: linear-gradient(135deg, #8B7CFF, #5B4BF0); text-align: center; vertical-align: middle; color: #ffffff; font-weight: 700; font-size: 17px; font-family: &#39;Geist&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif;">A</td><td style="padding-left: 10px; color: #ffffff; font-size: 20px; font-weight: 700; letter-spacing: -0.4px; font-family: &#39;Geist&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif;">OfferZoro</td></tr></table>
+        <body style="font-family: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #EEF6FA; color: #001F33; padding: 40px 16px; margin: 0;">
+          <div style="max-width: 520px; margin: 0 auto; background-color: #ffffff; border-radius: 24px; overflow: hidden; border: 1px solid #DCE7EE;">
+            <div style="background-color: #001F33; background-image: radial-gradient(120% 140% at 100% 100%, rgba(2,121,176, 0.55), rgba(0,31,51, 0) 60%); padding: 28px 32px; text-align: left;">
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse;"><tr><td style="width: 36px; height: 36px; border-radius: 11px; background-color: #0279B0; background-image: linear-gradient(135deg, #22A6DE, #03679A); text-align: center; vertical-align: middle; color: #ffffff; font-weight: 700; font-size: 17px; font-family: &#39;Geist&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif;">A</td><td style="padding-left: 10px; color: #ffffff; font-size: 20px; font-weight: 700; letter-spacing: -0.4px; font-family: &#39;Geist&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif;">OfferZoro</td></tr></table>
             </div>
             <div style="padding: 32px; text-align: center;">
               <div style="display: inline-block; background-color: #dcfce7; color: #166534; padding: 8px 16px; border-radius: 9999px; font-size: 13px; font-weight: 600; margin-bottom: 20px;">
                 Paid
               </div>
-              <h2 style="font-size: 22px; font-weight: 600; letter-spacing: -0.3px; margin: 0 0 14px; color: #0B0A1F;">Hi ${name},</h2>
-              <p style="color: #5E5C75; line-height: 1.6; margin: 0 0 24px; font-size: 15px;">
+              <h2 style="font-size: 22px; font-weight: 600; letter-spacing: -0.3px; margin: 0 0 14px; color: #001F33;">Hi ${name},</h2>
+              <p style="color: #4B5F6F; line-height: 1.6; margin: 0 0 24px; font-size: 15px;">
                 Your payout has been processed and sent!
               </p>
-              <div style="background-color: #F2F1F8; border-radius: 8px; padding: 20px; margin-bottom: 24px; text-align: left;">
+              <div style="background-color: #EEF6FA; border-radius: 8px; padding: 20px; margin-bottom: 24px; text-align: left;">
                 <div style="display: flex; justify-content: space-between; margin-bottom: 12px;">
-                  <span style="color: #8A889E;">Amount</span>
+                  <span style="color: #7C909F;">Amount</span>
                   <span style="color: #166534; font-weight: 600;">${amount}</span>
                 </div>
                 <div style="display: flex; justify-content: space-between; margin-bottom: 12px;">
-                  <span style="color: #8A889E;">Method</span>
-                  <span style="color: #0B0A1F;">${method}</span>
+                  <span style="color: #7C909F;">Method</span>
+                  <span style="color: #001F33;">${method}</span>
                 </div>
                 ${transactionId ? `
                 <div style="display: flex; justify-content: space-between;">
-                  <span style="color: #8A889E;">Transaction ID</span>
-                  <span style="color: #0B0A1F; font-family: monospace;">${transactionId}</span>
+                  <span style="color: #7C909F;">Transaction ID</span>
+                  <span style="color: #001F33; font-family: monospace;">${transactionId}</span>
                 </div>
                 ` : ''}
               </div>
-              <a href="${APP_URL}/publisher" style="display: inline-block; background-color: #6C5CFF; color: #ffffff; text-decoration: none; padding: 14px 30px; border-radius: 999px; font-weight: 600; font-size: 15px;">
+              <a href="${APP_URL}/publisher" style="display: inline-block; background-color: #0279B0; color: #ffffff; text-decoration: none; padding: 14px 30px; border-radius: 999px; font-weight: 600; font-size: 15px;">
                 View Details
               </a>
             </div>
@@ -448,23 +448,23 @@ This email was sent by OfferZoro.`
           <meta name="viewport" content="width=device-width, initial-scale=1.0">
           <title>New Conversion</title>
         </head>
-        <body style="font-family: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #F2F1F8; color: #0B0A1F; padding: 40px 16px; margin: 0;">
-          <div style="max-width: 520px; margin: 0 auto; background-color: #ffffff; border-radius: 24px; overflow: hidden; border: 1px solid #E4E2EE;">
-            <div style="background-color: #0B0A1F; background-image: radial-gradient(120% 140% at 100% 100%, rgba(108, 92, 255, 0.55), rgba(11, 10, 31, 0) 60%); padding: 28px 32px; text-align: left;">
-              <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse;"><tr><td style="width: 36px; height: 36px; border-radius: 11px; background-color: #6C5CFF; background-image: linear-gradient(135deg, #8B7CFF, #5B4BF0); text-align: center; vertical-align: middle; color: #ffffff; font-weight: 700; font-size: 17px; font-family: &#39;Geist&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif;">A</td><td style="padding-left: 10px; color: #ffffff; font-size: 20px; font-weight: 700; letter-spacing: -0.4px; font-family: &#39;Geist&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif;">OfferZoro</td></tr></table>
+        <body style="font-family: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #EEF6FA; color: #001F33; padding: 40px 16px; margin: 0;">
+          <div style="max-width: 520px; margin: 0 auto; background-color: #ffffff; border-radius: 24px; overflow: hidden; border: 1px solid #DCE7EE;">
+            <div style="background-color: #001F33; background-image: radial-gradient(120% 140% at 100% 100%, rgba(2,121,176, 0.55), rgba(0,31,51, 0) 60%); padding: 28px 32px; text-align: left;">
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse;"><tr><td style="width: 36px; height: 36px; border-radius: 11px; background-color: #0279B0; background-image: linear-gradient(135deg, #22A6DE, #03679A); text-align: center; vertical-align: middle; color: #ffffff; font-weight: 700; font-size: 17px; font-family: &#39;Geist&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif;">A</td><td style="padding-left: 10px; color: #ffffff; font-size: 20px; font-weight: 700; letter-spacing: -0.4px; font-family: &#39;Geist&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif;">OfferZoro</td></tr></table>
             </div>
             <div style="padding: 32px; text-align: center;">
-              <h2 style="font-size: 22px; font-weight: 600; letter-spacing: -0.3px; margin: 0 0 14px; color: #0B0A1F;">New Conversion!</h2>
-              <p style="color: #5E5C75; line-height: 1.6; margin: 0 0 24px; font-size: 15px;">
+              <h2 style="font-size: 22px; font-weight: 600; letter-spacing: -0.3px; margin: 0 0 14px; color: #001F33;">New Conversion!</h2>
+              <p style="color: #4B5F6F; line-height: 1.6; margin: 0 0 24px; font-size: 15px;">
                 Hi ${name}, you just earned a commission!
               </p>
-              <div style="background-color: #F2F1F8; border-radius: 8px; padding: 20px; margin-bottom: 24px;">
-                <p style="color: #8A889E; font-size: 12px; margin: 0 0 4px;">Offer</p>
-                <p style="color: #0B0A1F; font-weight: 500; margin: 0 0 16px;">${offerName}</p>
-                <p style="color: #8A889E; font-size: 12px; margin: 0 0 4px;">Commission Earned</p>
+              <div style="background-color: #EEF6FA; border-radius: 8px; padding: 20px; margin-bottom: 24px;">
+                <p style="color: #7C909F; font-size: 12px; margin: 0 0 4px;">Offer</p>
+                <p style="color: #001F33; font-weight: 500; margin: 0 0 16px;">${offerName}</p>
+                <p style="color: #7C909F; font-size: 12px; margin: 0 0 4px;">Commission Earned</p>
                 <p style="color: #166534; font-size: 28px; font-weight: 700; margin: 0;">${payout}</p>
               </div>
-              <a href="${APP_URL}/publisher" style="display: inline-block; background-color: #6C5CFF; color: #ffffff; text-decoration: none; padding: 14px 30px; border-radius: 999px; font-weight: 600; font-size: 15px;">
+              <a href="${APP_URL}/publisher" style="display: inline-block; background-color: #0279B0; color: #ffffff; text-decoration: none; padding: 14px 30px; border-radius: 999px; font-weight: 600; font-size: 15px;">
                 View Dashboard
               </a>
             </div>
@@ -504,21 +504,21 @@ export async function sendOtpEmail(email: string, otp: string, purpose: OtpPurpo
     html: `
       <!DOCTYPE html>
       <html>
-        <body style="margin: 0; padding: 0; background-color: #F2F1F8; font-family: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+        <body style="margin: 0; padding: 0; background-color: #EEF6FA; font-family: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
           <div style="max-width: 520px; margin: 0 auto; padding: 40px 16px;">
-            <div style="background-color: #ffffff; border-radius: 24px; overflow: hidden; border: 1px solid #E4E2EE;">
-              <div style="background-color: #0B0A1F; background-image: radial-gradient(120% 140% at 100% 100%, rgba(108, 92, 255, 0.55), rgba(11, 10, 31, 0) 60%); padding: 28px 32px; text-align: left;">
-                <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse;"><tr><td style="width: 36px; height: 36px; border-radius: 11px; background-color: #6C5CFF; background-image: linear-gradient(135deg, #8B7CFF, #5B4BF0); text-align: center; vertical-align: middle; color: #ffffff; font-weight: 700; font-size: 17px; font-family: &#39;Geist&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif;">A</td><td style="padding-left: 10px; color: #ffffff; font-size: 20px; font-weight: 700; letter-spacing: -0.4px; font-family: &#39;Geist&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif;">OfferZoro</td></tr></table>
+            <div style="background-color: #ffffff; border-radius: 24px; overflow: hidden; border: 1px solid #DCE7EE;">
+              <div style="background-color: #001F33; background-image: radial-gradient(120% 140% at 100% 100%, rgba(2,121,176, 0.55), rgba(0,31,51, 0) 60%); padding: 28px 32px; text-align: left;">
+                <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse;"><tr><td style="width: 36px; height: 36px; border-radius: 11px; background-color: #0279B0; background-image: linear-gradient(135deg, #22A6DE, #03679A); text-align: center; vertical-align: middle; color: #ffffff; font-weight: 700; font-size: 17px; font-family: &#39;Geist&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif;">A</td><td style="padding-left: 10px; color: #ffffff; font-size: 20px; font-weight: 700; letter-spacing: -0.4px; font-family: &#39;Geist&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif;">OfferZoro</td></tr></table>
               </div>
               <div style="padding: 32px; text-align: center;">
-                <h2 style="font-size: 22px; font-weight: 600; letter-spacing: -0.3px; margin: 0 0 12px; color: #0B0A1F;">${config.heading}</h2>
-                <p style="color: #5E5C75; line-height: 1.6; margin: 0 0 24px; font-size: 15px;">
+                <h2 style="font-size: 22px; font-weight: 600; letter-spacing: -0.3px; margin: 0 0 12px; color: #001F33;">${config.heading}</h2>
+                <p style="color: #4B5F6F; line-height: 1.6; margin: 0 0 24px; font-size: 15px;">
                   ${config.message}
                 </p>
-                <div style="background-color: #F2F1F8; border: 1px solid #E4E2EE; border-radius: 18px; padding: 22px; margin-bottom: 20px;">
-                  <p style="color: #5B4BF0; font-size: 38px; font-weight: 700; letter-spacing: 12px; margin: 0; font-family: 'Geist Mono', 'SFMono-Regular', Menlo, Consolas, 'Courier New', monospace;">${otp}</p>
+                <div style="background-color: #EEF6FA; border: 1px solid #DCE7EE; border-radius: 18px; padding: 22px; margin-bottom: 20px;">
+                  <p style="color: #03679A; font-size: 38px; font-weight: 700; letter-spacing: 12px; margin: 0; font-family: 'Geist Mono', 'SFMono-Regular', Menlo, Consolas, 'Courier New', monospace;">${otp}</p>
                 </div>
-                <p style="color: #A3A1BD; font-size: 13px; margin: 0;">
+                <p style="color: #9BB0BF; font-size: 13px; margin: 0;">
                   This code expires in 5 minutes. Do not share it with anyone.
                 </p>
               </div>

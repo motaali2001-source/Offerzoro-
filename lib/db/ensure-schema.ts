@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm'
 import { db } from '@/lib/db'
+import { ensureBaseSchema } from '@/lib/db/bootstrap'
 
 /**
  * Self-healing schema check for the `conversion` table.
@@ -52,6 +53,7 @@ export function ensureConversionColumns(): Promise<void> {
 }
 
 async function addMissingConversionColumns(): Promise<void> {
+  await ensureBaseSchema()
   const result = await db.execute(sql`
     SELECT column_name FROM information_schema.columns
     WHERE table_schema = current_schema() AND table_name = 'conversion'
@@ -112,6 +114,7 @@ async function narrowMoneyColumns(): Promise<Array<readonly [string, string]>> {
 }
 
 async function widenMoneyColumns(): Promise<void> {
+  await ensureBaseSchema()
   if ((await narrowMoneyColumns()).length === 0) return
   await db.transaction(async (tx) => {
     // One instance at a time; the others wait, then find nothing to do.
@@ -167,6 +170,7 @@ export function ensureNumericPublisherIds(): Promise<void> {
 }
 
 async function migrateToNumericPublisherIds(): Promise<void> {
+  await ensureBaseSchema()
   // One read answers both questions, and ALTER TABLE (which briefly locks
   // the table) only runs if the column is really missing.
   const check = await db.execute(sql`
@@ -229,6 +233,7 @@ type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0]
 
 /** Run a data change exactly once across all servers, recorded by name. */
 async function runOnce(name: string, change: (tx: Tx) => Promise<void>): Promise<void> {
+  await ensureBaseSchema()
   await db.execute(sql`
     CREATE TABLE IF NOT EXISTS "app_migration" ("name" text PRIMARY KEY, "ran_at" timestamptz NOT NULL DEFAULT now())
   `)

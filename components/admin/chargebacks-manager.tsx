@@ -178,10 +178,10 @@ export function ChargebacksManager() {
       </StatGrid>
 
       {/* Actions Bar */}
-      <div className="flex flex-col justify-between gap-2.5 rounded-[24px] bg-white p-3 ring-1 ring-[#0B0A1F]/[0.06] shadow-[0_14px_34px_-30px_rgba(11,10,31,0.35)] sm:flex-row sm:p-4">
+      <div className="flex flex-col justify-between gap-2.5 rounded-[24px] bg-white p-3 ring-1 ring-[#001F33]/[0.06] shadow-[0_14px_34px_-30px_rgba(0,31,51,0.35)] sm:flex-row sm:p-4">
         <div className="flex flex-1 gap-2">
           <div className="relative flex-1 sm:max-w-sm">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#0B0A1F]/40" />
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#001F33]/40" />
             <Input
               placeholder="Search publisher or offer..."
               value={filters.search}
@@ -290,8 +290,8 @@ export function ChargebacksManager() {
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full">
-                <thead className="border-b bg-[#F7F6FC]">
-                  <tr className="text-left text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#0B0A1F]/45">
+                <thead className="border-b bg-[#F4F9FC]">
+                  <tr className="text-left text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#001F33]/45">
                     <th className="p-3">ID</th>
                     <th className="p-3">Date</th>
                     <th className="p-3">Publisher</th>
@@ -304,7 +304,7 @@ export function ChargebacksManager() {
                 </thead>
                 <tbody>
                   {filteredChargebacks.map((cb) => (
-                    <tr key={cb.id} className="border-b last:border-0 hover:bg-[#F7F6FC]">
+                    <tr key={cb.id} className="border-b last:border-0 hover:bg-[#F4F9FC]">
                       <td className="p-3 font-mono text-xs">#{cb.id}</td>
                       <td className="p-3 text-sm text-muted-foreground">
                         {new Date(cb.createdAt).toLocaleDateString()}

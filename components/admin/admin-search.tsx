@@ -108,7 +108,7 @@ export function AdminSearch({ dark = false, onNavigate }: { dark?: boolean; onNa
       )}
 
       {open && q.trim().length >= 2 && (
-        <div className="absolute left-0 right-0 top-[calc(100%+8px)] z-50 max-h-[420px] overflow-y-auto rounded-[20px] bg-white p-2 text-ink shadow-[0_30px_80px_-30px_rgba(11,10,31,0.5)] ring-1 ring-ink/[0.08]">
+        <div className="absolute left-0 right-0 top-[calc(100%+8px)] z-50 max-h-[420px] overflow-y-auto rounded-[20px] bg-white p-2 text-ink shadow-[0_30px_80px_-30px_rgba(0,31,51,0.5)] ring-1 ring-ink/[0.08]">
           {results.length === 0 ? (
             <p className="px-3 py-6 text-center text-sm text-muted-foreground">{pending ? "Searching..." : "No matches"}</p>
           ) : (

@@ -4,6 +4,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { Copy, Check, ChevronRight, Book, Code, Webhook, Settings, Shield, HelpCircle, Brackets } from 'lucide-react'
 import { SiteHeader } from '@/components/home/site-header'
+import { HEADER_OFFSET } from '@/components/home/header-offset'
 import { Button } from '@/components/ui/button'
 
 export default function DocsPage() {
@@ -36,17 +37,24 @@ export default function DocsPage() {
   return (
     <div className="min-h-screen bg-canvas font-sans text-ink">
       <SiteHeader />
-      <section className="portal-glow relative overflow-hidden rounded-b-[36px] bg-ink px-4 pb-14 pt-10 text-center text-white sm:rounded-b-[48px] sm:pb-20 sm:pt-16">
-        <span className="inline-flex items-center gap-2 rounded-full bg-white/[0.06] px-4 py-1.5 text-[14px] font-medium text-white/70 ring-1 ring-inset ring-white/10">
-          <Book className="h-4 w-4 text-[#B9AEFF]" />
-          Publisher docs
-        </span>
-        <p className="mx-auto mt-5 max-w-[760px] text-balance text-[36px] font-semibold leading-[1.04] tracking-[-0.045em] sm:text-[56px]">
-          Everything you need to go live with OfferZoro
-        </p>
-        <p className="mx-auto mt-4 max-w-[560px] text-[17px] leading-[1.6] text-white/60">
-          Embed the offerwall, reward your users with postbacks and get paid.
-        </p>
+      <section className={`relative isolate overflow-hidden px-4 pb-14 text-center sm:pb-20 ${HEADER_OFFSET}`}>
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,#B8F1FF_0%,#DDF6FE_70%,#EEF6FA_100%)]" />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute left-1/2 top-0 -z-10 h-[420px] w-[1000px] -translate-x-1/2 bg-[radial-gradient(circle,rgba(10,159,220,0.35)_1.4px,transparent_1.8px)] bg-[size:15px_15px] [mask-image:radial-gradient(closest-side,black,transparent)]"
+        />
+        <div className="pt-10 sm:pt-16">
+          <span className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-1.5 text-[14px] font-semibold text-[#0279B0] shadow-[0_6px_16px_-10px_rgba(0,31,51,0.4)]">
+            <Book className="h-4 w-4" />
+            Publisher docs
+          </span>
+          <p className="mx-auto mt-5 max-w-[760px] text-balance text-[36px] font-bold leading-[1.04] tracking-[-0.04em] text-[#001F33] sm:text-[56px]">
+            Everything you need to go live with OfferZoro
+          </p>
+          <p className="mx-auto mt-4 max-w-[560px] text-[17px] leading-[1.6] text-[#001F33]/70">
+            Embed the offerwall, reward your users with postbacks and get paid.
+          </p>
+        </div>
       </section>
 
       <div className="container mx-auto px-4 py-8">
@@ -197,7 +205,7 @@ export default function DocsPage() {
 </iframe>`}
               />
 
-              <div className="bg-[#0B0A1F]/[0.05] rounded-lg p-4 mt-6">
+              <div className="bg-[#001F33]/[0.05] rounded-lg p-4 mt-6">
                 <h4 className="font-semibold mb-2">Parameters</h4><CodeBlock id="publisher-click-id" code={`https://offerzoro.com/track/click?offer_id=OFFER_ID&click_id=YOUR_TRACKER_CLICK_ID`} />
                 <ul className="space-y-2 text-sm">
                   <li><code className="bg-gray-200 px-1 rounded">[API_KEY]</code> - Your unique API key from the Publisher Dashboard</li>
@@ -214,7 +222,7 @@ export default function DocsPage() {
                 code={`https://offerzoro.com/offerwall/[API_KEY]/[USER_ID]?subid=[SUBID]&country=[COUNTRY]`}
               />
 
-              <div className="bg-[#0B0A1F]/[0.05] rounded-lg p-4 mt-4">
+              <div className="bg-[#001F33]/[0.05] rounded-lg p-4 mt-4">
                 <ul className="space-y-2 text-sm">
                   <li><code className="bg-gray-200 px-1 rounded">subid</code> - Custom tracking parameter for your analytics</li>
                   <li><code className="bg-gray-200 px-1 rounded">country</code> - Filter offers by country (ISO 3166-1 alpha-2)</li>
@@ -223,7 +231,7 @@ export default function DocsPage() {
             </section>
 
             {/* API Reference */}
-            <section id="api-reference" className="mb-12"><div className="mb-6 rounded-2xl bg-ink p-6 text-white shadow-xl portal-glow"><p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-300">Publisher API reference</p><h2 className="mt-2 text-3xl font-semibold tracking-tight">Integrate, observe, and troubleshoot every event</h2><p className="mt-2 max-w-2xl text-sm leading-6 text-slate-300">All endpoints use your publisher credentials. Keep API keys server-side, validate status codes, and treat transaction IDs as idempotency keys.</p></div><div className="space-y-4"><div className="rounded-xl border border-[#0B0A1F]/[0.07] bg-white p-5 shadow-sm"><div className="flex flex-wrap items-center gap-2"><span className="rounded-md bg-emerald-100 px-2 py-1 text-xs font-semibold text-emerald-700">GET</span><code className="font-mono text-sm text-ink">/api/offerwall/offers</code><span className="rounded-md bg-brand-50 px-2 py-1 text-xs font-semibold text-brand-700">200 · 401 · 500</span></div><p className="mt-2 text-sm text-[#6B6A80]">Returns available offers for a publisher placement.</p><CodeBlock id="api-offers" code={`fetch("/api/offerwall/offers?apiKey=YOUR_API_KEY")\n  .then((response) => response.json())`} /></div><div className="rounded-xl border border-[#0B0A1F]/[0.07] bg-white p-5 shadow-sm"><div className="flex flex-wrap items-center gap-2"><span className="rounded-md bg-emerald-100 px-2 py-1 text-xs font-semibold text-emerald-700">GET</span><code className="font-mono text-sm text-ink">/api/publisher/stats</code><span className="rounded-md bg-brand-50 px-2 py-1 text-xs font-semibold text-brand-700">200 · 401 · 500</span></div><p className="mt-2 text-sm text-[#6B6A80]">Returns clicks, conversions, earnings, approval rate, and date-range performance.</p><CodeBlock id="api-stats" code={`GET /api/publisher/stats?startDate=2026-01-01&endDate=2026-01-31&status=approved&country=US`} /></div><div className="rounded-xl border border-[#0B0A1F]/[0.07] bg-white p-5 shadow-sm"><div className="flex flex-wrap items-center gap-2"><span className="rounded-md bg-emerald-100 px-2 py-1 text-xs font-semibold text-emerald-700">GET</span><code className="font-mono text-sm text-ink">/api/publisher/payment-data</code><span className="rounded-md bg-brand-50 px-2 py-1 text-xs font-semibold text-brand-700">200 · 401 · 500</span></div><p className="mt-2 text-sm text-[#6B6A80]">Returns balances, payout schedule, payment methods, and payment history.</p></div><div className="rounded-xl border border-brand-200 bg-brand-50 p-5"><div className="flex flex-wrap items-center gap-2"><span className="rounded-md bg-brand-700 px-2 py-1 text-xs font-semibold text-white">POST</span><code className="font-mono text-sm text-ink">/api/track/postback</code><span className="rounded-md bg-white px-2 py-1 text-xs font-semibold text-brand-700">200 · 400 · 409 · 500</span></div><p className="mt-2 text-sm text-brand-950/70">Receives conversion events and records postback delivery. Use transaction_id to prevent duplicate credits.</p><CodeBlock id="api-postback" code={`POST /api/track/postback\nContent-Type: application/json\n\n{\n  "transaction_id": "txn_123",\n  "click_id": "click_456",\n  "payout": 4.25,\n  "status": "approved",\n  "signature": "HMAC_SIGNATURE"\n}`} /></div><div className="rounded-xl border border-[#0B0A1F]/[0.07] bg-white p-5 shadow-sm"><div className="flex flex-wrap items-center gap-2"><span className="rounded-md bg-emerald-100 px-2 py-1 text-xs font-semibold text-emerald-700">GET</span><code className="font-mono text-sm text-ink">/api/track/click</code><span className="rounded-md bg-brand-50 px-2 py-1 text-xs font-semibold text-brand-700">302 · 400 · 404</span></div><p className="mt-2 text-sm text-[#6B6A80]">Creates a click record and redirects the visitor to the configured offer destination.</p></div><div className="rounded-xl border border-[#0B0A1F]/[0.07] bg-white p-5 shadow-sm"><div className="flex flex-wrap items-center gap-2"><span className="rounded-md bg-emerald-100 px-2 py-1 text-xs font-semibold text-emerald-700">GET</span><code className="font-mono text-sm text-ink">/api/publisher/payment-data</code><span className="rounded-md bg-brand-50 px-2 py-1 text-xs font-semibold text-brand-700">200 · 401 · 500</span></div><p className="mt-2 text-sm text-[#6B6A80]">Use this endpoint to populate your payment center and verify payout readiness.</p></div></div></section>
+            <section id="api-reference" className="mb-12"><div className="mb-6 rounded-2xl bg-ink p-6 text-white shadow-xl portal-glow"><p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-300">Publisher API reference</p><h2 className="mt-2 text-3xl font-semibold tracking-tight">Integrate, observe, and troubleshoot every event</h2><p className="mt-2 max-w-2xl text-sm leading-6 text-slate-300">All endpoints use your publisher credentials. Keep API keys server-side, validate status codes, and treat transaction IDs as idempotency keys.</p></div><div className="space-y-4"><div className="rounded-xl border border-[#001F33]/[0.07] bg-white p-5 shadow-sm"><div className="flex flex-wrap items-center gap-2"><span className="rounded-md bg-emerald-100 px-2 py-1 text-xs font-semibold text-emerald-700">GET</span><code className="font-mono text-sm text-ink">/api/offerwall/offers</code><span className="rounded-md bg-brand-50 px-2 py-1 text-xs font-semibold text-brand-700">200 · 401 · 500</span></div><p className="mt-2 text-sm text-[#546878]">Returns available offers for a publisher placement.</p><CodeBlock id="api-offers" code={`fetch("/api/offerwall/offers?apiKey=YOUR_API_KEY")\n  .then((response) => response.json())`} /></div><div className="rounded-xl border border-[#001F33]/[0.07] bg-white p-5 shadow-sm"><div className="flex flex-wrap items-center gap-2"><span className="rounded-md bg-emerald-100 px-2 py-1 text-xs font-semibold text-emerald-700">GET</span><code className="font-mono text-sm text-ink">/api/publisher/stats</code><span className="rounded-md bg-brand-50 px-2 py-1 text-xs font-semibold text-brand-700">200 · 401 · 500</span></div><p className="mt-2 text-sm text-[#546878]">Returns clicks, conversions, earnings, approval rate, and date-range performance.</p><CodeBlock id="api-stats" code={`GET /api/publisher/stats?startDate=2026-01-01&endDate=2026-01-31&status=approved&country=US`} /></div><div className="rounded-xl border border-[#001F33]/[0.07] bg-white p-5 shadow-sm"><div className="flex flex-wrap items-center gap-2"><span className="rounded-md bg-emerald-100 px-2 py-1 text-xs font-semibold text-emerald-700">GET</span><code className="font-mono text-sm text-ink">/api/publisher/payment-data</code><span className="rounded-md bg-brand-50 px-2 py-1 text-xs font-semibold text-brand-700">200 · 401 · 500</span></div><p className="mt-2 text-sm text-[#546878]">Returns balances, payout schedule, payment methods, and payment history.</p></div><div className="rounded-xl border border-brand-200 bg-brand-50 p-5"><div className="flex flex-wrap items-center gap-2"><span className="rounded-md bg-brand-700 px-2 py-1 text-xs font-semibold text-white">POST</span><code className="font-mono text-sm text-ink">/api/track/postback</code><span className="rounded-md bg-white px-2 py-1 text-xs font-semibold text-brand-700">200 · 400 · 409 · 500</span></div><p className="mt-2 text-sm text-brand-950/70">Receives conversion events and records postback delivery. Use transaction_id to prevent duplicate credits.</p><CodeBlock id="api-postback" code={`POST /api/track/postback\nContent-Type: application/json\n\n{\n  "transaction_id": "txn_123",\n  "click_id": "click_456",\n  "payout": 4.25,\n  "status": "approved",\n  "signature": "HMAC_SIGNATURE"\n}`} /></div><div className="rounded-xl border border-[#001F33]/[0.07] bg-white p-5 shadow-sm"><div className="flex flex-wrap items-center gap-2"><span className="rounded-md bg-emerald-100 px-2 py-1 text-xs font-semibold text-emerald-700">GET</span><code className="font-mono text-sm text-ink">/api/track/click</code><span className="rounded-md bg-brand-50 px-2 py-1 text-xs font-semibold text-brand-700">302 · 400 · 404</span></div><p className="mt-2 text-sm text-[#546878]">Creates a click record and redirects the visitor to the configured offer destination.</p></div><div className="rounded-xl border border-[#001F33]/[0.07] bg-white p-5 shadow-sm"><div className="flex flex-wrap items-center gap-2"><span className="rounded-md bg-emerald-100 px-2 py-1 text-xs font-semibold text-emerald-700">GET</span><code className="font-mono text-sm text-ink">/api/publisher/payment-data</code><span className="rounded-md bg-brand-50 px-2 py-1 text-xs font-semibold text-brand-700">200 · 401 · 500</span></div><p className="mt-2 text-sm text-[#546878]">Use this endpoint to populate your payment center and verify payout readiness.</p></div></div></section>
 
             {/* Postback Setup */}
             <section id="postback" className="mb-12">
@@ -244,7 +252,7 @@ export default function DocsPage() {
               <h3 className="text-[19px] font-semibold tracking-[-0.02em] mb-3 mt-8">Available Macros</h3>
               <div className="overflow-x-auto">
                 <table className="w-full text-sm border rounded-lg overflow-hidden">
-                  <thead className="bg-[#0B0A1F]/[0.05]">
+                  <thead className="bg-[#001F33]/[0.05]">
                     <tr>
                       <th className="text-left p-3 font-semibold">Macro</th>
                       <th className="text-left p-3 font-semibold">Description</th>
@@ -252,39 +260,39 @@ export default function DocsPage() {
                   </thead>
                   <tbody className="divide-y">
                     <tr>
-                      <td className="p-3"><code className="bg-[#0B0A1F]/[0.05] px-1 rounded">{'{user_id}'}</code></td>
+                      <td className="p-3"><code className="bg-[#001F33]/[0.05] px-1 rounded">{'{user_id}'}</code></td>
                       <td className="p-3">The user ID you passed in the offerwall URL</td>
                     </tr>
                     <tr>
-                      <td className="p-3"><code className="bg-[#0B0A1F]/[0.05] px-1 rounded">{'{publisher_click_id}'}</code></td>
+                      <td className="p-3"><code className="bg-[#001F33]/[0.05] px-1 rounded">{'{publisher_click_id}'}</code></td>
                       <td className="p-3">Your original click ID passed on the tracking link, echoed back for reconciliation</td>
                     </tr>
                     <tr>
-                      <td className="p-3"><code className="bg-[#0B0A1F]/[0.05] px-1 rounded">{'{payout}'}</code></td>
+                      <td className="p-3"><code className="bg-[#001F33]/[0.05] px-1 rounded">{'{payout}'}</code></td>
                       <td className="p-3">The payout amount for this conversion</td>
                     </tr>
                     <tr>
-                      <td className="p-3"><code className="bg-[#0B0A1F]/[0.05] px-1 rounded">{'{offer_id}'}</code></td>
+                      <td className="p-3"><code className="bg-[#001F33]/[0.05] px-1 rounded">{'{offer_id}'}</code></td>
                       <td className="p-3">The unique offer identifier</td>
                     </tr>
                     <tr>
-                      <td className="p-3"><code className="bg-[#0B0A1F]/[0.05] px-1 rounded">{'{offer_name}'}</code></td>
+                      <td className="p-3"><code className="bg-[#001F33]/[0.05] px-1 rounded">{'{offer_name}'}</code></td>
                       <td className="p-3">The name of the completed offer</td>
                     </tr>
                     <tr>
-                      <td className="p-3"><code className="bg-[#0B0A1F]/[0.05] px-1 rounded">{'{transaction_id}'}</code></td>
+                      <td className="p-3"><code className="bg-[#001F33]/[0.05] px-1 rounded">{'{transaction_id}'}</code></td>
                       <td className="p-3">Unique transaction ID for this conversion</td>
                     </tr>
                     <tr>
-                      <td className="p-3"><code className="bg-[#0B0A1F]/[0.05] px-1 rounded">{'{subid}'}</code></td>
+                      <td className="p-3"><code className="bg-[#001F33]/[0.05] px-1 rounded">{'{subid}'}</code></td>
                       <td className="p-3">Your custom subid if provided</td>
                     </tr>
                     <tr>
-                      <td className="p-3"><code className="bg-[#0B0A1F]/[0.05] px-1 rounded">{'{signature}'}</code></td>
+                      <td className="p-3"><code className="bg-[#001F33]/[0.05] px-1 rounded">{'{signature}'}</code></td>
                       <td className="p-3">HMAC signature for security verification</td>
                     </tr>
                     <tr>
-                      <td className="p-3"><code className="bg-[#0B0A1F]/[0.05] px-1 rounded">{'{ip}'}</code></td>
+                      <td className="p-3"><code className="bg-[#001F33]/[0.05] px-1 rounded">{'{ip}'}</code></td>
                       <td className="p-3">User&apos;s IP address</td>
                     </tr>
                   </tbody>
@@ -302,7 +310,7 @@ export default function DocsPage() {
               </ul>
             </section>
 
-            <section className="mb-12 rounded-2xl border border-[#0B0A1F]/[0.07] bg-white p-6 shadow-sm"><h2 className="text-[24px] font-semibold tracking-[-0.03em] text-ink">API status and delivery rules</h2><div className="mt-4 grid gap-3 sm:grid-cols-2"><div className="rounded-lg bg-emerald-50 p-4"><p className="font-semibold text-emerald-800">200 / 302</p><p className="mt-1 text-sm text-emerald-900/70">Request accepted or click redirect completed.</p></div><div className="rounded-lg bg-amber-50 p-4"><p className="font-semibold text-amber-800">400 / 401 / 404</p><p className="mt-1 text-sm text-amber-900/70">Validate parameters, credentials, endpoint, and placement state.</p></div><div className="rounded-lg bg-red-50 p-4"><p className="font-semibold text-red-800">409</p><p className="mt-1 text-sm text-red-900/70">Duplicate transaction. Do not credit the user twice.</p></div><div className="rounded-lg bg-[#0B0A1F]/[0.05] p-4"><p className="font-semibold text-slate-800">500</p><p className="mt-1 text-sm text-[#6B6A80]">Retry with exponential backoff and inspect the response log.</p></div></div><div className="mt-5 rounded-lg border border-brand-200 bg-brand-50 p-4 text-sm text-brand-950"><strong>Postback troubleshooting:</strong> confirm HTTPS, verify the signature, preserve transaction IDs, return a 2xx response quickly, and review the dedicated Publisher Postbacks workspace for the resolved URL and response details.</div></section>
+            <section className="mb-12 rounded-2xl border border-[#001F33]/[0.07] bg-white p-6 shadow-sm"><h2 className="text-[24px] font-semibold tracking-[-0.03em] text-ink">API status and delivery rules</h2><div className="mt-4 grid gap-3 sm:grid-cols-2"><div className="rounded-lg bg-emerald-50 p-4"><p className="font-semibold text-emerald-800">200 / 302</p><p className="mt-1 text-sm text-emerald-900/70">Request accepted or click redirect completed.</p></div><div className="rounded-lg bg-amber-50 p-4"><p className="font-semibold text-amber-800">400 / 401 / 404</p><p className="mt-1 text-sm text-amber-900/70">Validate parameters, credentials, endpoint, and placement state.</p></div><div className="rounded-lg bg-red-50 p-4"><p className="font-semibold text-red-800">409</p><p className="mt-1 text-sm text-red-900/70">Duplicate transaction. Do not credit the user twice.</p></div><div className="rounded-lg bg-[#001F33]/[0.05] p-4"><p className="font-semibold text-slate-800">500</p><p className="mt-1 text-sm text-[#546878]">Retry with exponential backoff and inspect the response log.</p></div></div><div className="mt-5 rounded-lg border border-brand-200 bg-brand-50 p-4 text-sm text-brand-950"><strong>Postback troubleshooting:</strong> confirm HTTPS, verify the signature, preserve transaction IDs, return a 2xx response quickly, and review the dedicated Publisher Postbacks workspace for the resolved URL and response details.</div></section>
 
             {/* Security */}
             <section id="security" className="mb-12">

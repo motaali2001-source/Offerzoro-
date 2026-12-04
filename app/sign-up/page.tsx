@@ -3,10 +3,11 @@ import { getRequestSession } from '@/lib/session'
 import { headers } from 'next/headers'
 import { auth } from '@/lib/auth'
 import { PublisherAuthForm } from '@/components/auth/publisher-auth-form'
+import { emailDeliveryConfigured } from '@/lib/email-config'
 
 export default async function SignUpPage() {
   const session = await getRequestSession()
   if (session?.user) redirect('/publisher')
   
-  return <PublisherAuthForm mode="sign-up" />
+  return <PublisherAuthForm mode="sign-up" emailCodes={emailDeliveryConfigured()} />
 }

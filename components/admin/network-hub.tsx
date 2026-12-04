@@ -23,9 +23,9 @@ function ago(iso: string | null) {
 
 const STATUS: Record<NetworkEntry["status"], { label: string; tone: string; dot: string }> = {
   serving: { label: "Serving offers", tone: "bg-emerald-50 text-emerald-700 ring-emerald-200", dot: "bg-emerald-500" },
-  idle: { label: "No live offers", tone: "bg-[#F7F6FC] text-[#6B6A80] ring-slate-200", dot: "bg-slate-400" },
+  idle: { label: "No live offers", tone: "bg-[#F4F9FC] text-[#546878] ring-slate-200", dot: "bg-slate-400" },
   paused: { label: "Paused", tone: "bg-amber-50 text-amber-800 ring-amber-200", dot: "bg-amber-500" },
-  "needs-setup": { label: "Needs setup", tone: "bg-[#F7F6FC] text-[#6B6A80] ring-slate-200", dot: "bg-slate-300" },
+  "needs-setup": { label: "Needs setup", tone: "bg-[#F4F9FC] text-[#546878] ring-slate-200", dot: "bg-slate-300" },
   error: { label: "Sync error", tone: "bg-rose-50 text-rose-700 ring-rose-200", dot: "bg-rose-500" },
 }
 
@@ -114,7 +114,7 @@ function NetworkCard({ n }: { n: NetworkEntry }) {
           { label: "Revenue", value: money(n.revenue30d), sub: `margin ${money(n.revenue30d - n.payout30d)}` },
           { label: n.kind === "custom" ? "Last sync" : "Offers updated", value: ago(n.lastSyncedAt), sub: n.lastConversion ? `last conv. ${ago(n.lastConversion)}` : "no conversions yet" },
         ].map((k) => (
-          <div key={k.label} className="rounded-2xl bg-[#F7F6FC] p-3 ring-1 ring-inset ring-ink/[0.04]">
+          <div key={k.label} className="rounded-2xl bg-[#F4F9FC] p-3 ring-1 ring-inset ring-ink/[0.04]">
             <p className="text-[11px] text-muted-foreground">{k.label}</p>
             <p className="mt-0.5 truncate text-[17px] font-semibold tabular-nums text-ink">{k.value}</p>
             <p className="truncate text-[11px] text-muted-foreground">{k.sub}</p>
@@ -202,14 +202,14 @@ export function NetworkHub({
           { label: "Conversions · 30 days", value: totals.conversions30d.toLocaleString("en-US") },
           { label: "Revenue · 30 days", value: money(totals.revenue30d) },
         ].map((k, i) => (
-          <div key={k.label} className={cn("rounded-[22px] p-4 ring-1 sm:p-5", i === 0 ? "portal-glow bg-ink text-white ring-white/10" : "bg-white ring-ink/[0.06] shadow-[0_14px_34px_-30px_rgba(11,10,31,0.35)]")}>
-            <p className={cn("text-[12px]", i === 0 ? "text-[#B9AEFF]" : "text-muted-foreground")}>{k.label}</p>
+          <div key={k.label} className={cn("rounded-[22px] p-4 ring-1 sm:p-5", i === 0 ? "portal-glow bg-ink text-white ring-white/10" : "bg-white ring-ink/[0.06] shadow-[0_14px_34px_-30px_rgba(0,31,51,0.35)]")}>
+            <p className={cn("text-[12px]", i === 0 ? "text-[#8FD8F6]" : "text-muted-foreground")}>{k.label}</p>
             <p className="mt-2 text-[26px] font-semibold tracking-[-0.03em] tabular-nums">{k.value}</p>
           </div>
         ))}
       </div>
 
-      <div className="flex w-fit max-w-full gap-1 overflow-x-auto rounded-full bg-[#0B0A1F]/[0.055] p-1 [scrollbar-width:none]">
+      <div className="flex w-fit max-w-full gap-1 overflow-x-auto rounded-full bg-[#001F33]/[0.055] p-1 [scrollbar-width:none]">
         {(
           [
             ["all", `All (${entries.length})`],
@@ -221,7 +221,7 @@ export function NetworkHub({
             key={id}
             type="button"
             onClick={() => setFilter(id)}
-            className={cn("shrink-0 rounded-full px-4 py-2 text-[13.5px] font-semibold transition-colors", filter === id ? "bg-white text-ink shadow-[0_1px_2px_rgba(11,10,31,0.08),0_4px_12px_-6px_rgba(11,10,31,0.18)]" : "text-ink/55 hover:text-ink")}
+            className={cn("shrink-0 rounded-full px-4 py-2 text-[13.5px] font-semibold transition-colors", filter === id ? "bg-white text-ink shadow-[0_1px_2px_rgba(0,31,51,0.08),0_4px_12px_-6px_rgba(0,31,51,0.18)]" : "text-ink/55 hover:text-ink")}
           >
             {label}
           </button>

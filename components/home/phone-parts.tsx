@@ -27,7 +27,7 @@ export function CoinIcon({ className }: { className?: string }) {
 export function OfferTile({ offer }: { offer: LandingOffer }) {
   return (
     <div className="min-w-0 rounded-[18px] bg-white/[0.06] p-2 ring-1 ring-white/[0.06]">
-      <div className="relative aspect-[1/0.92] overflow-hidden rounded-[14px] bg-[#1C1A38]">
+      <div className="relative aspect-[1/0.92] overflow-hidden rounded-[14px] bg-[#0D2B40]">
         {/* Soft halo of the artwork behind the icon */}
         <OfferIcon
           src={offer.image}
@@ -66,7 +66,7 @@ export function OfferRow({ offer }: { offer: LandingOffer }) {
           {offer.category} · {offer.type}
         </p>
       </div>
-      <span className="flex shrink-0 items-center gap-1 rounded-full bg-[#6C5CFF] px-2.5 py-1 text-[11px] font-semibold text-white">
+      <span className="flex shrink-0 items-center gap-1 rounded-full bg-[#0279B0] px-2.5 py-1 text-[11px] font-semibold text-white">
         <CoinIcon className="h-3 w-3" />
         {formatPoints(offer.points)}
       </span>
@@ -78,7 +78,7 @@ export function PopularHeader() {
   return (
     <div className="flex items-center justify-between px-1">
       <p className="flex items-center gap-1.5 text-[13px] font-semibold text-white">
-        <Sparkles className="h-3.5 w-3.5 text-[#A99FFF]" />
+        <Sparkles className="h-3.5 w-3.5 text-[#6FCDF2]" />
         Popular now
       </p>
       <span className="flex items-center rounded-full bg-white/[0.07] px-2 py-0.5 text-[10px] font-medium text-white/60">

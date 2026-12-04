@@ -19,7 +19,7 @@ interface MetricCardProps {
 const TONES = {
   blue: { chip: "bg-sky-50 text-sky-600", stroke: "#0EA5E9", fill: "rgba(14,165,233,0.14)" },
   green: { chip: "bg-emerald-50 text-emerald-600", stroke: "#10B981", fill: "rgba(16,185,129,0.14)" },
-  purple: { chip: "bg-[#EAE6FF] text-[#5B4BF0]", stroke: "#6C5CFF", fill: "rgba(108,92,255,0.16)" },
+  purple: { chip: "bg-[#DDF3FC] text-[#03679A]", stroke: "#0279B0", fill: "rgba(2,121,176,0.16)" },
   orange: { chip: "bg-amber-50 text-amber-600", stroke: "#F59E0B", fill: "rgba(245,158,11,0.14)" },
 }
 
@@ -59,13 +59,13 @@ export function PublisherMetricCard({
   const tone = TONES[color]
   const up = (trend ?? 0) >= 0
   return (
-    <div className="min-w-0 rounded-[22px] bg-white p-4 ring-1 ring-[#0B0A1F]/[0.06] shadow-[0_1px_2px_rgba(11,10,31,0.04),0_14px_34px_-30px_rgba(11,10,31,0.35)] sm:p-5">
+    <div className="min-w-0 rounded-[22px] bg-white p-4 ring-1 ring-[#001F33]/[0.06] shadow-[0_1px_2px_rgba(0,31,51,0.04),0_14px_34px_-30px_rgba(0,31,51,0.35)] sm:p-5">
       <div className="flex items-center justify-between gap-2">
-        <span className="truncate text-[12.5px] font-medium text-[#6B6A80]">{toLabel(title)}</span>
+        <span className="truncate text-[12.5px] font-medium text-[#546878]">{toLabel(title)}</span>
         {icon && <span className={cn("flex h-8 w-8 shrink-0 items-center justify-center rounded-xl [&_svg]:h-4 [&_svg]:w-4", tone.chip)}>{icon}</span>}
       </div>
       <div className="mt-2 flex flex-wrap items-end justify-between gap-x-2 gap-y-1">
-        <p className="truncate text-[24px] font-semibold leading-tight tracking-[-0.035em] tabular-nums text-[#0B0A1F] sm:text-[28px]">{value}</p>
+        <p className="truncate text-[24px] font-semibold leading-tight tracking-[-0.035em] tabular-nums text-[#001F33] sm:text-[28px]">{value}</p>
         {trend !== undefined && (
           <span
             className={cn(
@@ -82,15 +82,15 @@ export function PublisherMetricCard({
         <Sparkline data={sparklineData} stroke={tone.stroke} fill={tone.fill} />
       </div>
       {timeData && (
-        <dl className="mt-3 grid grid-cols-3 gap-1 border-t border-[#0B0A1F]/[0.06] pt-3 text-[12px]">
+        <dl className="mt-3 grid grid-cols-3 gap-1 border-t border-[#001F33]/[0.06] pt-3 text-[12px]">
           {[
             ["Today", timeData.today],
             ["Yesterday", timeData.yesterday],
             ["30 days", timeData.lastMonth],
           ].map(([k, v]) => (
             <div key={k as string} className="min-w-0">
-              <dt className="truncate text-[#0B0A1F]/45">{k}</dt>
-              <dd className="mt-0.5 truncate font-semibold tabular-nums text-[#0B0A1F]">{v}</dd>
+              <dt className="truncate text-[#001F33]/45">{k}</dt>
+              <dd className="mt-0.5 truncate font-semibold tabular-nums text-[#001F33]">{v}</dd>
             </div>
           ))}
         </dl>

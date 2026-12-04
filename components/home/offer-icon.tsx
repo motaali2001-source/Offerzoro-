@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react"
 import { cn } from "@/lib/utils"
 
 const FALLBACK_GRADIENTS = [
-  "from-[#8B7CFF] to-[#4C3BD9]",
+  "from-[#22A6DE] to-[#075E8E]",
   "from-[#38BDF8] to-[#1D4ED8]",
   "from-[#F472B6] to-[#BE185D]",
   "from-[#FBBF24] to-[#C2410C]",

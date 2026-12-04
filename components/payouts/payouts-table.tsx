@@ -119,7 +119,7 @@ export function PayoutsTable({ payouts, affiliates }: PayoutsTableProps) {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col gap-3 rounded-3xl border border-[#0B0A1F]/[0.07] bg-ink p-4 text-white shadow-sm sm:flex-row sm:items-center sm:justify-between portal-glow"><div><p className="text-sm font-semibold">Payout ledger</p><p className="mt-1 text-xs text-[#0B0A1F]/40">Track publisher settlements and release status in one view.</p></div><Badge className="w-fit bg-brand-400 text-ink hover:bg-brand-400">NET 45</Badge></div>
+      <div className="flex flex-col gap-3 rounded-3xl border border-[#001F33]/[0.07] bg-ink p-4 text-white shadow-sm sm:flex-row sm:items-center sm:justify-between portal-glow"><div><p className="text-sm font-semibold">Payout ledger</p><p className="mt-1 text-xs text-[#001F33]/40">Track publisher settlements and release status in one view.</p></div><Badge className="w-fit bg-brand-400 text-ink hover:bg-brand-400">NET 45</Badge></div>
       <div className="flex justify-end">
         <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
           <DialogTrigger asChild>
@@ -209,7 +209,7 @@ export function PayoutsTable({ payouts, affiliates }: PayoutsTableProps) {
         </Dialog>
       </div>
 
-      <Card className="overflow-hidden border-[#0B0A1F]/[0.07] shadow-sm">
+      <Card className="overflow-hidden border-[#001F33]/[0.07] shadow-sm">
         {payouts.length === 0 ? (
           <div className="flex flex-col items-center justify-center p-12 text-center">
             <div className="rounded-full bg-muted p-4 mb-4">

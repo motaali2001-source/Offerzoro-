@@ -44,7 +44,7 @@ export default async function PublisherPostbacksPage() {
         <ol className="grid gap-2.5 sm:grid-cols-3">
           {STEPS.map(({ icon: Icon, title, text }, i) => (
             <li key={title} className="flex items-start gap-3 rounded-2xl bg-white/[0.06] p-3.5 ring-1 ring-inset ring-white/10">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/10 text-[#C9C2FF]">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/10 text-[#AEE5FA]">
                 <Icon className="h-4 w-4" />
               </span>
               <span className="min-w-0">

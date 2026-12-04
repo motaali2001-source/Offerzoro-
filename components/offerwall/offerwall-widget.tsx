@@ -91,7 +91,7 @@ function textOn(color: string): string {
   const [r, g, b] = [0, 2, 4].map((k) => parseInt(full.slice(k, k + 2), 16) / 255)
   const lin = (v: number) => (v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4))
   const luminance = 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
-  return luminance > 0.45 ? "#0B0A1F" : "#ffffff"
+  return luminance > 0.45 ? "#001F33" : "#ffffff"
 }
 
 const tint = (color: string, pct: number) => `color-mix(in srgb, ${color} ${pct}%, transparent)`
@@ -531,7 +531,7 @@ export function OfferwallWidget({ apiKey, userId, subId, sub2, sub3, sub4, sub5,
 
   if (error) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#0B0A1F] p-4 font-sans">
+      <div className="flex min-h-screen items-center justify-center bg-[#001F33] p-4 font-sans">
         <motion.div
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
@@ -551,7 +551,7 @@ export function OfferwallWidget({ apiKey, userId, subId, sub2, sub3, sub4, sub5,
   const selectedSteps = selectedOffer?.conversionEvents?.length || 0
 
   return (
-    <div className="relative min-h-screen overflow-x-clip bg-[#0B0A1F] font-sans text-white antialiased">
+    <div className="relative min-h-screen overflow-x-clip bg-[#001F33] font-sans text-white antialiased">
       <div
         aria-hidden="true"
         className="pointer-events-none fixed inset-x-0 top-0 h-[460px]"
@@ -615,7 +615,7 @@ export function OfferwallWidget({ apiKey, userId, subId, sub2, sub3, sub4, sub5,
                   setActiveTab(tab)
                 }}
                 className={`select-none rounded-full py-2.5 text-[14px] font-semibold transition-colors duration-150 ${
-                  activeTab === tab ? "bg-white text-[#0B0A1F]" : "text-white/60 hover:text-white"
+                  activeTab === tab ? "bg-white text-[#001F33]" : "text-white/60 hover:text-white"
                 }`}
               >
                 {tab === "offers" ? "Earn" : "My rewards"}
@@ -625,7 +625,7 @@ export function OfferwallWidget({ apiKey, userId, subId, sub2, sub3, sub4, sub5,
         </header>
 
         {activeTab === "offers" && (
-          <div className="sticky top-0 z-30 bg-[#0B0A1F] px-4 pb-2.5 pt-3 shadow-[0_12px_20px_-16px_rgba(0,0,0,0.9)] sm:px-6">
+          <div className="sticky top-0 z-30 bg-[#001F33] px-4 pb-2.5 pt-3 shadow-[0_12px_20px_-16px_rgba(0,0,0,0.9)] sm:px-6">
               <div className="relative">
                 <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-white/40" />
                 <input
@@ -737,7 +737,7 @@ export function OfferwallWidget({ apiKey, userId, subId, sub2, sub3, sub4, sub5,
                         type="button"
                         onClick={() => setSortBy(opt.id)}
                         className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${
-                          sortBy === opt.id ? "bg-white text-[#0B0A1F]" : "text-white/55 hover:text-white"
+                          sortBy === opt.id ? "bg-white text-[#001F33]" : "text-white/55 hover:text-white"
                         }`}
                       >
                         {opt.name}
@@ -818,11 +818,11 @@ export function OfferwallWidget({ apiKey, userId, subId, sub2, sub3, sub4, sub5,
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: 48, opacity: 0 }}
               transition={{ type: "spring", damping: 30, stiffness: 320 }}
-              className="flex max-h-[92dvh] w-full max-w-[480px] flex-col overflow-hidden rounded-t-[28px] bg-[#13112B] pb-[env(safe-area-inset-bottom)] ring-1 ring-white/10 sm:rounded-[28px]"
+              className="flex max-h-[92dvh] w-full max-w-[480px] flex-col overflow-hidden rounded-t-[28px] bg-[#06233A] pb-[env(safe-area-inset-bottom)] ring-1 ring-white/10 sm:rounded-[28px]"
             >
               <div className="relative h-40 shrink-0 overflow-hidden">
                 <OfferArt offer={selectedOffer} rounded="" className="absolute inset-0 h-full w-full scale-125 opacity-60 blur-2xl" />
-                <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#13112B]/40 to-[#13112B]" />
+                <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#06233A]/40 to-[#06233A]" />
                 <div className="absolute left-1/2 top-2.5 h-1 w-10 -translate-x-1/2 rounded-full bg-white/30 sm:hidden" />
                 <button
                   type="button"
@@ -836,7 +836,7 @@ export function OfferwallWidget({ apiKey, userId, subId, sub2, sub3, sub4, sub5,
                   offer={selectedOffer}
                   rounded="rounded-[22px]"
                   textClass="text-2xl"
-                  className="absolute bottom-0 left-5 h-20 w-20 ring-4 ring-[#13112B] shadow-[0_16px_40px_-12px_rgba(0,0,0,0.9)]"
+                  className="absolute bottom-0 left-5 h-20 w-20 ring-4 ring-[#06233A] shadow-[0_16px_40px_-12px_rgba(0,0,0,0.9)]"
                 />
               </div>
 
@@ -930,7 +930,7 @@ export function OfferwallWidget({ apiKey, userId, subId, sub2, sub3, sub4, sub5,
                 )}
               </div>
 
-              <div className="border-t border-white/10 bg-[#13112B] p-4">
+              <div className="border-t border-white/10 bg-[#06233A] p-4">
                 <button
                   type="button"
                   onClick={handleStartOffer}
@@ -952,7 +952,7 @@ export function OfferwallWidget({ apiKey, userId, subId, sub2, sub3, sub4, sub5,
 
 function OfferwallSkeleton() {
   return (
-    <div className="min-h-screen bg-[#0B0A1F] px-4 pt-4 sm:px-6" aria-busy="true" aria-label="Loading offers">
+    <div className="min-h-screen bg-[#001F33] px-4 pt-4 sm:px-6" aria-busy="true" aria-label="Loading offers">
       <div className="mx-auto max-w-[720px]">
         <div className="portal-shimmer-dark h-3.5 w-28 rounded-full" />
         <div className="portal-shimmer-dark mt-3 h-[118px] rounded-[26px]" />

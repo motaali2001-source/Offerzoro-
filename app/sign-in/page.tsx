@@ -4,6 +4,7 @@ import { headers } from 'next/headers'
 import { auth } from '@/lib/auth'
 import { getUserRole } from '@/lib/auth-utils'
 import { PublisherAuthForm } from '@/components/auth/publisher-auth-form'
+import { emailDeliveryConfigured } from '@/lib/email-config'
 
 export default async function SignInPage() {
   const session = await getRequestSession()
@@ -17,5 +18,5 @@ export default async function SignInPage() {
     }
   }
   
-  return <PublisherAuthForm mode="sign-in" />
+  return <PublisherAuthForm mode="sign-in" emailCodes={emailDeliveryConfigured()} />
 }

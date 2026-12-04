@@ -22,12 +22,12 @@ export function AccountStateCard({
 }) {
   const { icon: Icon, ring } = STATES[state]
   return (
-    <div className="portal-enter mx-auto w-full max-w-md rounded-[28px] bg-white p-7 text-center ring-1 ring-[#0B0A1F]/[0.06] shadow-[0_30px_80px_-40px_rgba(11,10,31,0.35)] sm:p-9">
+    <div className="portal-enter mx-auto w-full max-w-md rounded-[28px] bg-white p-7 text-center ring-1 ring-[#001F33]/[0.06] shadow-[0_30px_80px_-40px_rgba(0,31,51,0.35)] sm:p-9">
       <span className={cn("mx-auto flex h-16 w-16 items-center justify-center rounded-[22px] ring-8", ring)}>
         <Icon className="h-7 w-7" />
       </span>
-      <h1 className="mt-6 text-[24px] font-semibold tracking-[-0.03em] text-[#0B0A1F]">{title}</h1>
-      <div className="mt-2 text-[14.5px] leading-relaxed text-[#6B6A80]">{children}</div>
+      <h1 className="mt-6 text-[24px] font-semibold tracking-[-0.03em] text-[#001F33]">{title}</h1>
+      <div className="mt-2 text-[14.5px] leading-relaxed text-[#546878]">{children}</div>
       {action && <div className="mt-7 flex flex-wrap justify-center gap-2">{action}</div>}
     </div>
   )

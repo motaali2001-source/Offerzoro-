@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { Geist, Geist_Mono } from 'next/font/google'
+import localFont from 'next/font/local'
 import { Analytics } from '@vercel/analytics/next'
 import { SpeedInsights } from '@vercel/speed-insights/next'
 import { ThemeProvider } from '@/components/providers/theme-provider'
@@ -7,13 +7,19 @@ import { Toaster } from '@/components/ui/sonner'
 import { ImpersonationBanner } from '@/components/admin/impersonation-banner'
 import './globals.css'
 
-const geist = Geist({ 
-  subsets: ["latin"],
-  variable: "--font-geist-sans",
+// Fonts ship with the app (app/fonts, SIL Open Font License), so builds never
+// depend on reaching Google Fonts.
+const brandSans = localFont({
+  src: './fonts/InstrumentSans-Latin.woff2',
+  weight: '400 700',
+  display: 'swap',
+  variable: '--font-brand-sans',
 })
-const geistMono = Geist_Mono({ 
-  subsets: ["latin"],
-  variable: "--font-geist-mono",
+const brandMono = localFont({
+  src: './fonts/GeistMono-Variable.woff2',
+  weight: '100 900',
+  display: 'swap',
+  variable: '--font-brand-mono',
 })
 
 const SITE_URL = (
@@ -29,14 +35,9 @@ export const metadata: Metadata = {
     template: '%s | OfferZoro Offerwall Marketplace',
   },
   description:
-    'OfferZoro is a rewarded offerwall marketplace connecting advertisers and publishers. Browse thousands of CPA, CPI, CPL, and CPS offers, monetize your traffic, and earn on every conversion with automated payouts. Trusted by 49,000+ users.',
+    'OfferZoro is a rewarded offerwall marketplace connecting advertisers and publishers. Browse thousands of CPA, CPI, CPL, and CPS offers, monetize your traffic, and earn on every conversion with automated payouts.',
   applicationName: 'OfferZoro',
   generator: 'v0.app',
-  verification: {
-    other: {
-      'fo-verify': '8110df75-e5cd-4c49-97d4-14a386f8b660',
-    },
-  },
   keywords: [
     'offerwall marketplace',
     'affiliate marketplace',
@@ -76,7 +77,7 @@ export const metadata: Metadata = {
     siteName: 'OfferZoro',
     title: 'OfferZoro — Offerwall Marketplace for Advertisers & Publishers',
     description:
-      'A rewarded offerwall marketplace connecting advertisers and publishers. Browse thousands of CPA, CPI, CPL & CPS offers, monetize traffic, and earn on every conversion. Trusted by 49,000+ users.',
+      'A rewarded offerwall marketplace connecting advertisers and publishers. Browse thousands of CPA, CPI, CPL & CPS offers, monetize traffic, and earn on every conversion.',
     images: [
       {
         url: '/og-image.png',
@@ -117,8 +118,8 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   maximumScale: 1,
-  // Every page starts with a dark (ink) bar on phones, so the browser chrome matches it.
-  themeColor: '#0B0A1F',
+  // Pages start on the light sky header, so the phone browser bar matches it.
+  themeColor: '#B8F1FF',
   colorScheme: 'light',
 }
 
@@ -128,7 +129,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" className={`${geist.variable} ${geistMono.variable} bg-background`} style={{ colorScheme: 'light' }} suppressHydrationWarning>
+    <html lang="en" className={`${brandSans.variable} ${brandMono.variable} bg-background`} style={{ colorScheme: 'light' }} suppressHydrationWarning>
       <body className="font-sans antialiased">
         <ThemeProvider attribute="class" disableTransitionOnChange>
           <ImpersonationBanner />

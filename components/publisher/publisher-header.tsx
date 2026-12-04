@@ -56,7 +56,7 @@ function NewBadge({ className }: { className?: string }) {
   return (
     <span
       className={cn(
-        "rounded-full bg-gradient-to-r from-[#8B7CFF] to-[#5B4BF0] px-2 py-0.5 text-[10px] font-bold tracking-wide text-white",
+        "rounded-full bg-gradient-to-r from-[#22A6DE] to-[#03679A] px-2 py-0.5 text-[10px] font-bold tracking-wide text-white",
         className,
       )}
     >
@@ -102,7 +102,7 @@ function NavList({ activeTab, onNavigate, large }: { activeTab?: TabId; onNaviga
               "group flex items-center gap-3 rounded-3xl px-3.5 font-medium transition-[background-color,color,transform] duration-150 active:scale-[0.98]",
               large ? "py-3.5 text-[17px]" : "py-2.5 text-[15px]",
               active
-                ? "bg-[#6C5CFF] text-white shadow-[0_10px_30px_-12px_rgba(108,92,255,0.9)]"
+                ? "bg-[#0279B0] text-white shadow-[0_10px_30px_-12px_rgba(2,121,176,0.9)]"
                 : "text-white/65 hover:bg-white/[0.06] hover:text-white",
             )}
           >
@@ -128,7 +128,7 @@ function SupportLink({ large, onNavigate }: { large?: boolean; onNavigate?: () =
         large ? "py-3.5 text-[17px]" : "py-2.5 text-[15px]",
       )}
     >
-      <MessageCircle className={cn("shrink-0 text-[#B9AEFF]", large ? "h-5 w-5" : "h-[18px] w-[18px]")} />
+      <MessageCircle className={cn("shrink-0 text-[#8FD8F6]", large ? "h-5 w-5" : "h-[18px] w-[18px]")} />
       Support
       <ArrowUpRight className="ml-auto h-4 w-4 text-white/35" />
     </a>
@@ -165,9 +165,9 @@ export function PublisherHeader({ activeTab: activeProp }: PublisherHeaderProps)
       {/* Desktop sidebar */}
       <aside
         data-portal-sidebar
-        className="fixed inset-y-0 left-0 z-40 hidden w-[264px] flex-col overflow-hidden bg-[#0B0A1F] text-white lg:flex"
+        className="fixed inset-y-0 left-0 z-40 hidden w-[264px] flex-col overflow-hidden bg-[#001F33] text-white lg:flex"
       >
-        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-[radial-gradient(80%_60%_at_20%_100%,rgba(108,92,255,0.35),transparent_70%)]" />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-[radial-gradient(80%_60%_at_20%_100%,rgba(2,121,176,0.35),transparent_70%)]" />
         <div className="relative flex h-[76px] shrink-0 items-center px-6">
           <Link href="/" aria-label="OfferZoro home">
             <BrandLockup />
@@ -189,7 +189,7 @@ export function PublisherHeader({ activeTab: activeProp }: PublisherHeaderProps)
       </aside>
 
       {/* Phone / tablet top bar */}
-      <header className="sticky top-0 z-[60] bg-[#0B0A1F] lg:hidden">
+      <header className="sticky top-0 z-[60] bg-[#001F33] lg:hidden">
         <div className="flex h-16 items-center gap-2 px-3 sm:px-5">
           <button
             type="button"
@@ -214,7 +214,7 @@ export function PublisherHeader({ activeTab: activeProp }: PublisherHeaderProps)
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Support"
-            className="ml-auto inline-flex items-center gap-2 rounded-full bg-[#6C5CFF]/25 px-3.5 py-2 text-[14px] font-semibold text-[#C9C2FF] ring-1 ring-inset ring-[#8B7CFF]/40"
+            className="ml-auto inline-flex items-center gap-2 rounded-full bg-[#0279B0]/25 px-3.5 py-2 text-[14px] font-semibold text-[#AEE5FA] ring-1 ring-inset ring-[#22A6DE]/40"
           >
             <MessageCircle className="h-4 w-4" />
             Support
@@ -224,7 +224,7 @@ export function PublisherHeader({ activeTab: activeProp }: PublisherHeaderProps)
         {open && (
           <div
             id="publisher-mobile-menu"
-            className="h-[calc(100dvh-64px)] overflow-y-auto border-t border-white/10 bg-[#0B0A1F] px-3 pb-10 pt-3 sm:px-5"
+            className="h-[calc(100dvh-64px)] overflow-y-auto border-t border-white/10 bg-[#001F33] px-3 pb-10 pt-3 sm:px-5"
           >
             <NavList activeTab={activeTab} onNavigate={() => setOpen(false)} large />
             <div className="mt-4 space-y-2 border-t border-white/[0.07] pt-4">

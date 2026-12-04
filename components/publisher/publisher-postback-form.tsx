@@ -83,7 +83,7 @@ export function PublisherPostbackForm({ currentUrl }: { currentUrl?: string | nu
       </div>
 
       <div className="space-y-2">
-        <p className="text-xs font-medium text-[#0B0A1F]">Available macros (click to insert)</p>
+        <p className="text-xs font-medium text-[#001F33]">Available macros (click to insert)</p>
         <div className="flex flex-wrap gap-1.5">
           {MACROS.map((m) => (
             <button
@@ -91,7 +91,7 @@ export function PublisherPostbackForm({ currentUrl }: { currentUrl?: string | nu
               type="button"
               onClick={() => insertMacro(m.token)}
               title={m.desc}
-              className="rounded border bg-muted px-2 py-0.5 font-mono text-[11px] text-[#0B0A1F]/80 hover:bg-muted/70"
+              className="rounded border bg-muted px-2 py-0.5 font-mono text-[11px] text-[#001F33]/80 hover:bg-muted/70"
             >
               {m.token}
             </button>
@@ -99,7 +99,7 @@ export function PublisherPostbackForm({ currentUrl }: { currentUrl?: string | nu
         </div>
       </div>
 
-      <div className="flex items-center justify-between border-t border-[#0B0A1F]/[0.07] pt-4">
+      <div className="flex items-center justify-between border-t border-[#001F33]/[0.07] pt-4">
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
           <Webhook className="h-3.5 w-3.5" />
           {currentUrl ? (

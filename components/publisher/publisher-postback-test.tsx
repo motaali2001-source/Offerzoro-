@@ -30,7 +30,7 @@ export function PublisherPostbackTest() {
   return (
     <div className="space-y-3 rounded-lg border border-brand-100 bg-brand-50/50 p-4">
       <div>
-        <p className="text-sm font-medium text-[#0B0A1F]">Test your postback</p>
+        <p className="text-sm font-medium text-[#001F33]">Test your postback</p>
         <p className="text-xs leading-relaxed text-muted-foreground">Sends a $1 test conversion to your configured URL and records it in Recent Postbacks. This does not represent a real user conversion.</p>
       </div>
       <Button type="button" onClick={runTest} disabled={loading} className="min-h-11">

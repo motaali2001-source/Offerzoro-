@@ -2,17 +2,16 @@ import type { Metadata } from "next"
 import { SiteHeader } from "@/components/home/site-header"
 import {
   Audiences,
+  ClosingCta,
   FAQ_ITEMS,
   Faq,
-  FinalCta,
+  Features,
   Hero,
   HowItWorks,
-  Integration,
-  Mission,
-  OfferMarquee,
+  LiveOffers,
   SiteFooter,
-  WhyOfferZoro,
-} from "@/components/home/sections"
+  Statement,
+} from "@/components/home/landing"
 import { getLandingData } from "@/lib/landing-data"
 
 // Rebuild the page with fresh offers and numbers every 15 minutes.
@@ -33,7 +32,6 @@ export default async function HomePage() {
         "@type": "Organization",
         "@id": "https://offerzoro.com/#organization",
         name: "OfferZoro",
-        legalName: "OfferZoro Technology Private Limited",
         url: "https://offerzoro.com",
         logo: "https://offerzoro.com/icon.svg",
         email: "support@offerzoro.com",
@@ -69,7 +67,7 @@ export default async function HomePage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F2F1F8] font-[family-name:var(--font-geist-sans)] text-[#0B0A1F] antialiased">
+    <div className="min-h-screen bg-white font-sans text-[#001F33] antialiased">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <noscript>
         <style>{"[data-reveal]{opacity:1!important;transform:none!important}"}</style>
@@ -77,14 +75,13 @@ export default async function HomePage() {
       <SiteHeader />
       <main>
         <Hero data={data} />
-        <OfferMarquee offers={data.offers} />
-        <Mission />
-        <Integration stats={data.stats} offers={data.offers} />
-        <WhyOfferZoro data={data} />
-        <Audiences />
+        <LiveOffers offers={data.offers} />
+        <Statement />
+        <Features />
         <HowItWorks />
+        <Audiences />
         <Faq />
-        <FinalCta />
+        <ClosingCta />
       </main>
       <SiteFooter />
     </div>

@@ -30,7 +30,7 @@ export function PublisherBottomNav() {
   return (
     <nav
       aria-label="Quick navigation"
-      className="fixed inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] z-50 rounded-[24px] bg-[#0B0A1F] p-1.5 shadow-[0_20px_50px_-20px_rgba(11,10,31,0.85)] ring-1 ring-white/10 lg:hidden"
+      className="fixed inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] z-50 rounded-[24px] bg-[#001F33] p-1.5 shadow-[0_20px_50px_-20px_rgba(0,31,51,0.85)] ring-1 ring-white/10 lg:hidden"
     >
       <div className="mx-auto grid max-w-md grid-cols-4 gap-1">
         {ITEMS.map((item) => {
@@ -42,7 +42,7 @@ export function PublisherBottomNav() {
               aria-current={active ? "page" : undefined}
               className={cn(
                 "flex select-none flex-col items-center gap-1 rounded-[18px] py-2 text-[11px] font-semibold transition-[background-color,color,transform] duration-150 active:scale-95",
-                active ? "bg-[#6C5CFF] text-white" : "text-white/55 hover:text-white",
+                active ? "bg-[#0279B0] text-white" : "text-white/55 hover:text-white",
               )}
             >
               <TabIcon icon={item.icon} />

@@ -45,11 +45,11 @@ function copy(text: string, label: string) {
 function Row({ label, value, mono, copyable }: { label: string; value: React.ReactNode; mono?: boolean; copyable?: string | null }) {
   return (
     <div className="flex items-center justify-between gap-3 py-2.5">
-      <dt className="shrink-0 text-[13px] text-[#6B6A80]">{label}</dt>
+      <dt className="shrink-0 text-[13px] text-[#546878]">{label}</dt>
       <dd className={cn("flex min-w-0 items-center gap-1.5 text-right text-[13.5px] font-medium", mono && "font-mono text-[12.5px]")}>
         <span className="min-w-0 truncate">{value || "—"}</span>
         {copyable && (
-          <button type="button" onClick={() => copy(copyable, label)} className="shrink-0 rounded-md p-1 text-[#0B0A1F]/35 hover:bg-[#0B0A1F]/[0.06] hover:text-[#0B0A1F]" aria-label={`Copy ${label}`}>
+          <button type="button" onClick={() => copy(copyable, label)} className="shrink-0 rounded-md p-1 text-[#001F33]/35 hover:bg-[#001F33]/[0.06] hover:text-[#001F33]" aria-label={`Copy ${label}`}>
             <Copy className="h-3.5 w-3.5" />
           </button>
         )}
@@ -60,11 +60,11 @@ function Row({ label, value, mono, copyable }: { label: string; value: React.Rea
 
 function Block({ icon: Icon, title, children }: { icon: typeof Globe; title: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-[22px] bg-white px-4 py-3 ring-1 ring-[#0B0A1F]/[0.06]">
+    <section className="rounded-[22px] bg-white px-4 py-3 ring-1 ring-[#001F33]/[0.06]">
       <h3 className="flex items-center gap-2 pb-1 pt-1 text-[14px] font-semibold">
-        <Icon className="h-4 w-4 text-[#5B4BF0]" /> {title}
+        <Icon className="h-4 w-4 text-[#03679A]" /> {title}
       </h3>
-      <dl className="divide-y divide-[#0B0A1F]/[0.05]">{children}</dl>
+      <dl className="divide-y divide-[#001F33]/[0.05]">{children}</dl>
     </section>
   )
 }
@@ -76,10 +76,10 @@ export function ConversionSheet({ conversion, onOpenChange }: { conversion: Shee
   const maskedIp = c?.ipAddress ? (c.ipAddress.includes(".") ? c.ipAddress.split(".").slice(0, 3).join(".") + ".*" : c.ipAddress.split(":").slice(0, 3).join(":") + ":*") : null
   return (
     <Dialog open={!!c} onOpenChange={onOpenChange}>
-      <DialogContent className="flex max-h-[92dvh] flex-col gap-0 overflow-hidden bg-[#F2F1F8] p-0 sm:max-w-md">
+      <DialogContent className="flex max-h-[92dvh] flex-col gap-0 overflow-hidden bg-[#EEF6FA] p-0 sm:max-w-md">
         {c && (
           <>
-            <div className="portal-glow shrink-0 bg-[#0B0A1F] px-5 pb-5 pt-6 text-white">
+            <div className="portal-glow shrink-0 bg-[#001F33] px-5 pb-5 pt-6 text-white">
               <div className="flex items-center gap-3.5 pr-8">
                 <OfferIcon src={c.offerImage} name={c.offerName} className="h-14 w-14 shrink-0 rounded-[18px] text-lg ring-4 ring-white/10" />
                 <div className="min-w-0">
@@ -129,19 +129,19 @@ export function ConversionSheet({ conversion, onOpenChange }: { conversion: Shee
                 <Row label="Sent" value={c.postbackSentAt ? <LocalTime value={c.postbackSentAt} mode="short" /> : null} />
                 {c.postbackUrl && (
                   <div className="py-2.5">
-                    <dt className="text-[13px] text-[#6B6A80]">URL we called</dt>
-                    <dd className="mt-1.5 break-all rounded-xl bg-[#F7F6FC] px-3 py-2 font-mono text-[11.5px] leading-relaxed">{c.postbackUrl}</dd>
+                    <dt className="text-[13px] text-[#546878]">URL we called</dt>
+                    <dd className="mt-1.5 break-all rounded-xl bg-[#F4F9FC] px-3 py-2 font-mono text-[11.5px] leading-relaxed">{c.postbackUrl}</dd>
                   </div>
                 )}
                 {c.postbackResponse && (
                   <div className="py-2.5">
-                    <dt className="text-[13px] text-[#6B6A80]">Your server replied</dt>
-                    <dd className="mt-1.5 break-all font-mono text-[12px] text-[#0B0A1F]/75">{c.postbackResponse}</dd>
+                    <dt className="text-[13px] text-[#546878]">Your server replied</dt>
+                    <dd className="mt-1.5 break-all font-mono text-[12px] text-[#001F33]/75">{c.postbackResponse}</dd>
                   </div>
                 )}
               </Block>
 
-              <p className="flex items-center justify-center gap-1.5 px-2 pb-1 text-center text-[12px] text-[#6B6A80]">
+              <p className="flex items-center justify-center gap-1.5 px-2 pb-1 text-center text-[12px] text-[#546878]">
                 <Clock3 className="h-3.5 w-3.5" /> Conversion #{c.id}
               </p>
             </div>

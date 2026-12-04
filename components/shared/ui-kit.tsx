@@ -33,7 +33,7 @@ export function PageHero({
   return (
     <section
       className={cn(
-        "portal-glow relative isolate overflow-hidden rounded-[28px] bg-[#0B0A1F] text-white shadow-[0_30px_60px_-40px_rgba(11,10,31,0.8)]",
+        "portal-glow relative isolate overflow-hidden rounded-[28px] bg-[#001F33] text-white shadow-[0_30px_60px_-40px_rgba(0,31,51,0.8)]",
         compact ? "px-5 py-5 sm:px-7 sm:py-6" : "px-5 py-6 sm:px-8 sm:py-8",
         className,
       )}
@@ -47,7 +47,7 @@ export function PageHero({
           {kicker && <div className="mb-3">{kicker}</div>}
           {!kicker && eyebrow && (
             <span className="inline-flex max-w-full items-center gap-1.5 truncate rounded-full bg-white/[0.07] px-3 py-1 text-[12px] font-semibold text-white/70 ring-1 ring-inset ring-white/10">
-              {Icon && <Icon className="h-3.5 w-3.5 shrink-0 text-[#B9AEFF]" />}
+              {Icon && <Icon className="h-3.5 w-3.5 shrink-0 text-[#8FD8F6]" />}
               {eyebrow}
             </span>
           )}
@@ -111,12 +111,12 @@ export function HeroStat({
 /* ------------------------------------------------------------------ */
 
 const TONES = {
-  violet: "bg-[#EAE6FF] text-[#5B4BF0]",
+  violet: "bg-[#DDF3FC] text-[#03679A]",
   green: "bg-emerald-50 text-emerald-600",
   amber: "bg-amber-50 text-amber-600",
   rose: "bg-rose-50 text-rose-600",
   sky: "bg-sky-50 text-sky-600",
-  ink: "bg-[#0B0A1F]/[0.06] text-[#0B0A1F]/70",
+  ink: "bg-[#001F33]/[0.06] text-[#001F33]/70",
 } as const
 
 export type Tone = keyof typeof TONES
@@ -147,18 +147,18 @@ export function StatTile({
       className={cn(
         "min-w-0 rounded-[22px] p-4 sm:p-5",
         highlight
-          ? "portal-glow bg-[#0B0A1F] text-white shadow-[0_24px_50px_-32px_rgba(11,10,31,0.9)]"
-          : "bg-white ring-1 ring-[#0B0A1F]/[0.06] shadow-[0_1px_2px_rgba(11,10,31,0.04),0_14px_34px_-30px_rgba(11,10,31,0.35)]",
+          ? "portal-glow bg-[#001F33] text-white shadow-[0_24px_50px_-32px_rgba(0,31,51,0.9)]"
+          : "bg-white ring-1 ring-[#001F33]/[0.06] shadow-[0_1px_2px_rgba(0,31,51,0.04),0_14px_34px_-30px_rgba(0,31,51,0.35)]",
         className,
       )}
     >
       <div className="flex items-center justify-between gap-2">
-        <span className={cn("truncate text-[12.5px] font-medium", highlight ? "text-white/55" : "text-[#6B6A80]")}>{label}</span>
+        <span className={cn("truncate text-[12.5px] font-medium", highlight ? "text-white/55" : "text-[#546878]")}>{label}</span>
         {Icon && (
           <span
             className={cn(
               "flex h-8 w-8 shrink-0 items-center justify-center rounded-xl",
-              highlight ? "bg-white/10 text-[#C9C2FF]" : TONES[tone],
+              highlight ? "bg-white/10 text-[#AEE5FA]" : TONES[tone],
             )}
           >
             <Icon className="h-4 w-4" />
@@ -168,12 +168,12 @@ export function StatTile({
       <p
         className={cn(
           "mt-2 truncate text-[24px] font-semibold leading-tight tracking-[-0.035em] tabular-nums sm:text-[28px]",
-          highlight ? "text-white" : "text-[#0B0A1F]",
+          highlight ? "text-white" : "text-[#001F33]",
         )}
       >
         {value}
       </p>
-      {hint && <p className={cn("mt-1 truncate text-[12.5px]", highlight ? "text-white/50" : "text-[#6B6A80]")}>{hint}</p>}
+      {hint && <p className={cn("mt-1 truncate text-[12.5px]", highlight ? "text-white/50" : "text-[#546878]")}>{hint}</p>}
     </div>
   )
 }
@@ -205,7 +205,7 @@ export function Panel({
     <section
       id={id}
       className={cn(
-        "min-w-0 rounded-[24px] bg-white ring-1 ring-[#0B0A1F]/[0.06] shadow-[0_1px_2px_rgba(11,10,31,0.04),0_18px_40px_-34px_rgba(11,10,31,0.35)]",
+        "min-w-0 rounded-[24px] bg-white ring-1 ring-[#001F33]/[0.06] shadow-[0_1px_2px_rgba(0,31,51,0.04),0_18px_40px_-34px_rgba(0,31,51,0.35)]",
         className,
       )}
     >
@@ -213,13 +213,13 @@ export function Panel({
         <header className="flex flex-wrap items-start justify-between gap-3 px-5 pt-5 sm:px-6 sm:pt-6">
           <div className="flex min-w-0 items-start gap-3">
             {Icon && (
-              <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EAE6FF] text-[#5B4BF0]">
+              <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#DDF3FC] text-[#03679A]">
                 <Icon className="h-[18px] w-[18px]" />
               </span>
             )}
             <div className="min-w-0">
-              {title && <h2 className="text-[17px] font-semibold leading-snug tracking-[-0.02em] text-[#0B0A1F]">{title}</h2>}
-              {description && <p className="mt-0.5 text-[13.5px] leading-relaxed text-[#6B6A80]">{description}</p>}
+              {title && <h2 className="text-[17px] font-semibold leading-snug tracking-[-0.02em] text-[#001F33]">{title}</h2>}
+              {description && <p className="mt-0.5 text-[13.5px] leading-relaxed text-[#546878]">{description}</p>}
             </div>
           </div>
           {action && <div className="flex shrink-0 flex-wrap items-center gap-2">{action}</div>}
@@ -252,12 +252,12 @@ export function EmptyState({
   return (
     <div className={cn("flex flex-col items-center px-6 py-12 text-center", className)}>
       {Icon && (
-        <span className="flex h-14 w-14 items-center justify-center rounded-[20px] bg-[#EAE6FF] text-[#5B4BF0] ring-8 ring-[#F4F2FF]">
+        <span className="flex h-14 w-14 items-center justify-center rounded-[20px] bg-[#DDF3FC] text-[#03679A] ring-8 ring-[#EEF9FE]">
           <Icon className="h-6 w-6" />
         </span>
       )}
-      <p className="mt-5 text-[16px] font-semibold tracking-[-0.02em] text-[#0B0A1F]">{title}</p>
-      {description && <p className="mt-1.5 max-w-sm text-[13.5px] leading-relaxed text-[#6B6A80]">{description}</p>}
+      <p className="mt-5 text-[16px] font-semibold tracking-[-0.02em] text-[#001F33]">{title}</p>
+      {description && <p className="mt-1.5 max-w-sm text-[13.5px] leading-relaxed text-[#546878]">{description}</p>}
       {action && <div className="mt-5">{action}</div>}
     </div>
   )
@@ -274,7 +274,7 @@ export function Shimmer({ className }: { className?: string }) {
 export function PageSkeleton({ compact = false, tiles = 4, rows = 6 }: { compact?: boolean; tiles?: number; rows?: number }) {
   return (
     <div className="space-y-5" aria-busy="true" aria-label="Loading">
-      <div className={cn("portal-glow rounded-[28px] bg-[#0B0A1F] px-5 sm:px-8", compact ? "py-6" : "py-8")}>
+      <div className={cn("portal-glow rounded-[28px] bg-[#001F33] px-5 sm:px-8", compact ? "py-6" : "py-8")}>
         <div className="portal-shimmer-dark h-6 w-32 rounded-full" />
         <div className={cn("portal-shimmer-dark mt-4 rounded-xl", compact ? "h-8 w-56" : "h-10 w-72 max-w-full")} />
         <div className="portal-shimmer-dark mt-3 h-4 w-80 max-w-full rounded-full" />
@@ -282,14 +282,14 @@ export function PageSkeleton({ compact = false, tiles = 4, rows = 6 }: { compact
       {tiles > 0 && (
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {Array.from({ length: tiles }).map((_, i) => (
-            <div key={i} className="rounded-[22px] bg-white p-5 ring-1 ring-[#0B0A1F]/[0.06]">
+            <div key={i} className="rounded-[22px] bg-white p-5 ring-1 ring-[#001F33]/[0.06]">
               <Shimmer className="h-3.5 w-20" />
               <Shimmer className="mt-4 h-7 w-24" />
             </div>
           ))}
         </div>
       )}
-      <div className="rounded-[24px] bg-white p-5 ring-1 ring-[#0B0A1F]/[0.06] sm:p-6">
+      <div className="rounded-[24px] bg-white p-5 ring-1 ring-[#001F33]/[0.06] sm:p-6">
         <Shimmer className="h-5 w-40" />
         <div className="mt-5 space-y-3">
           {Array.from({ length: rows }).map((_, i) => (

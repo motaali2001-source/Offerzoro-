@@ -110,7 +110,7 @@ function Nav({ counts, onNavigate, large }: { counts?: AdminCounts | null; onNav
                     "group flex items-center gap-3 rounded-2xl px-3.5 font-medium transition-[background-color,color,transform] duration-150 active:scale-[0.98]",
                     large ? "py-3 text-[16px]" : "py-2 text-[14px]",
                     active
-                      ? "bg-[#6C5CFF] text-white shadow-[0_10px_30px_-12px_rgba(108,92,255,0.9)]"
+                      ? "bg-[#0279B0] text-white shadow-[0_10px_30px_-12px_rgba(2,121,176,0.9)]"
                       : "text-white/65 hover:bg-white/[0.06] hover:text-white",
                   )}
                 >
@@ -121,7 +121,7 @@ function Nav({ counts, onNavigate, large }: { counts?: AdminCounts | null; onNav
                     <span
                       className={cn(
                         "ml-auto min-w-6 rounded-full px-2 py-0.5 text-center text-[11px] font-bold tabular-nums",
-                        item.badge === "networkErrors" ? "bg-rose-500 text-white" : active ? "bg-white text-[#5B4BF0]" : "bg-amber-400 text-ink",
+                        item.badge === "networkErrors" ? "bg-rose-500 text-white" : active ? "bg-white text-[#03679A]" : "bg-amber-400 text-ink",
                       )}
                     >
                       {count > 99 ? "99+" : count}
@@ -177,13 +177,13 @@ export function AppLayout({ children, user, counts }: AppLayoutProps) {
   return (
     <div className="min-h-screen bg-canvas font-sans text-ink">
       {/* Desktop sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[264px] flex-col overflow-hidden bg-[#0B0A1F] text-white lg:flex">
-        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-[radial-gradient(80%_60%_at_20%_100%,rgba(108,92,255,0.35),transparent_70%)]" />
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[264px] flex-col overflow-hidden bg-[#001F33] text-white lg:flex">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-[radial-gradient(80%_60%_at_20%_100%,rgba(2,121,176,0.35),transparent_70%)]" />
         <div className="relative flex h-[76px] shrink-0 items-center px-6">
           <Link href="/dashboard" aria-label="Admin home">
             <BrandLockup />
           </Link>
-          <span className="ml-2.5 rounded-full bg-[#6C5CFF]/25 px-2 py-0.5 text-[11px] font-semibold text-[#C9C2FF] ring-1 ring-inset ring-[#8B7CFF]/40">
+          <span className="ml-2.5 rounded-full bg-[#0279B0]/25 px-2 py-0.5 text-[11px] font-semibold text-[#AEE5FA] ring-1 ring-inset ring-[#22A6DE]/40">
             Admin
           </span>
         </div>
@@ -212,7 +212,7 @@ export function AppLayout({ children, user, counts }: AppLayoutProps) {
       </aside>
 
       {/* Phone / tablet top bar */}
-      <header className="sticky top-0 z-[60] bg-[#0B0A1F] lg:hidden">
+      <header className="sticky top-0 z-[60] bg-[#001F33] lg:hidden">
         <div className="flex h-16 items-center gap-2 px-3 sm:px-5">
           <button
             type="button"
@@ -222,17 +222,17 @@ export function AppLayout({ children, user, counts }: AppLayoutProps) {
             className="relative flex h-10 w-10 items-center justify-center rounded-full text-white/80 transition hover:bg-white/10"
           >
             {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-            {!open && totalTodo > 0 && <span className="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full bg-amber-400 ring-2 ring-[#0B0A1F]" />}
+            {!open && totalTodo > 0 && <span className="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full bg-amber-400 ring-2 ring-[#001F33]" />}
           </button>
           <Link href="/dashboard" aria-label="Admin home">
             <BrandLockup />
           </Link>
-          <span className="rounded-full bg-[#6C5CFF]/25 px-2 py-0.5 text-[11px] font-semibold text-[#C9C2FF] ring-1 ring-inset ring-[#8B7CFF]/40">
+          <span className="rounded-full bg-[#0279B0]/25 px-2 py-0.5 text-[11px] font-semibold text-[#AEE5FA] ring-1 ring-inset ring-[#22A6DE]/40">
             Admin
           </span>
         </div>
         {open && (
-          <div className="h-[calc(100dvh-64px)] overflow-y-auto border-t border-white/10 bg-[#0B0A1F] px-3 pb-10 pt-4 sm:px-5">
+          <div className="h-[calc(100dvh-64px)] overflow-y-auto border-t border-white/10 bg-[#001F33] px-3 pb-10 pt-4 sm:px-5">
             <AdminSearch dark onNavigate={() => setOpen(false)} />
             <div className="mt-5">
               <Nav counts={counts} onNavigate={() => setOpen(false)} large />

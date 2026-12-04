@@ -58,12 +58,12 @@ const PRESETS: { label: string; macros: Macros }[] = [
 const OUTCOME: Record<string, { label: string; className: string }> = {
   recorded: { label: "Recorded", className: "bg-emerald-50 text-emerald-700 ring-emerald-200" },
   reversed: { label: "Reversed", className: "bg-sky-50 text-sky-700 ring-sky-200" },
-  duplicate: { label: "Duplicate", className: "bg-[#F2F1F8] text-[#6B6A80] ring-[#0B0A1F]/10" },
+  duplicate: { label: "Duplicate", className: "bg-[#EEF6FA] text-[#546878] ring-[#001F33]/10" },
   "affiliate-only": { label: "No click ID", className: "bg-amber-50 text-amber-800 ring-amber-200" },
   unmatched: { label: "Unmatched", className: "bg-orange-50 text-orange-800 ring-orange-200" },
   blocked: { label: "Blocked user", className: "bg-rose-50 text-rose-700 ring-rose-200" },
-  repaired: { label: "Repaired", className: "bg-violet-50 text-violet-700 ring-violet-200" },
-  ignored: { label: "Ignored", className: "bg-[#F2F1F8] text-[#6B6A80] ring-[#0B0A1F]/10" },
+  repaired: { label: "Repaired", className: "bg-sky-50 text-sky-700 ring-sky-200" },
+  ignored: { label: "Ignored", className: "bg-[#EEF6FA] text-[#546878] ring-[#001F33]/10" },
   "auth-failed": { label: "Wrong token", className: "bg-rose-50 text-rose-700 ring-rose-200" },
   invalid: { label: "Rejected", className: "bg-rose-50 text-rose-700 ring-rose-200" },
   error: { label: "Error", className: "bg-rose-50 text-rose-700 ring-rose-200" },
@@ -80,7 +80,7 @@ const FILTERS: { key: string | null; label: string }[] = [
 ]
 
 function OutcomeBadge({ outcome }: { outcome: string }) {
-  const o = OUTCOME[outcome] ?? { label: outcome, className: "bg-[#F2F1F8] text-[#6B6A80] ring-[#0B0A1F]/10" }
+  const o = OUTCOME[outcome] ?? { label: outcome, className: "bg-[#EEF6FA] text-[#546878] ring-[#001F33]/10" }
   return <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[12px] font-semibold ring-1 ring-inset ${o.className}`}>{o.label}</span>
 }
 
@@ -122,9 +122,9 @@ function buildUrl(site: string, token: string, m: Macros) {
 
 function Field({ label, value, mono = true }: { label: string; value: React.ReactNode; mono?: boolean }) {
   return (
-    <div className="min-w-0 rounded-2xl bg-[#F7F6FC] px-3.5 py-2.5">
-      <p className="text-[11.5px] font-medium uppercase tracking-[0.06em] text-[#6B6A80]">{label}</p>
-      <p className={`mt-0.5 break-all text-[13.5px] text-[#0B0A1F] ${mono ? "font-mono" : "font-medium"}`}>{value || "—"}</p>
+    <div className="min-w-0 rounded-2xl bg-[#F4F9FC] px-3.5 py-2.5">
+      <p className="text-[11.5px] font-medium uppercase tracking-[0.06em] text-[#546878]">{label}</p>
+      <p className={`mt-0.5 break-all text-[13.5px] text-[#001F33] ${mono ? "font-mono" : "font-medium"}`}>{value || "—"}</p>
     </div>
   )
 }
@@ -226,7 +226,7 @@ export function PostbackCenter({ initial }: { initial: PostbackOverview }) {
                     setMacros(p.macros)
                   }}
                   className={`pressable rounded-full px-3.5 py-1.5 text-[13px] font-semibold ring-1 ring-inset transition ${
-                    preset === i ? "bg-[#0B0A1F] text-white ring-[#0B0A1F]" : "bg-white text-[#0B0A1F] ring-[#0B0A1F]/10 hover:bg-[#F7F6FC]"
+                    preset === i ? "bg-[#001F33] text-white ring-[#001F33]" : "bg-white text-[#001F33] ring-[#001F33]/10 hover:bg-[#F4F9FC]"
                   }`}
                 >
                   {p.label}
@@ -244,7 +244,7 @@ export function PostbackCenter({ initial }: { initial: PostbackOverview }) {
                 ] as const
               ).map(([key, label, ph]) => (
                 <label key={key} className="block">
-                  <span className="text-[12.5px] font-medium text-[#6B6A80]">{label}</span>
+                  <span className="text-[12.5px] font-medium text-[#546878]">{label}</span>
                   <Input
                     value={macros[key]}
                     placeholder={ph}
@@ -257,7 +257,7 @@ export function PostbackCenter({ initial }: { initial: PostbackOverview }) {
                 </label>
               ))}
               <label className="block sm:col-span-2">
-                <span className="text-[12.5px] font-medium text-[#6B6A80]">
+                <span className="text-[12.5px] font-medium text-[#546878]">
                   Network points per $1 (only for networks that send a reward in points, like AdBreak&apos;s Reward Value)
                 </span>
                 <Input
@@ -270,12 +270,12 @@ export function PostbackCenter({ initial }: { initial: PostbackOverview }) {
                   }}
                   className="mt-1 font-mono text-[13px]"
                 />
-                <span className="mt-1 block text-[12px] text-[#6B6A80]">
+                <span className="mt-1 block text-[12px] text-[#546878]">
                   Must match the currency ratio in your AdBreak placement. Used only when a postback has no payout, like AdBreak&apos;s test tool.
                 </span>
               </label>
               <label className="block sm:col-span-2">
-                <span className="text-[12.5px] font-medium text-[#6B6A80]">Extra parameters (optional)</span>
+                <span className="text-[12.5px] font-medium text-[#546878]">Extra parameters (optional)</span>
                 <Input
                   value={macros.extra}
                   placeholder="offer_id={offer_id}&offer_name={offer_name}"
@@ -288,18 +288,18 @@ export function PostbackCenter({ initial }: { initial: PostbackOverview }) {
               </label>
             </div>
 
-            <div className="rounded-2xl bg-[#0B0A1F] p-4 text-white">
+            <div className="rounded-2xl bg-[#001F33] p-4 text-white">
               <div className="flex items-center justify-between gap-3">
                 <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-white/50">Postback URL</p>
                 <div className="flex gap-2">
                   <CopyButton value={url} />
                 </div>
               </div>
-              <p className="mt-2 break-all font-mono text-[12.5px] leading-relaxed text-[#DCD7FF]">{url}</p>
+              <p className="mt-2 break-all font-mono text-[12.5px] leading-relaxed text-[#CDEFFC]">{url}</p>
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-[12.5px] text-[#6B6A80]">The token proves the call came from a network you trust. Keep it private.</p>
+              <p className="text-[12.5px] text-[#546878]">The token proves the call came from a network you trust. Keep it private.</p>
               <Button type="button" variant="outline" size="sm" onClick={rotate} disabled={rotating} className="gap-1.5">
                 <RotateCcw className="h-4 w-4" />
                 {rotating ? "Changing…" : confirmRotate ? "Tap again: old URL stops working" : "New token"}
@@ -307,28 +307,28 @@ export function PostbackCenter({ initial }: { initial: PostbackOverview }) {
             </div>
           </div>
 
-          <div className="min-w-0 rounded-[22px] bg-[#F7F6FC] p-5">
-            <p className="text-[14px] font-semibold text-[#0B0A1F]">How a conversion is matched</p>
-            <ol className="mt-3 space-y-3 text-[13.5px] leading-relaxed text-[#3E3D55]">
+          <div className="min-w-0 rounded-[22px] bg-[#F4F9FC] p-5">
+            <p className="text-[14px] font-semibold text-[#001F33]">How a conversion is matched</p>
+            <ol className="mt-3 space-y-3 text-[13.5px] leading-relaxed text-[#33495A]">
               <li className="flex gap-3">
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#6C5CFF] text-[12px] font-semibold text-white">1</span>
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#0279B0] text-[12px] font-semibold text-white">1</span>
                 <span>
                   Every click gets an OfferZoro click ID. We send it to the network in <code className="font-mono">sub1</code>, <code className="font-mono">click_id</code> and any
                   slot in the offer link like <code className="font-mono">{"{subid}"}</code> or <code className="font-mono">[YOUR_USER_ID]</code>.
                 </span>
               </li>
               <li className="flex gap-3">
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#6C5CFF] text-[12px] font-semibold text-white">2</span>
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#0279B0] text-[12px] font-semibold text-white">2</span>
                 <span>The network sends it back in its postback. We look for it in every parameter, so the name doesn&apos;t matter.</span>
               </li>
               <li className="flex gap-3">
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#6C5CFF] text-[12px] font-semibold text-white">3</span>
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#0279B0] text-[12px] font-semibold text-white">3</span>
                 <span>
                   The click gives us the publisher, their own click ID and their Sub IDs 1–5. Those go back to the publisher&apos;s postback when you approve.
                 </span>
               </li>
               <li className="flex gap-3">
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#0B0A1F] text-[12px] font-semibold text-white">!</span>
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#001F33] text-[12px] font-semibold text-white">!</span>
                 <span>
                   A status like <code className="font-mono">reversed</code> or <code className="font-mono">chargeback</code> undoes the conversion instead of adding one.
                 </span>
@@ -338,16 +338,16 @@ export function PostbackCenter({ initial }: { initial: PostbackOverview }) {
         </div>
 
         {initial.networks.length > 0 && (
-          <div className="mt-5 border-t border-[#0B0A1F]/[0.06] pt-4">
-            <p className="text-[13px] font-semibold text-[#0B0A1F]">Networks with their own token</p>
+          <div className="mt-5 border-t border-[#001F33]/[0.06] pt-4">
+            <p className="text-[13px] font-semibold text-[#001F33]">Networks with their own token</p>
             <div className="mt-2 space-y-2">
               {initial.networks.map((n) => (
-                <div key={n.slug} className="flex items-center gap-3 rounded-2xl bg-[#F7F6FC] px-3.5 py-2.5">
+                <div key={n.slug} className="flex items-center gap-3 rounded-2xl bg-[#F4F9FC] px-3.5 py-2.5">
                   <div className="min-w-0 flex-1">
-                    <p className="text-[13.5px] font-semibold text-[#0B0A1F]">
-                      {n.name} {!n.active && <span className="ml-1 text-[12px] font-medium text-[#6B6A80]">(paused)</span>}
+                    <p className="text-[13.5px] font-semibold text-[#001F33]">
+                      {n.name} {!n.active && <span className="ml-1 text-[12px] font-medium text-[#546878]">(paused)</span>}
                     </p>
-                    <p className="truncate font-mono text-[12px] text-[#6B6A80]">{n.url}</p>
+                    <p className="truncate font-mono text-[12px] text-[#546878]">{n.url}</p>
                   </div>
                   <CopyButton value={n.url} />
                 </div>
@@ -376,10 +376,10 @@ export function PostbackCenter({ initial }: { initial: PostbackOverview }) {
             </Button>
             {initial.recentClicks.length > 0 && (
               <details className="group relative">
-                <summary className="pressable flex cursor-pointer list-none items-center gap-1.5 rounded-full bg-white px-4 py-2 text-[13.5px] font-semibold text-[#0B0A1F] ring-1 ring-inset ring-[#0B0A1F]/10">
+                <summary className="pressable flex cursor-pointer list-none items-center gap-1.5 rounded-full bg-white px-4 py-2 text-[13.5px] font-semibold text-[#001F33] ring-1 ring-inset ring-[#001F33]/10">
                   Try with a recent click <ChevronDown className="h-4 w-4 transition group-open:rotate-180" />
                 </summary>
-                <div className="absolute left-0 z-20 mt-2 max-h-80 w-[min(92vw,420px)] overflow-y-auto rounded-2xl bg-white p-1.5 shadow-xl ring-1 ring-[#0B0A1F]/10">
+                <div className="absolute left-0 z-20 mt-2 max-h-80 w-[min(92vw,420px)] overflow-y-auto rounded-2xl bg-white p-1.5 shadow-xl ring-1 ring-[#001F33]/10">
                   {initial.recentClicks.map((c) => (
                     <button
                       key={c.clickId}
@@ -388,10 +388,10 @@ export function PostbackCenter({ initial }: { initial: PostbackOverview }) {
                         ;(e.currentTarget.closest("details") as HTMLDetailsElement | null)?.removeAttribute("open")
                         tryClick(c.clickId)
                       }}
-                      className="block w-full rounded-xl px-3 py-2 text-left hover:bg-[#F7F6FC]"
+                      className="block w-full rounded-xl px-3 py-2 text-left hover:bg-[#F4F9FC]"
                     >
-                      <p className="truncate text-[13.5px] font-semibold text-[#0B0A1F]">{c.offer}</p>
-                      <p className="truncate text-[12px] text-[#6B6A80]">
+                      <p className="truncate text-[13.5px] font-semibold text-[#001F33]">{c.offer}</p>
+                      <p className="truncate text-[12px] text-[#546878]">
                         {c.kind === "offerwall" ? "Offerwall" : "Link"} · {c.publisher} · <LocalTime value={c.createdAt} mode="short" />
                       </p>
                     </button>
@@ -406,12 +406,12 @@ export function PostbackCenter({ initial }: { initial: PostbackOverview }) {
           )}
 
           {test?.ok && plan && (
-            <div className="space-y-3 rounded-[22px] p-4 ring-1 ring-inset ring-[#0B0A1F]/[0.08] sm:p-5">
+            <div className="space-y-3 rounded-[22px] p-4 ring-1 ring-inset ring-[#001F33]/[0.08] sm:p-5">
               <div className="flex flex-wrap items-center gap-2">
                 <OutcomeBadge outcome={test.outcome ?? "ignored"} />
                 {test.tokenOk === false && <OutcomeBadge outcome="auth-failed" />}
                 {plan.intent === "reverse" && <Badge variant="warning">Reversal</Badge>}
-                <p className="min-w-0 text-[13.5px] font-medium text-[#0B0A1F]">{test.summary}</p>
+                <p className="min-w-0 text-[13.5px] font-medium text-[#001F33]">{test.summary}</p>
               </div>
               {test.tokenOk === false && (
                 <p className="text-[13px] text-rose-700">The token in this URL is wrong, so a real call would be refused. Copy the URL above again.</p>
@@ -428,9 +428,9 @@ export function PostbackCenter({ initial }: { initial: PostbackOverview }) {
                 </p>
               )}
               {plan.existingConversion && (
-                <p className="text-[13px] text-[#6B6A80]">
+                <p className="text-[13px] text-[#546878]">
                   {plan.intent === "reverse" ? "Would undo" : "Already recorded as"}{" "}
-                  <Link href={`/dashboard/conversions?open=${plan.existingConversion.id}`} className="font-semibold text-[#5B4BF0] underline-offset-2 hover:underline">
+                  <Link href={`/dashboard/conversions?open=${plan.existingConversion.id}`} className="font-semibold text-[#03679A] underline-offset-2 hover:underline">
                     conversion #{plan.existingConversion.id}
                   </Link>{" "}
                   ({plan.existingConversion.status}).
@@ -449,9 +449,9 @@ export function PostbackCenter({ initial }: { initial: PostbackOverview }) {
                 {plan.endUserId && <Field label="Offerwall user" value={plan.endUserId} />}
                 <Field label="Status after recording" mono={false} value={plan.status === "approved" ? "Approved (offerwall auto-approve)" : plan.status === "rejected" ? `Rejected: ${plan.blocked}` : "Pending your approval"} />
               </div>
-              <div className="rounded-2xl bg-[#F7F6FC] px-3.5 py-2.5">
-                <p className="text-[11.5px] font-medium uppercase tracking-[0.06em] text-[#6B6A80]">Publisher postback on approval</p>
-                <p className="mt-0.5 break-all font-mono text-[12.5px] text-[#0B0A1F]">
+              <div className="rounded-2xl bg-[#F4F9FC] px-3.5 py-2.5">
+                <p className="text-[11.5px] font-medium uppercase tracking-[0.06em] text-[#546878]">Publisher postback on approval</p>
+                <p className="mt-0.5 break-all font-mono text-[12.5px] text-[#001F33]">
                   {plan.publisherPostbackUrl || (plan.affiliate ? "This publisher has no postback URL" : "—")}
                 </p>
               </div>
@@ -475,7 +475,7 @@ export function PostbackCenter({ initial }: { initial: PostbackOverview }) {
               type="button"
               onClick={() => changeFilter(f.key)}
               className={`pressable rounded-full px-3 py-1 text-[12.5px] font-semibold ring-1 ring-inset ${
-                filter === f.key ? "bg-[#0B0A1F] text-white ring-[#0B0A1F]" : "bg-white text-[#0B0A1F] ring-[#0B0A1F]/10"
+                filter === f.key ? "bg-[#001F33] text-white ring-[#001F33]" : "bg-white text-[#001F33] ring-[#001F33]/10"
               }`}
             >
               {f.label}
@@ -486,42 +486,42 @@ export function PostbackCenter({ initial }: { initial: PostbackOverview }) {
           {log.length === 0 ? (
             <EmptyState icon={Webhook} title="No postbacks yet" description="When a network calls your postback URL, it shows up here right away." />
           ) : (
-            <ul className="divide-y divide-[#0B0A1F]/[0.06]">
+            <ul className="divide-y divide-[#001F33]/[0.06]">
               {log.map((row) => (
                 <li key={row.id} style={{ contentVisibility: "auto", containIntrinsicSize: "0 72px" }}>
                   <button
                     type="button"
                     onClick={() => setOpenRow((v) => (v === row.id ? null : row.id))}
-                    className="flex w-full items-start gap-3 px-5 py-3.5 text-left hover:bg-[#FAFAFD] sm:px-6"
+                    className="flex w-full items-start gap-3 px-5 py-3.5 text-left hover:bg-[#F9FCFE] sm:px-6"
                   >
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <OutcomeBadge outcome={row.outcome} />
-                        <span className="text-[12px] font-medium text-[#6B6A80]">
+                        <span className="text-[12px] font-medium text-[#546878]">
                           <LocalTime value={row.createdAt} mode="short" /> · {row.source}
                         </span>
                       </div>
-                      <p className="mt-1 truncate text-[13.5px] text-[#0B0A1F]">{row.matchedBy || row.message || "—"}</p>
+                      <p className="mt-1 truncate text-[13.5px] text-[#001F33]">{row.matchedBy || row.message || "—"}</p>
                     </div>
                     {row.conversionId ? (
                       <Link
                         href={`/dashboard/conversions?open=${row.conversionId}`}
                         onClick={(e) => e.stopPropagation()}
-                        className="mt-0.5 inline-flex shrink-0 items-center gap-1 text-[12.5px] font-semibold text-[#5B4BF0]"
+                        className="mt-0.5 inline-flex shrink-0 items-center gap-1 text-[12.5px] font-semibold text-[#03679A]"
                       >
                         #{row.conversionId} <ArrowRight className="h-3.5 w-3.5" />
                       </Link>
                     ) : null}
-                    <ChevronDown className={`mt-1 h-4 w-4 shrink-0 text-[#6B6A80] transition ${openRow === row.id ? "rotate-180" : ""}`} />
+                    <ChevronDown className={`mt-1 h-4 w-4 shrink-0 text-[#546878] transition ${openRow === row.id ? "rotate-180" : ""}`} />
                   </button>
                   {openRow === row.id && (
                     <div className="space-y-2 px-5 pb-4 sm:px-6">
-                      {row.message && <p className="text-[13px] text-[#3E3D55]">{row.message}</p>}
-                      <div className="rounded-2xl bg-[#F7F6FC] px-3.5 py-2.5">
-                        <p className="text-[11.5px] font-medium uppercase tracking-[0.06em] text-[#6B6A80]">What the network sent (token hidden)</p>
-                        <p className="mt-0.5 break-all font-mono text-[12.5px] text-[#0B0A1F]">{row.query || "(nothing)"}</p>
+                      {row.message && <p className="text-[13px] text-[#33495A]">{row.message}</p>}
+                      <div className="rounded-2xl bg-[#F4F9FC] px-3.5 py-2.5">
+                        <p className="text-[11.5px] font-medium uppercase tracking-[0.06em] text-[#546878]">What the network sent (token hidden)</p>
+                        <p className="mt-0.5 break-all font-mono text-[12.5px] text-[#001F33]">{row.query || "(nothing)"}</p>
                       </div>
-                      <div className="flex flex-wrap gap-x-4 gap-y-1 text-[12.5px] text-[#6B6A80]">
+                      <div className="flex flex-wrap gap-x-4 gap-y-1 text-[12.5px] text-[#546878]">
                         {row.clickId && <span>Click {row.clickId}</span>}
                         {row.ip && <span>From {row.ip}</span>}
                         {row.httpStatus !== null && <span>Answered HTTP {row.httpStatus}</span>}

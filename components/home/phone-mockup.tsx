@@ -46,8 +46,8 @@ export function PhoneMockup({ offers, className }: { offers: LandingOffer[]; cla
 
   return (
     <div className={cn("relative w-[292px] sm:w-[318px]", className)}>
-      <div className="rounded-[54px] bg-gradient-to-b from-[#2A2747] to-[#16142B] p-[9px] shadow-[0_50px_120px_-30px_rgba(108,92,255,0.75),inset_0_1px_0_rgba(255,255,255,0.18)] ring-1 ring-white/15">
-        <div className="relative overflow-hidden rounded-[46px] bg-[#0E0D22]">
+      <div className="rounded-[54px] bg-gradient-to-b from-[#1E3A52] to-[#0B2236] p-[9px] shadow-[0_50px_120px_-30px_rgba(2,121,176,0.75),inset_0_1px_0_rgba(255,255,255,0.18)] ring-1 ring-white/15">
+        <div className="relative overflow-hidden rounded-[46px] bg-[#071B2C]">
           <div className="absolute left-1/2 top-[11px] z-10 h-[27px] w-[94px] -translate-x-1/2 rounded-full bg-black" />
           <StatusBar />
 
@@ -64,7 +64,7 @@ export function PhoneMockup({ offers, className }: { offers: LandingOffer[]; cla
             </div>
 
             <div className="mt-4 flex gap-1.5 px-1 text-[11px] font-semibold">
-              <span className="rounded-full bg-white px-3 py-1.5 text-[#0B0A1F]">All</span>
+              <span className="rounded-full bg-white px-3 py-1.5 text-[#001F33]">All</span>
               <span className="rounded-full bg-white/[0.06] px-3 py-1.5 text-white/60">Games</span>
               <span className="rounded-full bg-white/[0.06] px-3 py-1.5 text-white/60">Apps</span>
               <span className="rounded-full bg-white/[0.06] px-3 py-1.5 text-white/60">Surveys</span>

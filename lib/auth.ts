@@ -2,6 +2,12 @@ import { betterAuth } from 'better-auth'
 import { emailOTP, admin } from 'better-auth/plugins'
 import { pool } from '@/lib/db'
 import { sendOtpEmail } from '@/lib/email'
+import { emailDeliveryConfigured } from '@/lib/email-config'
+import { shouldStartAsAdmin } from '@/lib/admin-bootstrap'
+
+// With SMTP set up, new accounts verify their email and every sign-in gets an
+// emailed code. Without it, email + password is enough (see lib/email-config.ts).
+const EMAIL_CODES = emailDeliveryConfigured()
 
 export const auth = betterAuth({
   database: pool,
@@ -14,8 +20,22 @@ export const auth = betterAuth({
         : process.env.V0_RUNTIME_URL ?? 'https://offerzoro.com'),
   emailAndPassword: {
     enabled: true,
-    autoSignIn: false,
-    requireEmailVerification: true,
+    autoSignIn: !EMAIL_CODES,
+    requireEmailVerification: EMAIL_CODES,
+  },
+  databaseHooks: {
+    user: {
+      create: {
+        // The first admin: an ADMIN_EMAILS address signing up while there is
+        // no admin yet (see lib/admin-bootstrap.ts).
+        async before(newUser) {
+          if (await shouldStartAsAdmin(newUser.email)) {
+            return { data: { ...newUser, role: 'admin' } }
+          }
+          return { data: newUser }
+        },
+      },
+    },
   },
   plugins: [
     emailOTP({

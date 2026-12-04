@@ -104,23 +104,23 @@ export default async function CommandCenterPage() {
               href={q.href}
               className={cn(
                 "pressable group rounded-[22px] p-4 ring-1 sm:p-5",
-                hot ? (q.danger ? "bg-rose-50 ring-rose-200" : "bg-amber-50 ring-amber-200") : "bg-white ring-[#0B0A1F]/[0.06] shadow-[0_14px_34px_-30px_rgba(11,10,31,0.35)]",
+                hot ? (q.danger ? "bg-rose-50 ring-rose-200" : "bg-amber-50 ring-amber-200") : "bg-white ring-[#001F33]/[0.06] shadow-[0_14px_34px_-30px_rgba(0,31,51,0.35)]",
               )}
             >
               <div className="flex items-center justify-between">
                 <span
                   className={cn(
                     "flex h-8 w-8 items-center justify-center rounded-xl",
-                    hot ? (q.danger ? "bg-rose-100 text-rose-600" : "bg-amber-100 text-amber-700") : "bg-[#0B0A1F]/[0.05] text-[#0B0A1F]/50",
+                    hot ? (q.danger ? "bg-rose-100 text-rose-600" : "bg-amber-100 text-amber-700") : "bg-[#001F33]/[0.05] text-[#001F33]/50",
                   )}
                 >
                   <q.icon className="h-4 w-4" />
                 </span>
-                <ArrowUpRight className="h-4 w-4 text-[#0B0A1F]/30 transition group-hover:text-[#0B0A1F]" />
+                <ArrowUpRight className="h-4 w-4 text-[#001F33]/30 transition group-hover:text-[#001F33]" />
               </div>
               <p className="mt-3 text-[30px] font-semibold leading-none tracking-[-0.04em] tabular-nums">{q.count}</p>
               <p className="mt-2 truncate text-[13px] font-semibold">{q.label}</p>
-              <p className={cn("mt-0.5 truncate text-[12px]", hot ? "text-[#0B0A1F]/70" : "text-[#6B6A80]")}>{hot ? q.cta : "All clear"}</p>
+              <p className={cn("mt-0.5 truncate text-[12px]", hot ? "text-[#001F33]/70" : "text-[#546878]")}>{hot ? q.cta : "All clear"}</p>
             </Link>
           )
         })}
@@ -135,7 +135,7 @@ export default async function CommandCenterPage() {
 
       <div className="grid gap-5 xl:grid-cols-[1.4fr_1fr]">
         {/* Live activity */}
-        <div className="rounded-[24px] bg-white p-5 ring-1 ring-[#0B0A1F]/[0.06] shadow-[0_18px_40px_-34px_rgba(11,10,31,0.35)] sm:p-6">
+        <div className="rounded-[24px] bg-white p-5 ring-1 ring-[#001F33]/[0.06] shadow-[0_18px_40px_-34px_rgba(0,31,51,0.35)] sm:p-6">
           <div className="flex items-center justify-between">
             <p className="text-[17px] font-semibold tracking-[-0.02em]">Latest conversions</p>
             <Link href="/dashboard/conversions" className="text-[13px] font-semibold text-brand-700 hover:underline">
@@ -176,7 +176,7 @@ export default async function CommandCenterPage() {
         </div>
 
         <div className="space-y-4">
-          <div className="rounded-[24px] bg-white p-5 ring-1 ring-[#0B0A1F]/[0.06] shadow-[0_18px_40px_-34px_rgba(11,10,31,0.35)] sm:p-6">
+          <div className="rounded-[24px] bg-white p-5 ring-1 ring-[#001F33]/[0.06] shadow-[0_18px_40px_-34px_rgba(0,31,51,0.35)] sm:p-6">
             <p className="text-[17px] font-semibold tracking-[-0.02em]">Top publishers · 7 days</p>
             {data.topPublishers.length === 0 ? (
               <p className="py-6 text-center text-sm text-muted-foreground">No data yet.</p>
@@ -201,7 +201,7 @@ export default async function CommandCenterPage() {
             )}
           </div>
 
-          <div className="rounded-[24px] bg-white p-5 ring-1 ring-[#0B0A1F]/[0.06] shadow-[0_18px_40px_-34px_rgba(11,10,31,0.35)] sm:p-6">
+          <div className="rounded-[24px] bg-white p-5 ring-1 ring-[#001F33]/[0.06] shadow-[0_18px_40px_-34px_rgba(0,31,51,0.35)] sm:p-6">
             <p className="text-[17px] font-semibold tracking-[-0.02em]">Top offers · 7 days</p>
             {data.topOffers.length === 0 ? (
               <p className="py-6 text-center text-sm text-muted-foreground">No data yet.</p>
@@ -226,7 +226,7 @@ export default async function CommandCenterPage() {
       </div>
 
       {/* Networks */}
-      <div className="rounded-[24px] bg-white p-5 ring-1 ring-[#0B0A1F]/[0.06] shadow-[0_18px_40px_-34px_rgba(11,10,31,0.35)] sm:p-6">
+      <div className="rounded-[24px] bg-white p-5 ring-1 ring-[#001F33]/[0.06] shadow-[0_18px_40px_-34px_rgba(0,31,51,0.35)] sm:p-6">
         <div className="flex items-center justify-between">
           <p className="flex items-center gap-2 text-[16px] font-semibold">
             <Network className="h-4 w-4 text-brand-600" /> AdBreak Media
@@ -239,7 +239,7 @@ export default async function CommandCenterPage() {
           <p className="mt-4 text-sm text-muted-foreground">Couldn&apos;t load AdBreak Media right now.</p>
         ) : (
           <div className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
-            <div className={cn("rounded-2xl p-4 ring-1", adbreak.status === "serving" ? "bg-[#F7F6FC] ring-ink/[0.05]" : "bg-amber-50 ring-amber-200")}>
+            <div className={cn("rounded-2xl p-4 ring-1", adbreak.status === "serving" ? "bg-[#F4F9FC] ring-ink/[0.05]" : "bg-amber-50 ring-amber-200")}>
               <div className="flex items-center justify-between gap-2">
                 <p className="truncate text-[14px] font-semibold">AdBreak Media</p>
                 <span className={cn("h-2.5 w-2.5 shrink-0 rounded-full", adbreak.status === "serving" ? "bg-emerald-500" : adbreak.paused ? "bg-slate-300" : "bg-amber-500")} />
@@ -248,15 +248,15 @@ export default async function CommandCenterPage() {
                 {adbreak.paused ? "Paused" : adbreak.status === "needs-setup" ? "Needs its API keys" : `Offers updated ${ago(adbreak.lastSyncedAt)}`}
               </p>
             </div>
-            <div className="rounded-2xl bg-[#F7F6FC] p-4 ring-1 ring-ink/[0.05]">
+            <div className="rounded-2xl bg-[#F4F9FC] p-4 ring-1 ring-ink/[0.05]">
               <p className="text-[12px] text-muted-foreground">Live offers</p>
               <p className="text-[18px] font-semibold tabular-nums">{adbreak.offersActive.toLocaleString("en-US")}</p>
             </div>
-            <div className="rounded-2xl bg-[#F7F6FC] p-4 ring-1 ring-ink/[0.05]">
+            <div className="rounded-2xl bg-[#F4F9FC] p-4 ring-1 ring-ink/[0.05]">
               <p className="text-[12px] text-muted-foreground">Conversions, 30 days</p>
               <p className="text-[18px] font-semibold tabular-nums">{adbreak.conversions30d.toLocaleString("en-US")}</p>
             </div>
-            <div className="rounded-2xl bg-[#F7F6FC] p-4 ring-1 ring-ink/[0.05]">
+            <div className="rounded-2xl bg-[#F4F9FC] p-4 ring-1 ring-ink/[0.05]">
               <p className="text-[12px] text-muted-foreground">Revenue, 30 days</p>
               <p className="text-[18px] font-semibold tabular-nums">{formatMoney(adbreak.revenue30d)}</p>
             </div>
