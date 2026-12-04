@@ -1,0 +1,153 @@
+"use client"
+
+import { formatMoney } from "@/lib/money"
+import { toast } from "sonner"
+import { Clock3, Copy, Globe, MousePointerClick, Send } from "lucide-react"
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
+import { Badge } from "@/components/ui/badge"
+import { OfferIcon } from "@/components/home/offer-icon"
+import { LocalTime } from "@/components/shared/local-time"
+import { cn } from "@/lib/utils"
+
+export interface SheetConversion {
+  id: number
+  clickId: string
+  transactionId: string | null
+  status: string
+  payout: string | null
+  ipAddress: string | null
+  country: string | null
+  createdAt: Date | string
+  offerId?: number
+  offerName: string
+  offerImage?: string | null
+  sub1?: string | null
+  sub2?: string | null
+  postbackStatus?: string | null
+  postbackUrl?: string | null
+  postbackResponse?: string | null
+  postbackSentAt?: Date | string | null
+}
+
+const STATUS_NOTE: Record<string, string> = {
+  pending: "Being reviewed. Once approved, it's added to your available balance.",
+  approved: "Approved and added to your available balance.",
+  rejected: "Rejected by the advertiser or our review, so it doesn't count towards your balance.",
+}
+
+function copy(text: string, label: string) {
+  navigator.clipboard.writeText(text).then(
+    () => toast.success(`${label} copied`),
+    () => toast.error("Couldn't copy"),
+  )
+}
+
+function Row({ label, value, mono, copyable }: { label: string; value: React.ReactNode; mono?: boolean; copyable?: string | null }) {
+  return (
+    <div className="flex items-center justify-between gap-3 py-2.5">
+      <dt className="shrink-0 text-[13px] text-[#6B6A80]">{label}</dt>
+      <dd className={cn("flex min-w-0 items-center gap-1.5 text-right text-[13.5px] font-medium", mono && "font-mono text-[12.5px]")}>
+        <span className="min-w-0 truncate">{value || "—"}</span>
+        {copyable && (
+          <button type="button" onClick={() => copy(copyable, label)} className="shrink-0 rounded-md p-1 text-[#0B0A1F]/35 hover:bg-[#0B0A1F]/[0.06] hover:text-[#0B0A1F]" aria-label={`Copy ${label}`}>
+            <Copy className="h-3.5 w-3.5" />
+          </button>
+        )}
+      </dd>
+    </div>
+  )
+}
+
+function Block({ icon: Icon, title, children }: { icon: typeof Globe; title: string; children: React.ReactNode }) {
+  return (
+    <section className="rounded-[22px] bg-white px-4 py-3 ring-1 ring-[#0B0A1F]/[0.06]">
+      <h3 className="flex items-center gap-2 pb-1 pt-1 text-[14px] font-semibold">
+        <Icon className="h-4 w-4 text-[#5B4BF0]" /> {title}
+      </h3>
+      <dl className="divide-y divide-[#0B0A1F]/[0.05]">{children}</dl>
+    </section>
+  )
+}
+
+/** Tap-to-open details for one of a publisher's own conversions. */
+export function ConversionSheet({ conversion, onOpenChange }: { conversion: SheetConversion | null; onOpenChange: (open: boolean) => void }) {
+  const c = conversion
+  const amount = parseFloat(String(c?.payout ?? 0)) || 0
+  const maskedIp = c?.ipAddress ? (c.ipAddress.includes(".") ? c.ipAddress.split(".").slice(0, 3).join(".") + ".*" : c.ipAddress.split(":").slice(0, 3).join(":") + ":*") : null
+  return (
+    <Dialog open={!!c} onOpenChange={onOpenChange}>
+      <DialogContent className="flex max-h-[92dvh] flex-col gap-0 overflow-hidden bg-[#F2F1F8] p-0 sm:max-w-md">
+        {c && (
+          <>
+            <div className="portal-glow shrink-0 bg-[#0B0A1F] px-5 pb-5 pt-6 text-white">
+              <div className="flex items-center gap-3.5 pr-8">
+                <OfferIcon src={c.offerImage} name={c.offerName} className="h-14 w-14 shrink-0 rounded-[18px] text-lg ring-4 ring-white/10" />
+                <div className="min-w-0">
+                  <DialogTitle className="truncate text-[19px] text-white">{c.offerName}</DialogTitle>
+                  <DialogDescription className="mt-0.5 text-[13px] text-white/55">
+                    <LocalTime value={c.createdAt} mode="datetime" />
+                  </DialogDescription>
+                </div>
+              </div>
+              <div className="mt-4 flex items-end justify-between gap-3">
+                <div>
+                  <p className="text-[12px] text-white/50">Your payout</p>
+                  <p className={cn("text-[32px] font-semibold leading-none tracking-[-0.04em] tabular-nums", c.status === "rejected" && "text-white/40 line-through")}>
+                    {formatMoney(amount)}
+                  </p>
+                </div>
+                <Badge variant={c.status === "approved" ? "success" : c.status === "rejected" ? "destructive" : "warning"} className="mb-1 capitalize">
+                  {c.status}
+                </Badge>
+              </div>
+              {STATUS_NOTE[c.status] && <p className="mt-3 text-[12.5px] leading-relaxed text-white/55">{STATUS_NOTE[c.status]}</p>}
+            </div>
+
+            <div className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain p-3">
+              <Block icon={MousePointerClick} title="Tracking">
+                <Row label="Click ID" value={c.clickId} mono copyable={c.clickId} />
+                <Row label="Transaction ID" value={c.transactionId} mono copyable={c.transactionId} />
+                <Row label="Offer" value={c.offerId ? `#${c.offerId}` : null} mono />
+                <Row label="Sub ID 1" value={c.sub1} mono copyable={c.sub1} />
+                <Row label="Sub ID 2" value={c.sub2} mono copyable={c.sub2} />
+              </Block>
+
+              <Block icon={Globe} title="Traffic">
+                <Row label="Country" value={c.country} />
+                <Row label="IP address" value={maskedIp} mono />
+              </Block>
+
+              <Block icon={Send} title="Your postback">
+                <Row
+                  label="Status"
+                  value={
+                    <Badge variant={c.postbackStatus === "sent" ? "success" : c.postbackStatus === "failed" ? "destructive" : "secondary"} className="capitalize">
+                      {c.postbackStatus || "not sent"}
+                    </Badge>
+                  }
+                />
+                <Row label="Sent" value={c.postbackSentAt ? <LocalTime value={c.postbackSentAt} mode="short" /> : null} />
+                {c.postbackUrl && (
+                  <div className="py-2.5">
+                    <dt className="text-[13px] text-[#6B6A80]">URL we called</dt>
+                    <dd className="mt-1.5 break-all rounded-xl bg-[#F7F6FC] px-3 py-2 font-mono text-[11.5px] leading-relaxed">{c.postbackUrl}</dd>
+                  </div>
+                )}
+                {c.postbackResponse && (
+                  <div className="py-2.5">
+                    <dt className="text-[13px] text-[#6B6A80]">Your server replied</dt>
+                    <dd className="mt-1.5 break-all font-mono text-[12px] text-[#0B0A1F]/75">{c.postbackResponse}</dd>
+                  </div>
+                )}
+              </Block>
+
+              <p className="flex items-center justify-center gap-1.5 px-2 pb-1 text-center text-[12px] text-[#6B6A80]">
+                <Clock3 className="h-3.5 w-3.5" /> Conversion #{c.id}
+              </p>
+            </div>
+          </>
+        )}
+      </DialogContent>
+    </Dialog>
+  )
+}

@@ -1,0 +1,219 @@
+import { and, desc, eq, isNotNull, sql } from "drizzle-orm"
+import { isLiveOffer } from "@/lib/live-offers"
+import { db } from "@/lib/db"
+import { offer } from "@/lib/db/schema"
+import {
+  getDefaultPointsPerDollar,
+  getDefaultPublisherCutPercent,
+  getPublisherNetPayout,
+  offerwallPointsForUser,
+} from "@/lib/settings"
+
+/**
+ * Live data for the public home page.
+ *
+ * Everything shown on the landing page comes from the database, so nothing on
+ * it is an invented number. When the database is unreachable (or a figure is
+ * too small to be worth showing) the page hides that element instead of
+ * falling back to made-up values.
+ */
+
+export type LandingOffer = {
+  id: number
+  name: string
+  image: string
+  category: string
+  type: string
+  /** Reward a user would see on a wall that uses the platform defaults. */
+  points: number
+}
+
+export type LandingStats = {
+  liveOffers: number
+  countries: number
+  users: number
+  networks: number
+}
+
+export type LandingData = {
+  offers: LandingOffer[]
+  stats: LandingStats | null
+}
+
+/** Default share of the publisher's payout that a new wall gives to users. */
+const DEFAULT_USER_PAYOUT_PERCENT = 80
+
+const EMPTY: LandingData = { offers: [], stats: null }
+
+const CATEGORY_LABELS: Record<string, string> = {
+  game: "Gaming",
+  games: "Gaming",
+  gaming: "Gaming",
+  survey: "Surveys",
+  surveys: "Surveys",
+  finance: "Finance",
+  fintech: "Finance",
+  crypto: "Crypto",
+  shopping: "Shopping",
+  ecommerce: "Shopping",
+  app: "Apps",
+  apps: "Apps",
+  mobile: "Apps",
+  casino: "Casino",
+  dating: "Dating",
+  entertainment: "Entertainment",
+  health: "Health",
+  education: "Education",
+  web: "Web",
+  other: "Offer",
+}
+
+// Offers we don't feature on the public home page (they stay live on the wall).
+const NOT_FOR_HOMEPAGE = /\b(casino|poker|slots?|sportsbook|betting|gambl\w*|bet365|codere|lottery|adult|dating)\b/i
+
+function categoryLabel(raw: string | null | undefined): string {
+  const key = (raw || "").trim().toLowerCase()
+  if (!key) return "Offer"
+  if (CATEGORY_LABELS[key]) return CATEGORY_LABELS[key]
+  return key.charAt(0).toUpperCase() + key.slice(1)
+}
+
+/** "Monopoly GO! - Android - US (Incent)" -> "Monopoly GO!" */
+export function cleanOfferName(raw: string): string {
+  let name = raw
+    .replace(/\[[^\]]*\]|\([^)]*\)/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+  const first = name.split(/\s+[-–—|]\s+/)[0]?.trim()
+  if (first && first.length >= 3) name = first
+  return name.length > 40 ? `${name.slice(0, 39).trimEnd()}…` : name
+}
+
+function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(`timed out after ${ms}ms`)), ms)
+    promise.then(
+      (value) => {
+        clearTimeout(timer)
+        resolve(value)
+      },
+      (error) => {
+        clearTimeout(timer)
+        reject(error)
+      },
+    )
+  })
+}
+
+async function loadOffers(): Promise<LandingOffer[]> {
+  const [rows, defaultCut, pointsPerDollar] = await Promise.all([
+    db
+      .select({
+        id: offer.id,
+        name: offer.name,
+        image: offer.image,
+        category: offer.category,
+        payoutType: offer.payoutType,
+        payoutAmount: offer.payoutAmount,
+        publisherCutPercent: offer.publisherCutPercent,
+      })
+      .from(offer)
+      .where(and(eq(offer.status, "active"), isNotNull(offer.image), isLiveOffer))
+      .orderBy(desc(offer.popularity), desc(offer.id))
+      .limit(80),
+    getDefaultPublisherCutPercent(),
+    getDefaultPointsPerDollar(),
+  ])
+
+  const seen = new Set<string>()
+  const offers: LandingOffer[] = []
+  for (const row of rows) {
+    const image = (row.image || "").trim()
+    // Only https images: anything else would be blocked as mixed content.
+    if (!/^https:\/\//i.test(image)) continue
+    const name = cleanOfferName(row.name || "")
+    if (name.length < 2) continue
+    if (NOT_FOR_HOMEPAGE.test(row.name || "") || NOT_FOR_HOMEPAGE.test(row.category || "")) continue
+    const key = name.toLowerCase()
+    if (seen.has(key)) continue
+    seen.add(key)
+
+    const gross = parseFloat(String(row.payoutAmount ?? "0"))
+    const net = getPublisherNetPayout(Number.isFinite(gross) ? gross : 0, row.publisherCutPercent, defaultCut)
+    offers.push({
+      id: row.id,
+      name,
+      image,
+      category: categoryLabel(row.category),
+      type: (row.payoutType || "cpa").toUpperCase(),
+      points: offerwallPointsForUser(net, DEFAULT_USER_PAYOUT_PERCENT, pointsPerDollar),
+    })
+    if (offers.length >= 16) break
+  }
+  return offers
+}
+
+async function loadStats(): Promise<LandingStats> {
+  const result = await db.execute(sql`
+    select
+      (select count(*) from "offer" where "status" = 'active')::int as "liveOffers",
+      (
+        select count(distinct case when upper(trim(c)) = 'UK' then 'GB' else upper(trim(c)) end)
+        from "offer", unnest("countries") as c
+        where "status" = 'active'
+          and length(trim(c)) = 2
+          and upper(trim(c)) not in ('WW', 'XX', 'ZZ', 'EU')
+      )::int as "countries",
+      (
+        select count(distinct ("offerwallId", "externalUserId"))
+        from "offerwall_click"
+      )::int as "users",
+      (
+        select count(distinct lower("externalSource"))
+        from "offer"
+        where "status" = 'active'
+          and coalesce("externalSource", '') not in ('', 'internal')
+          and "externalSource" not ilike '%test%'
+      )::int as "networks"
+  `)
+  const row = (result as unknown as { rows: Record<string, unknown>[] }).rows?.[0] ?? {}
+  const num = (value: unknown) => {
+    const n = Number(value)
+    return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0
+  }
+  return {
+    liveOffers: num(row.liveOffers),
+    countries: num(row.countries),
+    users: num(row.users),
+    networks: num(row.networks),
+  }
+}
+
+export async function getLandingData(): Promise<LandingData> {
+  if (!process.env.DATABASE_URL) return EMPTY
+
+  const [offers, stats] = await Promise.allSettled([
+    withTimeout(loadOffers(), 8000),
+    withTimeout(loadStats(), 8000),
+  ])
+
+  if (offers.status === "rejected") console.error("[home] live offers unavailable:", offers.reason)
+  if (stats.status === "rejected") console.error("[home] live stats unavailable:", stats.reason)
+
+  return {
+    offers: offers.status === "fulfilled" ? offers.value : [],
+    stats: stats.status === "fulfilled" ? stats.value : null,
+  }
+}
+
+/**
+ * Round a live count down to a tidy figure so it can be shown with a "+":
+ * 1,994 -> 1,900+   4,991,382 -> 4,900,000+   87 -> 87
+ */
+export function roundDownForDisplay(n: number): { value: string; plus: boolean } {
+  if (!Number.isFinite(n) || n <= 0) return { value: "0", plus: false }
+  if (n < 100) return { value: n.toLocaleString("en-US"), plus: false }
+  const magnitude = Math.pow(10, Math.floor(Math.log10(n)) - 1)
+  const rounded = Math.floor(n / magnitude) * magnitude
+  return { value: rounded.toLocaleString("en-US"), plus: true }
+}

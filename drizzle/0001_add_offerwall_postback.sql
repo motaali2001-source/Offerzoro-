@@ -1,0 +1,1 @@
+ALTER TABLE "offerwall" ADD COLUMN "postbackUrl" text;

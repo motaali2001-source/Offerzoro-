@@ -1,0 +1,570 @@
+'use client'
+
+import { useState, useEffect } from 'react'
+import Link from 'next/link'
+import { authClient } from '@/lib/auth-client'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/components/ui/input-otp'
+import { AuthShell } from '@/components/auth/auth-shell'
+import { ShieldAlert, ArrowLeft, MailCheck } from 'lucide-react'
+
+type Step = 'credentials' | 'verify-email' | 'login-otp' | 'forgot-email' | 'reset-otp'
+
+export function PublisherAuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
+  const [step, setStep] = useState<Step>('credentials')
+  const [name, setName] = useState('')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [newPassword, setNewPassword] = useState('')
+  const [otp, setOtp] = useState('')
+  const [error, setError] = useState<string | null>(null)
+  const [info, setInfo] = useState<string | null>(null)
+  const [loading, setLoading] = useState(false)
+  const [proxyBlocked, setProxyBlocked] = useState(false)
+  const [checkingProxy, setCheckingProxy] = useState(false)
+  const [resendIn, setResendIn] = useState(0)
+
+  const isSignUp = mode === 'sign-up'
+
+  useEffect(() => {
+    if (isSignUp) checkProxy()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isSignUp])
+
+  // Resend cooldown timer
+  useEffect(() => {
+    if (resendIn <= 0) return
+    const t = setTimeout(() => setResendIn((s) => s - 1), 1000)
+    return () => clearTimeout(t)
+  }, [resendIn])
+
+  const checkProxy = async () => {
+    setCheckingProxy(true)
+    try {
+      const controller = new AbortController()
+      const timeoutId = setTimeout(() => controller.abort(), 3000)
+      const response = await fetch('/api/check-proxy', { signal: controller.signal })
+      clearTimeout(timeoutId)
+      const data = await response.json()
+      if (data.isProxy) {
+        setProxyBlocked(true)
+        setError('VPN or proxy detected. Please disable it to create an account.')
+      }
+    } catch {
+      // Fail open
+    } finally {
+      setCheckingProxy(false)
+    }
+  }
+
+  const checkProxyOnSubmit = async () => {
+    try {
+      const controller = new AbortController()
+      const timeoutId = setTimeout(() => controller.abort(), 2000)
+      const proxyRes = await fetch('/api/check-proxy', { signal: controller.signal })
+      clearTimeout(timeoutId)
+      const proxyData = await proxyRes.json()
+      if (proxyData.isProxy) {
+        setProxyBlocked(true)
+        return false
+      }
+    } catch {
+      // Fail open
+    }
+    return true
+  }
+
+  // ---- SIGN UP: create account, then send verification OTP ----
+  const handleSignUp = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setError(null)
+    setLoading(true)
+
+    const ok = await checkProxyOnSubmit()
+    if (!ok) {
+      setError('VPN or proxy detected. Please disable it to create an account.')
+      setLoading(false)
+      return
+    }
+
+    try {
+      const result = await authClient.signUp.email({ email, password, name })
+      if (result.error) {
+        setError(result.error.message ?? 'Something went wrong')
+        setLoading(false)
+        return
+      }
+      // Account created (not signed in due to requireEmailVerification). Send OTP.
+      const otpResult = await authClient.emailOtp.sendVerificationOtp({ email, type: 'email-verification' })
+      if (otpResult.error) {
+        setError(otpResult.error.message ?? 'We could not send the verification email. Please try again.')
+        setLoading(false)
+        return
+      }
+      setStep('verify-email')
+      setResendIn(45)
+      setInfo(`We sent a 6-digit code to ${email}.`)
+    } catch {
+      setError('An unexpected error occurred. Please try again.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  // ---- SIGN IN: verify password first (no session), then send login OTP ----
+  const handleSignIn = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setError(null)
+    setLoading(true)
+
+    try {
+      const res = await fetch('/api/auth-verify-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      })
+      const data = await res.json()
+
+      if (!data.valid) {
+        setError(data.error ?? 'Invalid email or password')
+        setLoading(false)
+        return
+      }
+
+      if (data.requiresVerification) {
+        // Account exists but email never verified - verify first
+      const otpResult = await authClient.emailOtp.sendVerificationOtp({ email, type: 'email-verification' })
+      if (otpResult.error) {
+        setError(otpResult.error.message ?? 'We could not send the verification email. Please try again.')
+        setLoading(false)
+        return
+      }
+      setStep('verify-email')
+        setResendIn(45)
+        setInfo(`Please verify your email. We sent a code to ${email}.`)
+        setLoading(false)
+        return
+      }
+
+      // Password correct - send the 2FA login OTP
+      const otpResult = await authClient.emailOtp.sendVerificationOtp({ email, type: 'sign-in' })
+      if (otpResult.error) {
+        setError(otpResult.error.message ?? 'We could not send the login code. Please try again.')
+        setLoading(false)
+        return
+      }
+      setStep('login-otp')
+      setResendIn(45)
+      setInfo(`We sent a login code to ${email}.`)
+    } catch {
+      setError('An unexpected error occurred. Please try again.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  // ---- Verify email OTP (sign-up / unverified login) ----
+  const handleVerifyEmail = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setError(null)
+    setLoading(true)
+    try {
+      const result = await authClient.emailOtp.verifyEmail({ email, otp })
+      if (result.error) {
+        setError(result.error.message ?? 'Invalid or expired code')
+        setLoading(false)
+        return
+      }
+      // Email verified + session created by Better Auth
+      window.location.href = '/publisher'
+    } catch {
+      setError('An unexpected error occurred. Please try again.')
+      setLoading(false)
+    }
+  }
+
+  // ---- Complete 2FA login via OTP ----
+  const handleLoginOtp = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setError(null)
+    setLoading(true)
+    try {
+      const result = await authClient.signIn.emailOtp({ email, otp })
+      if (result.error) {
+        setError(result.error.message ?? 'Invalid or expired code')
+        setLoading(false)
+        return
+      }
+      window.location.href = '/publisher'
+    } catch {
+      setError('An unexpected error occurred. Please try again.')
+      setLoading(false)
+    }
+  }
+
+  // ---- Forgot password: send reset OTP ----
+  const handleForgotSend = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setError(null)
+    setLoading(true)
+    try {
+      const result = await authClient.forgetPassword.emailOtp({ email })
+      if (result.error) {
+        setError(result.error.message ?? 'Could not send reset code')
+        setLoading(false)
+        return
+      }
+      setStep('reset-otp')
+      setResendIn(45)
+      setInfo(`We sent a password reset code to ${email}.`)
+    } catch {
+      setError('An unexpected error occurred. Please try again.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  // ---- Reset password with OTP ----
+  const handleReset = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setError(null)
+    setLoading(true)
+    try {
+      const result = await authClient.emailOtp.resetPassword({ email, otp, password: newPassword })
+      if (result.error) {
+        setError(result.error.message ?? 'Invalid or expired code')
+        setLoading(false)
+        return
+      }
+      setInfo('Password reset successfully. You can now sign in.')
+      setStep('credentials')
+      setOtp('')
+      setNewPassword('')
+      setPassword('')
+    } catch {
+      setError('An unexpected error occurred. Please try again.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const resendCode = async (type: 'email-verification' | 'sign-in' | 'forget-password') => {
+    if (resendIn > 0) return
+    setError(null)
+    try {
+      await authClient.emailOtp.sendVerificationOtp({ email, type })
+      setResendIn(45)
+      setInfo('A new code has been sent.')
+    } catch {
+      setError('Could not resend the code. Try again shortly.')
+    }
+  }
+
+  const backToCredentials = () => {
+    setStep('credentials')
+    setOtp('')
+    setError(null)
+    setInfo(null)
+  }
+
+  // ---- Proxy blocked screen ----
+  if (proxyBlocked && isSignUp) {
+    return (
+      <AuthShell>
+        <div className="w-full max-w-sm text-center">
+          <div className="mb-6 flex justify-center">
+            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-red-100">
+              <ShieldAlert className="h-8 w-8 text-red-600" />
+            </div>
+          </div>
+          <h1 className="text-[28px] font-semibold tracking-[-0.03em] text-red-600">Access Blocked</h1>
+          <p className="mt-4 text-sm text-[#6B6A80]">
+            We&apos;ve detected that you&apos;re using a VPN, proxy, or similar service.
+            To protect our platform from fraud, we don&apos;t allow sign-ups from these connections.
+          </p>
+          <p className="mt-4 text-sm text-[#6B6A80]">
+            Please disable your VPN/proxy and refresh the page to continue.
+          </p>
+          <Button
+            onClick={() => {
+              setProxyBlocked(false)
+              setError(null)
+              checkProxy()
+            }}
+            className="mt-6 rounded-full bg-[#6C5CFF] text-white hover:bg-[#7B6CFF]"
+          >
+            Try Again
+          </Button>
+          <p className="mt-6 text-center text-sm text-[#6B6A80]">
+            Already have an account?{' '}
+            <Link href="/sign-in" className="font-medium text-brand-600 underline-offset-4 hover:underline">
+              Sign in
+            </Link>
+          </p>
+        </div>
+      </AuthShell>
+    )
+  }
+
+  // The brand is shown by <AuthShell>; keep a placeholder so the screens stay unchanged.
+  const Logo = null
+
+  const Messages = (
+    <>
+      {info && (
+        <div className="rounded-md bg-brand-50 border border-brand-200 p-3 text-center text-sm text-brand-700">
+          {info}
+        </div>
+      )}
+      {error && (
+        <p className="text-sm text-red-600" role="alert">{error}</p>
+      )}
+    </>
+  )
+
+  const OtpField = (
+    <div className="flex flex-col items-center gap-2">
+      <InputOTP maxLength={6} value={otp} onChange={setOtp} containerClassName="justify-center">
+        <InputOTPGroup>
+          <InputOTPSlot index={0} className="h-12 w-12 text-base" />
+          <InputOTPSlot index={1} className="h-12 w-12 text-base" />
+          <InputOTPSlot index={2} className="h-12 w-12 text-base" />
+          <InputOTPSlot index={3} className="h-12 w-12 text-base" />
+          <InputOTPSlot index={4} className="h-12 w-12 text-base" />
+          <InputOTPSlot index={5} className="h-12 w-12 text-base" />
+        </InputOTPGroup>
+      </InputOTP>
+    </div>
+  )
+
+  // ---- OTP / multi-step screens ----
+  if (step === 'verify-email' || step === 'login-otp' || step === 'reset-otp') {
+    const isReset = step === 'reset-otp'
+    const resendType =
+      step === 'verify-email' ? 'email-verification' : step === 'login-otp' ? 'sign-in' : 'forget-password'
+    const onSubmit =
+      step === 'verify-email' ? handleVerifyEmail : step === 'login-otp' ? handleLoginOtp : handleReset
+
+    return (
+      <AuthShell>
+        <div className="w-full max-w-sm">
+          {Logo}
+          <div className="mb-6 text-center">
+            <div className="mb-4 flex justify-center">
+              <div className="flex h-14 w-14 items-center justify-center rounded-full bg-brand-50">
+                <MailCheck className="h-7 w-7 text-brand-600" />
+              </div>
+            </div>
+            <h1 className="text-[28px] font-semibold tracking-[-0.03em] text-ink">
+              {isReset ? 'Reset your password' : step === 'login-otp' ? 'Verify it\u2019s you' : 'Verify your email'}
+            </h1>
+            <p className="mt-2 text-sm text-[#6B6A80]">
+              {isReset
+                ? 'Enter the code we sent and your new password.'
+                : 'Enter the 6-digit code we emailed you to continue.'}
+            </p>
+          </div>
+
+          <form onSubmit={onSubmit} className="space-y-4">
+            {Messages}
+            {OtpField}
+
+            {isReset && (
+              <div className="space-y-2">
+                <Label htmlFor="newPassword" className="text-sm text-[#0B0A1F]/80">New password</Label>
+                <Input
+                  id="newPassword"
+                  type="password"
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  required
+                  minLength={8}
+                  autoComplete="new-password"
+                  placeholder="Min. 8 characters"
+                  className="h-12 rounded-xl border-[#E4E2EE] bg-[#F7F6FC] px-4 text-[15px] focus:border-brand-500 focus:ring-brand-500"
+                />
+              </div>
+            )}
+
+            <Button
+              type="submit"
+              disabled={loading || otp.length !== 6 || (isReset && newPassword.length < 8)}
+              className="h-12 w-full rounded-full border-0 bg-[#6C5CFF] text-[15px] font-semibold text-white shadow-[0_12px_30px_-12px_rgba(108,92,255,0.9)] hover:bg-[#7B6CFF]"
+            >
+              {loading ? 'Please wait...' : isReset ? 'Reset password' : 'Verify'}
+            </Button>
+          </form>
+
+          <div className="mt-4 text-center text-sm text-[#6B6A80]">
+            Didn&apos;t get a code?{' '}
+            <button
+              type="button"
+              onClick={() => resendCode(resendType)}
+              disabled={resendIn > 0}
+              className="font-medium text-brand-600 underline-offset-4 hover:underline disabled:text-[#0B0A1F]/40 disabled:no-underline"
+            >
+              {resendIn > 0 ? `Resend in ${resendIn}s` : 'Resend code'}
+            </button>
+          </div>
+
+          <button
+            type="button"
+            onClick={backToCredentials}
+            className="mt-6 flex w-full items-center justify-center gap-1 text-sm text-[#6B6A80] hover:text-[#0B0A1F]/80"
+          >
+            <ArrowLeft className="h-4 w-4" /> Back
+          </button>
+        </div>
+      </AuthShell>
+    )
+  }
+
+  // ---- Forgot password email entry ----
+  if (step === 'forgot-email') {
+    return (
+      <AuthShell>
+        <div className="w-full max-w-sm">
+          {Logo}
+          <div className="mb-8 text-center">
+            <h1 className="text-[28px] font-semibold tracking-[-0.03em] text-ink">Forgot password</h1>
+            <p className="mt-2 text-sm text-[#6B6A80]">
+              Enter your email and we&apos;ll send you a reset code.
+            </p>
+          </div>
+          <form onSubmit={handleForgotSend} className="space-y-4">
+            {Messages}
+            <div className="space-y-2">
+              <Label htmlFor="email" className="text-sm text-[#0B0A1F]/80">Email</Label>
+              <Input
+                id="email"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+                autoComplete="email"
+                placeholder="you@example.com"
+                className="h-12 rounded-xl border-[#E4E2EE] bg-[#F7F6FC] px-4 text-[15px] focus:border-brand-500 focus:ring-brand-500"
+              />
+            </div>
+            <Button
+              type="submit"
+              disabled={loading}
+              className="h-12 w-full rounded-full border-0 bg-[#6C5CFF] text-[15px] font-semibold text-white shadow-[0_12px_30px_-12px_rgba(108,92,255,0.9)] hover:bg-[#7B6CFF]"
+            >
+              {loading ? 'Please wait...' : 'Send reset code'}
+            </Button>
+          </form>
+          <button
+            type="button"
+            onClick={backToCredentials}
+            className="mt-6 flex w-full items-center justify-center gap-1 text-sm text-[#6B6A80] hover:text-[#0B0A1F]/80"
+          >
+            <ArrowLeft className="h-4 w-4" /> Back to sign in
+          </button>
+        </div>
+      </AuthShell>
+    )
+  }
+
+  // ---- Credentials (default) ----
+  return (
+    <AuthShell>
+      <div className="w-full max-w-sm">
+        {Logo}
+        <div className="mb-8 text-center">
+          <h1 className="text-[28px] font-semibold tracking-[-0.03em] text-ink">
+            {isSignUp ? 'Create your account' : 'Welcome back'}
+          </h1>
+          <p className="mt-2 text-sm text-[#6B6A80]">
+            {isSignUp ? 'Start earning commissions as a publisher' : 'Sign in to your publisher account'}
+          </p>
+        </div>
+
+        <form onSubmit={isSignUp ? handleSignUp : handleSignIn} className="space-y-4">
+          {checkingProxy && isSignUp && (
+            <div className="rounded-md bg-brand-50 border border-brand-200 p-3 text-center text-sm text-brand-700">
+              Verifying your connection...
+            </div>
+          )}
+          {Messages}
+          {isSignUp && (
+            <div className="space-y-2">
+              <Label htmlFor="name" className="text-sm text-[#0B0A1F]/80">Name</Label>
+              <Input
+                id="name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                required
+                autoComplete="name"
+                placeholder="Your name"
+                className="h-12 rounded-xl border-[#E4E2EE] bg-[#F7F6FC] px-4 text-[15px] focus:border-brand-500 focus:ring-brand-500"
+              />
+            </div>
+          )}
+          <div className="space-y-2">
+            <Label htmlFor="email" className="text-sm text-[#0B0A1F]/80">Email</Label>
+            <Input
+              id="email"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              autoComplete="email"
+              placeholder="you@example.com"
+              className="h-12 rounded-xl border-[#E4E2EE] bg-[#F7F6FC] px-4 text-[15px] focus:border-brand-500 focus:ring-brand-500"
+            />
+          </div>
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <Label htmlFor="password" className="text-sm text-[#0B0A1F]/80">Password</Label>
+              {!isSignUp && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setStep('forgot-email')
+                    setError(null)
+                    setInfo(null)
+                  }}
+                  className="text-xs font-medium text-brand-600 underline-offset-4 hover:underline"
+                >
+                  Forgot password?
+                </button>
+              )}
+            </div>
+            <Input
+              id="password"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              minLength={8}
+              autoComplete={isSignUp ? 'new-password' : 'current-password'}
+              placeholder="Min. 8 characters"
+              className="h-12 rounded-xl border-[#E4E2EE] bg-[#F7F6FC] px-4 text-[15px] focus:border-brand-500 focus:ring-brand-500"
+            />
+          </div>
+
+          <Button
+            type="submit"
+            disabled={loading}
+            className="h-12 w-full rounded-full border-0 bg-[#6C5CFF] text-[15px] font-semibold text-white shadow-[0_12px_30px_-12px_rgba(108,92,255,0.9)] hover:bg-[#7B6CFF]"
+          >
+            {loading ? 'Please wait...' : isSignUp ? 'Create account' : 'Sign in'}
+          </Button>
+        </form>
+
+        <p className="mt-6 text-center text-sm text-[#6B6A80]">
+          {isSignUp ? 'Already have an account? ' : "Don't have an account? "}
+          <Link
+            href={isSignUp ? '/sign-in' : '/sign-up'}
+            className="font-medium text-brand-600 underline-offset-4 hover:underline"
+          >
+            {isSignUp ? 'Sign in' : 'Sign up'}
+          </Link>
+        </p>
+      </div>
+    </AuthShell>
+  )
+}

@@ -1,0 +1,40 @@
+import { headers } from "next/headers"
+import { OfferwallWidget } from "@/components/offerwall/offerwall-widget"
+
+interface PageProps {
+  params: Promise<{ apiKey: string; userId: string }>
+  searchParams: Promise<{
+    subid?: string
+    sub1?: string
+    sub2?: string
+    sub3?: string
+    sub4?: string
+    sub5?: string
+    country?: string
+  }>
+}
+
+export default async function OfferwallPage({ params, searchParams }: PageProps) {
+  const { apiKey, userId } = await params
+  const { subid, sub1, sub2, sub3, sub4, sub5, country } = await searchParams
+
+  // Detect the visitor's country from Vercel's geo IP header so offers are
+  // geo-filtered even when no ?country= override is supplied.
+  const hdrs = await headers()
+  const detectedCountry =
+    country || hdrs.get("x-vercel-ip-country") || undefined
+
+  // Accept either ?subid= (legacy) or ?sub1= for the primary sub ID.
+  return (
+    <OfferwallWidget 
+      apiKey={apiKey} 
+      userId={userId} 
+      subId={sub1 || subid}
+      sub2={sub2}
+      sub3={sub3}
+      sub4={sub4}
+      sub5={sub5}
+      country={detectedCountry}
+    />
+  )
+}
