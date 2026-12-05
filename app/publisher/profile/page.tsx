@@ -51,9 +51,9 @@ export default async function PublisherProfilePage() {
           const pct = Math.round((completed / checks.length) * 100)
           return (
             <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
-              <div className="portal-glow relative overflow-hidden rounded-[28px] bg-ink p-6 text-white sm:p-8">
+              <div className="portal-glow relative overflow-hidden rounded-2xl bg-ink p-6 text-white sm:p-8">
                 <div className="flex items-center gap-4">
-                  <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-[22px] bg-gradient-to-br from-brand-400 to-brand-700 text-2xl font-semibold text-white ring-4 ring-white/10">
+                  <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-400 to-brand-700 text-2xl font-semibold text-white ring-4 ring-white/10">
                     {profile.name?.charAt(0).toUpperCase() || "P"}
                   </div>
                   <div className="min-w-0">
@@ -74,7 +74,7 @@ export default async function PublisherProfilePage() {
                 </div>
               </div>
 
-              <div className="rounded-[28px] bg-white p-6 ring-1 ring-ink/[0.06]">
+              <div className="rounded-2xl bg-white p-6 ring-1 ring-ink/[0.06]">
                 <div className="flex items-center justify-between">
                   <p className="text-[13px] font-medium text-muted-foreground">Profile completeness</p>
                   <span className="text-[15px] font-semibold text-ink">{pct}%</span>
@@ -99,7 +99,7 @@ export default async function PublisherProfilePage() {
         })()}
 
         {/* Details */}
-        <div className="rounded-[28px] bg-white p-6 ring-1 ring-ink/[0.06] sm:p-8">
+        <div className="rounded-2xl bg-white p-6 ring-1 ring-ink/[0.06] sm:p-8">
           <p className="text-[15px] font-semibold text-ink">Account details</p>
           <dl className="mt-5 grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
             {details.map((d) => (
@@ -125,7 +125,7 @@ export default async function PublisherProfilePage() {
           </dl>
         </div>
 
-        <Link href="/publisher/postbacks" className="pressable group flex items-center gap-3 rounded-[24px] bg-white p-4 ring-1 ring-[#1C1442]/[0.06] shadow-[0_14px_34px_-30px_rgba(28,20,66,0.35)] hover:ring-[#6A4CFF]/30 sm:p-5"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#1C1442] text-[#D7CCFF]"><Webhook className="h-5 w-5" /></span><span className="min-w-0 flex-1"><span className="block text-[15px] font-semibold">Postback settings</span><span className="block text-[13px] text-[#6B6589]">Set your URL, send a test and see every delivery.</span></span><ArrowUpRight className="h-5 w-5 shrink-0 text-[#1C1442]/30 transition-colors group-hover:text-[#5537EE]" /></Link>
+        <Link href="/publisher/postbacks" className="pressable group flex items-center gap-3 rounded-2xl bg-white p-4 ring-1 ring-[#0F1222]/[0.06] shadow-[0_14px_34px_-30px_rgba(28,20,66,0.35)] hover:ring-[#5B3DF5]/30 sm:p-5"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#0F1222] text-[#C9C1FF]"><Webhook className="h-5 w-5" /></span><span className="min-w-0 flex-1"><span className="block text-[15px] font-semibold">Postback settings</span><span className="block text-[13px] text-[#5F6479]">Set your URL, send a test and see every delivery.</span></span><ArrowUpRight className="h-5 w-5 shrink-0 text-[#0F1222]/30 transition-colors group-hover:text-[#4C2EE6]" /></Link>
 
         {/* Edit form */}
         <Card>

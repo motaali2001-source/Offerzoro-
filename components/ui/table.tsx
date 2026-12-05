@@ -23,7 +23,7 @@ function TableHeader({ className, ...props }: React.ComponentProps<'thead'>) {
   return (
     <thead
       data-slot="table-header"
-      className={cn('[&_tr]:border-b [&_tr]:border-[#1C1442]/[0.06] [&_tr]:hover:bg-transparent', className)}
+      className={cn('[&_tr]:border-b [&_tr]:border-[#E8EAF0] [&_tr]:bg-[#F9FAFB] [&_tr]:hover:bg-[#F9FAFB]', className)}
       {...props}
     />
   )
@@ -44,7 +44,7 @@ function TableFooter({ className, ...props }: React.ComponentProps<'tfoot'>) {
     <tfoot
       data-slot="table-footer"
       className={cn(
-        'bg-[#F8F6FF] border-t border-[#1C1442]/[0.06] font-medium [&>tr]:last:border-b-0',
+        'bg-[#F7F8FA] border-t border-[#E8EAF0] font-medium [&>tr]:last:border-b-0',
         className,
       )}
       {...props}
@@ -57,7 +57,7 @@ function TableRow({ className, ...props }: React.ComponentProps<'tr'>) {
     <tr
       data-slot="table-row"
       className={cn(
-        'border-b border-[#EEE9FD] transition-colors hover:bg-[#F8F5FF] data-[state=selected]:bg-[#F5F1FF]',
+        'border-b border-[#EEF0F4] transition-colors hover:bg-[#F9FAFB] data-[state=selected]:bg-[#F2F0FF]',
         className,
       )}
       {...props}
@@ -70,7 +70,7 @@ function TableHead({ className, ...props }: React.ComponentProps<'th'>) {
     <th
       data-slot="table-head"
       className={cn(
-        'h-11 px-3 text-left align-middle text-[11.5px] font-extrabold uppercase tracking-[0.08em] text-[#1C1442]/45 whitespace-nowrap first:pl-[var(--table-edge,0.75rem)] last:pr-[var(--table-edge,0.75rem)] [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]',
+        'h-10 px-3 text-left align-middle text-[12px] font-medium text-[#5F6479] whitespace-nowrap first:pl-[var(--table-edge,0.75rem)] last:pr-[var(--table-edge,0.75rem)] [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]',
         className,
       )}
       {...props}
@@ -83,7 +83,7 @@ function TableCell({ className, ...props }: React.ComponentProps<'td'>) {
     <td
       data-slot="table-cell"
       className={cn(
-        'px-3 py-3.5 align-middle whitespace-nowrap text-[#1C1442]/85 first:pl-[var(--table-edge,0.75rem)] last:pr-[var(--table-edge,0.75rem)] [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]',
+        'px-3 py-3 align-middle whitespace-nowrap text-[#1D2133] first:pl-[var(--table-edge,0.75rem)] last:pr-[var(--table-edge,0.75rem)] [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]',
         className,
       )}
       {...props}
@@ -98,7 +98,7 @@ function TableCaption({
   return (
     <caption
       data-slot="table-caption"
-      className={cn('mt-4 text-[13px] text-[#6B6589]', className)}
+      className={cn('mt-4 text-[13px] text-[#5F6479]', className)}
       {...props}
     />
   )

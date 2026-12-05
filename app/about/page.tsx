@@ -21,12 +21,7 @@ export default function AboutPage() {
     <LegalShell
       wide
       eyebrow="About us"
-      title={
-        <>
-          About{" "}
-          <span className="bg-gradient-to-r from-[#7C5CFF] to-[#6A4CFF] bg-clip-text text-transparent">OfferZoro</span>
-        </>
-      }
+      title="Building a more rewarding way to advertise."
       subtitle="OfferZoro is a performance marketing company connecting advertisers with publishers through rewarded offerwalls."
     >
       <div className="grid gap-4 md:grid-cols-2">
@@ -42,53 +37,53 @@ export default function AboutPage() {
             text: "To create a fair and efficient marketplace where advertisers get measurable results and publishers earn meaningful rewards, with technology that maximizes value for everyone involved.",
           },
         ].map(({ icon: Icon, title, text }) => (
-          <article key={title} className="rounded-[28px] border-2 border-[#EEE9FD] bg-white p-7 shadow-[0_5px_0_#EEE9FD] sm:p-9">
-            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[linear-gradient(135deg,#8F74FF,#5537EE)] text-white shadow-[0_3px_0_#3F25C9,inset_0_1px_0_rgba(255,255,255,0.35)]">
+          <article key={title} className="rounded-2xl border border-[#E8EAF0] bg-white p-7 sm:p-9">
+            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#F2F0FF] text-[#5B3DF5]">
               <Icon className="h-6 w-6" />
             </span>
-            <h2 className="mt-6 font-display text-[26px] font-semibold">{title}</h2>
-            <p className="mt-3 text-[16px] font-semibold leading-relaxed text-[#6B6589]">{text}</p>
+            <h2 className="mt-6 text-[24px] font-semibold tracking-[-0.025em]">{title}</h2>
+            <p className="mt-3 text-[16px] leading-relaxed text-[#5F6479]">{text}</p>
           </article>
         ))}
       </div>
 
       <section className="mt-16 sm:mt-24">
-        <h2 className="text-center font-display text-[34px] font-semibold sm:text-[46px]">What we stand for</h2>
+        <h2 className="text-[32px] font-semibold tracking-[-0.03em] sm:text-[40px]">What we stand for</h2>
         <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {VALUES.map(({ icon: Icon, title, text }) => (
-            <div key={title} className="rounded-[26px] border-2 border-[#EEE9FD] bg-white p-6 shadow-[0_4px_0_#EEE9FD]">
-              <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#EFEAFE] text-[#5537EE] shadow-[0_3px_0_#DCD2FD]">
+            <div key={title} className="rounded-2xl border border-[#E8EAF0] bg-white p-6">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#E8EAF0] bg-white text-[#5B3DF5]">
                 <Icon className="h-5 w-5" />
               </span>
-              <h3 className="mt-5 font-display text-[20px] font-semibold">{title}</h3>
-              <p className="mt-1.5 text-[15px] font-semibold leading-relaxed text-[#6B6589]">{text}</p>
+              <h3 className="mt-5 text-[17px] font-semibold tracking-[-0.015em]">{title}</h3>
+              <p className="mt-1.5 text-[15px] leading-relaxed text-[#5F6479]">{text}</p>
             </div>
           ))}
         </div>
       </section>
 
-      <section className="portal-glow relative mt-16 overflow-hidden rounded-[36px] px-6 py-12 text-center text-white shadow-[0_6px_0_#3A20B5] sm:mt-24 sm:px-12 sm:py-16">
-        <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-white/20 text-white">
+      <section className="portal-glow relative mt-16 overflow-hidden rounded-[24px] px-6 py-12 text-center text-white sm:mt-24 sm:px-12 sm:py-16">
+        <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-white/10 text-white">
           <Globe className="h-7 w-7" />
         </span>
-        <h2 className="mx-auto mt-6 max-w-[640px] text-balance font-display text-[30px] font-semibold sm:text-[42px]">
+        <h2 className="mx-auto mt-6 max-w-[640px] text-balance text-[30px] font-semibold tracking-[-0.03em] sm:text-[40px]">
           OfferZoro
         </h2>
-        <p className="mx-auto mt-3 max-w-[620px] text-[16px] font-semibold leading-relaxed text-white/85">
+        <p className="mx-auto mt-3 max-w-[620px] text-[16px] leading-relaxed text-white/70">
           Headquartered in India, we serve clients worldwide with offerwall solutions that drive growth for businesses and
           create earning opportunities for publishers.
         </p>
         <div className="mt-8 flex flex-col items-center justify-center gap-2 sm:flex-row sm:gap-3">
           <Link
             href="/sign-up"
-            className="group inline-flex items-center gap-2 rounded-full bg-[#6A4CFF] px-7 py-3.5 text-[16px] font-semibold text-white shadow-[0_14px_40px_-10px_rgba(106,76,255,0.95)] transition hover:bg-[#7C61FF]"
+            className="group inline-flex h-12 items-center gap-2 rounded-xl bg-white px-6 text-[15px] font-medium text-[#0F1222] transition hover:bg-white/90"
           >
             Become a publisher
             <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
           </Link>
-          <a href="mailto:support@offerzoro.com" className="inline-flex items-center rounded-full px-6 py-3.5 text-[16px] font-medium text-white/70 transition hover:text-white">
+          <Link href="/contact" className="inline-flex h-12 items-center rounded-xl px-6 text-[15px] font-medium text-white/75 ring-1 ring-inset ring-white/20 transition hover:bg-white/10 hover:text-white">
             Contact us
-          </a>
+          </Link>
         </div>
       </section>
     </LegalShell>

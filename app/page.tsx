@@ -1,28 +1,28 @@
-import type { Metadata, Viewport } from "next"
+import type { Metadata } from "next"
 import { SiteHeader } from "@/components/home/site-header"
 import {
-  Audiences,
-  ClosingCta,
+  AboutBlurb,
+  BuiltIn,
+  ContactBand,
   FAQ_ITEMS,
   Faq,
-  Features,
   Hero,
-  HowItWorks,
   LiveOffers,
+  Products,
+  Reach,
   SiteFooter,
-  Statement,
+  UseCases,
+  WhyUs,
 } from "@/components/home/landing"
+import { PartnerStrip } from "@/components/marketing/partner-strip"
 import { getLandingData } from "@/lib/landing-data"
 
 // Rebuild the page with fresh offers and numbers every 15 minutes.
 export const revalidate = 900
 
-// Match the phone browser bar to the top of the violet hero.
-export const viewport: Viewport = { themeColor: "#5B3DF5" }
-
 export const metadata: Metadata = {
   description:
-    "OfferZoro is a rewarded offerwall for apps and websites. Your users complete games, apps and surveys to earn your in-app currency, and you earn on every conversion.",
+    "OfferZoro is a rewarded offerwall marketplace. Advertisers pay for completed installs, sign-ups and levels; apps and websites earn on every conversion their users complete.",
 }
 
 export default async function HomePage() {
@@ -70,7 +70,7 @@ export default async function HomePage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F7F4FF] font-sans text-[#1C1442] antialiased">
+    <div className="min-h-screen bg-white font-sans text-[#0F1222] antialiased">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <noscript>
         <style>{"[data-reveal]{opacity:1!important;transform:none!important}"}</style>
@@ -78,13 +78,16 @@ export default async function HomePage() {
       <SiteHeader />
       <main>
         <Hero data={data} />
+        <PartnerStrip />
         <LiveOffers offers={data.offers} />
-        <Statement />
-        <Features />
-        <HowItWorks />
-        <Audiences />
+        <Products offers={data.offers} />
+        <WhyUs data={data} />
+        <UseCases />
+        <BuiltIn />
+        <Reach data={data} />
+        <AboutBlurb />
         <Faq />
-        <ClosingCta />
+        <ContactBand />
       </main>
       <SiteFooter />
     </div>

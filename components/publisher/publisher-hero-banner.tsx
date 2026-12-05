@@ -19,10 +19,10 @@ export function PublisherHeroBanner({
   const isPositive = percentChange >= 0
   
   return (
-    <div className="relative mb-0 overflow-hidden rounded-[28px] bg-ink p-6 text-white shadow-xl sm:p-8 portal-glow"><div className="pointer-events-none absolute inset-y-0 right-0 w-1/2 bg-brand-400/10 blur-3xl" />
+    <div className="relative mb-0 overflow-hidden rounded-2xl bg-ink p-6 text-white shadow-xl sm:p-8 portal-glow"><div className="pointer-events-none absolute inset-y-0 right-0 w-1/2 bg-brand-400/10 blur-3xl" />
       <div className="relative flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex-1">
-          <p className="mb-3 text-[15px] font-medium text-[#C9BBFF]">
+          <p className="mb-3 text-[15px] font-medium text-[#D3CBFF]">
             Today's earnings
           </p>
           <h1 className="mt-1 text-[52px] font-medium leading-none tracking-[-0.05em] sm:text-[64px]">

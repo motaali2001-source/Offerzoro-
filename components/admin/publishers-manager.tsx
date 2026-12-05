@@ -178,13 +178,13 @@ export function PublishersManager({ view = "all" }: { view?: "all" | "pending" }
       <div className="space-y-5" aria-busy="true">
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {[0, 1, 2, 3].map((i) => (
-            <div key={i} className="rounded-[22px] bg-white p-5 ring-1 ring-[#1C1442]/[0.06]">
+            <div key={i} className="rounded-xl bg-white p-5 ring-1 ring-[#0F1222]/[0.06]">
               <Shimmer className="h-3.5 w-20" />
               <Shimmer className="mt-4 h-7 w-16" />
             </div>
           ))}
         </div>
-        <div className="space-y-3 rounded-[24px] bg-white p-6 ring-1 ring-[#1C1442]/[0.06]">
+        <div className="space-y-3 rounded-2xl bg-white p-6 ring-1 ring-[#0F1222]/[0.06]">
           {[0, 1, 2, 3, 4].map((i) => (
             <div key={i} className="flex items-center gap-3">
               <Shimmer className="h-10 w-10 rounded-xl" />
@@ -207,7 +207,7 @@ export function PublishersManager({ view = "all" }: { view?: "all" | "pending" }
       {pendingList.length === 0 ? (
         <EmptyState icon={CheckCircle} title="You're all caught up" description="New applications will show up here." className="py-8" />
       ) : (
-        <ul className="divide-y divide-[#1C1442]/[0.05]">
+        <ul className="divide-y divide-[#0F1222]/[0.05]">
           {pendingList.map((pub) => (
             <li key={pub.id} className="flex flex-col gap-3 rounded-2xl px-2.5 py-3.5 sm:flex-row sm:items-center">
               <div className="flex min-w-0 flex-1 items-center gap-3">
@@ -216,12 +216,12 @@ export function PublishersManager({ view = "all" }: { view?: "all" | "pending" }
                   <Link href={`/dashboard/affiliates/${pub.id}`} className="block truncate text-[14.5px] font-semibold hover:underline">
                     {pub.name}
                   </Link>
-                  <p className="truncate text-[12.5px] text-[#6B6589]">
+                  <p className="truncate text-[12.5px] text-[#5F6479]">
                     {pub.email}
                     {pub.company ? ` · ${pub.company}` : ""}
                   </p>
                   {pub.website && (
-                    <a href={pub.website} target="_blank" rel="noopener noreferrer" className="mt-0.5 inline-flex items-center gap-1 text-[12.5px] font-medium text-[#5537EE] hover:underline">
+                    <a href={pub.website} target="_blank" rel="noopener noreferrer" className="mt-0.5 inline-flex items-center gap-1 text-[12.5px] font-medium text-[#4C2EE6] hover:underline">
                       <Globe className="h-3 w-3" /> {pub.website.replace(/^https?:\/\//, "")}
                     </a>
                   )}
@@ -262,8 +262,8 @@ export function PublishersManager({ view = "all" }: { view?: "all" | "pending" }
           </Button>
         </div>
       ) : (
-      <section className="overflow-hidden rounded-[24px] bg-white ring-1 ring-[#1C1442]/[0.06] shadow-[0_18px_40px_-34px_rgba(28,20,66,0.35)]">
-        <div className="flex flex-col gap-3 border-b border-[#1C1442]/[0.06] p-3 sm:p-4 lg:flex-row lg:items-center">
+      <section className="overflow-hidden rounded-2xl bg-white ring-1 ring-[#0F1222]/[0.06] shadow-[0_18px_40px_-34px_rgba(28,20,66,0.35)]">
+        <div className="flex flex-col gap-3 border-b border-[#0F1222]/[0.06] p-3 sm:p-4 lg:flex-row lg:items-center">
           <div className="-mx-3 flex gap-1.5 overflow-x-auto px-3 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden">
             {STATUS_TABS.map((t) => (
               <button
@@ -273,7 +273,7 @@ export function PublishersManager({ view = "all" }: { view?: "all" | "pending" }
                 aria-pressed={status === t.value}
                 className={cn(
                   "inline-flex h-10 shrink-0 select-none items-center rounded-full px-4 text-[13.5px] font-semibold transition-[background-color,color,transform] duration-150 active:scale-95",
-                  status === t.value ? "bg-[#1C1442] text-white" : "bg-[#1C1442]/[0.05] text-[#1C1442]/65 hover:bg-[#1C1442]/[0.09]",
+                  status === t.value ? "bg-[#0F1222] text-white" : "bg-[#0F1222]/[0.05] text-[#0F1222]/65 hover:bg-[#0F1222]/[0.09]",
                 )}
               >
                 {t.label}
@@ -282,7 +282,7 @@ export function PublishersManager({ view = "all" }: { view?: "all" | "pending" }
           </div>
           <div className="flex flex-1 gap-2">
             <div className="relative flex-1">
-              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#1C1442]/40" />
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#0F1222]/40" />
               <Input placeholder="Search name, email, company or ID" value={search} onChange={(e) => setSearch(e.target.value)} className="pl-10" aria-label="Search publishers" />
             </div>
             <Button variant="outline" size="icon" className="h-11 w-11 shrink-0" onClick={() => fetchData(true)} aria-label="Refresh">
@@ -298,21 +298,21 @@ export function PublishersManager({ view = "all" }: { view?: "all" | "pending" }
           <EmptyState icon={Users} title="No publishers found" description="Try another search or status." />
         ) : (
           <>
-            <ul className="divide-y divide-[#1C1442]/[0.05] md:hidden">
+            <ul className="divide-y divide-[#0F1222]/[0.05] md:hidden">
               {filtered.map((pub) => (
                 <li key={pub.id}>
-                  <Link href={`/dashboard/affiliates/${pub.id}`} className="flex items-center gap-3 px-4 py-3.5 active:bg-[#F8F6FF]">
+                  <Link href={`/dashboard/affiliates/${pub.id}`} className="flex items-center gap-3 px-4 py-3.5 active:bg-[#F7F8FA]">
                     <Avatar name={pub.name} />
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-[14.5px] font-semibold">{pub.name}</p>
-                      <p className="truncate text-[12.5px] text-[#6B6589]">
+                      <p className="truncate text-[12.5px] text-[#5F6479]">
                         #{pub.visibleAffId || pub.id} · ${parseFloat(pub.totalEarnings || "0").toFixed(2)} · {pub.totalConversions || 0} conv.
                       </p>
                     </div>
                     <Badge variant={STATUS_BADGE[pub.status] || "secondary"} className="capitalize">
                       {pub.status}
                     </Badge>
-                    <ChevronRight className="h-4 w-4 shrink-0 text-[#1C1442]/30" />
+                    <ChevronRight className="h-4 w-4 shrink-0 text-[#0F1222]/30" />
                   </Link>
                 </li>
               ))}
@@ -337,17 +337,17 @@ export function PublishersManager({ view = "all" }: { view?: "all" | "pending" }
                         <Link href={`/dashboard/affiliates/${pub.id}`} className="group flex items-center gap-3">
                           <Avatar name={pub.name} />
                           <span className="min-w-0">
-                            <span className="block max-w-[220px] truncate font-semibold text-[#1C1442] group-hover:underline">{pub.name}</span>
-                            <span className="block max-w-[220px] truncate text-[12.5px] text-[#6B6589]">
+                            <span className="block max-w-[220px] truncate font-semibold text-[#0F1222] group-hover:underline">{pub.name}</span>
+                            <span className="block max-w-[220px] truncate text-[12.5px] text-[#5F6479]">
                               #{pub.visibleAffId || pub.id} · {pub.email}
                             </span>
                           </span>
                         </Link>
                       </TableCell>
-                      <TableCell className="max-w-[180px] truncate text-[#1C1442]/70">
+                      <TableCell className="max-w-[180px] truncate text-[#0F1222]/70">
                         {pub.company || "—"}
                         {pub.website && (
-                          <a href={pub.website} target="_blank" rel="noopener noreferrer" className="ml-2 inline-flex text-[#5537EE]" aria-label="Website">
+                          <a href={pub.website} target="_blank" rel="noopener noreferrer" className="ml-2 inline-flex text-[#4C2EE6]" aria-label="Website">
                             <Globe className="h-3.5 w-3.5" />
                           </a>
                         )}
@@ -359,7 +359,7 @@ export function PublishersManager({ view = "all" }: { view?: "all" | "pending" }
                           {pub.status}
                         </Badge>
                       </TableCell>
-                      <TableCell className="text-[13px] text-[#1C1442]/60">
+                      <TableCell className="text-[13px] text-[#0F1222]/60">
                         <LocalTime value={pub.createdAt} />
                       </TableCell>
                       <TableCell>

@@ -35,6 +35,8 @@ export type LandingStats = {
   countries: number
   users: number
   networks: number
+  /** ISO country codes with the most live offers, most first. */
+  topCountries: string[]
 }
 
 export type LandingData = {
@@ -131,8 +133,9 @@ async function loadOffers(): Promise<LandingOffer[]> {
   const offers: LandingOffer[] = []
   for (const row of rows) {
     const image = (row.image || "").trim()
-    // Only https images: anything else would be blocked as mixed content.
-    if (!/^https:\/\//i.test(image)) continue
+    // Only https or same-origin images: anything else would be blocked as mixed content.
+    const sameOrigin = image.startsWith("/") && !image.startsWith("//")
+    if (!sameOrigin && !/^https:\/\//i.test(image)) continue
     const name = cleanOfferName(row.name || "")
     if (name.length < 2) continue
     if (NOT_FOR_HOMEPAGE.test(row.name || "") || NOT_FOR_HOMEPAGE.test(row.category || "")) continue
@@ -179,6 +182,19 @@ async function loadStats(): Promise<LandingStats> {
       )::int as "networks"
   `)
   const row = (result as unknown as { rows: Record<string, unknown>[] }).rows?.[0] ?? {}
+  const top = await db.execute(sql`
+    select case when upper(trim(c)) = 'UK' then 'GB' else upper(trim(c)) end as code, count(*)::int as n
+    from "offer", unnest("countries") as c
+    where "status" = 'active'
+      and length(trim(c)) = 2
+      and upper(trim(c)) not in ('WW', 'XX', 'ZZ', 'EU')
+    group by 1
+    order by 2 desc, 1
+    limit 12
+  `)
+  const topCountries = ((top as unknown as { rows: { code: string }[] }).rows ?? [])
+    .map((r) => String(r.code || ""))
+    .filter((code) => /^[A-Z]{2}$/.test(code))
   const num = (value: unknown) => {
     const n = Number(value)
     return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0
@@ -188,6 +204,7 @@ async function loadStats(): Promise<LandingStats> {
     countries: num(row.countries),
     users: num(row.users),
     networks: num(row.networks),
+    topCountries,
   }
 }
 

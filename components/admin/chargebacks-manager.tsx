@@ -160,10 +160,10 @@ export function ChargebacksManager() {
       <div className="space-y-4">
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {[...Array(4)].map((_, i) => (
-            <div key={i} className="portal-shimmer h-[104px] rounded-[22px]" />
+            <div key={i} className="portal-shimmer h-[104px] rounded-xl" />
           ))}
         </div>
-        <div className="portal-shimmer h-96 rounded-[24px]" />
+        <div className="portal-shimmer h-96 rounded-2xl" />
       </div>
     )
   }
@@ -178,10 +178,10 @@ export function ChargebacksManager() {
       </StatGrid>
 
       {/* Actions Bar */}
-      <div className="flex flex-col justify-between gap-2.5 rounded-[24px] bg-white p-3 ring-1 ring-[#1C1442]/[0.06] shadow-[0_14px_34px_-30px_rgba(28,20,66,0.35)] sm:flex-row sm:p-4">
+      <div className="flex flex-col justify-between gap-2.5 rounded-2xl bg-white p-3 ring-1 ring-[#0F1222]/[0.06] shadow-[0_14px_34px_-30px_rgba(28,20,66,0.35)] sm:flex-row sm:p-4">
         <div className="flex flex-1 gap-2">
           <div className="relative flex-1 sm:max-w-sm">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#1C1442]/40" />
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#0F1222]/40" />
             <Input
               placeholder="Search publisher or offer..."
               value={filters.search}
@@ -290,8 +290,8 @@ export function ChargebacksManager() {
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full">
-                <thead className="border-b bg-[#F8F6FF]">
-                  <tr className="text-left text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#1C1442]/45">
+                <thead className="border-b bg-[#F7F8FA]">
+                  <tr className="text-left text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#0F1222]/45">
                     <th className="p-3">ID</th>
                     <th className="p-3">Date</th>
                     <th className="p-3">Publisher</th>
@@ -304,7 +304,7 @@ export function ChargebacksManager() {
                 </thead>
                 <tbody>
                   {filteredChargebacks.map((cb) => (
-                    <tr key={cb.id} className="border-b last:border-0 hover:bg-[#F8F6FF]">
+                    <tr key={cb.id} className="border-b last:border-0 hover:bg-[#F7F8FA]">
                       <td className="p-3 font-mono text-xs">#{cb.id}</td>
                       <td className="p-3 text-sm text-muted-foreground">
                         {new Date(cb.createdAt).toLocaleDateString()}

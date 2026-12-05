@@ -158,7 +158,7 @@ export function BulkChargebackButton({ onComplete }: { onComplete?: () => void }
 
               {matches && (
                 <div className="rounded-lg border">
-                  <div className="flex items-center justify-between border-b bg-[#F8F6FF] p-3">
+                  <div className="flex items-center justify-between border-b bg-[#F7F8FA] p-3">
                     <span className="text-sm font-medium">
                       {matches.length} approved conversion{matches.length === 1 ? "" : "s"} match
                     </span>

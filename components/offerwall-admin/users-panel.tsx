@@ -118,7 +118,7 @@ export function UsersPanel({
               reload()
             }}
           >
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#1C1442]/40" />
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#0F1222]/40" />
             <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search user ID or IP, then press Enter" className="pl-10" />
           </form>
           <div className="flex gap-1.5">
@@ -131,7 +131,7 @@ export function UsersPanel({
                   reload({ f })
                 }}
                 className={`pressable rounded-full px-3.5 py-1.5 text-[13px] font-semibold capitalize ring-1 ring-inset ${
-                  filter === f ? "bg-[#1C1442] text-white ring-[#1C1442]" : "bg-white text-[#1C1442] ring-[#1C1442]/10"
+                  filter === f ? "bg-[#0F1222] text-white ring-[#0F1222]" : "bg-white text-[#0F1222] ring-[#0F1222]/10"
                 }`}
               >
                 {f === "flagged" && filter !== "flagged" && flaggedCount ? `Flagged (${flaggedCount})` : f}
@@ -144,7 +144,7 @@ export function UsersPanel({
           {users.length === 0 ? (
             <EmptyState icon={Users} title="No users here" description={filter === "all" ? "Users appear after their first offer click." : "Nothing matches this filter."} />
           ) : (
-            <ul className="divide-y divide-[#1C1442]/[0.06]">
+            <ul className="divide-y divide-[#0F1222]/[0.06]">
               {users.map((u) => (
                 <li key={`${u.wallId}:${u.userId}`} className="px-5 py-3.5 sm:px-6" style={{ contentVisibility: "auto", containIntrinsicSize: "0 96px" }}>
                   <div className="flex items-start gap-3">
@@ -157,8 +157,8 @@ export function UsersPanel({
                     </span>
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                        <p className="truncate font-mono text-[13.5px] font-semibold text-[#1C1442]">{u.userId}</p>
-                        {wallId === null && <span className="text-[12px] text-[#6B6589]">on {u.wallName}</span>}
+                        <p className="truncate font-mono text-[13.5px] font-semibold text-[#0F1222]">{u.userId}</p>
+                        {wallId === null && <span className="text-[12px] text-[#5F6479]">on {u.wallName}</span>}
                         {u.blocked && (
                           <span className="rounded-full bg-rose-50 px-2 py-0.5 text-[11.5px] font-semibold text-rose-700">
                             {u.blocked.kind === "ip" ? "IP blocked" : "Blocked"}
@@ -171,11 +171,11 @@ export function UsersPanel({
                           </span>
                         ))}
                       </div>
-                      <p className="mt-1 text-[12.5px] text-[#6B6589]">
+                      <p className="mt-1 text-[12.5px] text-[#5F6479]">
                         {u.conversions.toLocaleString("en-US")} conversion{u.conversions === 1 ? "" : "s"} of {u.clicks.toLocaleString("en-US")} click{u.clicks === 1 ? "" : "s"} · {u.points.toLocaleString("en-US")} points · avg{" "}
                         {fmtSeconds(u.avgSecondsToConvert)} to convert
                       </p>
-                      <p className="text-[12.5px] text-[#6B6589]">
+                      <p className="text-[12.5px] text-[#5F6479]">
                         {u.lastIp ?? "No IP"}
                         {u.lastCountry ? ` · ${u.lastCountry}` : ""} · {u.ips} IP{u.ips === 1 ? "" : "s"} · last seen <LocalTime value={u.lastSeen} mode="short" />
                       </p>
@@ -226,7 +226,7 @@ export function UsersPanel({
           <select
             value={manual.kind}
             onChange={(e) => setManual((m) => ({ ...m, kind: e.target.value as "user" | "ip" }))}
-            className="h-11 rounded-xl border border-[#E7E1FB] bg-[#F8F6FF] px-3 text-[14px]"
+            className="h-11 rounded-xl border border-[#DFE2EA] bg-[#F7F8FA] px-3 text-[14px]"
             aria-label="What to block"
           >
             <option value="user">User ID</option>
@@ -238,16 +238,16 @@ export function UsersPanel({
           </Button>
         </form>
         {blocks.length === 0 ? (
-          <p className="mt-4 text-[13.5px] text-[#6B6589]">Nobody is blocked.</p>
+          <p className="mt-4 text-[13.5px] text-[#5F6479]">Nobody is blocked.</p>
         ) : (
           <ul className="mt-4 space-y-2">
             {blocks.map((b) => (
-              <li key={b.id} className="flex items-center gap-3 rounded-2xl bg-[#F8F6FF] px-3.5 py-2.5">
+              <li key={b.id} className="flex items-center gap-3 rounded-2xl bg-[#F7F8FA] px-3.5 py-2.5">
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[13.5px] font-semibold text-[#1C1442]">
+                  <p className="truncate text-[13.5px] font-semibold text-[#0F1222]">
                     {b.kind === "ip" ? "IP" : "User"} <span className="font-mono">{b.value}</span>
                   </p>
-                  <p className="truncate text-[12px] text-[#6B6589]">
+                  <p className="truncate text-[12px] text-[#5F6479]">
                     {b.wallId === 0 ? "Every wall" : b.wallName ?? `Wall #${b.wallId}`} · <LocalTime value={b.createdAt} mode="date" />
                     {b.reason ? ` · ${b.reason}` : ""}
                   </p>
@@ -280,11 +280,11 @@ export function UsersPanel({
                       type="button"
                       onClick={() => setDraft({ ...draft, scope })}
                       className={`rounded-2xl px-3 py-2.5 text-left text-[13.5px] ring-1 ring-inset ${
-                        draft.scope === scope ? "bg-[#1C1442] text-white ring-[#1C1442]" : "bg-white text-[#1C1442] ring-[#1C1442]/10"
+                        draft.scope === scope ? "bg-[#0F1222] text-white ring-[#0F1222]" : "bg-white text-[#0F1222] ring-[#0F1222]/10"
                       }`}
                     >
                       <span className="block font-semibold">{scope === "wall" ? "This wall" : "Every wall"}</span>
-                      <span className={`block text-[12px] ${draft.scope === scope ? "text-white/60" : "text-[#6B6589]"}`}>
+                      <span className={`block text-[12px] ${draft.scope === scope ? "text-white/60" : "text-[#5F6479]"}`}>
                         {scope === "wall" ? draft.wallName ?? "Only here" : "All publishers"}
                       </span>
                     </button>
@@ -292,7 +292,7 @@ export function UsersPanel({
                 </div>
               )}
               <label className="block">
-                <span className="text-[12.5px] font-medium text-[#6B6589]">Reason (only you see this)</span>
+                <span className="text-[12.5px] font-medium text-[#5F6479]">Reason (only you see this)</span>
                 <Input value={draft.reason} onChange={(e) => setDraft({ ...draft, reason: e.target.value })} placeholder="e.g. VPN farm" className="mt-1" />
               </label>
             </div>

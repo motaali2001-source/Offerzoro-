@@ -75,7 +75,7 @@ export function RewardPostbacksPanel({ wallId, initial }: { wallId: number | nul
       </div>
 
       {data.wallsWithoutUrl.length > 0 && (
-        <div className="flex items-start gap-3 rounded-[20px] bg-amber-50 px-4 py-3 ring-1 ring-inset ring-amber-200">
+        <div className="flex items-start gap-3 rounded-xl bg-amber-50 px-4 py-3 ring-1 ring-inset ring-amber-200">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
           <p className="text-[13.5px] text-amber-900">
             {data.wallsWithoutUrl.length === 1 ? "This live wall has" : `${data.wallsWithoutUrl.length} live walls have`} no reward postback URL, so their
@@ -114,7 +114,7 @@ export function RewardPostbacksPanel({ wallId, initial }: { wallId: number | nul
                 reload(f)
               }}
               className={`pressable rounded-full px-3.5 py-1.5 text-[13px] font-semibold capitalize ring-1 ring-inset ${
-                filter === f ? "bg-[#1C1442] text-white ring-[#1C1442]" : "bg-white text-[#1C1442] ring-[#1C1442]/10"
+                filter === f ? "bg-[#0F1222] text-white ring-[#0F1222]" : "bg-white text-[#0F1222] ring-[#0F1222]/10"
               }`}
             >
               {f === "sent" ? "Delivered" : f}
@@ -125,7 +125,7 @@ export function RewardPostbacksPanel({ wallId, initial }: { wallId: number | nul
           {data.rows.length === 0 ? (
             <EmptyState icon={Send} title="No reward postbacks yet" description="They appear here as soon as a wall user completes an offer." />
           ) : (
-            <ul className="divide-y divide-[#1C1442]/[0.06]">
+            <ul className="divide-y divide-[#0F1222]/[0.06]">
               {data.rows.map((r) => (
                 <li key={r.id} style={{ contentVisibility: "auto", containIntrinsicSize: "0 72px" }}>
                   <div className="flex items-center gap-3 px-5 py-3 sm:px-6">
@@ -137,11 +137,11 @@ export function RewardPostbacksPanel({ wallId, initial }: { wallId: number | nul
                       {r.status === "sent" ? <CheckCircle2 className="h-4 w-4" /> : <XCircle className="h-4 w-4" />}
                     </span>
                     <button type="button" onClick={() => setOpen((v) => (v === r.id ? null : r.id))} className="min-w-0 flex-1 text-left">
-                      <p className="truncate text-[13.5px] font-semibold text-[#1C1442]">
+                      <p className="truncate text-[13.5px] font-semibold text-[#0F1222]">
                         {r.status === "sent" ? "Delivered" : "Failed"} · user <span className="font-mono">{r.userId ?? "—"}</span>
-                        {wallId === null && r.wallName ? <span className="font-medium text-[#6B6589]"> · {r.wallName}</span> : null}
+                        {wallId === null && r.wallName ? <span className="font-medium text-[#5F6479]"> · {r.wallName}</span> : null}
                       </p>
-                      <p className="truncate text-[12.5px] text-[#6B6589]">
+                      <p className="truncate text-[12.5px] text-[#5F6479]">
                         {r.response ?? "—"} · <LocalTime value={r.lastAttemptAt} mode="short" />
                         {r.attempts > 1 ? ` · ${r.attempts} tries` : ""}
                       </p>
@@ -152,21 +152,21 @@ export function RewardPostbacksPanel({ wallId, initial }: { wallId: number | nul
                         <span className="hidden sm:inline">Resend</span>
                       </Button>
                     )}
-                    <ChevronDown className={`h-4 w-4 shrink-0 text-[#6B6589] transition ${open === r.id ? "rotate-180" : ""}`} />
+                    <ChevronDown className={`h-4 w-4 shrink-0 text-[#5F6479] transition ${open === r.id ? "rotate-180" : ""}`} />
                   </div>
                   {open === r.id && (
                     <div className="space-y-2 px-5 pb-4 sm:px-6">
-                      <div className="rounded-2xl bg-[#F8F6FF] px-3.5 py-2.5">
-                        <p className="text-[11.5px] font-medium uppercase tracking-[0.06em] text-[#6B6589]">URL called</p>
-                        <p className="mt-0.5 break-all font-mono text-[12.5px] text-[#1C1442]">{r.url ?? "—"}</p>
+                      <div className="rounded-2xl bg-[#F7F8FA] px-3.5 py-2.5">
+                        <p className="text-[11.5px] font-medium uppercase tracking-[0.06em] text-[#5F6479]">URL called</p>
+                        <p className="mt-0.5 break-all font-mono text-[12.5px] text-[#0F1222]">{r.url ?? "—"}</p>
                       </div>
-                      <div className="flex flex-wrap gap-x-4 gap-y-1 text-[12.5px] text-[#6B6589]">
+                      <div className="flex flex-wrap gap-x-4 gap-y-1 text-[12.5px] text-[#5F6479]">
                         {r.clickId && <span>Click {r.clickId}</span>}
                         <span>
                           First sent <LocalTime value={r.createdAt} mode="short" />
                         </span>
                         {r.conversionId && (
-                          <Link href={`/dashboard/conversions?open=${r.conversionId}`} className="inline-flex items-center gap-1 font-semibold text-[#5537EE]">
+                          <Link href={`/dashboard/conversions?open=${r.conversionId}`} className="inline-flex items-center gap-1 font-semibold text-[#4C2EE6]">
                             Conversion #{r.conversionId} <ArrowRight className="h-3.5 w-3.5" />
                           </Link>
                         )}

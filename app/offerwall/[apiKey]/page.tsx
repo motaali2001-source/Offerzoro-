@@ -18,13 +18,13 @@ export default async function OfferwallRedirectPage({ params, searchParams }: Pa
   
   // If no user_id provided, show error
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#F7F4FF] p-4 font-sans text-[#1C1442]">
-      <div className="max-w-md rounded-[28px] border-2 border-[#EEE9FD] bg-white p-8 text-center shadow-[0_5px_0_#EEE9FD]">
+    <div className="flex min-h-screen items-center justify-center bg-[#F7F8FA] p-4 font-sans text-[#0F1222]">
+      <div className="max-w-md rounded-2xl border border-[#E8EAF0] bg-white p-8 text-center shadow-[0_1px_2px_rgba(16,24,40,0.05)]">
         <h1 className="font-display text-[26px] font-semibold">Missing user ID</h1>
-        <p className="mb-6 mt-2 text-[14.5px] font-semibold text-[#6B6589]">
+        <p className="mb-6 mt-2 text-[14.5px] font-semibold text-[#5F6479]">
           Please provide a user_id parameter or use the correct URL format:
         </p>
-        <code className="inline-block rounded-xl bg-[#1C1442] px-4 py-2.5 text-[13px] text-white shadow-[0_3px_0_#0B0726]">
+        <code className="inline-block rounded-xl bg-[#0F1222] px-4 py-2.5 text-[13px] text-white shadow-[0_1px_2px_rgba(16,24,40,0.05)]">
           /offerwall/[API_KEY]/[USER_ID]
         </code>
       </div>

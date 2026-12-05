@@ -176,7 +176,7 @@ export default function OfferDetailPage() {
             </div>
           </div>
 
-          <div className="mt-6 rounded-lg border border-border bg-[#F8F6FF] p-4">
+          <div className="mt-6 rounded-lg border border-border bg-[#F7F8FA] p-4">
             <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
               <div className="space-y-2">
                 <Label htmlFor="offerCut">Publisher Payout Cut (%)</Label>

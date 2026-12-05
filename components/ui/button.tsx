@@ -5,40 +5,37 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from '@/lib/utils'
 
 /**
- * Chunky, game-style buttons: a solid "ledge" shadow underneath that the
- * button presses into when tapped.
+ * Buttons: flat and quiet. Violet for the main action, ink for strong
+ * secondary actions on light pages, white outline for everything else.
  */
 const buttonVariants = cva(
-  "inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-2xl text-[14.5px] font-extrabold tracking-[-0.005em] transition-[background-color,color,box-shadow,transform,opacity] duration-150 active:translate-y-[2px] disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:ring-4 focus-visible:ring-[#6A4CFF]/25 aria-invalid:ring-destructive/20 [-webkit-tap-highlight-color:transparent]",
+  "inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-lg text-[14px] font-medium transition-[background-color,color,box-shadow,border-color,opacity] duration-150 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:ring-[3px] focus-visible:ring-[#5B3DF5]/25 aria-invalid:ring-destructive/20 [-webkit-tap-highlight-color:transparent]",
   {
     variants: {
       variant: {
         default:
-          'bg-[#6A4CFF] text-white shadow-[0_4px_0_#4527D6] hover:bg-[#7C61FF] active:shadow-[0_1px_0_#4527D6]',
-        fun:
-          'bg-[linear-gradient(135deg,#7C5CFF,#C43DFF_55%,#FF4D9D)] text-white shadow-[0_4px_0_#A12A86] hover:brightness-110 active:shadow-[0_1px_0_#A12A86]',
-        coin:
-          'bg-[#FFC024] text-[#4A2E00] shadow-[0_4px_0_#D98E00] hover:bg-[#FFCB45] active:shadow-[0_1px_0_#D98E00]',
+          'bg-[#5B3DF5] text-white shadow-[0_1px_2px_rgba(16,24,40,0.08),inset_0_1px_0_rgba(255,255,255,0.12)] hover:bg-[#4C2EE6]',
+        // Kept for older call sites: both now render as the primary button.
+        fun: 'bg-[#5B3DF5] text-white shadow-[0_1px_2px_rgba(16,24,40,0.08),inset_0_1px_0_rgba(255,255,255,0.12)] hover:bg-[#4C2EE6]',
+        coin: 'bg-[#0F1222] text-white shadow-[0_1px_2px_rgba(16,24,40,0.12)] hover:bg-[#262A3D]',
         destructive:
-          'bg-[#F43F5E] text-white shadow-[0_4px_0_#BE123C] hover:bg-[#F6536F] focus-visible:ring-[#F43F5E]/25 active:shadow-[0_1px_0_#BE123C]',
+          'bg-[#E5484D] text-white shadow-[0_1px_2px_rgba(16,24,40,0.08)] hover:bg-[#D93D42] focus-visible:ring-[#E5484D]/25',
         outline:
-          'bg-white text-[#1C1442] border-2 border-[#E7E1FB] shadow-[0_3px_0_#E7E1FB] hover:bg-[#F8F6FF] hover:border-[#D9CFFD] active:shadow-[0_1px_0_#E7E1FB]',
-        secondary:
-          'bg-[#EFEAFE] text-[#4527D6] shadow-[0_3px_0_#DCD2FD] hover:bg-[#E7E0FE] active:shadow-[0_1px_0_#DCD2FD]',
-        ghost:
-          'text-[#1C1442]/75 hover:bg-[#1C1442]/[0.06] hover:text-[#1C1442] active:translate-y-0',
-        link: 'text-[#5537EE] underline-offset-4 hover:underline active:translate-y-0',
-        dark: 'bg-[#1C1442] text-white shadow-[0_4px_0_#0B0726] hover:bg-[#2A1F63] active:shadow-[0_1px_0_#0B0726]',
-        glass: 'bg-white/[0.1] text-white ring-1 ring-inset ring-white/20 hover:bg-white/[0.16] active:translate-y-0',
-        white: 'bg-white text-[#1C1442] shadow-[0_4px_0_rgba(28,20,66,0.18)] hover:bg-white/90 active:shadow-[0_1px_0_rgba(28,20,66,0.18)]',
+          'border border-[#DFE2EA] bg-white text-[#0F1222] shadow-[0_1px_2px_rgba(16,24,40,0.05)] hover:bg-[#F7F8FA] hover:border-[#D3D7E1]',
+        secondary: 'bg-[#F2F3F7] text-[#0F1222] hover:bg-[#E9EBF1]',
+        ghost: 'text-[#3D4152] hover:bg-[#F2F3F7] hover:text-[#0F1222]',
+        link: 'text-[#5B3DF5] underline-offset-4 hover:underline',
+        dark: 'bg-[#0F1222] text-white shadow-[0_1px_2px_rgba(16,24,40,0.12)] hover:bg-[#262A3D]',
+        glass: 'bg-white/[0.08] text-white ring-1 ring-inset ring-white/15 hover:bg-white/[0.14]',
+        white: 'bg-white text-[#0F1222] shadow-[0_1px_2px_rgba(16,24,40,0.1)] hover:bg-white/90',
       },
       size: {
-        default: 'h-11 px-5 has-[>svg]:px-4',
-        sm: 'h-9 gap-1.5 rounded-xl px-3.5 text-[13px] has-[>svg]:px-3',
-        lg: 'h-[52px] px-7 text-[16px] has-[>svg]:px-6',
-        icon: 'size-11',
-        'icon-sm': 'size-9 rounded-xl',
-        'icon-lg': 'size-12',
+        default: 'h-10 px-4 has-[>svg]:px-3.5',
+        sm: 'h-8 gap-1.5 rounded-md px-3 text-[13px] has-[>svg]:px-2.5',
+        lg: 'h-12 rounded-xl px-6 text-[15px] has-[>svg]:px-5',
+        icon: 'size-10',
+        'icon-sm': 'size-8 rounded-md',
+        'icon-lg': 'size-12 rounded-xl',
       },
     },
     defaultVariants: {

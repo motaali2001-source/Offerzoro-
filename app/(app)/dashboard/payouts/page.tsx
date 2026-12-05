@@ -116,7 +116,7 @@ export default function AdminPayoutsPage() {
         title="Payouts"
         description="Pay or reject publisher payout requests. Requested amounts were already taken from the publisher's balance."
         actions={
-          <Button variant="glass" onClick={() => mutate()}>
+          <Button variant="outline" onClick={() => mutate()}>
             <RefreshCw /> Refresh
           </Button>
         }
@@ -127,11 +127,11 @@ export default function AdminPayoutsPage() {
           <div
             key={k.label}
             className={cn(
-              "rounded-[22px] p-4 ring-1 sm:p-5",
+              "rounded-xl p-4 ring-1 sm:p-5",
               i === 0 ? "portal-glow bg-ink text-white ring-white/10" : "bg-white text-ink ring-ink/[0.06] shadow-[0_14px_34px_-30px_rgba(28,20,66,0.35)]",
             )}
           >
-            <p className={cn("text-[13px]", i === 0 ? "text-[#C9BBFF]" : "text-muted-foreground")}>{k.label}</p>
+            <p className={cn("text-[13px]", i === 0 ? "text-[#D3CBFF]" : "text-muted-foreground")}>{k.label}</p>
             <p className="mt-2 text-[26px] font-semibold tracking-[-0.03em] tabular-nums sm:text-[30px]">
               {isLoading ? <span className={cn("inline-block h-7 w-24 rounded-lg", i === 0 ? "portal-shimmer-dark" : "portal-shimmer")} /> : k.value}
             </p>
@@ -140,7 +140,7 @@ export default function AdminPayoutsPage() {
         ))}
       </div>
 
-      <div className="flex w-fit max-w-full gap-1 overflow-x-auto rounded-full bg-[#1C1442]/[0.055] p-1 [scrollbar-width:none]">
+      <div className="flex w-fit max-w-full gap-1 overflow-x-auto rounded-full bg-[#0F1222]/[0.055] p-1 [scrollbar-width:none]">
         {(
           [
             ["requests", `Requests (${requests.length})`],
@@ -169,7 +169,7 @@ export default function AdminPayoutsPage() {
       {tab === "requests" && (
         <div className="space-y-3">
           {!isLoading && requests.length === 0 && (
-            <div className="rounded-[24px] bg-white p-10 text-center ring-1 ring-ink/[0.06]">
+            <div className="rounded-2xl bg-white p-10 text-center ring-1 ring-ink/[0.06]">
               <Check className="mx-auto h-8 w-8 text-emerald-600" />
               <p className="mt-3 font-semibold text-ink">No open payout requests</p>
               <p className="mt-1 text-sm text-muted-foreground">New requests from publishers will show up here.</p>
@@ -179,7 +179,7 @@ export default function AdminPayoutsPage() {
             const destination = row.payoutDetails || row.accountPayoutDetails || "No payout details on file"
             const isOpen = openId === row.id
             return (
-              <div key={row.id} className="rounded-[24px] bg-white p-5 ring-1 ring-ink/[0.06]">
+              <div key={row.id} className="rounded-2xl bg-white p-5 ring-1 ring-ink/[0.06]">
                 <div className="flex flex-col gap-4 lg:flex-row lg:items-center">
                   <div className="flex min-w-0 flex-1 items-center gap-3">
                     <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-brand-50 font-semibold text-brand-700">
@@ -279,13 +279,13 @@ export default function AdminPayoutsPage() {
       )}
 
       {tab === "history" && (
-        <div className="overflow-hidden rounded-[24px] bg-white ring-1 ring-ink/[0.06]">
+        <div className="overflow-hidden rounded-2xl bg-white ring-1 ring-ink/[0.06]">
           {history.length === 0 ? (
             <p className="p-10 text-center text-sm text-muted-foreground">No settled payouts yet.</p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="bg-[#F8F6FF] text-[12px] text-muted-foreground">
+                <thead className="bg-[#F7F8FA] text-[12px] text-muted-foreground">
                   <tr>
                     <th className="px-5 py-3 font-medium">Publisher</th>
                     <th className="px-5 py-3 font-medium">Amount</th>
@@ -333,7 +333,7 @@ export default function AdminPayoutsPage() {
 
       {tab === "awaiting" && (
         <div className="space-y-3">
-          <div className="flex flex-col gap-3 rounded-[24px] bg-brand-50 p-5 ring-1 ring-brand-200 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-3 rounded-2xl bg-brand-50 p-5 ring-1 ring-brand-200 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-sm text-brand-900">
               These publishers have earnings from conversions that still need your approval. Approving a conversion moves it into their withdrawable balance.
             </p>
@@ -344,7 +344,7 @@ export default function AdminPayoutsPage() {
               </Link>
             </Button>
           </div>
-          <div className="overflow-hidden rounded-[24px] bg-white ring-1 ring-ink/[0.06]">
+          <div className="overflow-hidden rounded-2xl bg-white ring-1 ring-ink/[0.06]">
             {awaiting.length === 0 ? (
               <p className="p-10 text-center text-sm text-muted-foreground">Nothing waiting for approval.</p>
             ) : (

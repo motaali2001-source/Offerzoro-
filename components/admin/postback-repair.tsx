@@ -14,15 +14,15 @@ function Row({ item }: { item: RepairItem }) {
   return (
     <li className="flex items-center gap-3 py-2">
       <div className="min-w-0 flex-1">
-        <p className="truncate text-[13.5px] font-semibold text-[#1C1442]">
+        <p className="truncate text-[13.5px] font-semibold text-[#0F1222]">
           {item.conversionId ? `#${item.conversionId} · ` : ""}
           {item.offer}
         </p>
-        <p className="truncate text-[12px] text-[#6B6589]">{item.publisher}</p>
+        <p className="truncate text-[12px] text-[#5F6479]">{item.publisher}</p>
       </div>
       <p className="shrink-0 text-right text-[13px] tabular-nums">
-        {item.oldPayout !== null ? <span className="text-[#6B6589] line-through">{formatMoney(item.oldPayout)}</span> : <span className="text-[#6B6589]">missing</span>}{" "}
-        <span className="font-semibold text-[#1C1442]">{formatMoney(item.newPayout)}</span>
+        {item.oldPayout !== null ? <span className="text-[#5F6479] line-through">{formatMoney(item.oldPayout)}</span> : <span className="text-[#5F6479]">missing</span>}{" "}
+        <span className="font-semibold text-[#0F1222]">{formatMoney(item.newPayout)}</span>
       </p>
     </li>
   )
@@ -93,52 +93,52 @@ export function PostbackRepair() {
               setPreview(null)
             }}
             className={`pressable rounded-full px-3.5 py-1.5 text-[13px] font-semibold ring-1 ring-inset ${
-              days === d ? "bg-[#1C1442] text-white ring-[#1C1442]" : "bg-white text-[#1C1442] ring-[#1C1442]/10"
+              days === d ? "bg-[#0F1222] text-white ring-[#0F1222]" : "bg-white text-[#0F1222] ring-[#0F1222]/10"
             }`}
           >
             Last {d} days
           </button>
         ))}
         <Button size="sm" onClick={() => check()} disabled={loading} className="gap-1.5">
-          {loading ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" /> : <Wrench className="h-4 w-4" />}
+          {loading ? <span className="h-4 w-4 animate-spin rounded-full border border-white/30 border-t-white" /> : <Wrench className="h-4 w-4" />}
           Check
         </Button>
       </div>
 
-      {nothing && <p className="mt-4 text-[13.5px] text-[#6B6589]">Everything matches what the networks sent. Nothing to fix.</p>}
+      {nothing && <p className="mt-4 text-[13.5px] text-[#5F6479]">Everything matches what the networks sent. Nothing to fix.</p>}
 
       {p && !nothing && (
         <div className="mt-4 space-y-4">
           <div className="grid gap-2 sm:grid-cols-3">
-            <div className="rounded-2xl bg-[#F8F6FF] px-3.5 py-2.5">
-              <p className="text-[12px] text-[#6B6589]">Pending, wrong amount</p>
-              <p className="text-[17px] font-semibold tabular-nums text-[#1C1442]">
+            <div className="rounded-2xl bg-[#F7F8FA] px-3.5 py-2.5">
+              <p className="text-[12px] text-[#5F6479]">Pending, wrong amount</p>
+              <p className="text-[17px] font-semibold tabular-nums text-[#0F1222]">
                 {p.corrections.pending.length} · {formatMoney(p.totals.pendingDelta, { sign: true })}
               </p>
             </div>
-            <div className="rounded-2xl bg-[#F8F6FF] px-3.5 py-2.5">
-              <p className="text-[12px] text-[#6B6589]">Approved, wrong amount</p>
-              <p className="text-[17px] font-semibold tabular-nums text-[#1C1442]">
+            <div className="rounded-2xl bg-[#F7F8FA] px-3.5 py-2.5">
+              <p className="text-[12px] text-[#5F6479]">Approved, wrong amount</p>
+              <p className="text-[17px] font-semibold tabular-nums text-[#0F1222]">
                 {p.corrections.approved.length} · {formatMoney(p.totals.approvedDelta, { sign: true })}
               </p>
             </div>
-            <div className="rounded-2xl bg-[#F8F6FF] px-3.5 py-2.5">
-              <p className="text-[12px] text-[#6B6589]">Missed milestones</p>
-              <p className="text-[17px] font-semibold tabular-nums text-[#1C1442]">
+            <div className="rounded-2xl bg-[#F7F8FA] px-3.5 py-2.5">
+              <p className="text-[12px] text-[#5F6479]">Missed milestones</p>
+              <p className="text-[17px] font-semibold tabular-nums text-[#0F1222]">
                 {p.replays.length} · {formatMoney(p.totals.replayPayout, { sign: true })}
               </p>
             </div>
           </div>
 
-          <ul className="max-h-80 divide-y divide-[#1C1442]/[0.06] overflow-y-auto rounded-2xl px-3.5 ring-1 ring-inset ring-[#1C1442]/[0.06]">
+          <ul className="max-h-80 divide-y divide-[#0F1222]/[0.06] overflow-y-auto rounded-2xl px-3.5 ring-1 ring-inset ring-[#0F1222]/[0.06]">
             {[...p.corrections.pending, ...p.corrections.approved, ...p.replays].slice(0, 60).map((item) => (
               <Row key={item.key} item={item} />
             ))}
           </ul>
 
           {p.corrections.approved.length > 0 && (
-            <label className="flex items-start gap-2.5 text-[13.5px] text-[#1C1442]">
-              <input type="checkbox" checked={includeApproved} onChange={(e) => setIncludeApproved(e.target.checked)} className="mt-0.5 h-4 w-4 accent-[#6A4CFF]" />
+            <label className="flex items-start gap-2.5 text-[13.5px] text-[#0F1222]">
+              <input type="checkbox" checked={includeApproved} onChange={(e) => setIncludeApproved(e.target.checked)} className="mt-0.5 h-4 w-4 accent-[#5B3DF5]" />
               <span>
                 Also fix approved conversions. This changes publishers&apos; withdrawable balances by{" "}
                 <b>{formatMoney(p.totals.approvedDelta, { sign: true })}</b>. A balance can go below zero if they already withdrew.
@@ -147,7 +147,7 @@ export function PostbackRepair() {
           )}
 
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-[12.5px] text-[#6B6589]">
+            <p className="text-[12.5px] text-[#5F6479]">
               Publishers&apos; users already given points keep them. Missed milestones send their reward postback as usual.
             </p>
             <Button onClick={apply} disabled={applying || willChange === 0} variant={confirm ? "destructive" : "default"}>

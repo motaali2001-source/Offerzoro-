@@ -67,7 +67,7 @@ export function AdminAuthForm() {
           <h1 className="text-[28px] font-semibold tracking-[-0.03em] text-ink">
             Admin sign in
           </h1>
-          <p className="mt-2 text-sm text-[#6B6589]">
+          <p className="mt-2 text-sm text-[#5F6479]">
             Secure access for platform administrators
           </p>
         </div>
@@ -75,7 +75,7 @@ export function AdminAuthForm() {
         {/* Form */}
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="email" className="text-sm text-[#1C1442]/80">Email</Label>
+            <Label htmlFor="email" className="text-sm text-[#0F1222]/80">Email</Label>
             <Input
               id="email"
               type="email"
@@ -84,11 +84,11 @@ export function AdminAuthForm() {
               required
               autoComplete="email"
               placeholder="admin@company.com"
-              className="h-12 rounded-xl border-[#E7E1FB] bg-[#F8F6FF] px-4 text-[15px] focus:border-brand-500 focus:ring-brand-500"
+              className="h-12 rounded-xl border-[#DFE2EA] bg-[#F7F8FA] px-4 text-[15px] focus:border-brand-500 focus:ring-brand-500"
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="password" className="text-sm text-[#1C1442]/80">Password</Label>
+            <Label htmlFor="password" className="text-sm text-[#0F1222]/80">Password</Label>
             <Input
               id="password"
               type="password"
@@ -98,11 +98,11 @@ export function AdminAuthForm() {
               minLength={8}
               autoComplete="current-password"
               placeholder="Enter password"
-              className="h-12 rounded-xl border-[#E7E1FB] bg-[#F8F6FF] px-4 text-[15px] focus:border-brand-500 focus:ring-brand-500"
+              className="h-12 rounded-xl border-[#DFE2EA] bg-[#F7F8FA] px-4 text-[15px] focus:border-brand-500 focus:ring-brand-500"
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="inviteCode" className="text-sm text-[#1C1442]/80">Invite code (new admins only)</Label>
+            <Label htmlFor="inviteCode" className="text-sm text-[#0F1222]/80">Invite code (new admins only)</Label>
             <Input
               id="inviteCode"
               type="password"
@@ -110,7 +110,7 @@ export function AdminAuthForm() {
               onChange={(e) => setInviteCode(e.target.value)}
               placeholder="Leave empty if you are already an admin"
               autoComplete="off"
-              className="h-12 rounded-xl border-[#E7E1FB] bg-[#F8F6FF] px-4 text-[15px] focus:border-brand-500 focus:ring-brand-500"
+              className="h-12 rounded-xl border-[#DFE2EA] bg-[#F7F8FA] px-4 text-[15px] focus:border-brand-500 focus:ring-brand-500"
             />
           </div>
 
@@ -120,13 +120,13 @@ export function AdminAuthForm() {
             </p>
           )}
 
-          <Button type="submit" disabled={loading} className="h-12 w-full rounded-full border-0 bg-[#1C1442] text-[15px] font-semibold text-white shadow-[0_14px_30px_-14px_rgba(28,20,66,0.85)] hover:bg-[#2E236B]">
+          <Button type="submit" disabled={loading} className="h-12 w-full rounded-full border-0 bg-[#0F1222] text-[15px] font-semibold text-white shadow-[0_14px_30px_-14px_rgba(28,20,66,0.85)] hover:bg-[#232838]">
             {loading ? 'Verifying...' : 'Sign in'}
           </Button>
         </form>
 
         {/* Footer */}
-        <p className="mt-6 text-center text-sm text-[#6B6589]">
+        <p className="mt-6 text-center text-sm text-[#5F6479]">
           Are you a publisher?{' '}
           <Link
             href="/sign-in"

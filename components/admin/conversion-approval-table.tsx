@@ -257,24 +257,24 @@ export function ConversionApprovalTable({ conversions: initialConversions, initi
         {pendingConversions.length === 0 ? (
           <EmptyState icon={Inbox} title="Nothing to review" description="New conversions that need approval will land here." className="py-8" />
         ) : (
-          <ul className="divide-y divide-[#1C1442]/[0.05]">
+          <ul className="divide-y divide-[#0F1222]/[0.05]">
             {pendingConversions.map((conv) => {
               const offerLabel = conv.offerName || conv.offerNameRaw || (conv.externalOfferId ? `#${conv.externalOfferId}` : 'Unknown offer')
               const who = conv.affiliateName || (conv.affiliateAffId ? `#${conv.affiliateAffId}` : 'Unattributed')
               return (
-                <li key={conv.id} className="flex flex-col gap-3 rounded-2xl px-2.5 py-3.5 transition-colors hover:bg-[#F8F6FF] sm:flex-row sm:items-center">
+                <li key={conv.id} className="flex flex-col gap-3 rounded-2xl px-2.5 py-3.5 transition-colors hover:bg-[#F7F8FA] sm:flex-row sm:items-center">
                   <button
                     type="button"
                     onClick={() => setOpenId(conv.id)}
                     className="flex min-w-0 flex-1 items-center gap-3 text-left"
                     aria-label={`Open details for ${offerLabel}`}
                   >
-                    <OfferIcon name={offerLabel} className="h-11 w-11 shrink-0 rounded-[14px] text-[15px]" />
+                    <OfferIcon name={offerLabel} className="h-11 w-11 shrink-0 rounded-lg text-[15px]" />
                     <div className="min-w-0">
                       <p className="truncate text-[14.5px] font-semibold">{offerLabel}</p>
-                      <p className="flex min-w-0 items-center gap-1.5 truncate text-[12.5px] text-[#6B6589]">
+                      <p className="flex min-w-0 items-center gap-1.5 truncate text-[12.5px] text-[#5F6479]">
                         <span className="truncate">
-                          <span className="font-medium text-[#1C1442]/75">{who}</span>
+                          <span className="font-medium text-[#0F1222]/75">{who}</span>
                           {' · '}
                           <LocalTime value={conv.createdAt} mode="short" />
                         </span>
@@ -304,11 +304,11 @@ export function ConversionApprovalTable({ conversions: initialConversions, initi
         )}
       </Panel>
 
-      <section className="overflow-hidden rounded-[24px] bg-white ring-1 ring-[#1C1442]/[0.06] shadow-[0_18px_40px_-34px_rgba(28,20,66,0.35)]">
-        <header className="flex flex-col gap-3 border-b border-[#1C1442]/[0.06] p-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+      <section className="overflow-hidden rounded-2xl bg-white ring-1 ring-[#0F1222]/[0.06] shadow-[0_18px_40px_-34px_rgba(28,20,66,0.35)]">
+        <header className="flex flex-col gap-3 border-b border-[#0F1222]/[0.06] p-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div>
             <h2 className="text-[17px] font-semibold tracking-[-0.02em]">{hasSearched ? 'Search results' : 'Recent conversions'}</h2>
-            <p className="text-[13px] text-[#6B6589]">
+            <p className="text-[13px] text-[#5F6479]">
               {hasSearched ? `${conversions.length} result${conversions.length === 1 ? '' : 's'}` : 'Already approved or rejected'}
             </p>
           </div>
@@ -325,7 +325,7 @@ export function ConversionApprovalTable({ conversions: initialConversions, initi
         </header>
 
         {showFilters && (
-          <div className="portal-enter border-b border-[#1C1442]/[0.06] bg-[#F8F6FF] p-4 sm:px-6">
+          <div className="portal-enter border-b border-[#0F1222]/[0.06] bg-[#F7F8FA] p-4 sm:px-6">
             <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
               {[
                 ['f-ip', 'IP address', 'ipAddress', 'e.g. 203.0.113.5', 'text'],
@@ -384,7 +384,7 @@ export function ConversionApprovalTable({ conversions: initialConversions, initi
                     tabIndex={0}
                     onClick={() => setOpenId(conv.id)}
                     onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), setOpenId(conv.id))}
-                    className="cursor-pointer focus-visible:bg-[#F5F1FF] focus-visible:outline-none"
+                    className="cursor-pointer focus-visible:bg-[#F2F0FF] focus-visible:outline-none"
                   >
                     <TableCell className="max-w-[240px] truncate font-semibold">{renderOffer(conv)}</TableCell>
                     <TableCell>{renderAffiliate(conv)}</TableCell>
@@ -394,16 +394,16 @@ export function ConversionApprovalTable({ conversions: initialConversions, initi
                         {conv.status}
                       </Badge>
                     </TableCell>
-                    <TableCell className="font-mono text-[12px] text-[#1C1442]/55">
+                    <TableCell className="font-mono text-[12px] text-[#0F1222]/55">
                       <span className="flex items-center gap-1.5">
                         {ipDot(conv.ipAddress)}
                         {conv.ipAddress || '—'}
                       </span>
                     </TableCell>
-                    <TableCell className="font-mono text-[12px] text-[#1C1442]/45" title={conv.clickId}>
+                    <TableCell className="font-mono text-[12px] text-[#0F1222]/45" title={conv.clickId}>
                       {conv.clickId.slice(0, 12)}
                     </TableCell>
-                    <TableCell className="text-[13px] text-[#1C1442]/60">
+                    <TableCell className="text-[13px] text-[#0F1222]/60">
                       <LocalTime value={conv.createdAt} mode="short" />
                     </TableCell>
                   </TableRow>

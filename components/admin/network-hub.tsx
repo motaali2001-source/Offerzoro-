@@ -23,9 +23,9 @@ function ago(iso: string | null) {
 
 const STATUS: Record<NetworkEntry["status"], { label: string; tone: string; dot: string }> = {
   serving: { label: "Serving offers", tone: "bg-emerald-50 text-emerald-700 ring-emerald-200", dot: "bg-emerald-500" },
-  idle: { label: "No live offers", tone: "bg-[#F8F6FF] text-[#6B6589] ring-slate-200", dot: "bg-slate-400" },
+  idle: { label: "No live offers", tone: "bg-[#F7F8FA] text-[#5F6479] ring-slate-200", dot: "bg-slate-400" },
   paused: { label: "Paused", tone: "bg-amber-50 text-amber-800 ring-amber-200", dot: "bg-amber-500" },
-  "needs-setup": { label: "Needs setup", tone: "bg-[#F8F6FF] text-[#6B6589] ring-slate-200", dot: "bg-slate-300" },
+  "needs-setup": { label: "Needs setup", tone: "bg-[#F7F8FA] text-[#5F6479] ring-slate-200", dot: "bg-slate-300" },
   error: { label: "Sync error", tone: "bg-rose-50 text-rose-700 ring-rose-200", dot: "bg-rose-500" },
 }
 
@@ -87,7 +87,7 @@ function NetworkCard({ n }: { n: NetworkEntry }) {
   }
 
   return (
-    <div className={cn("flex flex-col rounded-[28px] bg-white p-5 ring-1 sm:p-6", n.status === "error" ? "ring-rose-200" : "ring-ink/[0.06]")}>
+    <div className={cn("flex flex-col rounded-2xl bg-white p-5 ring-1 sm:p-6", n.status === "error" ? "ring-rose-200" : "ring-ink/[0.06]")}>
       <div className="flex items-start gap-3">
         <span
           className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-[17px] font-semibold text-white"
@@ -114,7 +114,7 @@ function NetworkCard({ n }: { n: NetworkEntry }) {
           { label: "Revenue", value: money(n.revenue30d), sub: `margin ${money(n.revenue30d - n.payout30d)}` },
           { label: n.kind === "custom" ? "Last sync" : "Offers updated", value: ago(n.lastSyncedAt), sub: n.lastConversion ? `last conv. ${ago(n.lastConversion)}` : "no conversions yet" },
         ].map((k) => (
-          <div key={k.label} className="rounded-2xl bg-[#F8F6FF] p-3 ring-1 ring-inset ring-ink/[0.04]">
+          <div key={k.label} className="rounded-2xl bg-[#F7F8FA] p-3 ring-1 ring-inset ring-ink/[0.04]">
             <p className="text-[11px] text-muted-foreground">{k.label}</p>
             <p className="mt-0.5 truncate text-[17px] font-semibold tabular-nums text-ink">{k.value}</p>
             <p className="truncate text-[11px] text-muted-foreground">{k.sub}</p>
@@ -202,14 +202,14 @@ export function NetworkHub({
           { label: "Conversions · 30 days", value: totals.conversions30d.toLocaleString("en-US") },
           { label: "Revenue · 30 days", value: money(totals.revenue30d) },
         ].map((k, i) => (
-          <div key={k.label} className={cn("rounded-[22px] p-4 ring-1 sm:p-5", i === 0 ? "portal-glow bg-ink text-white ring-white/10" : "bg-white ring-ink/[0.06] shadow-[0_14px_34px_-30px_rgba(28,20,66,0.35)]")}>
-            <p className={cn("text-[12px]", i === 0 ? "text-[#C9BBFF]" : "text-muted-foreground")}>{k.label}</p>
+          <div key={k.label} className={cn("rounded-xl p-4 ring-1 sm:p-5", i === 0 ? "portal-glow bg-ink text-white ring-white/10" : "bg-white ring-ink/[0.06] shadow-[0_14px_34px_-30px_rgba(28,20,66,0.35)]")}>
+            <p className={cn("text-[12px]", i === 0 ? "text-[#D3CBFF]" : "text-muted-foreground")}>{k.label}</p>
             <p className="mt-2 text-[26px] font-semibold tracking-[-0.03em] tabular-nums">{k.value}</p>
           </div>
         ))}
       </div>
 
-      <div className="flex w-fit max-w-full gap-1 overflow-x-auto rounded-full bg-[#1C1442]/[0.055] p-1 [scrollbar-width:none]">
+      <div className="flex w-fit max-w-full gap-1 overflow-x-auto rounded-full bg-[#0F1222]/[0.055] p-1 [scrollbar-width:none]">
         {(
           [
             ["all", `All (${entries.length})`],
@@ -229,7 +229,7 @@ export function NetworkHub({
       </div>
 
       {shown.length === 0 ? (
-        <p className="rounded-[24px] bg-white p-10 text-center text-sm text-muted-foreground ring-1 ring-ink/[0.06]">Nothing here.</p>
+        <p className="rounded-2xl bg-white p-10 text-center text-sm text-muted-foreground ring-1 ring-ink/[0.06]">Nothing here.</p>
       ) : (
         <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
           {shown.map((n) => (

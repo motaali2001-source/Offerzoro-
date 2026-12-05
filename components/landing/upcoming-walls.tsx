@@ -42,7 +42,7 @@ function WallLogo({ wall }: { wall: UpcomingWall }) {
 
   // Fallback: branded letter avatar if the logo fails to load
   return (
-    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-brand-600 text-lg font-extrabold text-white">
+    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-brand-600 text-lg font-semibold text-white">
       {wall.name.charAt(0)}
     </div>
   )

@@ -14,7 +14,7 @@ export default function ChargebacksPage() {
         description="Reverse conversions that networks took back. The amount comes off the publisher's balance."
       />
 
-      <Suspense fallback={<Skeleton className="h-[600px] rounded-[24px]" />}>
+      <Suspense fallback={<Skeleton className="h-[600px] rounded-2xl" />}>
         <ChargebacksManager />
       </Suspense>
     </div>

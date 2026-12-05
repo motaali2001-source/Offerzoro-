@@ -108,10 +108,10 @@ export default function AffiliateDetailPage() {
           <span
             className={
               affiliate.status === "active"
-                ? "inline-flex items-center gap-1.5 rounded-full bg-emerald-400/15 px-3 py-1.5 text-[13px] font-semibold capitalize text-emerald-300 ring-1 ring-inset ring-emerald-400/25"
+                ? "inline-flex items-center gap-1.5 rounded-full bg-[#E7F8F1] px-3 py-1.5 text-[13px] font-medium capitalize text-[#047857] ring-1 ring-inset ring-[#047857]/15"
                 : affiliate.status === "pending"
-                  ? "inline-flex items-center gap-1.5 rounded-full bg-amber-400/15 px-3 py-1.5 text-[13px] font-semibold capitalize text-amber-300 ring-1 ring-inset ring-amber-400/25"
-                  : "inline-flex items-center gap-1.5 rounded-full bg-rose-400/15 px-3 py-1.5 text-[13px] font-semibold capitalize text-rose-300 ring-1 ring-inset ring-rose-400/25"
+                  ? "inline-flex items-center gap-1.5 rounded-full bg-[#FEF5E2] px-3 py-1.5 text-[13px] font-medium capitalize text-[#9A5B00] ring-1 ring-inset ring-[#9A5B00]/15"
+                  : "inline-flex items-center gap-1.5 rounded-full bg-[#FDECEC] px-3 py-1.5 text-[13px] font-medium capitalize text-[#C2272D] ring-1 ring-inset ring-[#C2272D]/15"
             }
           >
             <span className="h-2 w-2 rounded-full bg-current" />

@@ -8,18 +8,13 @@ import { ImpersonationBanner } from '@/components/admin/impersonation-banner'
 import './globals.css'
 
 // Fonts ship with the app (app/fonts, SIL Open Font License), so builds never
-// depend on reaching Google Fonts. Nunito for text, Fredoka for headings.
+// depend on reaching Google Fonts. Inter for everything (its optical-size axis
+// gives large headings the tighter display cut automatically).
 const brandSans = localFont({
-  src: './fonts/Nunito-Latin.woff2',
-  weight: '200 1000',
+  src: './fonts/Inter-Latin.woff2',
+  weight: '100 900',
   display: 'swap',
   variable: '--font-brand-sans',
-})
-const brandDisplay = localFont({
-  src: './fonts/Fredoka-Latin.woff2',
-  weight: '300 700',
-  display: 'swap',
-  variable: '--font-brand-display',
 })
 const brandMono = localFont({
   src: './fonts/GeistMono-Variable.woff2',
@@ -124,8 +119,7 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   maximumScale: 1,
-  // Pages start on the light sky header, so the phone browser bar matches it.
-  themeColor: '#EDE4FF',
+  themeColor: '#FFFFFF',
   colorScheme: 'light',
 }
 
@@ -135,7 +129,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" className={`${brandSans.variable} ${brandDisplay.variable} ${brandMono.variable} bg-background`} style={{ colorScheme: 'light' }} suppressHydrationWarning>
+    <html lang="en" className={`${brandSans.variable} ${brandMono.variable} bg-background`} style={{ colorScheme: 'light' }} suppressHydrationWarning>
       <body className="font-sans antialiased">
         <ThemeProvider attribute="class" disableTransitionOnChange>
           <ImpersonationBanner />

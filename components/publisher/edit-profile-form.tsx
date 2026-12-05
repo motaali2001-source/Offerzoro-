@@ -64,7 +64,7 @@ export function EditProfileForm({ profile }: { profile: ProfileData }) {
       <div className="rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-sm text-brand-950"><p className="font-semibold">Keep your publisher identity current</p><p className="mt-1 text-brand-900/70">Accurate contact, billing, and tax details help prevent payout delays.</p></div>
       {/* Personal & Business */}
       <div>
-        <h3 className="mb-1 text-sm font-semibold text-[#1C1442]">Personal & Business</h3>
+        <h3 className="mb-1 text-sm font-semibold text-[#0F1222]">Personal & Business</h3>
         <p className="mb-4 text-xs text-muted-foreground">Your name and company information.</p>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-2">
@@ -88,7 +88,7 @@ export function EditProfileForm({ profile }: { profile: ProfileData }) {
 
       {/* Address */}
       <div>
-        <h3 className="mb-1 text-sm font-semibold text-[#1C1442]">Address</h3>
+        <h3 className="mb-1 text-sm font-semibold text-[#0F1222]">Address</h3>
         <p className="mb-4 text-xs text-muted-foreground">Used for billing and compliance.</p>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-2 sm:col-span-2">
@@ -120,7 +120,7 @@ export function EditProfileForm({ profile }: { profile: ProfileData }) {
 
       {/* Tax */}
       <div>
-        <h3 className="mb-1 text-sm font-semibold text-[#1C1442]">Tax Information</h3>
+        <h3 className="mb-1 text-sm font-semibold text-[#0F1222]">Tax Information</h3>
         <p className="mb-4 text-xs text-muted-foreground">Optional — required in some regions for payouts.</p>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-2">
@@ -130,7 +130,7 @@ export function EditProfileForm({ profile }: { profile: ProfileData }) {
         </div>
       </div>
 
-      <div className="flex justify-end border-t border-[#1C1442]/[0.07] pt-4">
+      <div className="flex justify-end border-t border-[#0F1222]/[0.07] pt-4">
         <Button type="submit" disabled={loading} className="gap-2">
           {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
           Save Changes

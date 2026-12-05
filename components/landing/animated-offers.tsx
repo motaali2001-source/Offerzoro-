@@ -94,7 +94,7 @@ export function AnimatedOffers() {
                 return (
                   <motion.div
                     key={offer.id}
-                    className="absolute w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white shadow-md border-2 border-white overflow-hidden"
+                    className="absolute w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white shadow-md border border-white overflow-hidden"
                     style={{
                       left: `calc(50% + ${Math.cos(rad) * r}px - 20px)`,
                       top: `calc(50% + ${Math.sin(rad) * r}px - 20px)`,
@@ -131,7 +131,7 @@ export function AnimatedOffers() {
                 return (
                   <motion.div
                     key={offer.id}
-                    className="absolute w-11 h-11 sm:w-14 sm:h-14 rounded-full bg-white shadow-md border-2 border-white overflow-hidden"
+                    className="absolute w-11 h-11 sm:w-14 sm:h-14 rounded-full bg-white shadow-md border border-white overflow-hidden"
                     style={{
                       left: `calc(50% + ${Math.cos(rad) * r}px - 22px)`,
                       top: `calc(50% + ${Math.sin(rad) * r}px - 22px)`,
@@ -168,7 +168,7 @@ export function AnimatedOffers() {
                 return (
                   <motion.div
                     key={offer.id}
-                    className="absolute w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white shadow-md border-2 border-white overflow-hidden opacity-70"
+                    className="absolute w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white shadow-md border border-white overflow-hidden opacity-70"
                     style={{
                       left: `calc(50% + ${Math.cos(rad) * r}px - 20px)`,
                       top: `calc(50% + ${Math.sin(rad) * r}px - 20px)`,

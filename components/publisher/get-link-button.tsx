@@ -142,7 +142,7 @@ export function GetLinkButton({ offerId, offerName, offerImage, payout, category
         disabled={loading}
       >
         {loading ? (
-          <span aria-label="Loading" className="h-4 w-4 animate-spin rounded-full border-2 border-current/30 border-t-current" />
+          <span aria-label="Loading" className="h-4 w-4 animate-spin rounded-full border border-current/30 border-t-current" />
         ) : existingLink ? (
           "Your link"
         ) : (
@@ -151,7 +151,7 @@ export function GetLinkButton({ offerId, offerName, offerImage, payout, category
       </Button>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="gap-0 overflow-hidden rounded-[28px] border-0 p-0 sm:max-w-lg">
+        <DialogContent className="gap-0 overflow-hidden rounded-2xl border-0 p-0 sm:max-w-lg">
           <div className="portal-glow relative bg-ink px-6 pb-6 pt-7 text-white">
             <DialogHeader className="text-left">
               <div className="flex items-center gap-4">

@@ -22,7 +22,7 @@ export default function NetworksPage() {
         description="OfferZoro runs on AdBreak Media. Sync its offers now, pause it (its offers leave every wall and the scheduled sync skips it), or copy its postback URL."
       />
 
-      <Suspense fallback={<Skeleton className="h-[520px] rounded-[24px]" />}>
+      <Suspense fallback={<Skeleton className="h-[520px] rounded-2xl" />}>
         <HubData />
       </Suspense>
     </div>

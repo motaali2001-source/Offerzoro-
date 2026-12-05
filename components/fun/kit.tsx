@@ -1,63 +1,58 @@
 import type { ComponentType, ReactNode } from "react"
-import { Check, Lock } from "lucide-react"
+import { Check } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 type Icon = ComponentType<{ className?: string }>
 
-/** Colour families used for icon tiles, medals and stat cards. */
+/** Flat color tones: a soft background with a matching icon/text color. */
 export const TONES = {
-  violet: { tile: "bg-[linear-gradient(135deg,#8F74FF,#5537EE)]", soft: "bg-[#EFEAFE]", text: "text-[#5537EE]", ledge: "#3F25C9" },
-  candy: { tile: "bg-[linear-gradient(135deg,#FF7AB8,#E62F86)]", soft: "bg-[#FFE6F2]", text: "text-[#C21C6E]", ledge: "#B01868" },
-  coin: { tile: "bg-[linear-gradient(135deg,#FFD84D,#F59E0B)]", soft: "bg-[#FFF3C4]", text: "text-[#9A5600]", ledge: "#C77C00" },
-  mint: { tile: "bg-[linear-gradient(135deg,#3BD9A4,#0E9F72)]", soft: "bg-[#DCFBEF]", text: "text-[#067A55]", ledge: "#0A7A57" },
-  sky: { tile: "bg-[linear-gradient(135deg,#5AD0FF,#1592D6)]", soft: "bg-[#E0F5FF]", text: "text-[#0B6FA8]", ledge: "#0E70A8" },
-  sun: { tile: "bg-[linear-gradient(135deg,#FFB067,#F26A1B)]", soft: "bg-[#FFEBDD]", text: "text-[#B44A0B]", ledge: "#C2510F" },
+  violet: { soft: "bg-[#F2F0FF]", text: "text-[#4C2EE6]", solid: "bg-[#5B3DF5]", hex: "#5B3DF5", tile: "bg-[#F2F0FF] text-[#4C2EE6]", ledge: "#5B3DF5" },
+  candy: { soft: "bg-[#FDECF5]", text: "text-[#BE185D]", solid: "bg-[#EC4899]", hex: "#EC4899", tile: "bg-[#FDECF5] text-[#BE185D]", ledge: "#EC4899" },
+  coin: { soft: "bg-[#FEF5E2]", text: "text-[#9A5B00]", solid: "bg-[#F59E0B]", hex: "#F59E0B", tile: "bg-[#FEF5E2] text-[#9A5B00]", ledge: "#F59E0B" },
+  mint: { soft: "bg-[#E7F8F1]", text: "text-[#047857]", solid: "bg-[#10B981]", hex: "#10B981", tile: "bg-[#E7F8F1] text-[#047857]", ledge: "#10B981" },
+  sky: { soft: "bg-[#E6F5FD]", text: "text-[#0369A1]", solid: "bg-[#0EA5E9]", hex: "#0EA5E9", tile: "bg-[#E6F5FD] text-[#0369A1]", ledge: "#0EA5E9" },
+  sun: { soft: "bg-[#FEF0E6]", text: "text-[#C2410C]", solid: "bg-[#F97316]", hex: "#F97316", tile: "bg-[#FEF0E6] text-[#C2410C]", ledge: "#F97316" },
 } as const
+
 export type Tone = keyof typeof TONES
 
-/** Rounded gradient square holding an icon, with a small 3D ledge. */
+/** A small square icon chip. */
 export function IconTile({ icon: TileIcon, tone = "violet", size = "md", className }: { icon: Icon; tone?: Tone; size?: "sm" | "md" | "lg"; className?: string }) {
-  const t = TONES[tone]
-  const dims = size === "sm" ? "h-9 w-9 rounded-xl [&_svg]:h-[18px] [&_svg]:w-[18px]" : size === "lg" ? "h-14 w-14 rounded-[18px] [&_svg]:h-7 [&_svg]:w-7" : "h-11 w-11 rounded-2xl [&_svg]:h-[22px] [&_svg]:w-[22px]"
+  const dims = size === "sm" ? "h-8 w-8 rounded-lg [&_svg]:h-4 [&_svg]:w-4" : size === "lg" ? "h-12 w-12 rounded-xl [&_svg]:h-6 [&_svg]:w-6" : "h-10 w-10 rounded-lg [&_svg]:h-5 [&_svg]:w-5"
   return (
-    <span
-      className={cn("inline-flex shrink-0 items-center justify-center text-white", t.tile, dims, className)}
-      style={{ boxShadow: `0 3px 0 ${t.ledge}, inset 0 1px 0 rgba(255,255,255,0.35)` }}
-    >
+    <span className={cn("inline-flex shrink-0 items-center justify-center", dims, TONES[tone].tile, className)}>
       <TileIcon />
     </span>
   )
 }
 
-/** Big friendly number card. */
+/** A KPI card: label, value and an optional hint. */
 export function StatTile({
   icon,
   tone = "violet",
   label,
   value,
   hint,
-  className,
 }: {
-  icon: Icon
+  icon?: Icon
   tone?: Tone
-  label: string
+  label: ReactNode
   value: ReactNode
   hint?: ReactNode
-  className?: string
 }) {
   return (
-    <div className={cn("flex min-w-0 flex-col gap-3 rounded-[24px] border-2 border-[#EEE9FD] bg-white p-4 shadow-[0_4px_0_#EEE9FD] sm:p-5", className)}>
+    <div className="min-w-0 rounded-xl border border-[#E8EAF0] bg-white p-4 shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
       <div className="flex items-center justify-between gap-2">
-        <span className="truncate text-[13px] font-extrabold uppercase tracking-[0.06em] text-[#1C1442]/50">{label}</span>
-        <IconTile icon={icon} tone={tone} size="sm" />
+        <p className="truncate text-[13px] font-medium text-[#5F6479]">{label}</p>
+        {icon && <IconTile icon={icon} tone={tone} size="sm" />}
       </div>
-      <div className="font-display text-[28px] font-semibold leading-none tracking-[-0.01em] text-[#1C1442] tabular-nums sm:text-[32px]">{value}</div>
-      {hint ? <div className="text-[13px] font-semibold text-[#6B6589]">{hint}</div> : null}
+      <p className="mt-2 truncate text-[24px] font-semibold tracking-[-0.02em] tabular-nums text-[#0F1222]">{value}</p>
+      {hint && <p className="mt-0.5 truncate text-[12.5px] text-[#5F6479]">{hint}</p>}
     </div>
   )
 }
 
-/** Gradient progress bar with an optional label row and milestone ticks. */
+/** A thin progress bar with an optional label row. */
 export function XpBar({
   value,
   max,
@@ -74,23 +69,17 @@ export function XpBar({
   right?: ReactNode
   ticks?: number[]
   className?: string
-  /** White track and gold fill, for gradient banners. */
   onDark?: boolean
   fill?: "fun" | "coin" | "mint"
 }) {
   const pct = max > 0 ? Math.max(0, Math.min(100, (value / max) * 100)) : 0
-  const fillClass =
-    onDark || fill === "coin"
-      ? "bg-[linear-gradient(90deg,#FFE680,#FFC024_55%,#FF9F1C)]"
-      : fill === "mint"
-        ? "bg-[linear-gradient(90deg,#5AE8B8,#12B886)]"
-        : "bg-[linear-gradient(90deg,#7C5CFF,#C43DFF_60%,#FF4D9D)]"
+  const fillClass = fill === "mint" ? "bg-[#10B981]" : fill === "coin" ? "bg-[#F59E0B]" : "bg-[#5B3DF5]"
   return (
     <div className={cn("w-full", className)}>
       {(label || right) && (
-        <div className={cn("mb-2 flex items-baseline justify-between gap-3 text-[13.5px] font-bold", onDark ? "text-white/80" : "text-[#1C1442]/70")}>
+        <div className={cn("mb-2 flex items-baseline justify-between gap-3 text-[13px]", onDark ? "text-white/70" : "text-[#5F6479]")}>
           <span>{label}</span>
-          <span className={cn("tabular-nums", onDark ? "text-white" : "text-[#1C1442]")}>{right}</span>
+          <span className={cn("font-medium tabular-nums", onDark ? "text-white" : "text-[#0F1222]")}>{right}</span>
         </div>
       )}
       <div
@@ -98,59 +87,31 @@ export function XpBar({
         aria-valuemin={0}
         aria-valuemax={max}
         aria-valuenow={Math.round(value * 100) / 100}
-        className={cn(
-          "relative h-4 w-full overflow-hidden rounded-full",
-          onDark ? "bg-white/20 shadow-[inset_0_2px_0_rgba(0,0,0,0.12)]" : "bg-[#EFEAFE] shadow-[inset_0_2px_0_rgba(28,20,66,0.06)]",
-        )}
+        className={cn("relative h-2 w-full overflow-hidden rounded-full", onDark ? "bg-white/15" : "bg-[#EDEFF3]")}
       >
-        <div
-          className={cn("fun-sheen h-full rounded-full transition-[width] duration-700", fillClass)}
-          style={{ width: `${pct}%`, minWidth: pct > 0 ? "1rem" : undefined }}
-        />
-        {ticks.map((t) => (
-          <span
-            key={t}
-            aria-hidden="true"
-            className="absolute top-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/80"
-            style={{ left: `${Math.min(100, (t / max) * 100)}%` }}
-          />
-        ))}
+        <div className={cn("h-full rounded-full transition-[width] duration-700", onDark ? "bg-white" : fillClass)} style={{ width: `${pct}%` }} />
+        {ticks.map((t) =>
+          t > 0 && t < max ? (
+            <span key={t} aria-hidden="true" className="absolute top-0 h-full w-px bg-white/80" style={{ left: `${(t / max) * 100}%` }} />
+          ) : null,
+        )}
       </div>
     </div>
   )
 }
 
-/** Achievement medal: bright when earned, grey with a lock when not. */
+/** An achievement badge (kept for compatibility; renders as a quiet chip). */
 export function Medal({ icon: MedalIcon, tone = "violet", title, caption, earned }: { icon: Icon; tone?: Tone; title: string; caption: string; earned: boolean }) {
-  const t = TONES[tone]
   return (
-    <div className={cn("flex flex-col items-center gap-2 text-center", !earned && "opacity-70")}>
-      <span
-        className={cn(
-          "relative flex h-16 w-16 items-center justify-center rounded-full text-white [&_svg]:h-7 [&_svg]:w-7",
-          earned ? t.tile : "bg-[#E9E5F7] text-[#1C1442]/30",
-        )}
-        style={{ boxShadow: earned ? `0 4px 0 ${t.ledge}, inset 0 2px 0 rgba(255,255,255,0.4)` : "0 4px 0 #D9D3EE" }}
-      >
-        <MedalIcon />
-        <span
-          className={cn(
-            "absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full border-2 border-white text-white [&_svg]:h-3 [&_svg]:w-3",
-            earned ? "bg-[#12B886]" : "bg-[#ABA5C6]",
-          )}
-        >
-          {earned ? <Check /> : <Lock />}
-        </span>
-      </span>
-      <div>
-        <p className="text-[13px] font-extrabold leading-tight text-[#1C1442]">{title}</p>
-        <p className="mt-0.5 text-[11.5px] font-semibold leading-tight text-[#6B6589]">{caption}</p>
-      </div>
+    <div className={cn("flex flex-col items-center text-center", !earned && "opacity-50")}>
+      <IconTile icon={MedalIcon} tone={earned ? tone : "violet"} size="lg" className={cn(!earned && "bg-[#F2F3F7] text-[#8A8FA3]")} />
+      <p className="mt-2 text-[12.5px] font-medium leading-tight text-[#0F1222]">{title}</p>
+      <p className="mt-0.5 text-[11.5px] leading-tight text-[#5F6479]">{caption}</p>
     </div>
   )
 }
 
-/** One step of a checklist: done steps get a green check, the next step a call to action. */
+/** A setup checklist row. */
 export function QuestRow({
   done,
   title,
@@ -159,46 +120,38 @@ export function QuestRow({
   index,
 }: {
   done: boolean
-  title: string
-  text: string
+  title: ReactNode
+  text?: ReactNode
   action?: ReactNode
-  index: number
+  index?: number
 }) {
   return (
-    <div
-      className={cn(
-        "flex items-center gap-3 rounded-[20px] border-2 p-3 sm:gap-4 sm:p-4",
-        done ? "border-[#C9F2E1] bg-[#F1FCF7]" : "border-[#EEE9FD] bg-white",
-      )}
-    >
+    <div className="flex items-center gap-3 py-3">
       <span
         className={cn(
-          "flex h-10 w-10 shrink-0 items-center justify-center rounded-full font-display text-[17px] font-semibold",
-          done ? "bg-[#12B886] text-white shadow-[0_3px_0_#0A7A57]" : "bg-[#EFEAFE] text-[#5537EE] shadow-[0_3px_0_#DCD2FD]",
+          "flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[12px] font-semibold",
+          done ? "bg-[#10B981] text-white" : "border border-[#D3D7E1] bg-white text-[#5F6479]",
         )}
       >
-        {done ? <Check className="h-5 w-5" /> : index}
+        {done ? <Check className="h-3.5 w-3.5" strokeWidth={3} /> : index}
       </span>
       <div className="min-w-0 flex-1">
-        <p className={cn("text-[15px] font-extrabold", done ? "text-[#067A55]" : "text-[#1C1442]")}>{title}</p>
-        <p className="mt-0.5 text-[13px] font-semibold text-[#6B6589]">{text}</p>
+        <p className={cn("truncate text-[14px] font-medium", done ? "text-[#5F6479] line-through decoration-[#C9CDD8]" : "text-[#0F1222]")}>{title}</p>
+        {text && !done && <p className="truncate text-[12.5px] text-[#5F6479]">{text}</p>}
       </div>
-      {!done && action ? <div className="shrink-0">{action}</div> : null}
+      {!done && action}
     </div>
   )
 }
 
-/** Friendly empty state with floating coins. */
+/** A quiet empty state. */
 export function FunEmpty({ icon: EmptyIcon, title, text, action, className }: { icon: Icon; title: string; text: string; action?: ReactNode; className?: string }) {
   return (
-    <div className={cn("relative flex flex-col items-center overflow-hidden rounded-[26px] border-2 border-dashed border-[#E1D8FF] bg-[#FBFAFF] px-6 py-12 text-center", className)}>
-      <span aria-hidden="true" className="fun-float absolute left-[14%] top-6 h-4 w-4 rounded-full bg-[#FFC024] opacity-80" />
-      <span aria-hidden="true" className="fun-float-slow absolute right-[16%] top-10 h-3 w-3 rounded-full bg-[#FF4D9D] opacity-70" />
-      <span aria-hidden="true" className="fun-float absolute bottom-8 left-[22%] h-2.5 w-2.5 rounded-full bg-[#23B5F2] opacity-70 [animation-delay:-2s]" />
+    <div className={cn("flex flex-col items-center px-6 py-12 text-center", className)}>
       <IconTile icon={EmptyIcon} tone="violet" size="lg" />
-      <p className="mt-5 font-display text-[20px] font-semibold text-[#1C1442]">{title}</p>
-      <p className="mt-1.5 max-w-sm text-[14px] font-semibold leading-relaxed text-[#6B6589]">{text}</p>
-      {action ? <div className="mt-5">{action}</div> : null}
+      <p className="mt-4 text-[15px] font-semibold text-[#0F1222]">{title}</p>
+      <p className="mt-1 max-w-sm text-[13.5px] leading-relaxed text-[#5F6479]">{text}</p>
+      {action && <div className="mt-5">{action}</div>}
     </div>
   )
 }

@@ -206,7 +206,7 @@ export function PublisherConversionsTable({
         <StatTile icon={Percent} tone="sky" label="Approval rate" value={`${initialConversions.length ? Math.round(((earned?.count ?? 0) / initialConversions.length) * 100) : 0}%`} hint="Of these conversions" />
       </StatGrid>
 
-      <div className="rounded-[24px] bg-white p-3 ring-1 ring-[#1C1442]/[0.06] shadow-[0_14px_34px_-30px_rgba(28,20,66,0.35)] sm:p-4">
+      <div className="rounded-2xl bg-white p-3 ring-1 ring-[#0F1222]/[0.06] shadow-[0_14px_34px_-30px_rgba(28,20,66,0.35)] sm:p-4">
         <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center">
           <div className="-mx-3 flex gap-1.5 overflow-x-auto px-3 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden">
             {statusTabs.map((tab) => {
@@ -221,7 +221,7 @@ export function PublisherConversionsTable({
                   aria-pressed={isActive}
                   className={cn(
                     'inline-flex h-10 shrink-0 select-none items-center gap-1.5 rounded-full px-4 text-[13.5px] font-semibold transition-[background-color,color,transform] duration-150 active:scale-95 disabled:opacity-60',
-                    isActive ? 'bg-[#1C1442] text-white' : 'bg-[#1C1442]/[0.05] text-[#1C1442]/65 hover:bg-[#1C1442]/[0.09]',
+                    isActive ? 'bg-[#0F1222] text-white' : 'bg-[#0F1222]/[0.05] text-[#0F1222]/65 hover:bg-[#0F1222]/[0.09]',
                   )}
                 >
                   <Icon className="h-4 w-4" />
@@ -232,7 +232,7 @@ export function PublisherConversionsTable({
           </div>
           <div className="flex flex-1 gap-2">
             <div className="relative flex-1">
-              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#1C1442]/40" />
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#0F1222]/40" />
               <Input
                 placeholder="Search by offer name"
                 value={filters.offerName || ''}
@@ -245,7 +245,7 @@ export function PublisherConversionsTable({
             <Button variant="outline" size="icon" className="h-11 w-11 shrink-0 lg:w-auto lg:px-4" onClick={() => setShowFilters((v) => !v)} aria-expanded={showFilters} aria-label="More filters">
               <SlidersHorizontal />
               <span className="hidden lg:inline">Filters</span>
-              {activeFilters > 0 && <span className="rounded-full bg-[#6A4CFF] px-1.5 text-[11px] text-white">{activeFilters}</span>}
+              {activeFilters > 0 && <span className="rounded-full bg-[#5B3DF5] px-1.5 text-[11px] text-white">{activeFilters}</span>}
             </Button>
             <Button className="h-11 shrink-0" onClick={() => handleSearch()} disabled={isSearching}>
               {isSearching ? <Loader2 className="animate-spin" /> : <Search />}
@@ -255,7 +255,7 @@ export function PublisherConversionsTable({
         </div>
 
         {showFilters && (
-          <div className="portal-enter mt-4 border-t border-[#1C1442]/[0.06] pt-4">
+          <div className="portal-enter mt-4 border-t border-[#0F1222]/[0.06] pt-4">
             <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
               {field('pf-click', 'Click ID', 'clickId', 'Tracking click ID')}
               {field('pf-transaction', 'Transaction ID', 'transactionId', 'Network transaction')}
@@ -272,7 +272,7 @@ export function PublisherConversionsTable({
                   id="pf-postback"
                   value={filters.postbackStatus || ''}
                   onChange={(e) => updateFilter('postbackStatus', e.target.value)}
-                  className="h-11 w-full rounded-xl border border-[#E7E1FB] bg-[#F8F6FF] px-3.5 text-base text-[#1C1442] outline-none focus:border-[#7C61FF] focus:bg-white focus:ring-4 focus:ring-[#6A4CFF]/15 md:text-[14px]"
+                  className="h-11 w-full rounded-xl border border-[#DFE2EA] bg-[#F7F8FA] px-3.5 text-base text-[#0F1222] outline-none focus:border-[#4C2EE6] focus:bg-white focus:ring-4 focus:ring-[#5B3DF5]/15 md:text-[14px]"
                 >
                   <option value="">All postbacks</option>
                   <option value="sent">Sent</option>
@@ -296,11 +296,11 @@ export function PublisherConversionsTable({
         )}
       </div>
 
-      <section className="overflow-hidden rounded-[24px] bg-white ring-1 ring-[#1C1442]/[0.06] shadow-[0_18px_40px_-34px_rgba(28,20,66,0.35)]">
+      <section className="overflow-hidden rounded-2xl bg-white ring-1 ring-[#0F1222]/[0.06] shadow-[0_18px_40px_-34px_rgba(28,20,66,0.35)]">
         <header className="flex flex-wrap items-center justify-between gap-3 px-5 pb-3 pt-5 sm:px-6">
           <div>
             <h2 className="text-[17px] font-semibold tracking-[-0.02em]">{hasSearched ? 'Search results' : 'Latest conversions'}</h2>
-            <p className="text-[13px] text-[#6B6589]">
+            <p className="text-[13px] text-[#5F6479]">
               {conversions.length.toLocaleString('en-US')} conversion{conversions.length === 1 ? '' : 's'}
               {hasSearched ? ' match your filters' : ''}
             </p>
@@ -327,23 +327,23 @@ export function PublisherConversionsTable({
           />
         ) : (
           <>
-            <ul className={cn('divide-y divide-[#1C1442]/[0.05] px-2 pb-2 transition-opacity md:hidden', isSearching && 'opacity-50')}>
+            <ul className={cn('divide-y divide-[#0F1222]/[0.05] px-2 pb-2 transition-opacity md:hidden', isSearching && 'opacity-50')}>
               {conversions.map((conv) => {
                 const amount = parseFloat(conv.payout?.toString() || '0')
                 return (
                   <li key={conv.id}>
-                    <button type="button" onClick={() => setSelected(conv)} className="flex w-full items-center gap-3 rounded-2xl px-3 py-3 text-left transition-colors active:bg-[#F8F6FF]">
-                    <OfferIcon src={conv.offerImage} name={conv.offerName} className="h-11 w-11 shrink-0 rounded-[14px] text-sm" />
+                    <button type="button" onClick={() => setSelected(conv)} className="flex w-full items-center gap-3 rounded-2xl px-3 py-3 text-left transition-colors active:bg-[#F7F8FA]">
+                    <OfferIcon src={conv.offerImage} name={conv.offerName} className="h-11 w-11 shrink-0 rounded-lg text-sm" />
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-[14.5px] font-semibold tracking-[-0.01em]">{conv.offerName}</p>
-                      <p className="mt-0.5 truncate text-[12.5px] text-[#6B6589]">
+                      <p className="mt-0.5 truncate text-[12.5px] text-[#5F6479]">
                         <LocalTime value={conv.createdAt} mode="short" />
                         {conv.country ? ` · ${conv.country}` : ''}
                         {conv.sub1 ? ` · ${conv.sub1}` : ''}
                       </p>
                     </div>
                     <div className="flex shrink-0 flex-col items-end gap-1">
-                      <span className={cn('text-[15px] font-semibold tabular-nums', conv.status === 'rejected' && 'text-[#1C1442]/40 line-through')}>{formatMoney(amount)}</span>
+                      <span className={cn('text-[15px] font-semibold tabular-nums', conv.status === 'rejected' && 'text-[#0F1222]/40 line-through')}>{formatMoney(amount)}</span>
                       <Badge variant={conv.status === 'approved' ? 'success' : conv.status === 'rejected' ? 'destructive' : 'warning'} className="capitalize">
                         {conv.status}
                       </Badge>
@@ -374,18 +374,18 @@ export function PublisherConversionsTable({
                       tabIndex={0}
                       onClick={() => setSelected(conv)}
                       onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), setSelected(conv))}
-                      className="cursor-pointer focus-visible:bg-[#F5F1FF] focus-visible:outline-none"
+                      className="cursor-pointer focus-visible:bg-[#F2F0FF] focus-visible:outline-none"
                     >
                       <TableCell className="min-w-[220px]">
                         <div className="flex items-center gap-3">
                           <OfferIcon src={conv.offerImage} name={conv.offerName} className="h-10 w-10 shrink-0 rounded-xl text-xs" />
                           <div className="min-w-0">
-                            <p className="max-w-[240px] truncate text-[14px] font-semibold text-[#1C1442]">{conv.offerName}</p>
-                            <p className="text-[12px] text-[#6B6589]">Offer #{conv.offerId || '—'}</p>
+                            <p className="max-w-[240px] truncate text-[14px] font-semibold text-[#0F1222]">{conv.offerName}</p>
+                            <p className="text-[12px] text-[#5F6479]">Offer #{conv.offerId || '—'}</p>
                           </div>
                         </div>
                       </TableCell>
-                      <TableCell className={cn('font-semibold', conv.status === 'rejected' ? 'text-[#1C1442]/40 line-through' : 'text-[#1C1442]')}>
+                      <TableCell className={cn('font-semibold', conv.status === 'rejected' ? 'text-[#0F1222]/40 line-through' : 'text-[#0F1222]')}>
                         {formatMoney(conv.payout)}
                       </TableCell>
                       <TableCell>
@@ -402,17 +402,17 @@ export function PublisherConversionsTable({
                           {conv.postbackStatus || 'pending'}
                         </Badge>
                       </TableCell>
-                      <TableCell className="font-mono text-[12.5px] text-[#1C1442]/60">{[conv.sub1, conv.sub2].filter(Boolean).join(' · ') || '—'}</TableCell>
-                      <TableCell className="text-[13px] text-[#1C1442]/65">
+                      <TableCell className="font-mono text-[12.5px] text-[#0F1222]/60">{[conv.sub1, conv.sub2].filter(Boolean).join(' · ') || '—'}</TableCell>
+                      <TableCell className="text-[13px] text-[#0F1222]/65">
                         {conv.country || '—'}
-                        <span className="ml-1.5 font-mono text-[12px] text-[#1C1442]/40" title={conv.ipAddress || ''}>
+                        <span className="ml-1.5 font-mono text-[12px] text-[#0F1222]/40" title={conv.ipAddress || ''}>
                           {conv.ipAddress ? conv.ipAddress.split('.').slice(0, 3).join('.') + '.*' : ''}
                         </span>
                       </TableCell>
-                      <TableCell className="font-mono text-[12px] text-[#1C1442]/55" title={conv.clickId}>
+                      <TableCell className="font-mono text-[12px] text-[#0F1222]/55" title={conv.clickId}>
                         {conv.clickId.length > 12 ? `${conv.clickId.slice(0, 12)}…` : conv.clickId}
                       </TableCell>
-                      <TableCell className="text-[13px] text-[#1C1442]/65">
+                      <TableCell className="text-[13px] text-[#0F1222]/65">
                         <LocalTime value={conv.createdAt} mode="short" />
                       </TableCell>
                     </TableRow>

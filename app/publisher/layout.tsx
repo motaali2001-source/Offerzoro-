@@ -34,13 +34,13 @@ export default async function PublisherRootLayout({
   // portal navigation (those pages would only send them back here).
   if (!profile || profile.status !== "active") {
     return (
-      <div className="candy-bg min-h-screen text-ink">
-        <header className="border-b-2 border-[#EEE9FD] bg-white/80 backdrop-blur">
+      <div className="min-h-screen bg-canvas text-ink">
+        <header className="border-b border-[#E8EAF0] bg-white/80 backdrop-blur">
           <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6">
             <Link href="/" aria-label="OfferZoro home">
               <BrandLockup tone="dark" />
             </Link>
-            <SignOutButton showLabel className="h-10 rounded-xl border-2 border-[#EEE9FD] px-4 text-[14px] font-extrabold text-[#1C1442]/70 hover:bg-[#FFF1F4] hover:text-[#C0123C]" />
+            <SignOutButton showLabel className="h-9 rounded-lg border border-[#E8EAF0] px-3.5 text-[13.5px] font-medium text-[#3D4152] hover:bg-[#FDF2F2] hover:text-[#C2272D]" />
           </div>
         </header>
         <main className="mx-auto flex min-h-[calc(100dvh-64px)] w-full max-w-5xl items-start justify-center px-4 py-10 sm:items-center sm:py-16">
@@ -55,8 +55,8 @@ export default async function PublisherRootLayout({
   return (
     <div className="portal-shell min-h-screen bg-canvas text-ink">
       <PublisherHeader />
-      <div className="lg:pl-[264px]">
-        <main className="mx-auto w-full max-w-[1280px] px-3.5 pb-32 pt-4 sm:px-6 sm:pt-6 lg:px-10 lg:pb-16 lg:pt-8">
+      <div className="lg:pl-[256px]">
+        <main className="mx-auto w-full max-w-[1280px] px-4 pb-28 pt-5 sm:px-6 sm:pt-6 lg:px-10 lg:pb-16 lg:pt-8">
           {children}
         </main>
       </div>

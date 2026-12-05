@@ -155,9 +155,9 @@ export function OfferControlPanel({
         }
       >
         {boostOpen && (
-          <div className="mb-4 space-y-3 rounded-[20px] bg-[#F8F6FF] p-4">
+          <div className="mb-4 space-y-3 rounded-xl bg-[#F7F8FA] p-4">
             <div>
-              <p className="text-[12.5px] font-medium text-[#6B6589]">How much more</p>
+              <p className="text-[12.5px] font-medium text-[#5F6479]">How much more</p>
               <div className="mt-1.5 flex flex-wrap gap-1.5">
                 {["1.5", "2", "3"].map((m) => (
                   <button
@@ -165,7 +165,7 @@ export function OfferControlPanel({
                     type="button"
                     onClick={() => setBoost((b) => ({ ...b, multiplier: m }))}
                     className={`pressable rounded-full px-4 py-1.5 text-[13.5px] font-semibold ring-1 ring-inset ${
-                      boost.multiplier === m ? "bg-[#1C1442] text-white ring-[#1C1442]" : "bg-white text-[#1C1442] ring-[#1C1442]/10"
+                      boost.multiplier === m ? "bg-[#0F1222] text-white ring-[#0F1222]" : "bg-white text-[#0F1222] ring-[#0F1222]/10"
                     }`}
                   >
                     {m}x
@@ -192,7 +192,7 @@ export function OfferControlPanel({
                     const [s, e] = p.range()
                     setBoost((b) => ({ ...b, start: toLocalInput(s), end: toLocalInput(e) }))
                   }}
-                  className="pressable rounded-full bg-white px-3 py-1 text-[12.5px] font-semibold text-[#1C1442] ring-1 ring-inset ring-[#1C1442]/10"
+                  className="pressable rounded-full bg-white px-3 py-1 text-[12.5px] font-semibold text-[#0F1222] ring-1 ring-inset ring-[#0F1222]/10"
                 >
                   {p.label}
                 </button>
@@ -200,24 +200,24 @@ export function OfferControlPanel({
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="block">
-                <span className="text-[12.5px] font-medium text-[#6B6589]">Starts</span>
+                <span className="text-[12.5px] font-medium text-[#5F6479]">Starts</span>
                 <Input type="datetime-local" value={boost.start} onChange={(e) => setBoost((b) => ({ ...b, start: e.target.value }))} className="mt-1 bg-white" />
               </label>
               <label className="block">
-                <span className="text-[12.5px] font-medium text-[#6B6589]">Ends</span>
+                <span className="text-[12.5px] font-medium text-[#5F6479]">Ends</span>
                 <Input type="datetime-local" value={boost.end} onChange={(e) => setBoost((b) => ({ ...b, end: e.target.value }))} className="mt-1 bg-white" />
               </label>
               <label className="block">
-                <span className="text-[12.5px] font-medium text-[#6B6589]">Banner text (optional)</span>
+                <span className="text-[12.5px] font-medium text-[#5F6479]">Banner text (optional)</span>
                 <Input value={boost.label} onChange={(e) => setBoost((b) => ({ ...b, label: e.target.value }))} placeholder={`${boost.multiplier}x points weekend`} className="mt-1 bg-white" />
               </label>
               {wallId === null && (
                 <label className="block">
-                  <span className="text-[12.5px] font-medium text-[#6B6589]">Which walls</span>
+                  <span className="text-[12.5px] font-medium text-[#5F6479]">Which walls</span>
                   <select
                     value={boost.wall}
                     onChange={(e) => setBoost((b) => ({ ...b, wall: e.target.value }))}
-                    className="mt-1 h-11 w-full rounded-xl border border-[#E7E1FB] bg-white px-3 text-[14px]"
+                    className="mt-1 h-11 w-full rounded-xl border border-[#DFE2EA] bg-white px-3 text-[14px]"
                   >
                     <option value="0">Every wall</option>
                     {walls.map((w) => (
@@ -239,24 +239,24 @@ export function OfferControlPanel({
         )}
 
         {boosts.length === 0 ? (
-          <p className="text-[13.5px] text-[#6B6589]">No boosts in the last 30 days.</p>
+          <p className="text-[13.5px] text-[#5F6479]">No boosts in the last 30 days.</p>
         ) : (
           <ul className="space-y-2">
             {boosts.map((b) => (
-              <li key={b.id} className="flex items-center gap-3 rounded-2xl bg-[#F8F6FF] px-3.5 py-2.5">
+              <li key={b.id} className="flex items-center gap-3 rounded-2xl bg-[#F7F8FA] px-3.5 py-2.5">
                 <span
                   className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[13px] font-bold ${
-                    b.state === "running" ? "bg-amber-400 text-amber-950" : "bg-white text-[#6B6589] ring-1 ring-inset ring-[#1C1442]/10"
+                    b.state === "running" ? "bg-amber-400 text-amber-950" : "bg-white text-[#5F6479] ring-1 ring-inset ring-[#0F1222]/10"
                   }`}
                 >
                   {b.multiplier}x
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[13.5px] font-semibold text-[#1C1442]">
+                  <p className="truncate text-[13.5px] font-semibold text-[#0F1222]">
                     {b.label || `${b.multiplier}x points`}{" "}
-                    <span className="font-medium text-[#6B6589]">· {b.wallId === 0 ? "every wall" : b.wallName ?? `wall #${b.wallId}`}</span>
+                    <span className="font-medium text-[#5F6479]">· {b.wallId === 0 ? "every wall" : b.wallName ?? `wall #${b.wallId}`}</span>
                   </p>
-                  <p className="truncate text-[12px] text-[#6B6589]">
+                  <p className="truncate text-[12px] text-[#5F6479]">
                     {b.state === "running" ? "Running" : b.state === "scheduled" ? "Starts" : "Ended"}{" "}
                     {b.state === "scheduled" ? <LocalTime value={b.startsAt} mode="short" /> : null}
                     {b.state !== "scheduled" ? (
@@ -296,7 +296,7 @@ export function OfferControlPanel({
               reload()
             }}
           >
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#1C1442]/40" />
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#0F1222]/40" />
             <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search offers, then press Enter" className="pl-10" />
           </form>
           <div className="flex gap-1.5">
@@ -315,7 +315,7 @@ export function OfferControlPanel({
                   reload({ v })
                 }}
                 className={`pressable shrink-0 rounded-full px-3.5 py-1.5 text-[13px] font-semibold ring-1 ring-inset ${
-                  view === v ? "bg-[#1C1442] text-white ring-[#1C1442]" : "bg-white text-[#1C1442] ring-[#1C1442]/10"
+                  view === v ? "bg-[#0F1222] text-white ring-[#0F1222]" : "bg-white text-[#0F1222] ring-[#0F1222]/10"
                 }`}
               >
                 {label}
@@ -327,26 +327,26 @@ export function OfferControlPanel({
           {offers.length === 0 ? (
             <EmptyState icon={Gift} title="No offers here" description={view === "all" ? "Try another search." : `Nothing is ${view} on ${scopeName}.`} />
           ) : (
-            <ul className="divide-y divide-[#1C1442]/[0.06]">
+            <ul className="divide-y divide-[#0F1222]/[0.06]">
               {offers.map((o) => (
                 <li key={o.id} className="flex items-center gap-3 px-5 py-3 sm:px-6" style={{ contentVisibility: "auto", containIntrinsicSize: "0 72px" }}>
                   <OfferIcon src={o.image} name={o.name} className={`h-11 w-11 shrink-0 rounded-xl ${o.rule === "hide" ? "opacity-40" : ""}`} />
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <p className={`truncate text-[14px] font-semibold ${o.rule === "hide" ? "text-[#6B6589] line-through" : "text-[#1C1442]"}`}>{o.name}</p>
+                      <p className={`truncate text-[14px] font-semibold ${o.rule === "hide" ? "text-[#5F6479] line-through" : "text-[#0F1222]"}`}>{o.name}</p>
                       {o.rule === "feature" && (
                         <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11.5px] font-semibold text-amber-800">
                           <Star className="h-3 w-3" /> Featured
                         </span>
                       )}
-                      {o.rule === "hide" && <span className="rounded-full bg-[#F5F2FF] px-2 py-0.5 text-[11.5px] font-semibold text-[#6B6589]">Hidden</span>}
+                      {o.rule === "hide" && <span className="rounded-full bg-[#F5F2FF] px-2 py-0.5 text-[11.5px] font-semibold text-[#5F6479]">Hidden</span>}
                       {!o.rule && o.inherited && (
-                        <span className="rounded-full bg-[#F5F2FF] px-2 py-0.5 text-[11.5px] font-semibold text-[#6B6589]">
+                        <span className="rounded-full bg-[#F5F2FF] px-2 py-0.5 text-[11.5px] font-semibold text-[#5F6479]">
                           {o.inherited === "hide" ? "Hidden on every wall" : "Featured on every wall"}
                         </span>
                       )}
                     </div>
-                    <p className="truncate text-[12.5px] text-[#6B6589]">
+                    <p className="truncate text-[12.5px] text-[#5F6479]">
                       {formatMoney(o.payout)} · {o.category || "Other"}
                       {o.source ? ` · ${o.source.replace(/^network:/, "")}` : ""} · {o.clicks30} clicks, {o.conversions30} conversions (30d)
                     </p>

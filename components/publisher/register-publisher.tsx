@@ -33,10 +33,10 @@ export function RegisterPublisher({ userEmail, userName }: { userEmail: string; 
   }
 
   return (
-    <div className="portal-enter w-full max-w-md overflow-hidden rounded-[28px] bg-white ring-1 ring-[#1C1442]/[0.06] shadow-[0_30px_80px_-40px_rgba(28,20,66,0.35)]">
-      <div className="portal-glow bg-[#1C1442] px-6 pb-6 pt-7 text-white sm:px-8">
+    <div className="portal-enter w-full max-w-md overflow-hidden rounded-2xl bg-white ring-1 ring-[#0F1222]/[0.06] shadow-[0_30px_80px_-40px_rgba(28,20,66,0.35)]">
+      <div className="portal-glow bg-[#0F1222] px-6 pb-6 pt-7 text-white sm:px-8">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.07] px-3 py-1 text-[12px] font-semibold text-white/70 ring-1 ring-inset ring-white/10">
-          <Sparkles className="h-3.5 w-3.5 text-[#C9BBFF]" /> One last step
+          <Sparkles className="h-3.5 w-3.5 text-[#D3CBFF]" /> One last step
         </span>
         <h1 className="mt-3 text-[28px] font-semibold leading-tight tracking-[-0.035em]">Become a publisher</h1>
         <p className="mt-1.5 text-[14.5px] text-white/60">Tell us a little about you and we&apos;ll review your account.</p>
@@ -52,13 +52,13 @@ export function RegisterPublisher({ userEmail, userName }: { userEmail: string; 
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="company">
-            Company <span className="font-normal text-[#1C1442]/40">(optional)</span>
+            Company <span className="font-normal text-[#0F1222]/40">(optional)</span>
           </Label>
           <Input id="company" value={formData.company} onChange={(e) => setFormData({ ...formData, company: e.target.value })} placeholder="Your company" autoComplete="organization" />
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="website">
-            Website or app <span className="font-normal text-[#1C1442]/40">(optional)</span>
+            Website or app <span className="font-normal text-[#0F1222]/40">(optional)</span>
           </Label>
           <Input id="website" value={formData.website} onChange={(e) => setFormData({ ...formData, website: e.target.value })} placeholder="https://yoursite.com" type="url" autoComplete="url" />
         </div>

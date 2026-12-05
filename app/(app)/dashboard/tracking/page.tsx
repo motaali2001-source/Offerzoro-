@@ -15,7 +15,7 @@ export default function TrackingPage() {
         description="Every tracked click and conversion, with the publisher and offer behind it."
       />
 
-      <Suspense fallback={<Skeleton className="h-[600px] rounded-[24px]" />}>
+      <Suspense fallback={<Skeleton className="h-[600px] rounded-2xl" />}>
         <TrackingContent />
       </Suspense>
     </div>
