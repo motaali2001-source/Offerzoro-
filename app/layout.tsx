@@ -135,7 +135,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" className={`${brandSans.variable} ${brandDisplay.variable} ${brandMono.variable} bg-background`} style={{ colorScheme: 'light' }} suppressHydrationWarning>
+    <html lang="en" className={`${brandSans.variable} ${brandDisplay.variable} ${brandMono.variable} bg-background`} suppressHydrationWarning>
       <body className="font-sans antialiased">
         <ThemeProvider attribute="class" disableTransitionOnChange>
           <ImpersonationBanner />

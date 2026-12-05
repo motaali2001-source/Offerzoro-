@@ -35,13 +35,13 @@ export function PageHero({
         <div className="min-w-0">
           {kicker && <div className="mb-2">{kicker}</div>}
           {!kicker && eyebrow && (
-            <p className="mb-2 inline-flex max-w-full items-center gap-1.5 truncate text-[13px] font-medium text-[#5F6479]">
+            <p className="mb-2 inline-flex max-w-full items-center gap-1.5 truncate text-[13px] font-medium text-oz-muted">
               {Icon && <Icon className="h-3.5 w-3.5 shrink-0" />}
               {eyebrow}
             </p>
           )}
-          <h1 className="text-balance text-[26px] font-semibold leading-[1.15] tracking-[-0.025em] text-[#0F1222] sm:text-[30px]">{title}</h1>
-          {description && <p className="mt-1.5 max-w-[680px] text-pretty text-[14.5px] leading-relaxed text-[#5F6479]">{description}</p>}
+          <h1 className="text-balance text-[26px] font-semibold leading-[1.15] tracking-[-0.025em] text-oz-ink sm:text-[30px]">{title}</h1>
+          {description && <p className="mt-1.5 max-w-[680px] text-pretty text-[14.5px] leading-relaxed text-oz-muted">{description}</p>}
         </div>
         {actions && <div className="flex shrink-0 flex-wrap items-center gap-2 md:justify-end">{actions}</div>}
       </div>
@@ -55,9 +55,9 @@ export function HeroStats({ children, className }: { children: ReactNode; classN
 }
 
 const STAT_TONE = {
-  good: "text-[#047857]",
-  warn: "text-[#B45309]",
-  bad: "text-[#C2272D]",
+  good: "text-oz-good",
+  warn: "text-oz-warn",
+  bad: "text-oz-bad",
 } as const
 
 export function HeroStat({
@@ -72,12 +72,12 @@ export function HeroStat({
   tone?: "good" | "warn" | "bad"
 }) {
   return (
-    <div className="min-w-0 rounded-xl border border-[#E8EAF0] bg-white px-4 py-3.5 shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
-      <p className="truncate text-[13px] font-medium text-[#5F6479]">{label}</p>
-      <p className={cn("mt-1.5 truncate text-[22px] font-semibold leading-tight tracking-[-0.02em] tabular-nums", tone ? STAT_TONE[tone] : "text-[#0F1222]")}>
+    <div className="min-w-0 rounded-xl border border-oz-line bg-oz-surface px-4 py-3.5 shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
+      <p className="truncate text-[13px] font-medium text-oz-muted">{label}</p>
+      <p className={cn("mt-1.5 truncate text-[22px] font-semibold leading-tight tracking-[-0.02em] tabular-nums", tone ? STAT_TONE[tone] : "text-oz-ink")}>
         {value}
       </p>
-      {hint && <p className="mt-0.5 truncate text-[12.5px] text-[#5F6479]">{hint}</p>}
+      {hint && <p className="mt-0.5 truncate text-[12.5px] text-oz-muted">{hint}</p>}
     </div>
   )
 }
@@ -87,12 +87,12 @@ export function HeroStat({
 /* ------------------------------------------------------------------ */
 
 const TONES = {
-  violet: "bg-[#F2F0FF] text-[#4C2EE6]",
-  green: "bg-[#E7F8F1] text-[#047857]",
-  amber: "bg-[#FEF5E2] text-[#9A5B00]",
-  rose: "bg-[#FDECEC] text-[#C2272D]",
-  sky: "bg-[#E6F5FD] text-[#0369A1]",
-  ink: "bg-[#F2F3F7] text-[#0F1222]",
+  violet: "bg-oz-brand-soft text-oz-brand-ink",
+  green: "bg-oz-good-soft text-oz-good",
+  amber: "bg-oz-warn-soft text-oz-warn",
+  rose: "bg-oz-bad-soft text-oz-bad",
+  sky: "bg-oz-info-soft text-oz-info",
+  ink: "bg-oz-soft-2 text-oz-ink",
 } as const
 
 export type Tone = keyof typeof TONES
@@ -122,22 +122,22 @@ export function StatTile({
     <div
       className={cn(
         "relative min-w-0 overflow-hidden rounded-xl p-4",
-        highlight ? "portal-glow text-white" : "border border-[#E8EAF0] bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04)]",
+        highlight ? "portal-glow text-white" : "border border-oz-line bg-oz-surface shadow-[0_1px_2px_rgba(16,24,40,0.04)]",
         className,
       )}
     >
       <div className="flex items-center justify-between gap-2">
-        <span className={cn("truncate text-[13px] font-medium", highlight ? "text-white/70" : "text-[#5F6479]")}>{label}</span>
+        <span className={cn("truncate text-[13px] font-medium", highlight ? "text-white/70" : "text-oz-muted")}>{label}</span>
         {Icon && (
           <span className={cn("flex h-8 w-8 shrink-0 items-center justify-center rounded-lg", highlight ? "bg-white/10 text-white" : TONES[tone])}>
             <Icon className="h-4 w-4" />
           </span>
         )}
       </div>
-      <p className={cn("mt-2 truncate text-[24px] font-semibold leading-tight tracking-[-0.02em] tabular-nums", highlight ? "text-white" : "text-[#0F1222]")}>
+      <p className={cn("mt-2 truncate text-[24px] font-semibold leading-tight tracking-[-0.02em] tabular-nums", highlight ? "text-white" : "text-oz-ink")}>
         {value}
       </p>
-      {hint && <p className={cn("mt-0.5 truncate text-[12.5px]", highlight ? "text-white/65" : "text-[#5F6479]")}>{hint}</p>}
+      {hint && <p className={cn("mt-0.5 truncate text-[12.5px]", highlight ? "text-white/65" : "text-oz-muted")}>{hint}</p>}
     </div>
   )
 }
@@ -166,18 +166,18 @@ export function Panel({
   id?: string
 }) {
   return (
-    <section id={id} className={cn("min-w-0 rounded-2xl border border-[#E8EAF0] bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04)]", className)}>
+    <section id={id} className={cn("min-w-0 rounded-2xl border border-oz-line bg-oz-surface shadow-[0_1px_2px_rgba(16,24,40,0.04)]", className)}>
       {(title || action) && (
         <header className="flex flex-wrap items-start justify-between gap-3 px-5 pt-5">
           <div className="flex min-w-0 items-start gap-3">
             {Icon && (
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#F2F0FF] text-[#4C2EE6]">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-oz-brand-soft text-oz-brand-ink">
                 <Icon className="h-[18px] w-[18px]" />
               </span>
             )}
             <div className="min-w-0">
-              {title && <h2 className="text-[15.5px] font-semibold leading-snug tracking-[-0.01em] text-[#0F1222]">{title}</h2>}
-              {description && <p className="mt-0.5 text-[13px] leading-relaxed text-[#5F6479]">{description}</p>}
+              {title && <h2 className="text-[15.5px] font-semibold leading-snug tracking-[-0.01em] text-oz-ink">{title}</h2>}
+              {description && <p className="mt-0.5 text-[13px] leading-relaxed text-oz-muted">{description}</p>}
             </div>
           </div>
           {action && <div className="flex shrink-0 flex-wrap items-center gap-2">{action}</div>}
@@ -208,12 +208,12 @@ export function EmptyState({
   return (
     <div className={cn("flex flex-col items-center px-6 py-12 text-center", className)}>
       {Icon && (
-        <span className="flex h-12 w-12 items-center justify-center rounded-xl border border-[#E8EAF0] bg-white text-[#5F6479] shadow-[0_1px_2px_rgba(16,24,40,0.05)]">
+        <span className="flex h-12 w-12 items-center justify-center rounded-xl border border-oz-line bg-oz-surface text-oz-muted shadow-[0_1px_2px_rgba(16,24,40,0.05)]">
           <Icon className="h-5 w-5" />
         </span>
       )}
-      <p className="mt-4 text-[15px] font-semibold text-[#0F1222]">{title}</p>
-      {description && <p className="mt-1 max-w-sm text-[13.5px] leading-relaxed text-[#5F6479]">{description}</p>}
+      <p className="mt-4 text-[15px] font-semibold text-oz-ink">{title}</p>
+      {description && <p className="mt-1 max-w-sm text-[13.5px] leading-relaxed text-oz-muted">{description}</p>}
       {action && <div className="mt-5">{action}</div>}
     </div>
   )
@@ -238,14 +238,14 @@ export function PageSkeleton({ compact = false, tiles = 4, rows = 6 }: { compact
       {tiles > 0 && (
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {Array.from({ length: tiles }).map((_, i) => (
-            <div key={i} className="rounded-xl border border-[#E8EAF0] bg-white p-4">
+            <div key={i} className="rounded-xl border border-oz-line bg-oz-surface p-4">
               <Shimmer className="h-3.5 w-20" />
               <Shimmer className="mt-3 h-6 w-24" />
             </div>
           ))}
         </div>
       )}
-      <div className="rounded-2xl border border-[#E8EAF0] bg-white p-5">
+      <div className="rounded-2xl border border-oz-line bg-oz-surface p-5">
         <Shimmer className="h-4 w-40" />
         <div className="mt-5 space-y-3">
           {Array.from({ length: rows }).map((_, i) => (

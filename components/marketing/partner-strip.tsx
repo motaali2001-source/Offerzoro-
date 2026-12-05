@@ -11,7 +11,7 @@ export function PartnerStrip({ title = "Working with OfferZoro" }: { title?: str
   if (PARTNERS.length === 0) return null
   return (
     <section aria-label="Partners" className="pt-16">
-      <p className="text-center text-[13px] font-medium text-[#8A8FA3]">{title}</p>
+      <p className="text-center text-[13px] font-medium text-oz-faint">{title}</p>
       <ul className="mx-auto mt-6 flex max-w-[1100px] flex-wrap items-center justify-center gap-x-12 gap-y-6 px-5">
         {PARTNERS.map((partner) => {
           const logo = (

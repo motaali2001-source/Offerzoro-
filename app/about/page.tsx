@@ -1,6 +1,9 @@
 import Link from "next/link"
 import { ArrowRight, Eye, Globe, Heart, Rocket, Shield, Users, Zap } from "lucide-react"
 import { LegalShell } from "@/components/home/legal-shell"
+import { MIDNIGHT_VIEWPORT } from "@/lib/midnight"
+
+export const viewport = MIDNIGHT_VIEWPORT
 
 export const metadata = {
   title: "About OfferZoro — Rewarded Offerwall Platform",
@@ -37,12 +40,12 @@ export default function AboutPage() {
             text: "To create a fair and efficient marketplace where advertisers get measurable results and publishers earn meaningful rewards, with technology that maximizes value for everyone involved.",
           },
         ].map(({ icon: Icon, title, text }) => (
-          <article key={title} className="rounded-2xl border border-[#E8EAF0] bg-white p-7 sm:p-9">
-            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#F2F0FF] text-[#5B3DF5]">
+          <article key={title} className="rounded-2xl border border-oz-line bg-oz-surface p-7 sm:p-9">
+            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-oz-brand-soft text-oz-brand-text">
               <Icon className="h-6 w-6" />
             </span>
             <h2 className="mt-6 text-[24px] font-semibold tracking-[-0.025em]">{title}</h2>
-            <p className="mt-3 text-[16px] leading-relaxed text-[#5F6479]">{text}</p>
+            <p className="mt-3 text-[16px] leading-relaxed text-oz-muted">{text}</p>
           </article>
         ))}
       </div>
@@ -51,12 +54,12 @@ export default function AboutPage() {
         <h2 className="text-[32px] font-semibold tracking-[-0.03em] sm:text-[40px]">What we stand for</h2>
         <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {VALUES.map(({ icon: Icon, title, text }) => (
-            <div key={title} className="rounded-2xl border border-[#E8EAF0] bg-white p-6">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#E8EAF0] bg-white text-[#5B3DF5]">
+            <div key={title} className="rounded-2xl border border-oz-line bg-oz-surface p-6">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-oz-line bg-oz-surface text-oz-brand-text">
                 <Icon className="h-5 w-5" />
               </span>
               <h3 className="mt-5 text-[17px] font-semibold tracking-[-0.015em]">{title}</h3>
-              <p className="mt-1.5 text-[15px] leading-relaxed text-[#5F6479]">{text}</p>
+              <p className="mt-1.5 text-[15px] leading-relaxed text-oz-muted">{text}</p>
             </div>
           ))}
         </div>

@@ -49,6 +49,52 @@
   --analytics-surface: #F7F8FA;
   --analytics-grid: #E8EAF0;
   --analytics-ink: #0F1222;
+
+  /* Product palette. Components use these (text-oz-ink, bg-oz-surface …)
+     instead of raw colours, so the Midnight screens can swap the values. */
+  --oz-ink: #0F1222;
+  --oz-body: #3D4152;
+  --oz-muted: #5F6479;
+  --oz-faint: #8A8FA3;
+  --oz-ghost: #B4B8C5;
+  --oz-line: #E8EAF0;
+  --oz-line-soft: #EEF0F4;
+  --oz-field: #DFE2EA;
+  --oz-field-2: #D3D7E1;
+  --oz-surface: #FFFFFF;
+  --oz-raised: #FFFFFF;
+  --oz-canvas: #F7F8FA;
+  --oz-mist: #EEF2F8;
+  --oz-soft: #F7F8FA;
+  --oz-soft-2: #F2F3F7;
+  --oz-soft-3: #E9EBF1;
+  --oz-brand: #5B3DF5;
+  --oz-brand-hover: #4C2EE6;
+  --oz-brand-text: #5B3DF5;
+  --oz-brand-ink: #4C2EE6;
+  --oz-brand-soft: #F2F0FF;
+  --oz-brand-soft-2: #E7E3FF;
+  --oz-brand-line: #D3CBFF;
+  --oz-good: #047857;
+  --oz-good-soft: #E7F8F1;
+  --oz-good-line: #A7E9CC;
+  --oz-warn: #9A5B00;
+  --oz-warn-soft: #FEF5E2;
+  --oz-warn-line: #F7DDA4;
+  --oz-bad: #C2272D;
+  --oz-bad-soft: #FDECEC;
+  --oz-bad-line: #F7D2D3;
+  --oz-info: #0369A1;
+  --oz-info-soft: #E6F5FD;
+  --oz-info-line: #B9E2F8;
+  --oz-pink: #BE185D;
+  --oz-pink-soft: #FDECF5;
+  --oz-orange: #C2410C;
+  --oz-orange-soft: #FEF0E6;
+  --oz-on-ink: #FFFFFF;
+  --oz-ink-hover: #262A3D;
+  --oz-shimmer-a: #F0F1F5;
+  --oz-shimmer-b: #E6E8EE;
 }
 
 .dark {
@@ -90,13 +136,138 @@
   --warning-foreground: #2A1A00;
 }
 
+/*
+ * Midnight: the dark OfferZoro look used by the public site, sign-in and the
+ * publisher dashboard. Any element with the "midnight" class switches its
+ * subtree; html:has(.midnight) also switches the page root, so dialogs,
+ * menus and toasts (which render outside that element) match.
+ */
+:is(.midnight, html:has(.midnight)) {
+  --oz-ink: #F4F5F9;
+  --oz-body: #C8CAD6;
+  --oz-muted: #9A9DAE;
+  --oz-faint: #6E7184;
+  --oz-ghost: #4B4E5D;
+  --oz-line: rgba(255, 255, 255, 0.075);
+  --oz-line-soft: rgba(255, 255, 255, 0.055);
+  --oz-field: rgba(255, 255, 255, 0.11);
+  --oz-field-2: rgba(255, 255, 255, 0.18);
+  --oz-surface: #0B0C12;
+  --oz-raised: #13141C;
+  --oz-canvas: #05060A;
+  --oz-mist: #0B0C12;
+  --oz-soft: rgba(255, 255, 255, 0.03);
+  --oz-soft-2: rgba(255, 255, 255, 0.055);
+  --oz-soft-3: rgba(255, 255, 255, 0.085);
+  --oz-brand: #6F52FF;
+  --oz-brand-hover: #8068FF;
+  --oz-brand-text: #A090FF;
+  --oz-brand-ink: #BBAFFF;
+  --oz-brand-soft: rgba(124, 92, 255, 0.14);
+  --oz-brand-soft-2: rgba(124, 92, 255, 0.22);
+  --oz-brand-line: rgba(140, 115, 255, 0.36);
+  --oz-good: #3DDC97;
+  --oz-good-soft: rgba(16, 185, 129, 0.13);
+  --oz-good-line: rgba(16, 185, 129, 0.32);
+  --oz-warn: #F6C454;
+  --oz-warn-soft: rgba(245, 158, 11, 0.13);
+  --oz-warn-line: rgba(245, 158, 11, 0.32);
+  --oz-bad: #FF8080;
+  --oz-bad-soft: rgba(239, 68, 68, 0.13);
+  --oz-bad-line: rgba(239, 68, 68, 0.34);
+  --oz-info: #6CCBFF;
+  --oz-info-soft: rgba(14, 165, 233, 0.13);
+  --oz-info-line: rgba(14, 165, 233, 0.32);
+  --oz-pink: #F68BC4;
+  --oz-pink-soft: rgba(236, 72, 153, 0.14);
+  --oz-orange: #FDA460;
+  --oz-orange-soft: rgba(249, 115, 22, 0.14);
+  --oz-on-ink: #06070B;
+  --oz-ink-hover: #FFFFFF;
+  --oz-shimmer-a: rgba(255, 255, 255, 0.04);
+  --oz-shimmer-b: rgba(255, 255, 255, 0.09);
+
+  --background: #05060A;
+  --foreground: #F4F5F9;
+  --card: #0B0C12;
+  --card-foreground: #F4F5F9;
+  --popover: #13141C;
+  --popover-foreground: #F4F5F9;
+  --primary: #6F52FF;
+  --primary-foreground: #FFFFFF;
+  --secondary: rgba(255, 255, 255, 0.06);
+  --secondary-foreground: #F4F5F9;
+  --muted: rgba(255, 255, 255, 0.05);
+  --muted-foreground: #9A9DAE;
+  --accent: rgba(255, 255, 255, 0.06);
+  --accent-foreground: #F4F5F9;
+  --destructive: #F0595E;
+  --destructive-foreground: #FFFFFF;
+  --border: rgba(255, 255, 255, 0.075);
+  --input: rgba(255, 255, 255, 0.11);
+  --ring: #7C5CFF;
+  --chart-1: #8468FF;
+  --sidebar: #08090E;
+  --sidebar-foreground: #F4F5F9;
+  --sidebar-primary: #6F52FF;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: rgba(124, 92, 255, 0.14);
+  --sidebar-accent-foreground: #F4F5F9;
+  --sidebar-border: rgba(255, 255, 255, 0.07);
+  --sidebar-ring: #7C5CFF;
+  --analytics-surface: #0B0C12;
+  --analytics-grid: rgba(255, 255, 255, 0.07);
+  --analytics-ink: #F4F5F9;
+  color-scheme: dark;
+}
+
 @theme inline {
   --font-sans: var(--font-brand-sans), 'DM Sans', system-ui, sans-serif;
   --font-display: var(--font-brand-display), 'Archivo', var(--font-brand-sans), system-ui, sans-serif;
   --font-mono: var(--font-brand-mono), 'Geist Mono', ui-monospace, monospace;
-  --color-ink: #0F1222;
-  --color-canvas: #F7F8FA;
-  --color-mist: #EEF2F8;
+  --color-ink: var(--oz-ink);
+  --color-canvas: var(--oz-canvas);
+  --color-mist: var(--oz-mist);
+  --color-oz-ink: var(--oz-ink);
+  --color-oz-body: var(--oz-body);
+  --color-oz-muted: var(--oz-muted);
+  --color-oz-faint: var(--oz-faint);
+  --color-oz-ghost: var(--oz-ghost);
+  --color-oz-line: var(--oz-line);
+  --color-oz-line-soft: var(--oz-line-soft);
+  --color-oz-field: var(--oz-field);
+  --color-oz-field-2: var(--oz-field-2);
+  --color-oz-surface: var(--oz-surface);
+  --color-oz-raised: var(--oz-raised);
+  --color-oz-canvas: var(--oz-canvas);
+  --color-oz-soft: var(--oz-soft);
+  --color-oz-soft-2: var(--oz-soft-2);
+  --color-oz-soft-3: var(--oz-soft-3);
+  --color-oz-brand: var(--oz-brand);
+  --color-oz-brand-hover: var(--oz-brand-hover);
+  --color-oz-brand-text: var(--oz-brand-text);
+  --color-oz-brand-ink: var(--oz-brand-ink);
+  --color-oz-brand-soft: var(--oz-brand-soft);
+  --color-oz-brand-soft-2: var(--oz-brand-soft-2);
+  --color-oz-brand-line: var(--oz-brand-line);
+  --color-oz-good: var(--oz-good);
+  --color-oz-good-soft: var(--oz-good-soft);
+  --color-oz-good-line: var(--oz-good-line);
+  --color-oz-warn: var(--oz-warn);
+  --color-oz-warn-soft: var(--oz-warn-soft);
+  --color-oz-warn-line: var(--oz-warn-line);
+  --color-oz-bad: var(--oz-bad);
+  --color-oz-bad-soft: var(--oz-bad-soft);
+  --color-oz-bad-line: var(--oz-bad-line);
+  --color-oz-info: var(--oz-info);
+  --color-oz-info-soft: var(--oz-info-soft);
+  --color-oz-info-line: var(--oz-info-line);
+  --color-oz-pink: var(--oz-pink);
+  --color-oz-pink-soft: var(--oz-pink-soft);
+  --color-oz-orange: var(--oz-orange);
+  --color-oz-orange-soft: var(--oz-orange-soft);
+  --color-oz-on-ink: var(--oz-on-ink);
+  --color-oz-ink-hover: var(--oz-ink-hover);
   --color-brand-50: #F2F0FF;
   --color-brand-100: #E7E3FF;
   --color-brand-200: #D3CBFF;
@@ -264,7 +435,7 @@
   100% { background-position: 200% 0; }
 }
 .portal-shimmer {
-  background: linear-gradient(90deg, #F0F1F5 25%, #E6E8EE 37%, #F0F1F5 63%);
+  background: linear-gradient(90deg, var(--oz-shimmer-a) 25%, var(--oz-shimmer-b) 37%, var(--oz-shimmer-a) 63%);
   background-size: 200% 100%;
   animation: portal-shimmer 1.3s ease-in-out infinite;
 }
@@ -309,6 +480,7 @@
   --ow-invert-text: #FFFFFF;
   --ow-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
   --ow-header: rgba(246, 247, 249, 0.88);
+  --ow-glow: 9%;
   --ow-good-bg: #E7F8F1;
   --ow-good-text: #047857;
   --ow-warn-bg: #FEF5E2;
@@ -320,25 +492,26 @@
   color-scheme: light;
 }
 .ow-dark {
-  --ow-bg: #0D0F15;
-  --ow-card: #161922;
-  --ow-border: #252936;
-  --ow-text: #F2F3F7;
-  --ow-muted: #A1A6B8;
-  --ow-faint: #6E7489;
-  --ow-soft: #1E2230;
-  --ow-sheet: #13161F;
-  --ow-overlay: rgba(0, 0, 0, 0.66);
-  --ow-invert-bg: #F2F3F7;
-  --ow-invert-text: #11131C;
-  --ow-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-  --ow-header: rgba(13, 15, 21, 0.86);
+  --ow-bg: #07080D;
+  --ow-card: #10121A;
+  --ow-border: rgba(255, 255, 255, 0.075);
+  --ow-text: #F4F5F9;
+  --ow-muted: #A0A4B6;
+  --ow-faint: #6B6F82;
+  --ow-soft: rgba(255, 255, 255, 0.055);
+  --ow-sheet: #0E1017;
+  --ow-overlay: rgba(0, 0, 0, 0.7);
+  --ow-invert-bg: #F4F5F9;
+  --ow-invert-text: #07080D;
+  --ow-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035);
+  --ow-header: rgba(7, 8, 13, 0.78);
+  --ow-glow: 26%;
   --ow-good-bg: rgba(16, 185, 129, 0.14);
-  --ow-good-text: #34D399;
+  --ow-good-text: #3DDC97;
   --ow-warn-bg: rgba(245, 158, 11, 0.14);
-  --ow-warn-text: #FBBF24;
+  --ow-warn-text: #F6C454;
   --ow-bad-bg: rgba(239, 68, 68, 0.14);
-  --ow-bad-text: #F87171;
+  --ow-bad-text: #FF8080;
   --ow-info-bg: rgba(59, 130, 246, 0.14);
   --ow-info-text: #93C5FD;
   color-scheme: dark;
@@ -349,4 +522,118 @@
   font-family: var(--font-display);
   font-weight: 600;
   letter-spacing: -0.03em;
+}
+
+/* ---------- Midnight surfaces ---------- */
+
+/* Dark versions of the shared panels */
+:is(.midnight, html:has(.midnight)) .portal-glow {
+  background-color: #0D0E17;
+  background-image:
+    radial-gradient(70% 130% at 100% 0%, rgba(124, 92, 255, 0.45), transparent 62%),
+    radial-gradient(55% 100% at 0% 100%, rgba(95, 212, 255, 0.14), transparent 70%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+:is(.midnight, html:has(.midnight)) .mist-panel {
+  background:
+    radial-gradient(70% 60% at 85% 0%, rgba(124, 92, 255, 0.2), transparent 70%),
+    radial-gradient(60% 50% at 0% 100%, rgba(95, 212, 255, 0.08), transparent 70%),
+    linear-gradient(180deg, #0C0D15 0%, #08090E 100%);
+}
+:is(.midnight, html:has(.midnight)) .grid-fade {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+}
+/* A faint top sheen on cards so they read as lit glass, not flat boxes */
+.midnight .bg-oz-surface {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.022), rgba(255, 255, 255, 0) 140px);
+}
+
+/* Soft colour glows behind heroes */
+.mn-aurora {
+  position: absolute;
+  border-radius: 9999px;
+  pointer-events: none;
+}
+/* Film grain over the hero */
+.mn-grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+/* Violet-to-cyan headline accent */
+.mn-text-grad {
+  background-image: linear-gradient(100deg, #C2B6FF 0%, #8C70FF 42%, #5FD4FF 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+/* Frosted glass card */
+.mn-glass {
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background-color: rgba(16, 17, 26, 0.72);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+/* Card with a thin violet-to-cyan edge */
+.mn-edge {
+  position: relative;
+  isolation: isolate;
+}
+.mn-edge::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(160deg, rgba(168, 152, 255, 0.6), rgba(255, 255, 255, 0.07) 42%, rgba(95, 212, 255, 0.38));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+/* Hollow numerals for step lists */
+.mn-outline-num {
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.45);
+}
+
+/* Publisher dashboard: a quiet violet glow at the top of the page */
+.midnight.portal-shell {
+  background-image:
+    radial-gradient(900px 420px at 78% -160px, rgba(124, 92, 255, 0.16), transparent 70%),
+    radial-gradient(700px 380px at 10% -220px, rgba(95, 212, 255, 0.06), transparent 70%);
+  background-repeat: no-repeat;
+}
+
+@keyframes mn-orbit-float {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -7px, 0); }
+}
+.mn-orbit-icon { animation: mn-orbit-float 6s ease-in-out infinite; }
+@keyframes mn-core-pulse {
+  0%, 100% { box-shadow: 0 0 0 1px rgba(255,255,255,.25) inset, 0 30px 80px -10px rgba(124,92,255,.9), 0 0 120px 20px rgba(124,92,255,.32); }
+  50% { box-shadow: 0 0 0 1px rgba(255,255,255,.25) inset, 0 30px 90px -10px rgba(124,92,255,1), 0 0 150px 30px rgba(124,92,255,.42); }
+}
+.mn-core { animation: mn-core-pulse 5s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .mn-orbit-icon, .mn-core { animation: none; }
+}
+
+/* Midnight: the violet primary button gets a soft glow */
+:is(.midnight, html:has(.midnight)) [data-slot="button"]:is([data-variant="default"], [data-variant="fun"]) {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 8px 24px -10px rgba(111, 82, 255, 0.85);
+}
+
+/* Offerwall: a soft glow in the wall's own accent colour behind the top bar,
+   and reward buttons that glow on the dark theme. */
+.ow-glow {
+  background: radial-gradient(70% 100% at 50% 0%, color-mix(in srgb, var(--ow-accent) var(--ow-glow), transparent), transparent 72%);
+}
+.ow-dark .ow-reward {
+  box-shadow: 0 8px 22px -10px var(--ow-accent), inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }

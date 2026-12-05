@@ -28,9 +28,9 @@ export function PublisherPostbackTest() {
   }
 
   return (
-    <div className="space-y-3 rounded-lg border border-brand-100 bg-brand-50/50 p-4">
+    <div className="space-y-3 rounded-lg border border-oz-brand-line bg-oz-brand-soft/50 p-4">
       <div>
-        <p className="text-sm font-medium text-[#0F1222]">Test your postback</p>
+        <p className="text-sm font-medium text-oz-ink">Test your postback</p>
         <p className="text-xs leading-relaxed text-muted-foreground">Sends a $1 test conversion to your configured URL and records it in Recent Postbacks. This does not represent a real user conversion.</p>
       </div>
       <Button type="button" onClick={runTest} disabled={loading} className="min-h-11">
@@ -39,7 +39,7 @@ export function PublisherPostbackTest() {
       </Button>
       {result && (
         <div className="flex items-start gap-2 text-sm">
-          {result.status === "sent" ? <CheckCircle2 className="mt-0.5 h-4 w-4 text-emerald-600" /> : <XCircle className="mt-0.5 h-4 w-4 text-red-600" />}
+          {result.status === "sent" ? <CheckCircle2 className="mt-0.5 h-4 w-4 text-oz-good" /> : <XCircle className="mt-0.5 h-4 w-4 text-oz-bad" />}
           <div className="min-w-0">
             <Badge variant={result.status === "sent" ? "success" : "destructive"} className="capitalize">{result.status}</Badge>
             <p className="mt-1 break-words text-xs text-muted-foreground">{result.response}</p>

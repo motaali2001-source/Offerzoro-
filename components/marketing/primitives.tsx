@@ -11,11 +11,11 @@ export function Container({ className, children }: { className?: string; childre
   return <div className={cn("mx-auto w-full max-w-[1200px] px-5 sm:px-8", className)}>{children}</div>
 }
 
-/** Small label above a section title. */
-export function Eyebrow({ icon: EyebrowIcon, children, className, light }: { icon?: Icon; children: ReactNode; className?: string; light?: boolean }) {
+/** Small label above a section title: a short violet rule, then the words in spaced capitals. */
+export function Eyebrow({ icon: EyebrowIcon, children, className }: { icon?: Icon; children: ReactNode; className?: string; light?: boolean }) {
   return (
-    <p className={cn("inline-flex items-center gap-2 text-[13px] font-semibold uppercase tracking-[0.12em]", light ? "text-[#B9AEFF]" : "text-[#5B3DF5]", className)}>
-      {EyebrowIcon && <EyebrowIcon className="h-4 w-4" />}
+    <p className={cn("inline-flex items-center gap-2.5 text-[12px] font-semibold uppercase tracking-[0.16em] text-[#B2A4FF]", className)}>
+      {EyebrowIcon ? <EyebrowIcon className="h-4 w-4" /> : <span aria-hidden="true" className="h-px w-[18px] bg-[#B2A4FF]" />}
       {children}
     </p>
   )
@@ -47,9 +47,9 @@ export function SectionHeading({
     >
       <div className={align === "left" ? "max-w-[680px]" : undefined}>
         {eyebrow && <Eyebrow icon={icon}>{eyebrow}</Eyebrow>}
-        <h2 className={cn("text-balance text-[32px] font-semibold leading-[1.1] tracking-[-0.03em] text-[#0F1222] sm:text-[44px]", eyebrow && "mt-3")}>{title}</h2>
+        <h2 className={cn("text-balance text-[32px] font-semibold leading-[1.06] text-oz-ink sm:text-[46px]", eyebrow && "mt-4")}>{title}</h2>
         {text && (
-          <p className={cn("mt-4 text-pretty text-[16.5px] leading-[1.65] text-[#5F6479] sm:text-[18px]", align === "center" && "mx-auto max-w-[620px]")}>{text}</p>
+          <p className={cn("mt-4 text-pretty text-[16.5px] leading-[1.65] text-oz-muted sm:text-[18px]", align === "center" && "mx-auto max-w-[620px]")}>{text}</p>
         )}
       </div>
       {action && align === "left" && <div className="shrink-0">{action}</div>}
@@ -57,7 +57,10 @@ export function SectionHeading({
   )
 }
 
-/** A link styled as a button. Internal paths use Next's Link. */
+/**
+ * A link styled as a button. Internal paths use Next's Link. On the Midnight
+ * site the main action is a glowing white pill and "outline" a frosted one.
+ */
 export function CtaLink({
   href,
   children,
@@ -72,8 +75,14 @@ export function CtaLink({
   className?: string
 }) {
   const internal = href.startsWith("/") || href.startsWith("#")
+  const look = variant === "default" ? "bright" : variant === "outline" ? "frost" : variant
   return (
-    <Button asChild variant={variant} size={size} className={cn("group", className)}>
+    <Button
+      asChild
+      variant={look}
+      size={size}
+      className={cn("group rounded-full", size === "lg" && "h-[52px] px-7 text-[15.5px] font-semibold has-[>svg]:px-6", className)}
+    >
       {internal ? <Link href={href}>{children}</Link> : <a href={href}>{children}</a>}
     </Button>
   )
@@ -83,7 +92,7 @@ export function CtaLink({
 export function ArrowLink({ href, children, className, light }: { href: string; children: ReactNode; className?: string; light?: boolean }) {
   const cls = cn(
     "group inline-flex items-center gap-1.5 text-[14.5px] font-medium transition-colors",
-    light ? "text-white hover:text-white/80" : "text-[#4C2EE6] hover:text-[#3F23C4]",
+    light ? "text-white hover:text-white/80" : "text-oz-brand-ink hover:text-oz-brand-ink",
     className,
   )
   const inner = (
@@ -107,11 +116,11 @@ export function CheckList({ items, className, light }: { items: ReactNode[]; cla
   return (
     <ul className={cn("space-y-3", className)}>
       {items.map((item, i) => (
-        <li key={i} className={cn("flex items-start gap-3 text-[15.5px] leading-snug", light ? "text-white/85" : "text-[#3D4152]")}>
+        <li key={i} className={cn("flex items-start gap-3 text-[15.5px] leading-snug", light ? "text-white/85" : "text-oz-body")}>
           <span
             className={cn(
               "mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full",
-              light ? "bg-white/15 text-white" : "bg-[#F2F0FF] text-[#5B3DF5]",
+              light ? "bg-white/15 text-white" : "bg-[#34D399]/15 text-[#34D399]",
             )}
           >
             <Check className="h-3 w-3" strokeWidth={3} />

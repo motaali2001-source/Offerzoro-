@@ -24,7 +24,7 @@ export default async function NewOfferwallPage() {
       <PageHero
         size="compact"
         kicker={
-          <Link href="/publisher/offerwall" className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#5F6479] hover:text-[#0F1222]">
+          <Link href="/publisher/offerwall" className="inline-flex items-center gap-1.5 text-[13px] font-medium text-oz-muted hover:text-oz-ink">
             <ArrowLeft className="h-4 w-4" /> All offerwalls
           </Link>
         }

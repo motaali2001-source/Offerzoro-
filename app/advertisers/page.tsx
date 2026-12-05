@@ -8,6 +8,9 @@ import { FeatureGrid, ProductHero, StatRow, Steps } from "@/components/marketing
 import { Reveal } from "@/components/home/reveal"
 import { ChartCard, OfferStepsCard, PhoneOfferwall } from "@/components/marketing/mockups"
 import { getLandingData, roundDownForDisplay } from "@/lib/landing-data"
+import { MIDNIGHT_VIEWPORT } from "@/lib/midnight"
+
+export const viewport = MIDNIGHT_VIEWPORT
 
 export const revalidate = 900
 
@@ -42,7 +45,7 @@ export default async function AdvertisersPage() {
   const countries = s && s.countries >= 10 ? roundDownForDisplay(s.countries) : null
 
   return (
-    <div className="site min-h-screen bg-white font-sans text-[#0F1222] antialiased">
+    <div className="site midnight min-h-screen bg-oz-canvas font-sans text-oz-ink antialiased">
       <SiteHeader />
       <main>
         <ProductHero
@@ -99,7 +102,7 @@ export default async function AdvertisersPage() {
           </Container>
         </section>
 
-        <section id="how-it-works" className="scroll-mt-20 bg-[#F7F8FA] py-24 sm:py-28">
+        <section id="how-it-works" className="scroll-mt-20 bg-oz-soft py-24 sm:py-28">
           <Container>
             <SectionHeading eyebrow="How it works" title="From brief to results" text="We set up and run your offer with you." />
             <div className="mt-12">
@@ -125,12 +128,12 @@ export default async function AdvertisersPage() {
                 { icon: Landmark, title: "Fintech", text: "Pay for completed sign-ups and funded accounts." },
                 { icon: ShoppingBag, title: "E-commerce", text: "Reward first purchases and app downloads." },
               ].map((u, i) => (
-                <Reveal key={u.title} delay={i * 70} className="rounded-2xl border border-[#E8EAF0] bg-white p-6">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F2F0FF] text-[#5B3DF5]">
+                <Reveal key={u.title} delay={i * 70} className="rounded-2xl border border-oz-line bg-oz-surface p-6">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-oz-brand-soft text-oz-brand-text">
                     <u.icon className="h-5 w-5" />
                   </span>
-                  <p className="mt-5 text-[17px] font-semibold tracking-[-0.015em] text-[#0F1222]">{u.title}</p>
-                  <p className="mt-2 text-[15px] leading-relaxed text-[#5F6479]">{u.text}</p>
+                  <p className="mt-5 text-[17px] font-semibold tracking-[-0.015em] text-oz-ink">{u.title}</p>
+                  <p className="mt-2 text-[15px] leading-relaxed text-oz-muted">{u.text}</p>
                 </Reveal>
               ))}
             </div>

@@ -56,10 +56,10 @@ interface StatisticsData {
 }
 
 const statusConfig: Record<string, { icon: React.ElementType; color: string; bgColor: string; badge: string }> = {
-  approved: { icon: CheckCircle, color: "text-green-600", bgColor: "bg-green-50 dark:bg-green-950/30", badge: "bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300" },
-  pending: { icon: Clock, color: "text-yellow-600", bgColor: "bg-yellow-50 dark:bg-yellow-950/30", badge: "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/40 dark:text-yellow-300" },
-  rejected: { icon: XCircle, color: "text-red-600", bgColor: "bg-red-50 dark:bg-red-950/30", badge: "bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300" },
-  chargeback: { icon: AlertCircle, color: "text-orange-600", bgColor: "bg-orange-50 dark:bg-orange-950/30", badge: "bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300" },
+  approved: { icon: CheckCircle, color: "text-oz-good", bgColor: "bg-oz-good-soft dark:bg-green-950/30", badge: "bg-oz-good-soft text-oz-good dark:bg-green-900/40 dark:text-green-300" },
+  pending: { icon: Clock, color: "text-oz-warn", bgColor: "bg-oz-warn-soft dark:bg-yellow-950/30", badge: "bg-oz-warn-soft text-oz-warn dark:bg-yellow-900/40 dark:text-yellow-300" },
+  rejected: { icon: XCircle, color: "text-oz-bad", bgColor: "bg-oz-bad-soft dark:bg-red-950/30", badge: "bg-oz-bad-soft text-oz-bad dark:bg-red-900/40 dark:text-red-300" },
+  chargeback: { icon: AlertCircle, color: "text-oz-orange", bgColor: "bg-oz-orange-soft dark:bg-orange-950/30", badge: "bg-oz-orange-soft text-oz-orange dark:bg-orange-900/40 dark:text-orange-300" },
 }
 
 function flagEmoji(code: string) {
@@ -169,13 +169,13 @@ export function StatisticsDashboard() {
         </div>
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {[0, 1, 2, 3].map((i) => (
-            <div key={i} className="rounded-xl bg-white p-5 ring-1 ring-[#0F1222]/[0.06]">
+            <div key={i} className="rounded-xl bg-oz-surface p-5 ring-1 ring-oz-ink/[0.06]">
               <Shimmer className="h-3.5 w-20" />
               <Shimmer className="mt-4 h-7 w-24" />
             </div>
           ))}
         </div>
-        <div className="rounded-2xl bg-white p-6 ring-1 ring-[#0F1222]/[0.06]">
+        <div className="rounded-2xl bg-oz-surface p-6 ring-1 ring-oz-ink/[0.06]">
           <Shimmer className="h-5 w-40" />
           <Shimmer className="mt-5 h-56 w-full rounded-2xl" />
         </div>
@@ -199,9 +199,9 @@ export function StatisticsDashboard() {
   return (
     <div className={cn("space-y-5 transition-opacity", loading && "opacity-60")}>
       {/* Toolbar */}
-      <div className="flex flex-col gap-3 rounded-2xl bg-white p-3 ring-1 ring-[#0F1222]/[0.06] shadow-[0_14px_34px_-30px_rgba(28,20,66,0.35)] sm:flex-row sm:items-center sm:justify-between sm:p-4">
+      <div className="flex flex-col gap-3 rounded-2xl bg-oz-surface p-3 ring-1 ring-oz-ink/[0.06] shadow-[0_14px_34px_-30px_rgba(28,20,66,0.35)] sm:flex-row sm:items-center sm:justify-between sm:p-4">
         <div className="flex items-center gap-3">
-          <div className="inline-flex h-11 items-center rounded-full bg-[#0F1222]/[0.055] p-1">
+          <div className="inline-flex h-11 items-center rounded-full bg-oz-ink/[0.055] p-1">
             {[
               { label: "Today", days: 0 },
               { label: "7D", days: 7 },
@@ -215,14 +215,14 @@ export function StatisticsDashboard() {
                 aria-pressed={preset === p.days}
                 className={cn(
                   "h-full select-none rounded-full px-3.5 text-[13.5px] font-semibold transition-[background-color,color,box-shadow] duration-150",
-                  preset === p.days ? "bg-white text-[#0F1222] shadow-[0_1px_2px_rgba(28,20,66,0.08),0_4px_12px_-6px_rgba(28,20,66,0.18)]" : "text-[#0F1222]/55 hover:text-[#0F1222]",
+                  preset === p.days ? "bg-oz-surface text-oz-ink shadow-[0_1px_2px_rgba(28,20,66,0.08),0_4px_12px_-6px_rgba(28,20,66,0.18)]" : "text-oz-ink/55 hover:text-oz-ink",
                 )}
               >
                 {p.label}
               </button>
             ))}
           </div>
-          <p className="hidden text-[13px] text-[#5F6479] md:block">
+          <p className="hidden text-[13px] text-oz-muted md:block">
             {fmtDay(data.dateRange.start)} – {fmtDay(data.dateRange.end)}
             {data.dateRange.start.slice(0, 4) !== data.dateRange.end.slice(0, 4) ? `, ${data.dateRange.end.slice(0, 4)}` : ""}
           </p>
@@ -248,21 +248,21 @@ export function StatisticsDashboard() {
               ["To", "endDate"],
             ].map(([label, key]) => (
               <label key={key} className="space-y-1.5">
-                <span className="block text-[13.5px] font-medium text-[#0F1222]/80">{label}</span>
+                <span className="block text-[13.5px] font-medium text-oz-ink/80">{label}</span>
                 <input
                   type="date"
                   value={(filters as Record<string, unknown>)[key] as string}
                   onChange={(e) => setFilters((f) => ({ ...f, [key]: e.target.value }))}
-                  className="h-11 w-full rounded-xl border border-[#DFE2EA] bg-[#F7F8FA] px-3.5 text-base text-[#0F1222] outline-none focus:border-[#4C2EE6] focus:bg-white focus:ring-4 focus:ring-[#5B3DF5]/15 md:text-[14px]"
+                  className="h-11 w-full rounded-xl border border-oz-field bg-oz-soft px-3.5 text-base text-oz-ink outline-none focus:border-oz-brand focus:bg-oz-surface focus:ring-4 focus:ring-oz-brand/15 md:text-[14px]"
                 />
               </label>
             ))}
             <label className="space-y-1.5">
-              <span className="block text-[13.5px] font-medium text-[#0F1222]/80">Offer</span>
+              <span className="block text-[13.5px] font-medium text-oz-ink/80">Offer</span>
               <select
                 value={filters.offerId || ""}
                 onChange={(e) => setFilters((f) => ({ ...f, offerId: e.target.value ? Number(e.target.value) : undefined }))}
-                className="h-11 w-full rounded-xl border border-[#DFE2EA] bg-[#F7F8FA] px-3.5 text-base text-[#0F1222] outline-none focus:border-[#4C2EE6] focus:bg-white focus:ring-4 focus:ring-[#5B3DF5]/15 md:text-[14px]"
+                className="h-11 w-full rounded-xl border border-oz-field bg-oz-soft px-3.5 text-base text-oz-ink outline-none focus:border-oz-brand focus:bg-oz-surface focus:ring-4 focus:ring-oz-brand/15 md:text-[14px]"
               >
                 <option value="">All offers</option>
                 {data?.myOffers?.map((o) => (
@@ -273,11 +273,11 @@ export function StatisticsDashboard() {
               </select>
             </label>
             <label className="space-y-1.5">
-              <span className="block text-[13.5px] font-medium text-[#0F1222]/80">Country</span>
+              <span className="block text-[13.5px] font-medium text-oz-ink/80">Country</span>
               <select
                 value={filters.country}
                 onChange={(e) => setFilters((f) => ({ ...f, country: e.target.value }))}
-                className="h-11 w-full rounded-xl border border-[#DFE2EA] bg-[#F7F8FA] px-3.5 text-base text-[#0F1222] outline-none focus:border-[#4C2EE6] focus:bg-white focus:ring-4 focus:ring-[#5B3DF5]/15 md:text-[14px]"
+                className="h-11 w-full rounded-xl border border-oz-field bg-oz-soft px-3.5 text-base text-oz-ink outline-none focus:border-oz-brand focus:bg-oz-surface focus:ring-4 focus:ring-oz-brand/15 md:text-[14px]"
               >
                 <option value="">All countries</option>
                 {data?.countryOptions?.map((c) => (
@@ -288,11 +288,11 @@ export function StatisticsDashboard() {
               </select>
             </label>
             <label className="space-y-1.5">
-              <span className="block text-[13.5px] font-medium text-[#0F1222]/80">Status</span>
+              <span className="block text-[13.5px] font-medium text-oz-ink/80">Status</span>
               <select
                 value={filters.status}
                 onChange={(e) => setFilters((f) => ({ ...f, status: e.target.value }))}
-                className="h-11 w-full rounded-xl border border-[#DFE2EA] bg-[#F7F8FA] px-3.5 text-base text-[#0F1222] outline-none focus:border-[#4C2EE6] focus:bg-white focus:ring-4 focus:ring-[#5B3DF5]/15 md:text-[14px]"
+                className="h-11 w-full rounded-xl border border-oz-field bg-oz-soft px-3.5 text-base text-oz-ink outline-none focus:border-oz-brand focus:bg-oz-surface focus:ring-4 focus:ring-oz-brand/15 md:text-[14px]"
               >
                 <option value="">All statuses</option>
                 <option value="approved">Approved</option>
@@ -328,20 +328,22 @@ export function StatisticsDashboard() {
                 <AreaChart data={data.dailyStats} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
                   <defs>
                     <linearGradient id="colorPayout" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#5B3DF5" stopOpacity={0.28} />
-                      <stop offset="100%" stopColor="#5B3DF5" stopOpacity={0} />
+                      <stop offset="0%" stopColor="var(--oz-brand)" stopOpacity={0.32} />
+                      <stop offset="100%" stopColor="var(--oz-brand)" stopOpacity={0} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid vertical={false} stroke="#0F1222" strokeOpacity={0.06} />
-                  <XAxis dataKey="date" tickLine={false} axisLine={false} tick={{ fontSize: 12, fill: "#5F6479" }} tickFormatter={fmtDay} minTickGap={24} />
-                  <YAxis tickLine={false} axisLine={false} width={48} tick={{ fontSize: 12, fill: "#5F6479" }} tickFormatter={(v) => `$${v}`} />
+                  <CartesianGrid vertical={false} stroke="var(--oz-line)" />
+                  <XAxis dataKey="date" tickLine={false} axisLine={false} tick={{ fontSize: 12, fill: "var(--oz-muted)" }} tickFormatter={fmtDay} minTickGap={24} />
+                  <YAxis tickLine={false} axisLine={false} width={48} tick={{ fontSize: 12, fill: "var(--oz-muted)" }} tickFormatter={(v) => `$${v}`} />
                   <Tooltip
-                    cursor={{ stroke: "#5B3DF5", strokeOpacity: 0.25 }}
-                    contentStyle={{ borderRadius: 14, border: "none", boxShadow: "0 18px 40px -18px rgba(28,20,66,0.45)", fontSize: 13 }}
+                    cursor={{ stroke: "var(--oz-brand)", strokeOpacity: 0.35 }}
+                    contentStyle={{ borderRadius: 14, border: "1px solid var(--oz-line)", background: "var(--oz-raised)", color: "var(--oz-ink)", boxShadow: "0 18px 40px -18px rgba(0,0,0,0.6)", fontSize: 13 }}
+                    labelStyle={{ color: "var(--oz-muted)" }}
+                    itemStyle={{ color: "var(--oz-ink)" }}
                     formatter={(value: number) => [`$${value.toFixed(2)}`, "Earnings"]}
                     labelFormatter={(label) => fmtDay(String(label))}
                   />
-                  <Area type="monotone" dataKey="payout" stroke="#5B3DF5" strokeWidth={2.5} fill="url(#colorPayout)" />
+                  <Area type="monotone" dataKey="payout" stroke="var(--oz-brand-text)" strokeWidth={2.5} fill="url(#colorPayout)" />
                 </AreaChart>
               </ResponsiveContainer>
             </div>
@@ -361,13 +363,13 @@ export function StatisticsDashboard() {
               const row = data.conversionsByStatus.find((x) => x.status === st)
               return (
                 <li key={st} className="flex items-center justify-between gap-3 text-[14px]">
-                  <span className="flex items-center gap-2.5 capitalize text-[#0F1222]/75">
+                  <span className="flex items-center gap-2.5 capitalize text-oz-ink/75">
                     <span className={cn("h-2.5 w-2.5 rounded-full", STATUS_BAR[st])} />
                     {st}
                   </span>
                   <span className="tabular-nums">
                     <span className="font-semibold">{row?.count || 0}</span>
-                    <span className="ml-2 text-[#5F6479]">${row?.payout || "0.00"}</span>
+                    <span className="ml-2 text-oz-muted">${row?.payout || "0.00"}</span>
                   </span>
                 </li>
               )
@@ -383,14 +385,14 @@ export function StatisticsDashboard() {
           ) : (
             <ol className="space-y-1">
               {data.topOffers.map((offer, index) => (
-                <li key={offer.offerId} className="flex items-center gap-3 rounded-2xl px-2 py-2 hover:bg-[#F7F8FA]">
-                  <span className="w-5 text-center text-[13px] font-semibold tabular-nums text-[#0F1222]/35">{index + 1}</span>
+                <li key={offer.offerId} className="flex items-center gap-3 rounded-2xl px-2 py-2 hover:bg-oz-soft">
+                  <span className="w-5 text-center text-[13px] font-semibold tabular-nums text-oz-ink/35">{index + 1}</span>
                   <OfferIcon src={offer.offerImage} name={offer.offerName} className="h-10 w-10 shrink-0 rounded-xl text-sm" />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-[14px] font-semibold">{offer.offerName}</p>
-                    <p className="text-[12.5px] text-[#5F6479]">{offer.conversions} conversions</p>
+                    <p className="text-[12.5px] text-oz-muted">{offer.conversions} conversions</p>
                   </div>
-                  <span className="text-[14.5px] font-semibold tabular-nums text-[#4C2EE6]">${offer.payout}</span>
+                  <span className="text-[14.5px] font-semibold tabular-nums text-oz-brand-ink">${offer.payout}</span>
                 </li>
               ))}
             </ol>
@@ -408,12 +410,12 @@ export function StatisticsDashboard() {
                     <span className="font-medium">
                       <span className="mr-1.5">{flagEmoji(c.country)}</span>
                       {c.country}
-                      <span className="ml-2 text-[12.5px] text-[#5F6479]">{c.conversions} conv.</span>
+                      <span className="ml-2 text-[12.5px] text-oz-muted">{c.conversions} conv.</span>
                     </span>
                     <span className="font-semibold tabular-nums">${c.payout}</span>
                   </div>
                   <div className="h-2 overflow-hidden rounded-full bg-[#0F1222]/[0.06]">
-                    <div className="h-full rounded-full bg-gradient-to-r from-[#8F74FF] to-[#4C2EE6]" style={{ width: `${(Number(c.payout) / maxCountryPayout) * 100}%` }} />
+                    <div className="h-full rounded-full bg-gradient-to-r from-[#8F74FF] to-oz-brand-hover" style={{ width: `${(Number(c.payout) / maxCountryPayout) * 100}%` }} />
                   </div>
                 </div>
               ))}
@@ -427,13 +429,13 @@ export function StatisticsDashboard() {
           <EmptyState title="No conversions for this range" className="py-8" />
         ) : (
           <>
-            <ul className="divide-y divide-[#0F1222]/[0.05] px-2 md:hidden">
+            <ul className="divide-y divide-oz-ink/[0.05] px-2 md:hidden">
               {data.recentConversions.map((c) => (
                 <li key={c.id} className="flex items-center gap-3 px-3 py-3">
                   <OfferIcon src={c.offerImage} name={c.offerName} className="h-10 w-10 shrink-0 rounded-xl text-xs" />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-[14px] font-semibold">{c.offerName}</p>
-                    <p className="truncate text-[12.5px] text-[#5F6479]">
+                    <p className="truncate text-[12.5px] text-oz-muted">
                       {formatDate(c.createdAt)} · {flagEmoji(c.country)} {c.country}
                     </p>
                   </div>
@@ -461,7 +463,7 @@ export function StatisticsDashboard() {
                 <TableBody>
                   {data.recentConversions.map((c) => (
                     <TableRow key={c.id}>
-                      <TableCell className="text-[13px] text-[#0F1222]/60">{formatDate(c.createdAt)}</TableCell>
+                      <TableCell className="text-[13px] text-oz-ink/60">{formatDate(c.createdAt)}</TableCell>
                       <TableCell>
                         <div className="flex max-w-[260px] items-center gap-2.5">
                           <OfferIcon src={c.offerImage} name={c.offerName} className="h-8 w-8 shrink-0 rounded-lg text-[11px]" />
@@ -477,7 +479,7 @@ export function StatisticsDashboard() {
                         </Badge>
                       </TableCell>
                       <TableCell className="text-right font-semibold">${c.payout}</TableCell>
-                      <TableCell className="max-w-[160px] truncate font-mono text-[12px] text-[#0F1222]/50">{c.transactionId || "—"}</TableCell>
+                      <TableCell className="max-w-[160px] truncate font-mono text-[12px] text-oz-ink/50">{c.transactionId || "—"}</TableCell>
                     </TableRow>
                   ))}
                 </TableBody>

@@ -9,15 +9,15 @@ const badgeVariants = cva(
   {
     variants: {
       variant: {
-        default: 'bg-[#F2F0FF] text-[#4C2EE6] [a&]:hover:bg-[#E7E3FF]',
-        secondary: 'bg-[#F2F3F7] text-[#3D4152] [a&]:hover:bg-[#E9EBF1]',
-        destructive: 'bg-[#FDECEC] text-[#C2272D] [a&]:hover:bg-[#FBDCDD]',
-        outline: 'border-[#E8EAF0] bg-white text-[#3D4152] [a&]:hover:bg-[#F7F8FA]',
-        success: 'bg-[#E7F8F1] text-[#047857]',
-        warning: 'bg-[#FEF5E2] text-[#9A5B00]',
-        coin: 'bg-[#FEF5E2] text-[#9A5B00]',
-        candy: 'bg-[#FDECF5] text-[#BE185D]',
-        solid: 'bg-[#5B3DF5] text-white [a&]:hover:bg-[#4C2EE6]',
+        default: 'bg-oz-brand-soft text-oz-brand-ink [a&]:hover:bg-oz-brand-soft-2',
+        secondary: 'bg-oz-soft-2 text-oz-body [a&]:hover:bg-oz-soft-3',
+        destructive: 'bg-oz-bad-soft text-oz-bad [a&]:hover:bg-oz-bad-line',
+        outline: 'border-oz-line bg-oz-surface text-oz-body [a&]:hover:bg-oz-soft',
+        success: 'bg-oz-good-soft text-oz-good',
+        warning: 'bg-oz-warn-soft text-oz-warn',
+        coin: 'bg-oz-warn-soft text-oz-warn',
+        candy: 'bg-oz-pink-soft text-oz-pink',
+        solid: 'bg-oz-brand text-white [a&]:hover:bg-oz-brand-hover',
       },
     },
     defaultVariants: {

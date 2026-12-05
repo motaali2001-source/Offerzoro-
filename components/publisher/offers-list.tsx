@@ -109,7 +109,7 @@ function Countries({ countries }: { countries: string[] | null }) {
   return (
     <span className="inline-flex items-center gap-1" title={countries.join(", ")}>
       <span className="text-[14px] leading-none">{countries.slice(0, 3).map(flag).join(" ")}</span>
-      {countries.length > 3 && <span className="text-[#0F1222]/45">+{countries.length - 3}</span>}
+      {countries.length > 3 && <span className="text-oz-ink/45">+{countries.length - 3}</span>}
     </span>
   )
 }
@@ -158,10 +158,10 @@ export function OffersList({ offers, myOffers, initialQuery = "" }: OffersListPr
   return (
     <div ref={topRef} className="scroll-mt-24 space-y-4">
       {/* Toolbar */}
-      <div className="rounded-2xl bg-white p-3 ring-1 ring-[#0F1222]/[0.06] shadow-[0_14px_34px_-30px_rgba(28,20,66,0.35)] sm:p-4">
+      <div className="rounded-2xl bg-oz-surface p-3 ring-1 ring-oz-ink/[0.06] shadow-[0_14px_34px_-30px_rgba(28,20,66,0.35)] sm:p-4">
         <div className="flex flex-col gap-2.5 sm:flex-row">
           <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#0F1222]/40" />
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-oz-ink/40" />
             <Input
               type="search"
               inputMode="search"
@@ -176,19 +176,19 @@ export function OffersList({ offers, myOffers, initialQuery = "" }: OffersListPr
                 type="button"
                 onClick={() => setSearch("")}
                 aria-label="Clear search"
-                className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-[#0F1222]/45 hover:bg-[#0F1222]/[0.06] hover:text-[#0F1222]"
+                className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-oz-ink/45 hover:bg-oz-ink/[0.06] hover:text-oz-ink"
               >
                 <X className="h-4 w-4" />
               </button>
             )}
           </div>
           <label className="relative flex items-center">
-            <ArrowDownWideNarrow className="pointer-events-none absolute left-3.5 h-4 w-4 text-[#0F1222]/45" />
+            <ArrowDownWideNarrow className="pointer-events-none absolute left-3.5 h-4 w-4 text-oz-ink/45" />
             <span className="sr-only">Sort offers</span>
             <select
               value={sort}
               onChange={(e) => setSort(e.target.value as SortKey)}
-              className="h-11 w-full appearance-none rounded-xl border border-[#DFE2EA] bg-[#F7F8FA] pl-10 pr-9 text-[14px] font-medium text-[#0F1222] outline-none focus:border-[#4C2EE6] focus:bg-white focus:ring-4 focus:ring-[#5B3DF5]/15 sm:w-[190px]"
+              className="h-11 w-full appearance-none rounded-xl border border-oz-field bg-oz-soft pl-10 pr-9 text-[14px] font-medium text-oz-ink outline-none focus:border-oz-brand focus:bg-oz-surface focus:ring-4 focus:ring-oz-brand/15 sm:w-[190px]"
             >
               {Object.entries(SORTS).map(([k, v]) => (
                 <option key={k} value={k}>
@@ -196,7 +196,7 @@ export function OffersList({ offers, myOffers, initialQuery = "" }: OffersListPr
                 </option>
               ))}
             </select>
-            <ChevronRight className="pointer-events-none absolute right-3 h-4 w-4 rotate-90 text-[#0F1222]/40" />
+            <ChevronRight className="pointer-events-none absolute right-3 h-4 w-4 rotate-90 text-oz-ink/40" />
           </label>
         </div>
 
@@ -209,17 +209,17 @@ export function OffersList({ offers, myOffers, initialQuery = "" }: OffersListPr
               aria-pressed={category === cat}
               className={cn(
                 "inline-flex h-9 shrink-0 select-none items-center gap-1.5 rounded-full px-3.5 text-[13px] font-semibold transition-[background-color,color,transform] duration-150 active:scale-95",
-                category === cat ? "bg-[#0F1222] text-white" : "bg-[#0F1222]/[0.05] text-[#0F1222]/65 hover:bg-[#0F1222]/[0.09] hover:text-[#0F1222]",
+                category === cat ? "bg-oz-ink text-oz-on-ink" : "bg-oz-ink/[0.05] text-oz-ink/65 hover:bg-oz-ink/[0.09] hover:text-oz-ink",
               )}
             >
               {cat === "all" ? "All" : titleCase(cat)}
-              <span className={cn("tabular-nums", category === cat ? "text-white/55" : "text-[#0F1222]/35")}>{count}</span>
+              <span className={cn("tabular-nums", category === cat ? "text-white/55" : "text-oz-ink/35")}>{count}</span>
             </button>
           ))}
         </div>
       </div>
 
-      <div className="flex items-center justify-between px-1 text-[13px] text-[#5F6479]">
+      <div className="flex items-center justify-between px-1 text-[13px] text-oz-muted">
         <span>
           {filtered.length === 0
             ? "No offers match"
@@ -233,8 +233,8 @@ export function OffersList({ offers, myOffers, initialQuery = "" }: OffersListPr
       </div>
 
       {/* Offer list */}
-      <div className="overflow-hidden rounded-2xl bg-white ring-1 ring-[#0F1222]/[0.06] shadow-[0_18px_40px_-34px_rgba(28,20,66,0.35)]">
-        <div className="hidden grid-cols-[minmax(0,2.4fr)_minmax(0,0.8fr)_minmax(0,0.8fr)_minmax(0,1fr)_minmax(0,1fr)_120px] items-center gap-4 border-b border-[#0F1222]/[0.06] px-5 py-3 text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#0F1222]/45 lg:grid">
+      <div className="overflow-hidden rounded-2xl bg-oz-surface ring-1 ring-oz-ink/[0.06] shadow-[0_18px_40px_-34px_rgba(28,20,66,0.35)]">
+        <div className="hidden grid-cols-[minmax(0,2.4fr)_minmax(0,0.8fr)_minmax(0,0.8fr)_minmax(0,1fr)_minmax(0,1fr)_120px] items-center gap-4 border-b border-oz-ink/[0.06] px-5 py-3 text-[11.5px] font-semibold uppercase tracking-[0.06em] text-oz-ink/45 lg:grid">
           <span>Offer</span>
           <span>Payout</span>
           <span>EPC</span>
@@ -262,25 +262,25 @@ export function OffersList({ offers, myOffers, initialQuery = "" }: OffersListPr
             }
           />
         ) : (
-          <ul className="divide-y divide-[#0F1222]/[0.05]">
+          <ul className="divide-y divide-oz-ink/[0.05]">
             {paged.map((offer) => (
               <li
                 key={offer.id}
-                className="group grid cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-3.5 py-3 transition-colors hover:bg-[#F7F8FA] sm:px-5 lg:grid-cols-[minmax(0,2.4fr)_minmax(0,0.8fr)_minmax(0,0.8fr)_minmax(0,1fr)_minmax(0,1fr)_120px] lg:gap-4"
+                className="group grid cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-3.5 py-3 transition-colors hover:bg-oz-soft sm:px-5 lg:grid-cols-[minmax(0,2.4fr)_minmax(0,0.8fr)_minmax(0,0.8fr)_minmax(0,1fr)_minmax(0,1fr)_120px] lg:gap-4"
                 onClick={() => setSelected(offer)}
               >
                 <div className="flex min-w-0 items-center gap-3">
                   <OfferIcon src={offer.image} name={offer.name} className="h-12 w-12 shrink-0 rounded-lg text-[16px]" />
                   <div className="min-w-0">
-                    <p className="truncate text-[14.5px] font-semibold tracking-[-0.01em] text-[#0F1222]">{offer.name}</p>
-                    <p className="mt-0.5 flex items-center gap-1.5 truncate text-[12.5px] text-[#5F6479]">
+                    <p className="truncate text-[14.5px] font-semibold tracking-[-0.01em] text-oz-ink">{offer.name}</p>
+                    <p className="mt-0.5 flex items-center gap-1.5 truncate text-[12.5px] text-oz-muted">
                       <span>{titleCase(offer.category)}</span>
-                      <span className="text-[#0F1222]/20">·</span>
+                      <span className="text-oz-ink/20">·</span>
                       <span className="font-mono text-[11.5px]">#{offer.id}</span>
                     </p>
                     {/* phone-only meta line */}
-                    <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[12px] text-[#0F1222]/55 lg:hidden">
-                      <span className="inline-flex items-center gap-1 font-medium text-emerald-700">
+                    <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[12px] text-oz-ink/55 lg:hidden">
+                      <span className="inline-flex items-center gap-1 font-medium text-oz-good">
                         <TrendingUp className="h-3 w-3" /> EPC ${num(offer.epc).toFixed(2)}
                       </span>
                       <Countries countries={offer.countries} />
@@ -288,16 +288,16 @@ export function OffersList({ offers, myOffers, initialQuery = "" }: OffersListPr
                   </div>
                 </div>
 
-                <span className="hidden text-[15px] font-semibold tabular-nums text-[#0F1222] lg:block">{formatMoney(num(offer.payoutAmount))}</span>
-                <span className="hidden text-[14px] font-medium tabular-nums text-emerald-700 lg:block">${num(offer.epc).toFixed(2)}</span>
-                <span className="hidden text-[13px] text-[#0F1222]/65 lg:block">
+                <span className="hidden text-[15px] font-semibold tabular-nums text-oz-ink lg:block">{formatMoney(num(offer.payoutAmount))}</span>
+                <span className="hidden text-[14px] font-medium tabular-nums text-oz-good lg:block">${num(offer.epc).toFixed(2)}</span>
+                <span className="hidden text-[13px] text-oz-ink/65 lg:block">
                   <DeviceIcons devices={offer.devices} />
                 </span>
-                <span className="hidden text-[13px] text-[#0F1222]/65 lg:block">
+                <span className="hidden text-[13px] text-oz-ink/65 lg:block">
                   <Countries countries={offer.countries} />
                 </span>
                 <div className="flex flex-col items-end gap-1.5 lg:flex-row lg:justify-end" onClick={(e) => e.stopPropagation()}>
-                  <span className="text-[16px] font-semibold tabular-nums tracking-[-0.02em] text-[#0F1222] lg:hidden">{formatMoney(num(offer.payoutAmount))}</span>
+                  <span className="text-[16px] font-semibold tabular-nums tracking-[-0.02em] text-oz-ink lg:hidden">{formatMoney(num(offer.payoutAmount))}</span>
                   <GetLinkButton
                     offerId={offer.id}
                     offerName={offer.name}
@@ -319,7 +319,7 @@ export function OffersList({ offers, myOffers, initialQuery = "" }: OffersListPr
           <Button variant="outline" size="icon" disabled={currentPage === 1} onClick={() => goTo(currentPage - 1)} aria-label="Previous page">
             <ChevronLeft />
           </Button>
-          <span className="min-w-[96px] text-center text-[13.5px] font-semibold tabular-nums text-[#0F1222]/70">
+          <span className="min-w-[96px] text-center text-[13.5px] font-semibold tabular-nums text-oz-ink/70">
             {currentPage} / {totalPages}
           </span>
           <Button variant="outline" size="icon" disabled={currentPage === totalPages} onClick={() => goTo(currentPage + 1)} aria-label="Next page">
@@ -360,14 +360,14 @@ export function OffersList({ offers, myOffers, initialQuery = "" }: OffersListPr
               <div className="max-h-[42dvh] space-y-5 overflow-y-auto px-6 py-5">
                 <div className="grid grid-cols-2 gap-3 text-[13px]">
                   <div>
-                    <p className="text-[12px] font-medium text-[#5F6479]">Devices</p>
-                    <p className="mt-1 text-[#0F1222]/80">
+                    <p className="text-[12px] font-medium text-oz-muted">Devices</p>
+                    <p className="mt-1 text-oz-ink/80">
                       <DeviceIcons devices={selected.devices} />
                     </p>
                   </div>
                   <div>
-                    <p className="text-[12px] font-medium text-[#5F6479]">Countries</p>
-                    <p className="mt-1 text-[#0F1222]/80">
+                    <p className="text-[12px] font-medium text-oz-muted">Countries</p>
+                    <p className="mt-1 text-oz-ink/80">
                       {selected.countries && selected.countries.length > 0
                         ? `${selected.countries.slice(0, 8).map(flag).join(" ")}${selected.countries.length > 8 ? ` +${selected.countries.length - 8}` : ""}`
                         : "Worldwide"}
@@ -377,25 +377,25 @@ export function OffersList({ offers, myOffers, initialQuery = "" }: OffersListPr
 
                 {selected.description && (
                   <div>
-                    <p className="text-[12px] font-medium text-[#5F6479]">How to complete it</p>
-                    <p className="mt-1 text-[14px] leading-relaxed text-[#0F1222]/80">{selected.description}</p>
+                    <p className="text-[12px] font-medium text-oz-muted">How to complete it</p>
+                    <p className="mt-1 text-[14px] leading-relaxed text-oz-ink/80">{selected.description}</p>
                   </div>
                 )}
 
                 {selected.conversionEvents && selected.conversionEvents.length > 0 && (
                   <div>
-                    <p className="flex items-center gap-1.5 text-[12px] font-medium text-[#5F6479]">
+                    <p className="flex items-center gap-1.5 text-[12px] font-medium text-oz-muted">
                       <ListChecks className="h-3.5 w-3.5" /> Steps ({selected.conversionEvents.length})
                     </p>
                     <ol className="mt-2 space-y-1.5">
                       {selected.conversionEvents.map((event, idx) => (
-                        <li key={event.id || idx} className="flex items-center gap-3 rounded-xl bg-[#F7F8FA] px-3 py-2.5">
-                          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#5B3DF5] text-[11px] font-bold text-white">
+                        <li key={event.id || idx} className="flex items-center gap-3 rounded-xl bg-oz-soft px-3 py-2.5">
+                          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-oz-brand text-[11px] font-bold text-white">
                             {idx + 1}
                           </span>
-                          <span className="flex-1 text-[13.5px] text-[#0F1222]/80">{event.action || `Step ${idx + 1}`}</span>
+                          <span className="flex-1 text-[13.5px] text-oz-ink/80">{event.action || `Step ${idx + 1}`}</span>
                           {typeof event.payout === "number" && event.payout > 0 && (
-                            <span className="text-[13.5px] font-semibold tabular-nums text-emerald-700">{formatMoney(event.payout)}</span>
+                            <span className="text-[13.5px] font-semibold tabular-nums text-oz-good">{formatMoney(event.payout)}</span>
                           )}
                         </li>
                       ))}
@@ -404,7 +404,7 @@ export function OffersList({ offers, myOffers, initialQuery = "" }: OffersListPr
                 )}
               </div>
 
-              <div className="border-t border-[#0F1222]/[0.06] bg-[#F7F8FA] px-6 py-4">
+              <div className="border-t border-oz-ink/[0.06] bg-oz-soft px-6 py-4">
                 <GetLinkButton
                   offerId={selected.id}
                   offerName={selected.name}

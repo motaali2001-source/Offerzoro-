@@ -17,10 +17,10 @@ interface MetricCardProps {
 }
 
 const TONES = {
-  blue: { tile: "bg-[#E6F5FD] text-[#0369A1]", ledge: "", stroke: "#0EA5E9", fill: "rgba(14,165,233,0.12)" },
-  green: { tile: "bg-[#E7F8F1] text-[#047857]", ledge: "", stroke: "#10B981", fill: "rgba(16,185,129,0.12)" },
-  purple: { tile: "bg-[#F2F0FF] text-[#4C2EE6]", ledge: "", stroke: "#5B3DF5", fill: "rgba(91,61,245,0.12)" },
-  orange: { tile: "bg-[#FEF0E6] text-[#C2410C]", ledge: "", stroke: "#F97316", fill: "rgba(249,115,22,0.12)" },
+  blue: { tile: "bg-oz-info-soft text-oz-info", ledge: "", stroke: "#0EA5E9", fill: "rgba(14,165,233,0.12)" },
+  green: { tile: "bg-oz-good-soft text-oz-good", ledge: "", stroke: "#10B981", fill: "rgba(16,185,129,0.12)" },
+  purple: { tile: "bg-oz-brand-soft text-oz-brand-ink", ledge: "", stroke: "var(--oz-brand-text)", fill: "rgba(124,92,255,0.14)" },
+  orange: { tile: "bg-oz-orange-soft text-oz-orange", ledge: "", stroke: "#F97316", fill: "rgba(249,115,22,0.12)" },
 }
 
 function toLabel(title: string) {
@@ -59,9 +59,9 @@ export function PublisherMetricCard({
   const tone = TONES[color]
   const up = (trend ?? 0) >= 0
   return (
-    <div className="min-w-0 rounded-xl border border-[#E8EAF0] bg-white p-4 shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
+    <div className="min-w-0 rounded-xl border border-oz-line bg-oz-surface p-4 shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
       <div className="flex items-center justify-between gap-2">
-        <span className="truncate text-[13px] font-medium text-[#5F6479]">{toLabel(title)}</span>
+        <span className="truncate text-[13px] font-medium text-oz-muted">{toLabel(title)}</span>
         {icon && (
           <span
             className={cn("flex h-8 w-8 shrink-0 items-center justify-center rounded-lg [&_svg]:h-4 [&_svg]:w-4", tone.tile)}
@@ -71,12 +71,12 @@ export function PublisherMetricCard({
         )}
       </div>
       <div className="mt-2 flex flex-wrap items-end justify-between gap-x-2 gap-y-1">
-        <p className="truncate text-[22px] font-semibold leading-tight tracking-[-0.02em] tabular-nums text-[#0F1222] sm:text-[24px]">{value}</p>
+        <p className="truncate text-[22px] font-semibold leading-tight tracking-[-0.02em] tabular-nums text-oz-ink sm:text-[24px]">{value}</p>
         {trend !== undefined && (
           <span
             className={cn(
               "mb-1 inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[11.5px] font-semibold tabular-nums",
-              up ? "bg-[#E7F8F1] text-[#047857]" : "bg-[#FDECEC] text-[#C2272D]",
+              up ? "bg-oz-good-soft text-oz-good" : "bg-oz-bad-soft text-oz-bad",
             )}
           >
             {up ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />}
@@ -88,15 +88,15 @@ export function PublisherMetricCard({
         <Sparkline data={sparklineData} stroke={tone.stroke} fill={tone.fill} />
       </div>
       {timeData && (
-        <dl className="mt-3 grid grid-cols-3 gap-1 border-t border-[#EEF0F4] pt-3 text-[12px]">
+        <dl className="mt-3 grid grid-cols-3 gap-1 border-t border-oz-line-soft pt-3 text-[12px]">
           {[
             ["Today", timeData.today],
             ["Yesterday", timeData.yesterday],
             ["30 days", timeData.lastMonth],
           ].map(([k, v]) => (
             <div key={k as string} className="min-w-0">
-              <dt className="truncate text-[#8A8FA3]">{k}</dt>
-              <dd className="mt-0.5 truncate font-medium tabular-nums text-[#0F1222]">{v}</dd>
+              <dt className="truncate text-oz-faint">{k}</dt>
+              <dd className="mt-0.5 truncate font-medium tabular-nums text-oz-ink">{v}</dd>
             </div>
           ))}
         </dl>

@@ -305,16 +305,16 @@ export function PublisherAuthForm({
       <AuthShell>
         <div className="w-full max-w-sm text-center">
           <div className="mb-6 flex justify-center">
-            <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-[#FDECEC] text-[#C2272D]">
+            <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-oz-bad-soft text-oz-bad">
               <ShieldAlert className="h-8 w-8" />
             </div>
           </div>
           <h1 className="text-[26px] font-semibold leading-tight tracking-[-0.03em] text-[#E11D48]">Access Blocked</h1>
-          <p className="mt-4 text-sm text-[#5F6479]">
+          <p className="mt-4 text-sm text-oz-muted">
             We&apos;ve detected that you&apos;re using a VPN, proxy, or similar service.
             To protect our platform from fraud, we don&apos;t allow sign-ups from these connections.
           </p>
-          <p className="mt-4 text-sm text-[#5F6479]">
+          <p className="mt-4 text-sm text-oz-muted">
             Please disable your VPN/proxy and refresh the page to continue.
           </p>
           <Button
@@ -327,9 +327,9 @@ export function PublisherAuthForm({
           >
             Try Again
           </Button>
-          <p className="mt-6 text-center text-[14px] font-semibold text-[#5F6479]">
+          <p className="mt-6 text-center text-[14px] font-semibold text-oz-muted">
             Already have an account?{' '}
-            <Link href="/sign-in" className="font-semibold text-[#4C2EE6] underline-offset-4 hover:underline">
+            <Link href="/sign-in" className="font-semibold text-oz-brand-ink underline-offset-4 hover:underline">
               Sign in
             </Link>
           </p>
@@ -344,12 +344,12 @@ export function PublisherAuthForm({
   const Messages = (
     <>
       {info && (
-        <div className="rounded-2xl border border-[#E8EAF0] bg-[#F2F0FF] p-3 text-center text-[13.5px] font-bold text-[#4C2EE6]">
+        <div className="rounded-2xl border border-oz-line bg-oz-brand-soft p-3 text-center text-[13.5px] font-bold text-oz-brand-ink">
           {info}
         </div>
       )}
       {error && (
-        <p className="rounded-lg border border-[#F7D2D3] bg-[#FDF2F2] px-3 py-2.5 text-[13.5px] text-[#C2272D]" role="alert">{error}</p>
+        <p className="rounded-lg border border-oz-bad-line bg-oz-bad-soft px-3 py-2.5 text-[13.5px] text-oz-bad" role="alert">{error}</p>
       )}
     </>
   )
@@ -358,12 +358,12 @@ export function PublisherAuthForm({
     <div className="flex flex-col items-center gap-2">
       <InputOTP maxLength={6} value={otp} onChange={setOtp} containerClassName="justify-center">
         <InputOTPGroup className="gap-2">
-          <InputOTPSlot index={0} className="h-14 w-12 rounded-2xl border border-[#DFE2EA] bg-white font-display text-[22px] font-semibold first:rounded-l-2xl first:border-l last:rounded-r-2xl" />
-          <InputOTPSlot index={1} className="h-14 w-12 rounded-2xl border border-[#DFE2EA] bg-white font-display text-[22px] font-semibold first:rounded-l-2xl first:border-l last:rounded-r-2xl" />
-          <InputOTPSlot index={2} className="h-14 w-12 rounded-2xl border border-[#DFE2EA] bg-white font-display text-[22px] font-semibold first:rounded-l-2xl first:border-l last:rounded-r-2xl" />
-          <InputOTPSlot index={3} className="h-14 w-12 rounded-2xl border border-[#DFE2EA] bg-white font-display text-[22px] font-semibold first:rounded-l-2xl first:border-l last:rounded-r-2xl" />
-          <InputOTPSlot index={4} className="h-14 w-12 rounded-2xl border border-[#DFE2EA] bg-white font-display text-[22px] font-semibold first:rounded-l-2xl first:border-l last:rounded-r-2xl" />
-          <InputOTPSlot index={5} className="h-14 w-12 rounded-2xl border border-[#DFE2EA] bg-white font-display text-[22px] font-semibold first:rounded-l-2xl first:border-l last:rounded-r-2xl" />
+          <InputOTPSlot index={0} className="h-14 w-12 rounded-2xl border border-oz-field bg-oz-surface font-display text-[22px] font-semibold first:rounded-l-2xl first:border-l last:rounded-r-2xl" />
+          <InputOTPSlot index={1} className="h-14 w-12 rounded-2xl border border-oz-field bg-oz-surface font-display text-[22px] font-semibold first:rounded-l-2xl first:border-l last:rounded-r-2xl" />
+          <InputOTPSlot index={2} className="h-14 w-12 rounded-2xl border border-oz-field bg-oz-surface font-display text-[22px] font-semibold first:rounded-l-2xl first:border-l last:rounded-r-2xl" />
+          <InputOTPSlot index={3} className="h-14 w-12 rounded-2xl border border-oz-field bg-oz-surface font-display text-[22px] font-semibold first:rounded-l-2xl first:border-l last:rounded-r-2xl" />
+          <InputOTPSlot index={4} className="h-14 w-12 rounded-2xl border border-oz-field bg-oz-surface font-display text-[22px] font-semibold first:rounded-l-2xl first:border-l last:rounded-r-2xl" />
+          <InputOTPSlot index={5} className="h-14 w-12 rounded-2xl border border-oz-field bg-oz-surface font-display text-[22px] font-semibold first:rounded-l-2xl first:border-l last:rounded-r-2xl" />
         </InputOTPGroup>
       </InputOTP>
     </div>
@@ -383,14 +383,14 @@ export function PublisherAuthForm({
           {Logo}
           <div className="mb-6 text-center">
             <div className="mb-4 flex justify-center">
-              <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-[#F2F0FF] text-[#5B3DF5]">
+              <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-oz-brand-soft text-oz-brand-text">
                 <MailCheck className="h-8 w-8" />
               </div>
             </div>
-            <h1 className="text-[26px] font-semibold leading-tight tracking-[-0.03em] text-[#0F1222]">
+            <h1 className="text-[30px] font-semibold leading-[1.1] text-oz-ink">
               {isReset ? 'Reset your password' : step === 'login-otp' ? 'Verify it\u2019s you' : 'Verify your email'}
             </h1>
-            <p className="mt-2 text-[14.5px] font-semibold text-[#5F6479]">
+            <p className="mt-2 text-[14.5px] font-semibold text-oz-muted">
               {isReset
                 ? 'Enter the code we sent and your new password.'
                 : 'Enter the 6-digit code we emailed you to continue.'}
@@ -427,13 +427,13 @@ export function PublisherAuthForm({
             </Button>
           </form>
 
-          <div className="mt-4 text-center text-sm text-[#5F6479]">
+          <div className="mt-4 text-center text-sm text-oz-muted">
             Didn&apos;t get a code?{' '}
             <button
               type="button"
               onClick={() => resendCode(resendType)}
               disabled={resendIn > 0}
-              className="font-semibold text-[#4C2EE6] underline-offset-4 hover:underline disabled:text-[#0F1222]/40 disabled:no-underline"
+              className="font-semibold text-oz-brand-ink underline-offset-4 hover:underline disabled:text-oz-ink/40 disabled:no-underline"
             >
               {resendIn > 0 ? `Resend in ${resendIn}s` : 'Resend code'}
             </button>
@@ -442,7 +442,7 @@ export function PublisherAuthForm({
           <button
             type="button"
             onClick={backToCredentials}
-            className="mt-6 flex w-full items-center justify-center gap-1 text-[14px] font-bold text-[#5F6479] hover:text-[#4C2EE6]"
+            className="mt-6 flex w-full items-center justify-center gap-1 text-[14px] font-bold text-oz-muted hover:text-oz-brand-ink"
           >
             <ArrowLeft className="h-4 w-4" /> Back
           </button>
@@ -458,8 +458,8 @@ export function PublisherAuthForm({
         <div className="w-full max-w-sm">
           {Logo}
           <div className="mb-8 text-center">
-            <h1 className="text-[26px] font-semibold leading-tight tracking-[-0.03em] text-[#0F1222]">Forgot password</h1>
-            <p className="mt-2 text-[14.5px] font-semibold text-[#5F6479]">
+            <h1 className="text-[30px] font-semibold leading-[1.1] text-oz-ink">Forgot password</h1>
+            <p className="mt-2 text-[14.5px] font-semibold text-oz-muted">
               Enter your email and we&apos;ll send you a reset code.
             </p>
           </div>
@@ -489,7 +489,7 @@ export function PublisherAuthForm({
           <button
             type="button"
             onClick={backToCredentials}
-            className="mt-6 flex w-full items-center justify-center gap-1 text-[14px] font-bold text-[#5F6479] hover:text-[#4C2EE6]"
+            className="mt-6 flex w-full items-center justify-center gap-1 text-[14px] font-bold text-oz-muted hover:text-oz-brand-ink"
           >
             <ArrowLeft className="h-4 w-4" /> Back to sign in
           </button>
@@ -504,17 +504,17 @@ export function PublisherAuthForm({
       <div className="w-full max-w-sm">
         {Logo}
         <div className="mb-8 text-center">
-          <h1 className="text-[26px] font-semibold leading-tight tracking-[-0.03em] text-[#0F1222]">
+          <h1 className="text-[30px] font-semibold leading-[1.1] text-oz-ink">
             {isSignUp ? 'Create your account' : 'Welcome back'}
           </h1>
-          <p className="mt-2 text-[14.5px] font-semibold text-[#5F6479]">
+          <p className="mt-2 text-[14.5px] font-semibold text-oz-muted">
             {isSignUp ? 'Start earning commissions as a publisher' : 'Sign in to your publisher account'}
           </p>
         </div>
 
         <form onSubmit={isSignUp ? handleSignUp : handleSignIn} className="space-y-4">
           {checkingProxy && isSignUp && (
-            <div className="rounded-2xl border border-[#E8EAF0] bg-[#F2F0FF] p-3 text-center text-[13.5px] font-bold text-[#4C2EE6]">
+            <div className="rounded-2xl border border-oz-line bg-oz-brand-soft p-3 text-center text-[13.5px] font-bold text-oz-brand-ink">
               Verifying your connection...
             </div>
           )}
@@ -557,7 +557,7 @@ export function PublisherAuthForm({
                     setError(null)
                     setInfo(null)
                   }}
-                  className="text-xs font-semibold text-[#4C2EE6] underline-offset-4 hover:underline"
+                  className="text-xs font-semibold text-oz-brand-ink underline-offset-4 hover:underline"
                 >
                   Forgot password?
                 </button>
@@ -585,11 +585,11 @@ export function PublisherAuthForm({
           </Button>
         </form>
 
-        <p className="mt-6 text-center text-[14px] font-semibold text-[#5F6479]">
+        <p className="mt-6 text-center text-[14px] font-semibold text-oz-muted">
           {isSignUp ? 'Already have an account? ' : "Don't have an account? "}
           <Link
             href={isSignUp ? '/sign-in' : '/sign-up'}
-            className="font-semibold text-[#4C2EE6] underline-offset-4 hover:underline"
+            className="font-semibold text-oz-brand-ink underline-offset-4 hover:underline"
           >
             {isSignUp ? 'Sign in' : 'Sign up'}
           </Link>

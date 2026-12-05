@@ -68,19 +68,19 @@ export function ContactForm({ defaultTopic = "advertising", className }: { defau
 
   if (status === "sent") {
     return (
-      <div className={cn("flex flex-col items-center rounded-2xl border border-[#E8EAF0] bg-white px-6 py-14 text-center", className)}>
-        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#E7F8F1] text-[#047857]">
+      <div className={cn("flex flex-col items-center rounded-2xl border border-oz-line bg-oz-surface px-6 py-14 text-center", className)}>
+        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-oz-good-soft text-oz-good">
           <Check className="h-6 w-6" strokeWidth={2.5} />
         </span>
-        <p className="mt-4 text-[18px] font-semibold tracking-[-0.02em] text-[#0F1222]">Thanks, your message is on its way</p>
-        <p className="mt-1.5 max-w-sm text-[14.5px] leading-relaxed text-[#5F6479]">We&apos;ll reply to {sentTo}. You can also write to support@offerzoro.com any time.</p>
+        <p className="mt-4 text-[18px] font-semibold tracking-[-0.02em] text-oz-ink">Thanks, your message is on its way</p>
+        <p className="mt-1.5 max-w-sm text-[14.5px] leading-relaxed text-oz-muted">We&apos;ll reply to {sentTo}. You can also write to support@offerzoro.com any time.</p>
       </div>
     )
   }
 
   const field = "space-y-1.5"
   return (
-    <form onSubmit={onSubmit} className={cn("rounded-2xl border border-[#E8EAF0] bg-white p-5 shadow-[0_1px_2px_rgba(16,24,40,0.04)] sm:p-7", className)} noValidate>
+    <form onSubmit={onSubmit} className={cn("rounded-2xl border border-oz-line bg-oz-surface p-5 shadow-[0_1px_2px_rgba(16,24,40,0.04)] sm:p-7", className)} noValidate>
       <div className="grid gap-4 sm:grid-cols-2">
         <div className={field}>
           <Label htmlFor="cf-name">Full name *</Label>
@@ -112,7 +112,7 @@ export function ContactForm({ defaultTopic = "advertising", className }: { defau
             id="cf-topic"
             name="topic"
             defaultValue={defaultTopic}
-            className="h-10 w-full rounded-lg border border-[#DFE2EA] bg-white px-3 text-[14px] text-[#0F1222] shadow-[0_1px_2px_rgba(16,24,40,0.04)] outline-none focus-visible:border-[#5B3DF5] focus-visible:ring-[3px] focus-visible:ring-[#5B3DF5]/15"
+            className="h-10 w-full rounded-lg border border-oz-field bg-oz-surface px-3 text-[14px] text-oz-ink shadow-[0_1px_2px_rgba(16,24,40,0.04)] outline-none focus-visible:border-oz-brand focus-visible:ring-[3px] focus-visible:ring-oz-brand/15"
           >
             {TOPICS.map((t) => (
               <option key={t.value} value={t.value}>
@@ -133,18 +133,18 @@ export function ContactForm({ defaultTopic = "advertising", className }: { defau
           </label>
         </div>
       </div>
-      <label className="mt-5 flex items-start gap-2.5 text-[13px] leading-relaxed text-[#5F6479]">
-        <input type="checkbox" name="consent" className="mt-0.5 h-4 w-4 shrink-0 rounded border-[#C9CDD8] accent-[#5B3DF5]" />
+      <label className="mt-5 flex items-start gap-2.5 text-[13px] leading-relaxed text-oz-muted">
+        <input type="checkbox" name="consent" className="mt-0.5 h-4 w-4 shrink-0 rounded border-oz-field-2 accent-oz-brand" />
         <span>
           I agree that OfferZoro may use these details to reply to me, as described in the{" "}
-          <Link href="/privacy" className="font-medium text-[#4C2EE6] hover:underline">
+          <Link href="/privacy" className="font-medium text-oz-brand-ink hover:underline">
             privacy policy
           </Link>
           .
         </span>
       </label>
       {error && (
-        <p role="alert" className="mt-4 rounded-lg border border-[#F7D2D3] bg-[#FDF2F2] px-3 py-2 text-[13.5px] text-[#C2272D]">
+        <p role="alert" className="mt-4 rounded-lg border border-oz-bad-line bg-oz-bad-soft px-3 py-2 text-[13.5px] text-oz-bad">
           {error}
         </p>
       )}
@@ -176,11 +176,11 @@ export function NewsletterForm() {
     }
   }
 
-  if (state === "done") return <p className="text-[14px] font-medium text-[#047857]">You&apos;re subscribed. Thanks!</p>
+  if (state === "done") return <p className="text-[14px] font-medium text-oz-good">You&apos;re subscribed. Thanks!</p>
 
   return (
     <form onSubmit={onSubmit}>
-      <div className="flex items-center gap-2 rounded-xl border border-[#DFE2EA] bg-white p-1.5 pl-3.5 focus-within:border-[#5B3DF5] focus-within:ring-[3px] focus-within:ring-[#5B3DF5]/15">
+      <div className="flex items-center gap-2 rounded-xl border border-oz-field bg-oz-surface p-1.5 pl-3.5 focus-within:border-oz-brand focus-within:ring-[3px] focus-within:ring-oz-brand/15">
         <label htmlFor="nl-email" className="sr-only">
           Email address
         </label>
@@ -190,14 +190,14 @@ export function NewsletterForm() {
           type="email"
           required
           placeholder="Your email"
-          className="min-w-0 flex-1 bg-transparent text-[14px] text-[#0F1222] outline-none placeholder:text-[#8A8FA3]"
+          className="min-w-0 flex-1 bg-transparent text-[14px] text-oz-ink outline-none placeholder:text-oz-faint"
         />
         <Button type="submit" size="icon-sm" aria-label="Subscribe" disabled={state === "sending"}>
           {state === "sending" ? <Loader2 className="animate-spin" /> : <ArrowRight />}
         </Button>
       </div>
-      {error && <p className="mt-2 text-[12.5px] text-[#C2272D]">{error}</p>}
-      <p className="mt-2 text-[12px] text-[#8A8FA3]">Occasional product updates from OfferZoro.</p>
+      {error && <p className="mt-2 text-[12.5px] text-oz-bad">{error}</p>}
+      <p className="mt-2 text-[12px] text-oz-faint">Occasional product updates from OfferZoro.</p>
     </form>
   )
 }

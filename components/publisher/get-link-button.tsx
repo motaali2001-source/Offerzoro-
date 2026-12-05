@@ -175,7 +175,7 @@ export function GetLinkButton({ offerId, offerName, offerImage, payout, category
           <div className="space-y-5 px-6 pb-6 pt-5">
             <div>
               <Label className="flex items-center gap-2 text-[13px] font-semibold text-ink">
-                <Link2 className="h-4 w-4 text-brand-600" />
+                <Link2 className="h-4 w-4 text-oz-brand-text" />
                 Your tracking link
               </Label>
               <div className="mt-2 flex items-stretch gap-2">
@@ -189,7 +189,7 @@ export function GetLinkButton({ offerId, offerName, offerImage, payout, category
                   aria-label="Copy tracking link"
                   className="h-auto w-12 shrink-0 rounded-2xl border-ink/10"
                 >
-                  {copied ? <Check className="h-4 w-4 text-emerald-600" /> : <Copy className="h-4 w-4" />}
+                  {copied ? <Check className="h-4 w-4 text-oz-good" /> : <Copy className="h-4 w-4" />}
                 </Button>
               </div>
             </div>
@@ -202,7 +202,7 @@ export function GetLinkButton({ offerId, offerName, offerImage, payout, category
                 className="flex w-full items-center justify-between px-4 py-3 text-left"
               >
                 <span>
-                  <span className="block text-[14px] font-semibold text-ink">Click ID & Sub IDs {filledSubIds > 0 && <span className="ml-1 rounded-full bg-brand-50 px-2 py-0.5 text-[11px] text-brand-700">{filledSubIds} added</span>}</span>
+                  <span className="block text-[14px] font-semibold text-ink">Click ID & Sub IDs {filledSubIds > 0 && <span className="ml-1 rounded-full bg-oz-brand-soft px-2 py-0.5 text-[11px] text-oz-brand-ink">{filledSubIds} added</span>}</span>
                   <span className="block text-[12px] text-muted-foreground">Track sources, campaigns or placements</span>
                 </span>
                 <ChevronDown className={`h-4 w-4 text-muted-foreground transition ${showSubIds ? "rotate-180" : ""}`} />
@@ -220,7 +220,7 @@ export function GetLinkButton({ offerId, offerName, offerImage, payout, category
                       value={clickParam}
                       onChange={(e) => setClickParam(e.target.value)}
                       aria-label="Your click ID"
-                      className="h-11 rounded-xl bg-white font-mono text-sm"
+                      className="h-11 rounded-xl bg-oz-surface font-mono text-sm"
                     />
                   </div>
                   <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -231,7 +231,7 @@ export function GetLinkButton({ offerId, offerName, offerImage, payout, category
                           value={subId}
                           onChange={(e) => updateSubId(index, e.target.value)}
                           aria-label={`Sub ID ${index + 1}`}
-                          className="h-11 rounded-xl bg-white pr-9 text-sm"
+                          className="h-11 rounded-xl bg-oz-surface pr-9 text-sm"
                         />
                         {subId && (
                           <button

@@ -25,16 +25,16 @@ interface PageHeaderProps {
 export function PageHeader({ title, description, breadcrumbs, actions, eyebrow, icon, children }: PageHeaderProps) {
   const crumbs =
     breadcrumbs && breadcrumbs.length > 0 ? (
-      <nav className="flex min-w-0 items-center gap-1 text-[13px] font-medium text-[#5F6479]" aria-label="Breadcrumb">
+      <nav className="flex min-w-0 items-center gap-1 text-[13px] font-medium text-oz-muted" aria-label="Breadcrumb">
         {breadcrumbs.map((item, index) => (
           <span key={index} className="flex min-w-0 items-center gap-1">
-            {index > 0 && <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[#B4B8C5]" />}
+            {index > 0 && <ChevronRight className="h-3.5 w-3.5 shrink-0 text-oz-ghost" />}
             {item.href ? (
-              <Link href={item.href} className="truncate transition-colors hover:text-[#0F1222]">
+              <Link href={item.href} className="truncate transition-colors hover:text-oz-ink">
                 {item.label}
               </Link>
             ) : (
-              <span className="truncate text-[#0F1222]">{item.label}</span>
+              <span className="truncate text-oz-ink">{item.label}</span>
             )}
           </span>
         ))}

@@ -74,7 +74,7 @@ export function AppSidebar({ collapsed, onToggle }: AppSidebarProps) {
         <div className={cn("flex h-14 shrink-0 items-center border-b border-sidebar-border", collapsed ? "justify-center px-2" : "px-4")}>
           <Link href="/dashboard" className="flex items-center gap-2.5">
               <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-cyan-400 shadow-lg shadow-cyan-400/20">
-                <OfferZoroLogo className="h-4 w-4 text-slate-950" />
+                <OfferZoroLogo className="h-4 w-4 text-oz-ink" />
             </div>
             {!collapsed && (
               <span className="text-sm font-semibold tracking-tight text-white">
@@ -88,7 +88,7 @@ export function AppSidebar({ collapsed, onToggle }: AppSidebarProps) {
         <nav className="flex-1 overflow-y-auto py-3">
           <div className={cn("space-y-0.5", collapsed ? "px-2" : "px-3")}>
             {!collapsed && (
-              <div className="mb-2 flex items-center justify-between px-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">
+              <div className="mb-2 flex items-center justify-between px-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-oz-muted">
                 <span>Operations</span><span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
               </div>
             )}

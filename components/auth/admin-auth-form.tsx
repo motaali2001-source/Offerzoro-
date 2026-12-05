@@ -56,7 +56,7 @@ export function AdminAuthForm() {
       <div className="w-full max-w-sm">
         {/* Admin Badge */}
         <div className="mb-6 flex justify-center">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700 ring-1 ring-inset ring-brand-200">
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-oz-brand-soft px-3 py-1 text-xs font-semibold text-oz-brand-ink ring-1 ring-inset ring-oz-brand-line">
             <Shield className="h-3 w-3" />
             Admin Access
           </div>
@@ -67,7 +67,7 @@ export function AdminAuthForm() {
           <h1 className="text-[28px] font-semibold tracking-[-0.03em] text-ink">
             Admin sign in
           </h1>
-          <p className="mt-2 text-sm text-[#5F6479]">
+          <p className="mt-2 text-sm text-oz-muted">
             Secure access for platform administrators
           </p>
         </div>
@@ -75,7 +75,7 @@ export function AdminAuthForm() {
         {/* Form */}
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="email" className="text-sm text-[#0F1222]/80">Email</Label>
+            <Label htmlFor="email" className="text-sm text-oz-ink/80">Email</Label>
             <Input
               id="email"
               type="email"
@@ -84,11 +84,11 @@ export function AdminAuthForm() {
               required
               autoComplete="email"
               placeholder="admin@company.com"
-              className="h-12 rounded-xl border-[#DFE2EA] bg-[#F7F8FA] px-4 text-[15px] focus:border-brand-500 focus:ring-brand-500"
+              className="h-12 rounded-xl border-oz-field bg-oz-soft px-4 text-[15px] focus:border-brand-500 focus:ring-brand-500"
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="password" className="text-sm text-[#0F1222]/80">Password</Label>
+            <Label htmlFor="password" className="text-sm text-oz-ink/80">Password</Label>
             <Input
               id="password"
               type="password"
@@ -98,11 +98,11 @@ export function AdminAuthForm() {
               minLength={8}
               autoComplete="current-password"
               placeholder="Enter password"
-              className="h-12 rounded-xl border-[#DFE2EA] bg-[#F7F8FA] px-4 text-[15px] focus:border-brand-500 focus:ring-brand-500"
+              className="h-12 rounded-xl border-oz-field bg-oz-soft px-4 text-[15px] focus:border-brand-500 focus:ring-brand-500"
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="inviteCode" className="text-sm text-[#0F1222]/80">Invite code (new admins only)</Label>
+            <Label htmlFor="inviteCode" className="text-sm text-oz-ink/80">Invite code (new admins only)</Label>
             <Input
               id="inviteCode"
               type="password"
@@ -110,27 +110,27 @@ export function AdminAuthForm() {
               onChange={(e) => setInviteCode(e.target.value)}
               placeholder="Leave empty if you are already an admin"
               autoComplete="off"
-              className="h-12 rounded-xl border-[#DFE2EA] bg-[#F7F8FA] px-4 text-[15px] focus:border-brand-500 focus:ring-brand-500"
+              className="h-12 rounded-xl border-oz-field bg-oz-soft px-4 text-[15px] focus:border-brand-500 focus:ring-brand-500"
             />
           </div>
 
           {error && (
-            <p className="text-sm text-red-600" role="alert">
+            <p className="text-sm text-oz-bad" role="alert">
               {error}
             </p>
           )}
 
-          <Button type="submit" disabled={loading} className="h-12 w-full rounded-full border-0 bg-[#0F1222] text-[15px] font-semibold text-white shadow-[0_14px_30px_-14px_rgba(28,20,66,0.85)] hover:bg-[#232838]">
+          <Button type="submit" disabled={loading} className="h-12 w-full rounded-full border-0 bg-oz-ink text-[15px] font-semibold text-oz-on-ink shadow-[0_14px_30px_-14px_rgba(28,20,66,0.85)] hover:bg-oz-ink-hover">
             {loading ? 'Verifying...' : 'Sign in'}
           </Button>
         </form>
 
         {/* Footer */}
-        <p className="mt-6 text-center text-sm text-[#5F6479]">
+        <p className="mt-6 text-center text-sm text-oz-muted">
           Are you a publisher?{' '}
           <Link
             href="/sign-in"
-            className="font-medium text-brand-600 underline-offset-4 hover:underline"
+            className="font-medium text-oz-brand-text underline-offset-4 hover:underline"
           >
             Publisher sign in
           </Link>

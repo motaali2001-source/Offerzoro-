@@ -8,6 +8,9 @@ import { FeatureGrid, FlowDiagram, ProductHero, StatRow, Steps } from "@/compone
 import { ShowcaseTabs } from "@/components/marketing/showcase-tabs"
 import { CodeCard, ConversionsCard, EarningsCard, PhoneOfferwall, PostbackCard, RewardToast } from "@/components/marketing/mockups"
 import { getLandingData, roundDownForDisplay } from "@/lib/landing-data"
+import { MIDNIGHT_VIEWPORT } from "@/lib/midnight"
+
+export const viewport = MIDNIGHT_VIEWPORT
 
 export const revalidate = 900
 
@@ -23,7 +26,7 @@ export default async function PublishersPage() {
   const live = s && s.liveOffers >= 50 ? roundDownForDisplay(s.liveOffers) : null
 
   return (
-    <div className="site min-h-screen bg-white font-sans text-[#0F1222] antialiased">
+    <div className="site midnight min-h-screen bg-oz-canvas font-sans text-oz-ink antialiased">
       <SiteHeader />
       <main>
         <ProductHero
@@ -84,7 +87,7 @@ export default async function PublishersPage() {
           </Container>
         </section>
 
-        <section className="border-t border-[#E8EAF0] py-24 sm:py-28">
+        <section className="border-t border-oz-line py-24 sm:py-28">
           <Container>
             <SectionHeading align="left" eyebrow="Built in" title="Everything a reward economy needs" />
             <div className="mt-14">
@@ -100,7 +103,7 @@ export default async function PublishersPage() {
           </Container>
         </section>
 
-        <section className="bg-[#F7F8FA] py-24 sm:py-28">
+        <section className="bg-oz-soft py-24 sm:py-28">
           <Container>
             <SectionHeading eyebrow="Go live" title="Launch in four steps" text="From sign-up to your first conversion." />
             <div className="mt-12">

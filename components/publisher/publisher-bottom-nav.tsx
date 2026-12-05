@@ -17,7 +17,7 @@ function TabIcon({ icon: Icon, active }: { icon: typeof Gift; active: boolean })
   return pending ? (
     <span
       aria-hidden="true"
-      className={cn("h-5 w-5 animate-spin rounded-full border", "border-[#5B3DF5]/25 border-t-[#5B3DF5]")}
+      className={cn("h-5 w-5 animate-spin rounded-full border", "border-oz-brand/25 border-t-oz-brand")}
     />
   ) : (
     <Icon className="h-5 w-5" />
@@ -33,7 +33,7 @@ export function PublisherBottomNav() {
   return (
     <nav
       aria-label="Quick navigation"
-      className="fixed inset-x-0 bottom-0 z-50 border-t border-[#E8EAF0] bg-white/95 px-2 pb-[max(6px,env(safe-area-inset-bottom))] pt-1.5 backdrop-blur lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-50 border-t border-oz-line bg-oz-surface/95 px-2 pb-[max(6px,env(safe-area-inset-bottom))] pt-1.5 backdrop-blur lg:hidden"
     >
       <div className="mx-auto grid max-w-md grid-cols-4 gap-1">
         {ITEMS.map((item) => {
@@ -45,7 +45,7 @@ export function PublisherBottomNav() {
               aria-current={active ? "page" : undefined}
               className={cn(
                 "flex select-none flex-col items-center gap-1 rounded-lg py-1.5 text-[11.5px] font-medium transition-colors duration-150",
-                active ? "text-[#4C2EE6]" : "text-[#8A8FA3] hover:text-[#0F1222]",
+                active ? "text-oz-brand-ink" : "text-oz-faint hover:text-oz-ink",
               )}
             >
               <TabIcon icon={item.icon} active={active} />

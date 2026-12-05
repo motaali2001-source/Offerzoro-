@@ -132,7 +132,7 @@ function RewardPill({
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg font-semibold tabular-nums",
+        "ow-reward inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg font-semibold tabular-nums",
         size === "sm" ? "h-7 px-2 text-[12.5px]" : "h-8 px-2.5 text-[13.5px]",
       )}
       style={{ background: accent, color: onAccent }}
@@ -540,6 +540,7 @@ export function OfferwallWidget({
       className={cn(themeClass, "relative min-h-screen overflow-x-clip bg-[color:var(--ow-bg)] font-sans text-[color:var(--ow-text)] antialiased")}
       style={rootStyle}
     >
+      <div aria-hidden="true" className="ow-glow pointer-events-none absolute inset-x-0 top-0 h-[360px]" />
       {/* Top bar: wall name, balance and the two tabs */}
       <header className="sticky top-0 z-30 border-b border-[color:var(--ow-border)] bg-[color:var(--ow-header)] backdrop-blur-md">
         <div className="mx-auto w-full max-w-[720px] px-4 sm:px-6">
@@ -984,7 +985,7 @@ export function OfferwallWidget({
                 <button
                   type="button"
                   onClick={handleStartOffer}
-                  className="flex h-12 w-full items-center justify-center gap-2 rounded-xl text-[15.5px] font-semibold transition-[filter] hover:brightness-110 active:brightness-95"
+                  className="ow-reward flex h-12 w-full items-center justify-center gap-2 rounded-xl text-[15.5px] font-semibold transition-[filter] hover:brightness-110 active:brightness-95"
                   style={{ background: accent, color: onAccent }}
                 >
                   Start offer

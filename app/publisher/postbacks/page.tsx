@@ -32,8 +32,8 @@ export default async function PublisherPostbacksPage() {
           <span
             className={
               configured
-                ? "inline-flex items-center gap-1.5 rounded-full bg-[#E7F8F1] px-3 py-1.5 text-[13px] font-medium text-[#047857] ring-1 ring-inset ring-[#047857]/15"
-                : "inline-flex items-center gap-1.5 rounded-full bg-[#FEF5E2] px-3 py-1.5 text-[13px] font-medium text-[#9A5B00] ring-1 ring-inset ring-[#9A5B00]/15"
+                ? "inline-flex items-center gap-1.5 rounded-full bg-oz-good-soft px-3 py-1.5 text-[13px] font-medium text-oz-good ring-1 ring-inset ring-oz-good/15"
+                : "inline-flex items-center gap-1.5 rounded-full bg-oz-warn-soft px-3 py-1.5 text-[13px] font-medium text-oz-warn ring-1 ring-inset ring-oz-warn/15"
             }
           >
             <span className={configured ? "h-2 w-2 rounded-full bg-[#10B981]" : "h-2 w-2 rounded-full bg-[#F59E0B]"} />
@@ -43,15 +43,15 @@ export default async function PublisherPostbacksPage() {
       >
         <ol className="grid gap-2.5 sm:grid-cols-3">
           {STEPS.map(({ icon: Icon, title, text }, i) => (
-            <li key={title} className="flex items-start gap-3 rounded-xl border border-[#E8EAF0] bg-white p-3.5 shadow-[0_1px_2px_rgba(16,24,40,0.05)]">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#F2F0FF] text-[#5B3DF5]">
+            <li key={title} className="flex items-start gap-3 rounded-xl border border-oz-line bg-oz-surface p-3.5 shadow-[0_1px_2px_rgba(16,24,40,0.05)]">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-oz-brand-soft text-oz-brand-text">
                 <Icon className="h-4 w-4" />
               </span>
               <span className="min-w-0">
-                <span className="block text-[13.5px] font-semibold text-[#0F1222]">
+                <span className="block text-[13.5px] font-semibold text-oz-ink">
                   {i + 1}. {title}
                 </span>
-                <span className="block text-[12.5px] text-[#5F6479]">{text}</span>
+                <span className="block text-[12.5px] text-oz-muted">{text}</span>
               </span>
             </li>
           ))}

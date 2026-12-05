@@ -71,7 +71,7 @@ export function PublisherTopOffersEnhanced({
 
     return (
       <div
-        className="flex gap-4 p-4 rounded-xl border border-gray-200 dark:border-gray-800 hover:shadow-lg hover:border-brand-400 dark:hover:border-brand-600 transition-all cursor-pointer group bg-white dark:bg-gray-950"
+        className="flex gap-4 p-4 rounded-xl border border-oz-line dark:border-gray-800 hover:shadow-lg hover:border-brand-400 dark:hover:border-brand-600 transition-all cursor-pointer group bg-oz-surface dark:bg-gray-950"
         onClick={() => {
           setSelectedOffer(offer)
           setShowTracking(true)
@@ -82,8 +82,8 @@ export function PublisherTopOffersEnhanced({
         <div
           className={`w-20 h-20 rounded-xl flex-shrink-0 overflow-hidden flex items-center justify-center border ${
             isNetwork
-              ? "bg-amber-50 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800"
-              : "bg-brand-50 dark:bg-brand-950/30 border-brand-200 dark:border-brand-800"
+              ? "bg-oz-warn-soft dark:bg-amber-950/30 border-oz-warn-line dark:border-amber-800"
+              : "bg-oz-brand-soft dark:bg-brand-950/30 border-oz-brand-line dark:border-brand-800"
           }`}
         >
           {offer.image ? (
@@ -95,20 +95,20 @@ export function PublisherTopOffersEnhanced({
               className="w-full h-full object-cover"
             />
           ) : (
-            <Zap className="h-7 w-7 text-brand-600 dark:text-brand-400" />
+            <Zap className="h-7 w-7 text-oz-brand-text dark:text-brand-400" />
           )}
         </div>
 
         {/* Offer Info */}
         <div className="flex-1 min-w-0">
-          <p className="font-semibold text-sm group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors truncate">
+          <p className="font-semibold text-sm group-hover:text-oz-brand-text dark:group-hover:text-brand-400 transition-colors truncate">
             {offer.name}
           </p>
           <div className="flex items-center gap-2 mt-2">
             <Badge variant="secondary" className="text-xs font-medium">
               {offer.payoutType === 'CPA' ? 'CPA' : offer.payoutType === 'CPI' ? 'CPI' : 'CPE'}
             </Badge>
-            <span className="text-xs font-semibold text-green-600 dark:text-green-400">
+            <span className="text-xs font-semibold text-oz-good dark:text-green-400">
               ${parseFloat(offer.payoutAmount.toString()).toFixed(2)}
             </span>
           </div>
@@ -119,7 +119,7 @@ export function PublisherTopOffersEnhanced({
           {offer.clicks !== undefined && (
             <div className="text-center">
               <p className="text-xs text-muted-foreground uppercase tracking-wide font-medium">Clicks</p>
-              <p className="text-lg font-bold text-blue-600 dark:text-blue-400 mt-0.5">
+              <p className="text-lg font-bold text-oz-info dark:text-blue-400 mt-0.5">
                 {offer.clicks}
               </p>
             </div>
@@ -127,7 +127,7 @@ export function PublisherTopOffersEnhanced({
           {offer.conversions !== undefined && (
             <div className="text-center">
               <p className="text-xs text-muted-foreground uppercase tracking-wide font-medium">Conv</p>
-              <p className="text-lg font-bold text-brand-600 dark:text-brand-400 mt-0.5">
+              <p className="text-lg font-bold text-oz-brand-text dark:text-brand-400 mt-0.5">
                 {offer.conversions}
               </p>
             </div>
@@ -135,7 +135,7 @@ export function PublisherTopOffersEnhanced({
           {offer.clicks !== undefined && (
             <div className="text-center">
               <p className="text-xs text-muted-foreground uppercase tracking-wide font-medium">CVR</p>
-              <p className="text-lg font-bold text-orange-600 dark:text-orange-400 mt-0.5">
+              <p className="text-lg font-bold text-oz-orange dark:text-orange-400 mt-0.5">
                 {cvr}%
               </p>
             </div>
@@ -146,7 +146,7 @@ export function PublisherTopOffersEnhanced({
         {offer.revenue !== undefined && (
           <div className="flex flex-col items-end justify-center flex-shrink-0 min-w-[70px]">
             <p className="text-xs text-muted-foreground uppercase tracking-wide font-medium">Revenue</p>
-            <p className="text-lg font-bold text-green-600 dark:text-green-400 mt-0.5">
+            <p className="text-lg font-bold text-oz-good dark:text-green-400 mt-0.5">
               ${offer.revenue.toFixed(2)}
             </p>
           </div>
@@ -159,8 +159,8 @@ export function PublisherTopOffersEnhanced({
     <>
       <div className="grid md:grid-cols-2 gap-6">
         {/* Your Top Offers */}
-        <Card className="border-0 shadow-lg bg-white dark:bg-gray-950">
-          <CardHeader className="pb-4 border-b border-gray-100 dark:border-gray-800">
+        <Card className="border-0 shadow-lg bg-oz-surface dark:bg-gray-950">
+          <CardHeader className="pb-4 border-b border-oz-line dark:border-gray-800">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-brand-500 to-brand-600 flex items-center justify-center">
@@ -187,8 +187,8 @@ export function PublisherTopOffersEnhanced({
         </Card>
 
         {/* Network Top Offers */}
-        <Card className="border-0 shadow-lg bg-white dark:bg-gray-950">
-          <CardHeader className="pb-4 border-b border-gray-100 dark:border-gray-800">
+        <Card className="border-0 shadow-lg bg-oz-surface dark:bg-gray-950">
+          <CardHeader className="pb-4 border-b border-oz-line dark:border-gray-800">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center">
@@ -242,7 +242,7 @@ export function PublisherTopOffersEnhanced({
                     <Badge variant="secondary" className="text-xs">
                       {selectedOffer.payoutType.toUpperCase()}
                     </Badge>
-                    <span className="text-sm font-semibold text-green-600 dark:text-green-400">
+                    <span className="text-sm font-semibold text-oz-good dark:text-green-400">
                       ${parseFloat(selectedOffer.payoutAmount.toString()).toFixed(2)}
                     </span>
                   </div>
@@ -287,7 +287,7 @@ export function PublisherTopOffersEnhanced({
                       className="flex-shrink-0"
                     >
                       {copied ? (
-                        <Check className="h-4 w-4 text-green-600" />
+                        <Check className="h-4 w-4 text-oz-good" />
                       ) : (
                         <Copy className="h-4 w-4" />
                       )}
@@ -300,11 +300,11 @@ export function PublisherTopOffersEnhanced({
               )}
 
               {/* Macro Info */}
-              <div className="bg-brand-50 dark:bg-brand-950/30 p-3 rounded-lg">
-                <p className="text-xs font-medium text-brand-900 dark:text-brand-100 mb-2">
+              <div className="bg-oz-brand-soft dark:bg-brand-950/30 p-3 rounded-lg">
+                <p className="text-xs font-medium text-oz-ink dark:text-brand-100 mb-2">
                   Share your link anywhere:
                 </p>
-                <ul className="text-xs text-brand-800 dark:text-brand-200 space-y-1">
+                <ul className="text-xs text-oz-brand-ink dark:text-brand-200 space-y-1">
                   <li>• Social media posts</li>
                   <li>• Email campaigns</li>
                   <li>• Blog posts</li>

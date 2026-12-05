@@ -38,14 +38,14 @@ export function LiveBalanceUpdater({ initialBalance }: LiveBalanceUpdaterProps) 
   return (
     <div className="grid gap-4 sm:grid-cols-3">
       {/* Pending Balance */}
-      <Card className="border-0 shadow-md bg-gradient-to-br from-brand-50 to-brand-100 dark:from-brand-950/30 dark:to-brand-900/30">
+      <Card className="border-0 shadow-md bg-gradient-to-br from-oz-brand-soft to-oz-brand-soft-2 dark:from-brand-950/30 dark:to-brand-900/30">
         <CardContent className="p-5">
           <div className="flex items-center justify-between mb-2">
-            <p className="text-sm font-medium text-brand-700 dark:text-brand-400">Pending</p>
-            <Clock className="h-4 w-4 text-brand-600" />
+            <p className="text-sm font-medium text-oz-brand-ink dark:text-brand-400">Pending</p>
+            <Clock className="h-4 w-4 text-oz-brand-text" />
           </div>
-          <p className="text-3xl font-bold text-brand-700 dark:text-brand-400">${(balance?.pendingBalance || 0).toFixed(2)}</p>
-          <p className="text-xs text-brand-600/70 dark:text-brand-500/70 mt-1">Awaiting approval</p>
+          <p className="text-3xl font-bold text-oz-brand-ink dark:text-brand-400">${(balance?.pendingBalance || 0).toFixed(2)}</p>
+          <p className="text-xs text-oz-brand-text/70 dark:text-brand-500/70 mt-1">Awaiting approval</p>
         </CardContent>
       </Card>
 
@@ -70,14 +70,14 @@ export function LiveBalanceUpdater({ initialBalance }: LiveBalanceUpdaterProps) 
       </Card>
 
       {/* Total Earned */}
-      <Card className="border-0 shadow-md bg-gradient-to-br from-brand-50 to-brand-100 dark:from-brand-900/40 dark:to-brand-950/30">
+      <Card className="border-0 shadow-md bg-gradient-to-br from-oz-brand-soft to-oz-brand-soft-2 dark:from-brand-900/40 dark:to-brand-950/30">
         <CardContent className="p-5">
           <div className="flex items-center justify-between mb-2">
-            <p className="text-sm font-medium text-brand-700 dark:text-brand-400">Total Earned</p>
-            <DollarSign className="h-4 w-4 text-brand-600" />
+            <p className="text-sm font-medium text-oz-brand-ink dark:text-brand-400">Total Earned</p>
+            <DollarSign className="h-4 w-4 text-oz-brand-text" />
           </div>
-          <p className="text-3xl font-bold text-brand-700 dark:text-brand-400">${(balance?.totalEarnings || 0).toFixed(2)}</p>
-          <p className="text-xs text-brand-600/70 dark:text-brand-500/70 mt-1">Lifetime earnings</p>
+          <p className="text-3xl font-bold text-oz-brand-ink dark:text-brand-400">${(balance?.totalEarnings || 0).toFixed(2)}</p>
+          <p className="text-xs text-oz-brand-text/70 dark:text-brand-500/70 mt-1">Lifetime earnings</p>
         </CardContent>
       </Card>
     </div>

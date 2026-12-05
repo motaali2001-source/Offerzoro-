@@ -51,15 +51,15 @@ function timeAgo(date: Date | string | null) {
 }
 
 const STATUS_PILL: Record<string, string> = {
-  approved: "bg-[#E7F8F1] text-[#047857]",
-  pending: "bg-[#FEF5E2] text-[#9A5B00]",
-  rejected: "bg-[#FDECEC] text-[#C2272D]",
+  approved: "bg-oz-good-soft text-oz-good",
+  pending: "bg-oz-warn-soft text-oz-warn",
+  rejected: "bg-oz-bad-soft text-oz-bad",
 }
 
 const AMOUNT_TEXT: Record<string, string> = {
-  approved: "text-[#0F1222]",
-  pending: "text-[#5F6479]",
-  rejected: "text-[#B4B8C5] line-through",
+  approved: "text-oz-ink",
+  pending: "text-oz-muted",
+  rejected: "text-oz-ghost line-through",
 }
 
 const QUICK_ACTIONS: { href: string; icon: typeof Link2; title: string; text: string }[] = [
@@ -221,7 +221,7 @@ export default async function PublisherPage() {
               change === null ? (
                 "No earnings yesterday"
               ) : (
-                <span className={cn("inline-flex items-center gap-1", change >= 0 ? "text-[#047857]" : "text-[#C2272D]")}>
+                <span className={cn("inline-flex items-center gap-1", change >= 0 ? "text-oz-good" : "text-oz-bad")}>
                   {change >= 0 ? <TrendingUp className="h-3.5 w-3.5" /> : <TrendingDown className="h-3.5 w-3.5" />}
                   {change >= 0 ? "+" : ""}
                   {change.toFixed(1)}% vs yesterday
@@ -238,8 +238,8 @@ export default async function PublisherPage() {
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <section aria-label="Performance" className="min-w-0">
           <div className="mb-3 flex items-end justify-between">
-            <h2 className="text-[15.5px] font-semibold tracking-[-0.01em] text-[#0F1222]">Performance</h2>
-            <Link href="/publisher/statistics" className="inline-flex items-center gap-1 text-[13.5px] font-medium text-[#4C2EE6] hover:underline">
+            <h2 className="text-[15.5px] font-semibold tracking-[-0.01em] text-oz-ink">Performance</h2>
+            <Link href="/publisher/statistics" className="inline-flex items-center gap-1 text-[13.5px] font-medium text-oz-brand-ink hover:underline">
               Full statistics <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
@@ -261,12 +261,12 @@ export default async function PublisherPage() {
               label={canWithdraw ? "Ready to withdraw" : `${money(Math.max(0, PAYOUT_MINIMUM - approvedBalance))} to go`}
               right={`${money(Math.min(approvedBalance, PAYOUT_MINIMUM))} / ${money(PAYOUT_MINIMUM)}`}
             />
-            <div className="mt-4 flex items-center justify-between gap-3 rounded-lg bg-[#F7F8FA] px-3 py-2.5 text-[13px]">
-              <span className="text-[#5F6479]">Payout method</span>
+            <div className="mt-4 flex items-center justify-between gap-3 rounded-lg bg-oz-soft px-3 py-2.5 text-[13px]">
+              <span className="text-oz-muted">Payout method</span>
               {profile.payoutDetails?.trim() ? (
-                <span className="font-medium capitalize text-[#0F1222]">{profile.payoutMethod || "Added"}</span>
+                <span className="font-medium capitalize text-oz-ink">{profile.payoutMethod || "Added"}</span>
               ) : (
-                <Link href="/publisher/payments" className="font-medium text-[#4C2EE6] hover:underline">
+                <Link href="/publisher/payments" className="font-medium text-oz-brand-ink hover:underline">
                   Add method
                 </Link>
               )}
@@ -276,7 +276,7 @@ export default async function PublisherPage() {
           {!allQuestsDone && (
             <Panel title="Get set up" description={`${questsDone} of ${quests.length} steps done`} bodyClassName="pt-2">
               <XpBar value={questsDone} max={quests.length} fill="mint" className="mb-1" />
-              <div className="divide-y divide-[#EEF0F4]">
+              <div className="divide-y divide-oz-line-soft">
                 {quests.map((q, i) => (
                   <QuestRow
                     key={q.title}
@@ -324,20 +324,20 @@ export default async function PublisherPage() {
               }
             />
           ) : (
-            <ul className="divide-y divide-[#EEF0F4] border-t border-[#EEF0F4]">
+            <ul className="divide-y divide-oz-line-soft border-t border-oz-line-soft">
               {recent.map((c) => (
                 <li key={c.id} className="flex items-center gap-3 px-5 py-3">
                   <OfferIcon src={c.offerImage} name={c.offerName || "Offer"} className="h-9 w-9 shrink-0 rounded-lg text-[13px]" />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[14px] font-medium text-[#0F1222]">{c.offerName}</p>
-                    <p className="mt-0.5 truncate text-[12.5px] text-[#5F6479]">
+                    <p className="truncate text-[14px] font-medium text-oz-ink">{c.offerName}</p>
+                    <p className="mt-0.5 truncate text-[12.5px] text-oz-muted">
                       {timeAgo(c.createdAt)} · {c.country || "—"}
                     </p>
                   </div>
-                  <span className={cn("rounded-full px-2 py-0.5 text-[11.5px] font-medium capitalize", STATUS_PILL[c.status || ""] || "bg-[#F2F3F7] text-[#5F6479]")}>
+                  <span className={cn("rounded-full px-2 py-0.5 text-[11.5px] font-medium capitalize", STATUS_PILL[c.status || ""] || "bg-oz-soft-2 text-oz-muted")}>
                     {c.status}
                   </span>
-                  <span className={cn("w-20 text-right text-[14px] font-semibold tabular-nums", AMOUNT_TEXT[c.status || ""] || "text-[#0F1222]")}>
+                  <span className={cn("w-20 text-right text-[14px] font-semibold tabular-nums", AMOUNT_TEXT[c.status || ""] || "text-oz-ink")}>
                     {money(parseFloat(String(c.payout ?? 0)))}
                   </span>
                 </li>
@@ -350,15 +350,15 @@ export default async function PublisherPage() {
           <ul>
             {QUICK_ACTIONS.map(({ href, icon: Icon, title, text }) => (
               <li key={href}>
-                <Link href={href} className="group flex items-center gap-3 rounded-lg px-3 py-2.5 transition-colors hover:bg-[#F7F8FA]">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#E8EAF0] bg-white text-[#5B3DF5]">
+                <Link href={href} className="group flex items-center gap-3 rounded-lg px-3 py-2.5 transition-colors hover:bg-oz-soft">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-oz-line bg-oz-surface text-oz-brand-text">
                     <Icon className="h-4 w-4" />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[14px] font-medium text-[#0F1222]">{title}</span>
-                    <span className="block truncate text-[12.5px] text-[#5F6479]">{text}</span>
+                    <span className="block truncate text-[14px] font-medium text-oz-ink">{title}</span>
+                    <span className="block truncate text-[12.5px] text-oz-muted">{text}</span>
                   </span>
-                  <ArrowUpRight className="h-4 w-4 shrink-0 text-[#B4B8C5] transition-colors group-hover:text-[#5B3DF5]" />
+                  <ArrowUpRight className="h-4 w-4 shrink-0 text-oz-ghost transition-colors group-hover:text-oz-brand-text" />
                 </Link>
               </li>
             ))}
@@ -370,10 +370,10 @@ export default async function PublisherPage() {
         <section aria-label="Popular offers">
           <div className="mb-3 flex items-end justify-between gap-3">
             <div>
-              <h2 className="text-[15.5px] font-semibold tracking-[-0.01em] text-[#0F1222]">Popular right now</h2>
-              <p className="text-[13px] text-[#5F6479]">Offers getting the most clicks across OfferZoro</p>
+              <h2 className="text-[15.5px] font-semibold tracking-[-0.01em] text-oz-ink">Popular right now</h2>
+              <p className="text-[13px] text-oz-muted">Offers getting the most clicks across OfferZoro</p>
             </div>
-            <Link href="/publisher/offers" className="inline-flex shrink-0 items-center gap-1 text-[13.5px] font-medium text-[#4C2EE6] hover:underline">
+            <Link href="/publisher/offers" className="inline-flex shrink-0 items-center gap-1 text-[13.5px] font-medium text-oz-brand-ink hover:underline">
               All offers <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
@@ -382,20 +382,20 @@ export default async function PublisherPage() {
               <Link
                 key={o.id}
                 href={`/publisher/offers?q=${encodeURIComponent(o.name)}`}
-                className="w-[46%] shrink-0 snap-start rounded-xl border border-[#E8EAF0] bg-white p-3 transition-shadow hover:shadow-[0_12px_32px_-20px_rgba(15,18,34,0.35)] sm:w-auto"
+                className="w-[46%] shrink-0 snap-start rounded-xl border border-oz-line bg-oz-surface p-3 transition-shadow hover:shadow-[0_12px_32px_-20px_rgba(15,18,34,0.35)] sm:w-auto"
               >
-                <div className="relative aspect-[1/0.75] overflow-hidden rounded-lg bg-[#F4F5F8]">
+                <div className="relative aspect-[1/0.75] overflow-hidden rounded-lg bg-oz-soft-2">
                   <OfferIcon src={o.image} name={o.name} className="absolute inset-0 h-full w-full text-[24px]" />
-                  <span className="absolute left-2 top-2 rounded-md bg-white/90 px-1.5 py-0.5 text-[10.5px] font-semibold uppercase text-[#3D4152]">
+                  <span className="absolute left-2 top-2 rounded-md bg-oz-surface/90 px-1.5 py-0.5 text-[10.5px] font-semibold uppercase text-oz-body">
                     {o.payoutType || "CPA"}
                   </span>
                 </div>
-                <p className="mt-2.5 truncate text-[13.5px] font-medium text-[#0F1222]">{o.name}</p>
+                <p className="mt-2.5 truncate text-[13.5px] font-medium text-oz-ink">{o.name}</p>
                 <div className="mt-1 flex items-center justify-between text-[12.5px]">
-                  <span className="flex items-center gap-1 text-[#5F6479]">
+                  <span className="flex items-center gap-1 text-oz-muted">
                     <MousePointerClick className="h-3 w-3" /> {(o.totalClicks || 0).toLocaleString("en-US")}
                   </span>
-                  <span className="font-semibold tabular-nums text-[#0F1222]">{money(Number(o.payoutAmount || 0))}</span>
+                  <span className="font-semibold tabular-nums text-oz-ink">{money(Number(o.payoutAmount || 0))}</span>
                 </div>
               </Link>
             ))}

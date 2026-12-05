@@ -50,7 +50,7 @@ export function OfferwallList({ offerwalls }: { offerwalls: Offerwall[] }) {
           return (
             <article
               key={wall.id}
-              className="flex min-w-0 flex-col overflow-hidden rounded-2xl bg-white ring-1 ring-[#0F1222]/[0.06] shadow-[0_18px_40px_-34px_rgba(28,20,66,0.35)]"
+              className="flex min-w-0 flex-col overflow-hidden rounded-2xl bg-oz-surface ring-1 ring-oz-ink/[0.06] shadow-[0_18px_40px_-34px_rgba(28,20,66,0.35)]"
             >
               <div className="relative overflow-hidden bg-[#0F1222] px-5 pb-5 pt-5 text-white">
                 <div
@@ -79,7 +79,7 @@ export function OfferwallList({ offerwalls }: { offerwalls: Offerwall[] }) {
                 </p>
               </div>
 
-              <dl className="grid grid-cols-3 divide-x divide-[#0F1222]/[0.06] border-b border-[#0F1222]/[0.06]">
+              <dl className="grid grid-cols-3 divide-x divide-oz-ink/[0.06] border-b border-oz-ink/[0.06]">
                 {[
                   ["Views", wall.totalImpressions.toLocaleString("en-US")],
                   ["Clicks", wall.totalClicks.toLocaleString("en-US")],
@@ -87,7 +87,7 @@ export function OfferwallList({ offerwalls }: { offerwalls: Offerwall[] }) {
                 ].map(([k, v]) => (
                   <div key={k} className="px-3 py-3.5 text-center">
                     <dd className="text-[17px] font-semibold tabular-nums tracking-[-0.02em]">{v}</dd>
-                    <dt className="mt-0.5 text-[11.5px] text-[#5F6479]">{k}</dt>
+                    <dt className="mt-0.5 text-[11.5px] text-oz-muted">{k}</dt>
                   </div>
                 ))}
               </dl>
@@ -109,12 +109,12 @@ export function OfferwallList({ offerwalls }: { offerwalls: Offerwall[] }) {
                   onClick={() => setConfirm(wall)}
                   disabled={deletingId === wall.id}
                   aria-label={`Delete ${wall.name}`}
-                  className="text-rose-600 hover:text-rose-700"
+                  className="text-oz-bad hover:text-oz-bad"
                 >
                   {deletingId === wall.id ? <Loader2 className="animate-spin" /> : <Trash2 />}
                 </Button>
               </div>
-              <p className="-mt-2 px-4 pb-4 text-[12px] text-[#5F6479]">{ctr.toFixed(1)}% of views turn into clicks</p>
+              <p className="-mt-2 px-4 pb-4 text-[12px] text-oz-muted">{ctr.toFixed(1)}% of views turn into clicks</p>
             </article>
           )
         })}
@@ -122,13 +122,13 @@ export function OfferwallList({ offerwalls }: { offerwalls: Offerwall[] }) {
         {canCreate && (
           <Link
             href="/publisher/offerwall/new"
-            className="pressable flex min-h-[240px] flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-[#0F1222]/12 bg-white/40 p-6 text-center hover:border-[#5B3DF5]/50 hover:bg-white"
+            className="pressable flex min-h-[240px] flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-oz-ink/15 bg-oz-soft p-6 text-center hover:border-oz-brand/50 hover:bg-oz-brand-soft"
           >
-            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F2F0FF] text-[#4C2EE6]">
+            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-oz-brand-soft text-oz-brand-ink">
               <Plus className="h-6 w-6" />
             </span>
             <span className="text-[15px] font-semibold">Create another offerwall</span>
-            <span className="text-[13px] text-[#5F6479]">
+            <span className="text-[13px] text-oz-muted">
               {MAX_OFFERWALLS - offerwalls.length} of {MAX_OFFERWALLS} left
             </span>
           </Link>
@@ -136,7 +136,7 @@ export function OfferwallList({ offerwalls }: { offerwalls: Offerwall[] }) {
       </div>
 
       {!canCreate && (
-        <p className="px-1 text-[13px] text-[#5F6479]">You&apos;re using all {MAX_OFFERWALLS} offerwalls. Delete one to create another.</p>
+        <p className="px-1 text-[13px] text-oz-muted">You&apos;re using all {MAX_OFFERWALLS} offerwalls. Delete one to create another.</p>
       )}
 
       <AlertDialog open={!!confirm} onOpenChange={(o) => !o && setConfirm(null)}>

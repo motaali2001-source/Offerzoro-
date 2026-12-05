@@ -28,9 +28,9 @@ export function PublisherSidebar() {
   const pathname = usePathname()
 
   return (
-    <aside className="hidden md:flex fixed left-0 top-0 bottom-0 w-64 bg-white dark:bg-ink border-r border-gray-200 dark:border-gray-800 flex-col">
+    <aside className="hidden md:flex fixed left-0 top-0 bottom-0 w-64 bg-oz-surface dark:bg-ink border-r border-oz-line dark:border-gray-800 flex-col">
       {/* Logo */}
-      <div className="p-6 border-b border-gray-200 dark:border-gray-800">
+      <div className="p-6 border-b border-oz-line dark:border-gray-800">
         <Link href="/publisher" className="flex items-center gap-2">
           <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-brand-600 to-brand-700 flex items-center justify-center">
             <span className="text-white font-bold text-sm">A</span>
@@ -52,8 +52,8 @@ export function PublisherSidebar() {
                 className={cn(
                   "w-full justify-start gap-3 text-base font-medium",
                   isActive
-                    ? "bg-brand-100 dark:bg-brand-950 text-brand-700 dark:text-brand-300"
-                    : "text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-900"
+                    ? "bg-oz-brand-soft-2 dark:bg-brand-950 text-oz-brand-ink dark:text-brand-300"
+                    : "text-oz-body dark:text-gray-300 hover:bg-oz-soft-2 dark:hover:bg-gray-900"
                 )}
               >
                 <Icon className="h-5 w-5" />
@@ -65,17 +65,17 @@ export function PublisherSidebar() {
       </nav>
 
       {/* Help & Settings */}
-      <div className="p-4 space-y-2 border-t border-gray-200 dark:border-gray-800">
+      <div className="p-4 space-y-2 border-t border-oz-line dark:border-gray-800">
         <Button
           variant="ghost"
-          className="w-full justify-start gap-3 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-900"
+          className="w-full justify-start gap-3 text-oz-body dark:text-gray-300 hover:bg-oz-soft-2 dark:hover:bg-gray-900"
         >
           <HelpCircle className="h-5 w-5" />
           Help & Support
         </Button>
         <Button
           variant="ghost"
-          className="w-full justify-start gap-3 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/20"
+          className="w-full justify-start gap-3 text-oz-bad dark:text-red-400 hover:bg-oz-bad-soft dark:hover:bg-red-950/20"
         >
           <LogOut className="h-5 w-5" />
           Logout

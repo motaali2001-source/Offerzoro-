@@ -42,8 +42,8 @@ export function TopHeader({ user }: TopHeaderProps) {
   }
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200 bg-white/90 px-4 backdrop-blur supports-[backdrop-filter]:bg-white/75 sm:px-6">
-      <div className="flex items-center gap-3"><div className="hidden h-8 w-px bg-slate-200 sm:block" /><div><p className="text-sm font-semibold text-slate-950">Admin control center</p><p className="hidden text-xs text-slate-500 sm:block">Operate OfferZoro with confidence</p></div></div>
+    <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-oz-line bg-oz-surface/90 px-4 backdrop-blur supports-[backdrop-filter]:bg-oz-surface/75 sm:px-6">
+      <div className="flex items-center gap-3"><div className="hidden h-8 w-px bg-oz-soft-3 sm:block" /><div><p className="text-sm font-semibold text-oz-ink">Admin control center</p><p className="hidden text-xs text-oz-muted sm:block">Operate OfferZoro with confidence</p></div></div>
       {/* User Menu */}
       <DropdownMenu>
         <DropdownMenuTrigger asChild>

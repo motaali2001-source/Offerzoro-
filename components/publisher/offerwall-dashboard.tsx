@@ -161,7 +161,7 @@ fetch('${origin}/api/offerwall/rewards?api_key=${offerwall.apiKey}&user_id=YOUR_
     <div className="space-y-5">
       <PageHero
         kicker={
-          <Link href="/publisher/offerwall" className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#5F6479] hover:text-[#0F1222]">
+          <Link href="/publisher/offerwall" className="inline-flex items-center gap-1.5 text-[13px] font-medium text-oz-muted hover:text-oz-ink">
             <ArrowLeft className="h-4 w-4" /> All offerwalls
           </Link>
         }
@@ -172,11 +172,11 @@ fetch('${origin}/api/offerwall/rewards?api_key=${offerwall.apiKey}&user_id=YOUR_
             <span
               className={
                 offerwall.isActive
-                  ? "inline-flex items-center gap-1.5 rounded-full bg-[#E7F8F1] px-3 py-1.5 text-[13px] font-medium text-[#047857] ring-1 ring-inset ring-[#047857]/15"
-                  : "inline-flex items-center gap-1.5 rounded-full bg-[#F2F3F7] px-3 py-1.5 text-[13px] font-medium text-[#5F6479] ring-1 ring-inset ring-[#0F1222]/10"
+                  ? "inline-flex items-center gap-1.5 rounded-full bg-oz-good-soft px-3 py-1.5 text-[13px] font-medium text-oz-good ring-1 ring-inset ring-oz-good/15"
+                  : "inline-flex items-center gap-1.5 rounded-full bg-oz-soft-2 px-3 py-1.5 text-[13px] font-medium text-oz-muted ring-1 ring-inset ring-oz-ink/10"
               }
             >
-              <span className={offerwall.isActive ? "h-2 w-2 rounded-full bg-[#10B981]" : "h-2 w-2 rounded-full bg-[#B4B8C5]"} />
+              <span className={offerwall.isActive ? "h-2 w-2 rounded-full bg-[#10B981]" : "h-2 w-2 rounded-full bg-oz-ghost"} />
               {offerwall.isActive ? "Live" : "Paused"}
             </span>
             <Button asChild variant="outline">
@@ -233,7 +233,7 @@ fetch('${origin}/api/offerwall/rewards?api_key=${offerwall.apiKey}&user_id=YOUR_
                   onClick={handleRegenerateKey}
                   disabled={loading}
                   aria-label={confirmRegen ? "Confirm regenerate API key" : "Regenerate API key"}
-                  className={confirmRegen ? "w-auto px-3 text-rose-600 ring-rose-300" : undefined}
+                  className={confirmRegen ? "w-auto px-3 text-oz-bad ring-rose-300" : undefined}
                 >
                   <RefreshCw className="h-4 w-4" />
                   {confirmRegen && <span className="text-[12.5px]">Confirm</span>}
@@ -466,10 +466,10 @@ fetch('${origin}/api/offerwall/rewards?api_key=${offerwall.apiKey}&user_id=YOUR_
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
-              <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 ">
+              <div className="rounded-lg border border-oz-warn-line bg-oz-warn-soft p-4 ">
                 <div className="flex gap-3">
-                  <AlertCircle className="h-5 w-5 flex-shrink-0 text-amber-600 " />
-                  <div className="text-sm text-amber-800 ">
+                  <AlertCircle className="h-5 w-5 flex-shrink-0 text-oz-warn " />
+                  <div className="text-sm text-oz-warn ">
                     <p className="font-medium">How it works:</p>
                     <p className="mt-1">When a user completes an offer, we send a webhook to your URL with the reward amount. You can then credit the user in your system.</p>
                   </div>
@@ -506,8 +506,8 @@ fetch('${origin}/api/offerwall/rewards?api_key=${offerwall.apiKey}&user_id=YOUR_
                       { macro: "{txn_id}", desc: "Transaction ID (also available as {transaction_id})" },
                       { macro: "{sub1}", desc: "Your passthrough sub ID (also {sub2}, {sub3})" },
                     ].map((item) => (
-                      <div key={item.macro} className="flex gap-3 rounded-lg border p-3 bg-[#F7F8FA]">
-                        <code className="font-mono font-medium text-sm text-brand-600 flex-shrink-0">
+                      <div key={item.macro} className="flex gap-3 rounded-lg border p-3 bg-oz-soft">
+                        <code className="font-mono font-medium text-sm text-oz-brand-text flex-shrink-0">
                           {item.macro}
                         </code>
                         <span className="text-sm text-muted-foreground">{item.desc}</span>
@@ -516,7 +516,7 @@ fetch('${origin}/api/offerwall/rewards?api_key=${offerwall.apiKey}&user_id=YOUR_
                   </div>
                 </div>
 
-                <div className="rounded-lg border p-4 bg-[#F7F8FA]">
+                <div className="rounded-lg border p-4 bg-oz-soft">
                   <p className="text-sm font-medium mb-3">Example Postback URL:</p>
                   <code className="text-xs break-all text-muted-foreground">
                     https://yoursite.com/api/credit?user_id=&lbrace;user_id&rbrace;&reward=&lbrace;user_reward&rbrace;&currency=&lbrace;currency&rbrace;&txn=&lbrace;transaction_id&rbrace;&status=&lbrace;status&rbrace;
@@ -529,7 +529,7 @@ fetch('${origin}/api/offerwall/rewards?api_key=${offerwall.apiKey}&user_id=YOUR_
                 </div>
               </div>
 
-              <div className="rounded-lg border bg-[#F7F8FA] p-4 space-y-3">
+              <div className="rounded-lg border bg-oz-soft p-4 space-y-3">
                 <div>
                   <h4 className="text-sm font-medium">Test your webhook</h4>
                   <p className="text-xs text-muted-foreground">

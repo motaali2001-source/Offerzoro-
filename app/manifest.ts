@@ -8,8 +8,8 @@ export default function manifest(): MetadataRoute.Manifest {
       'A rewarded offerwall marketplace connecting advertisers and publishers. Browse thousands of CPA, CPI, CPL & CPS offers, monetize traffic, and earn on every conversion.',
     start_url: '/',
     display: 'standalone',
-    background_color: '#F7F4FF',
-    theme_color: '#6A4CFF',
+    background_color: '#05060A',
+    theme_color: '#05060A',
     icons: [
       {
         src: '/icon.svg',

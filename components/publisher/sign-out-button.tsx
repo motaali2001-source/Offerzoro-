@@ -28,7 +28,7 @@ export function SignOutButton({ className, showLabel = false }: { className?: st
     <Button 
       variant="ghost" 
       size="sm" 
-      className={cn("gap-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100", className)} 
+      className={cn("gap-2 text-oz-muted hover:text-oz-ink hover:bg-oz-soft-2", className)} 
       onClick={handleSignOut}
       disabled={loading}
     >

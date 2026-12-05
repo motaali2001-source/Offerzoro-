@@ -74,7 +74,7 @@ export default async function PublisherProfilePage() {
                 </div>
               </div>
 
-              <div className="rounded-2xl bg-white p-6 ring-1 ring-ink/[0.06]">
+              <div className="rounded-2xl bg-oz-surface p-6 ring-1 ring-ink/[0.06]">
                 <div className="flex items-center justify-between">
                   <p className="text-[13px] font-medium text-muted-foreground">Profile completeness</p>
                   <span className="text-[15px] font-semibold text-ink">{pct}%</span>
@@ -85,7 +85,7 @@ export default async function PublisherProfilePage() {
                 <ul className="mt-4 space-y-2">
                   {checks.map((c) => (
                     <li key={c.label} className="flex items-center gap-2 text-[13px]">
-                      <span className={`flex h-5 w-5 items-center justify-center rounded-full ${c.done ? "bg-emerald-100 text-emerald-700" : "bg-canvas text-muted-foreground"}`}>
+                      <span className={`flex h-5 w-5 items-center justify-center rounded-full ${c.done ? "bg-oz-good-soft text-oz-good" : "bg-canvas text-muted-foreground"}`}>
                         {c.done ? "✓" : "•"}
                       </span>
                       <span className={c.done ? "text-ink" : "text-muted-foreground"}>{c.label}</span>
@@ -99,12 +99,12 @@ export default async function PublisherProfilePage() {
         })()}
 
         {/* Details */}
-        <div className="rounded-2xl bg-white p-6 ring-1 ring-ink/[0.06] sm:p-8">
+        <div className="rounded-2xl bg-oz-surface p-6 ring-1 ring-ink/[0.06] sm:p-8">
           <p className="text-[15px] font-semibold text-ink">Account details</p>
           <dl className="mt-5 grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
             {details.map((d) => (
               <div key={d.label} className="flex items-start gap-3">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-oz-brand-soft text-oz-brand-ink">
                   <d.icon className="h-4 w-4" />
                 </span>
                 <div className="min-w-0">
@@ -114,7 +114,7 @@ export default async function PublisherProfilePage() {
               </div>
             ))}
             <div className="flex items-start gap-3 sm:col-span-2 lg:col-span-3">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-oz-brand-soft text-oz-brand-ink">
                 <MapPin className="h-4 w-4" />
               </span>
               <div className="min-w-0">
@@ -125,7 +125,7 @@ export default async function PublisherProfilePage() {
           </dl>
         </div>
 
-        <Link href="/publisher/postbacks" className="pressable group flex items-center gap-3 rounded-2xl bg-white p-4 ring-1 ring-[#0F1222]/[0.06] shadow-[0_14px_34px_-30px_rgba(28,20,66,0.35)] hover:ring-[#5B3DF5]/30 sm:p-5"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#0F1222] text-[#C9C1FF]"><Webhook className="h-5 w-5" /></span><span className="min-w-0 flex-1"><span className="block text-[15px] font-semibold">Postback settings</span><span className="block text-[13px] text-[#5F6479]">Set your URL, send a test and see every delivery.</span></span><ArrowUpRight className="h-5 w-5 shrink-0 text-[#0F1222]/30 transition-colors group-hover:text-[#4C2EE6]" /></Link>
+        <Link href="/publisher/postbacks" className="pressable group flex items-center gap-3 rounded-2xl bg-oz-surface p-4 ring-1 ring-oz-ink/[0.06] shadow-[0_14px_34px_-30px_rgba(28,20,66,0.35)] hover:ring-oz-brand/30 sm:p-5"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-oz-brand-soft text-oz-brand-ink"><Webhook className="h-5 w-5" /></span><span className="min-w-0 flex-1"><span className="block text-[15px] font-semibold">Postback settings</span><span className="block text-[13px] text-oz-muted">Set your URL, send a test and see every delivery.</span></span><ArrowUpRight className="h-5 w-5 shrink-0 text-oz-ink/30 transition-colors group-hover:text-oz-brand-ink" /></Link>
 
         {/* Edit form */}
         <Card>

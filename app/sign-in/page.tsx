@@ -5,6 +5,9 @@ import { auth } from '@/lib/auth'
 import { getUserRole } from '@/lib/auth-utils'
 import { PublisherAuthForm } from '@/components/auth/publisher-auth-form'
 import { emailDeliveryConfigured } from '@/lib/email-config'
+import { MIDNIGHT_VIEWPORT } from "@/lib/midnight"
+
+export const viewport = MIDNIGHT_VIEWPORT
 
 export default async function SignInPage() {
   const session = await getRequestSession()

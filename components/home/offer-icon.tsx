@@ -19,10 +19,13 @@ export function OfferIcon({
   src,
   name,
   className,
+  eager = false,
 }: {
   src?: string | null
   name: string
   className?: string
+  /** Load straight away (for artwork that is on screen when the page opens). */
+  eager?: boolean
 }) {
   const [failed, setFailed] = useState(!src)
   const ref = useRef<HTMLImageElement>(null)
@@ -55,7 +58,7 @@ export function OfferIcon({
       ref={ref}
       src={src}
       alt=""
-      loading="lazy"
+      loading={eager ? "eager" : "lazy"}
       decoding="async"
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}

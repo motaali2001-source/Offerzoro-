@@ -1,22 +1,23 @@
 import type { Metadata } from "next"
 import { SiteHeader } from "@/components/home/site-header"
 import {
-  AboutBlurb,
   BuiltIn,
   ContactBand,
   FAQ_ITEMS,
   Faq,
   FeaturedOffers,
   Hero,
+  HowItWorks,
   LiveOffers,
   Products,
-  Reach,
   SiteFooter,
   UseCases,
-  WhyUs,
 } from "@/components/home/landing"
 import { PartnerStrip } from "@/components/marketing/partner-strip"
 import { getLandingData } from "@/lib/landing-data"
+import { MIDNIGHT_VIEWPORT } from "@/lib/midnight"
+
+export const viewport = MIDNIGHT_VIEWPORT
 
 // Rebuild the page with fresh offers and numbers every 15 minutes.
 export const revalidate = 900
@@ -71,7 +72,7 @@ export default async function HomePage() {
   }
 
   return (
-    <div className="site min-h-screen bg-white font-sans text-[#0F1222] antialiased">
+    <div className="site midnight min-h-screen bg-oz-canvas font-sans text-oz-ink antialiased">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <noscript>
         <style>{"[data-reveal]{opacity:1!important;transform:none!important}"}</style>
@@ -83,11 +84,9 @@ export default async function HomePage() {
         <LiveOffers offers={data.offers} />
         <Products offers={data.offers} />
         <FeaturedOffers data={data} />
-        <WhyUs data={data} />
+        <HowItWorks />
+        <BuiltIn data={data} />
         <UseCases />
-        <BuiltIn />
-        <Reach data={data} />
-        <AboutBlurb />
         <Faq />
         <ContactBand />
       </main>

@@ -23,11 +23,11 @@ export function PublisherTopOffers({
   networkOffers = [],
 }: PublisherTopOffersProps) {
   const OfferCard = ({ offer, isNetwork }: { offer: OfferStats; isNetwork?: boolean }) => (
-    <div className="flex items-center gap-3 p-4 rounded-lg border border-gray-200 dark:border-gray-800 hover:border-brand-400 dark:hover:border-brand-600 transition-colors">
+    <div className="flex items-center gap-3 p-4 rounded-lg border border-oz-line dark:border-gray-800 hover:border-brand-400 dark:hover:border-brand-600 transition-colors">
       <div className={`w-12 h-12 rounded-lg flex items-center justify-center flex-shrink-0 ${
         isNetwork 
-          ? 'bg-amber-50 dark:bg-amber-950/30 text-amber-600 dark:text-amber-400'
-          : 'bg-brand-50 dark:bg-brand-950/30 text-brand-600 dark:text-brand-400'
+          ? 'bg-oz-warn-soft dark:bg-amber-950/30 text-oz-warn dark:text-amber-400'
+          : 'bg-oz-brand-soft dark:bg-brand-950/30 text-oz-brand-text dark:text-brand-400'
       }`}>
         {offer.icon ? (
           <span className="text-xl">{offer.icon}</span>
@@ -46,15 +46,15 @@ export function PublisherTopOffers({
           <span className="text-xs font-mono font-medium">{offer.conversions}</span>
           <span className={`text-xs font-medium ${
             offer.cvr > 50 
-              ? 'text-green-600 dark:text-green-400'
+              ? 'text-oz-good dark:text-green-400'
               : offer.cvr > 20
-              ? 'text-amber-600 dark:text-amber-400'
-              : 'text-red-600 dark:text-red-400'
+              ? 'text-oz-warn dark:text-amber-400'
+              : 'text-oz-bad dark:text-red-400'
           }`}>
             {offer.cvr.toFixed(1)}%
           </span>
         </div>
-        <p className="text-sm font-semibold text-green-600 dark:text-green-400">
+        <p className="text-sm font-semibold text-oz-good dark:text-green-400">
           ${offer.revenue.toFixed(2)}
         </p>
       </div>
@@ -67,8 +67,8 @@ export function PublisherTopOffers({
       <Card>
         <CardHeader>
           <CardTitle className="text-base flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-brand-100 dark:bg-brand-950 flex items-center justify-center">
-              <Zap className="h-4 w-4 text-brand-600 dark:text-brand-400" />
+            <div className="w-8 h-8 rounded-lg bg-oz-brand-soft-2 dark:bg-brand-950 flex items-center justify-center">
+              <Zap className="h-4 w-4 text-oz-brand-text dark:text-brand-400" />
             </div>
             Your Top Offers
           </CardTitle>
@@ -91,8 +91,8 @@ export function PublisherTopOffers({
       <Card>
         <CardHeader>
           <CardTitle className="text-base flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-amber-100 dark:bg-amber-950 flex items-center justify-center">
-              <Zap className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+            <div className="w-8 h-8 rounded-lg bg-oz-warn-soft dark:bg-amber-950 flex items-center justify-center">
+              <Zap className="h-4 w-4 text-oz-warn dark:text-amber-400" />
             </div>
             Network Leaders
           </CardTitle>

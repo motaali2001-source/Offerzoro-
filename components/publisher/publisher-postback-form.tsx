@@ -83,7 +83,7 @@ export function PublisherPostbackForm({ currentUrl }: { currentUrl?: string | nu
       </div>
 
       <div className="space-y-2">
-        <p className="text-xs font-medium text-[#0F1222]">Available macros (click to insert)</p>
+        <p className="text-xs font-medium text-oz-ink">Available macros (click to insert)</p>
         <div className="flex flex-wrap gap-1.5">
           {MACROS.map((m) => (
             <button
@@ -91,7 +91,7 @@ export function PublisherPostbackForm({ currentUrl }: { currentUrl?: string | nu
               type="button"
               onClick={() => insertMacro(m.token)}
               title={m.desc}
-              className="rounded border bg-muted px-2 py-0.5 font-mono text-[11px] text-[#0F1222]/80 hover:bg-muted/70"
+              className="rounded border bg-muted px-2 py-0.5 font-mono text-[11px] text-oz-ink/80 hover:bg-muted/70"
             >
               {m.token}
             </button>
@@ -99,11 +99,11 @@ export function PublisherPostbackForm({ currentUrl }: { currentUrl?: string | nu
         </div>
       </div>
 
-      <div className="flex items-center justify-between border-t border-[#0F1222]/[0.07] pt-4">
+      <div className="flex items-center justify-between border-t border-oz-ink/[0.07] pt-4">
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
           <Webhook className="h-3.5 w-3.5" />
           {currentUrl ? (
-            <Badge variant="outline" className="bg-green-100 text-green-700 border-green-200">
+            <Badge variant="outline" className="bg-oz-good-soft text-oz-good border-oz-good-line">
               Active
             </Badge>
           ) : (
@@ -135,12 +135,12 @@ export function PublisherPostbackForm({ currentUrl }: { currentUrl?: string | nu
             <DialogTitle className="flex items-center gap-2">
               {testResult?.success ? (
                 <>
-                  <CheckCircle2 className="h-5 w-5 text-green-600" />
+                  <CheckCircle2 className="h-5 w-5 text-oz-good" />
                   Test Postback Successful
                 </>
               ) : (
                 <>
-                  <AlertCircle className="h-5 w-5 text-red-600" />
+                  <AlertCircle className="h-5 w-5 text-oz-bad" />
                   Test Postback Failed
                 </>
               )}
@@ -157,14 +157,14 @@ export function PublisherPostbackForm({ currentUrl }: { currentUrl?: string | nu
               {testResult.status && (
                 <div className="rounded-lg bg-muted p-3">
                   <p className="text-sm font-medium">HTTP Status</p>
-                  <p className="font-mono text-sm text-green-600">{testResult.status} {testResult.statusText}</p>
+                  <p className="font-mono text-sm text-oz-good">{testResult.status} {testResult.statusText}</p>
                 </div>
               )}
 
               {testResult.error && (
-                <div className="rounded-lg bg-red-50 p-3 border border-red-200">
-                  <p className="text-sm font-medium text-red-900">Error</p>
-                  <p className="font-mono text-sm text-red-700">{testResult.error}</p>
+                <div className="rounded-lg bg-oz-bad-soft p-3 border border-oz-bad-line">
+                  <p className="text-sm font-medium text-oz-bad">Error</p>
+                  <p className="font-mono text-sm text-oz-bad">{testResult.error}</p>
                 </div>
               )}
 

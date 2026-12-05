@@ -37,9 +37,9 @@ const fetcher = async (url: string) => {
 const money = (v: number) => `$${v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 
 const METHOD_META: Record<string, { label: string; icon: typeof Wallet; tint: string }> = {
-  paypal: { label: "PayPal", icon: Wallet, tint: "bg-sky-50 text-sky-600" },
-  bank: { label: "Bank account", icon: Building2, tint: "bg-emerald-50 text-emerald-600" },
-  crypto: { label: "Crypto wallet", icon: Bitcoin, tint: "bg-amber-50 text-amber-600" },
+  paypal: { label: "PayPal", icon: Wallet, tint: "bg-oz-info-soft text-oz-info" },
+  bank: { label: "Bank account", icon: Building2, tint: "bg-oz-good-soft text-oz-good" },
+  crypto: { label: "Crypto wallet", icon: Bitcoin, tint: "bg-oz-warn-soft text-oz-warn" },
 }
 
 const PAYOUT_STATUS: Record<string, { label: string; variant: "success" | "warning" | "destructive" | "default" }> = {
@@ -122,7 +122,7 @@ function MethodDialog({
                 aria-pressed={type === t}
                 className={cn(
                   "flex flex-col items-center gap-2 rounded-2xl px-2 py-3.5 text-[13px] font-semibold transition-[background-color,box-shadow] duration-150",
-                  type === t ? "bg-[#F2F0FF] text-[#0F1222] ring-2 ring-[#5B3DF5]" : "bg-[#F7F8FA] text-[#0F1222]/65 ring-1 ring-[#0F1222]/[0.06] hover:bg-[#F5F2FF]",
+                  type === t ? "bg-oz-brand-soft text-oz-ink ring-2 ring-oz-brand" : "bg-oz-soft text-oz-ink/65 ring-1 ring-oz-ink/[0.06] hover:bg-oz-brand-soft",
                 )}
               >
                 <span className={cn("flex h-9 w-9 items-center justify-center rounded-xl", meta.tint)}>
@@ -162,7 +162,7 @@ function MethodDialog({
           <div className="space-y-3">
             <div className="space-y-1.5">
               <Label>Currency</Label>
-              <div className="grid max-h-44 grid-cols-2 gap-1.5 overflow-y-auto rounded-2xl bg-[#F7F8FA] p-1.5 ring-1 ring-[#0F1222]/[0.06]">
+              <div className="grid max-h-44 grid-cols-2 gap-1.5 overflow-y-auto rounded-2xl bg-oz-soft p-1.5 ring-1 ring-oz-ink/[0.06]">
                 {CRYPTO_CURRENCIES.map((c) => (
                   <button
                     key={c.id}
@@ -170,13 +170,13 @@ function MethodDialog({
                     onClick={() => setCrypto(c.id)}
                     className={cn(
                       "flex items-center gap-2 rounded-xl px-2.5 py-2 text-left text-[13px] transition-colors",
-                      crypto === c.id ? "bg-white font-semibold ring-2 ring-[#5B3DF5]" : "hover:bg-white",
+                      crypto === c.id ? "bg-oz-surface font-semibold ring-2 ring-oz-brand" : "hover:bg-oz-surface",
                     )}
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={c.logo} alt="" className="h-6 w-6 rounded-full object-contain" onError={(e) => (e.currentTarget.style.visibility = "hidden")} />
                     <span className="truncate">
-                      {c.name} <span className="text-[#0F1222]/45">{c.symbol}</span>
+                      {c.name} <span className="text-oz-ink/45">{c.symbol}</span>
                     </span>
                   </button>
                 ))}
@@ -189,7 +189,7 @@ function MethodDialog({
           </div>
         )}
 
-        {error && <p className="rounded-xl bg-rose-50 px-3.5 py-2.5 text-[13.5px] font-medium text-rose-700">{error}</p>}
+        {error && <p className="rounded-xl bg-oz-bad-soft px-3.5 py-2.5 text-[13.5px] font-medium text-oz-bad">{error}</p>}
 
         <Button onClick={save} disabled={saving} size="lg" className="w-full">
           {saving && <Loader2 className="animate-spin" />}
@@ -238,29 +238,29 @@ function RequestDialog({
             Sent to your {METHOD_META[data.method?.type || "paypal"]?.label || "payout method"} on {data.payoutTerms} terms.
           </DialogDescription>
         </DialogHeader>
-        <div className="rounded-2xl bg-[#F7F8FA] p-4 ring-1 ring-[#0F1222]/[0.06]">
+        <div className="rounded-2xl bg-oz-soft p-4 ring-1 ring-oz-ink/[0.06]">
           <Label htmlFor="payout-amount">Amount (USD)</Label>
           <div className="relative mt-2">
-            <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[22px] font-semibold text-[#0F1222]/40">$</span>
+            <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[22px] font-semibold text-oz-ink/40">$</span>
             <Input
               id="payout-amount"
               inputMode="decimal"
               value={amount}
               onChange={(e) => setAmount(e.target.value.replace(/[^0-9.]/g, ""))}
-              className="h-14 bg-white pl-9 text-[24px] font-semibold tabular-nums md:text-[24px]"
+              className="h-14 bg-oz-surface pl-9 text-[24px] font-semibold tabular-nums md:text-[24px]"
             />
           </div>
-          <div className="mt-2 flex items-center justify-between text-[12.5px] text-[#5F6479]">
+          <div className="mt-2 flex items-center justify-between text-[12.5px] text-oz-muted">
             <span>Available {money(data.available)}</span>
-            <button type="button" className="font-semibold text-[#4C2EE6]" onClick={() => setAmount(String(Math.floor(data.available * 100) / 100))}>
+            <button type="button" className="font-semibold text-oz-brand-ink" onClick={() => setAmount(String(Math.floor(data.available * 100) / 100))}>
               Withdraw all
             </button>
           </div>
         </div>
-        <p className="text-[13px] text-[#5F6479]">
-          Payout to <span className="font-medium text-[#0F1222]">{data.method?.details}</span>
+        <p className="text-[13px] text-oz-muted">
+          Payout to <span className="font-medium text-oz-ink">{data.method?.details}</span>
         </p>
-        {error && <p className="rounded-xl bg-rose-50 px-3.5 py-2.5 text-[13.5px] font-medium text-rose-700">{error}</p>}
+        {error && <p className="rounded-xl bg-oz-bad-soft px-3.5 py-2.5 text-[13.5px] font-medium text-oz-bad">{error}</p>}
         <Button size="lg" className="w-full" onClick={submit} disabled={busy}>
           {busy && <Loader2 className="animate-spin" />}
           Request {Number.isFinite(value) && value > 0 ? money(value) : "payout"}
@@ -334,7 +334,7 @@ export function PaymentGateway({ initial }: { initial?: PaymentSummary }) {
 
           <div className="mt-5">
             <div className="h-2 overflow-hidden rounded-full bg-white/10">
-              <div className="h-full rounded-full bg-gradient-to-r from-[#8F74FF] to-[#4C2EE6]" style={{ width: `${progress}%` }} />
+              <div className="h-full rounded-full bg-gradient-to-r from-[#8F74FF] to-oz-brand-hover" style={{ width: `${progress}%` }} />
             </div>
             <p className="mt-2 text-[12.5px] text-white/55">
               {data.available >= data.minimum
@@ -367,21 +367,21 @@ export function PaymentGateway({ initial }: { initial?: PaymentSummary }) {
         <div className="grid content-start gap-5">
           <Panel title="Payout method" description="Where your payouts are sent">
             {data.method ? (
-              <div className="flex items-center gap-3 rounded-2xl bg-[#F7F8FA] p-3 ring-1 ring-[#0F1222]/[0.06]">
-                <span className={cn("flex h-11 w-11 shrink-0 items-center justify-center rounded-xl", meta?.tint || "bg-[#F2F0FF] text-[#4C2EE6]")}>
+              <div className="flex items-center gap-3 rounded-2xl bg-oz-soft p-3 ring-1 ring-oz-ink/[0.06]">
+                <span className={cn("flex h-11 w-11 shrink-0 items-center justify-center rounded-xl", meta?.tint || "bg-oz-brand-soft text-oz-brand-ink")}>
                   <MethodIcon className="h-5 w-5" />
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="text-[14px] font-semibold">{meta?.label || data.method.type}</p>
-                  <p className="truncate text-[13px] text-[#5F6479]">{data.method.details}</p>
+                  <p className="truncate text-[13px] text-oz-muted">{data.method.details}</p>
                 </div>
                 <Button variant="outline" size="sm" onClick={() => setMethodOpen(true)}>
                   Change
                 </Button>
               </div>
             ) : (
-              <div className="flex items-center justify-between gap-3 rounded-2xl bg-amber-50 p-3.5 ring-1 ring-amber-200/70">
-                <p className="text-[13.5px] font-medium text-amber-800">Add a payout method so we know where to send your money.</p>
+              <div className="flex items-center justify-between gap-3 rounded-2xl bg-oz-warn-soft p-3.5 ring-1 ring-oz-warn-line/70">
+                <p className="text-[13.5px] font-medium text-oz-warn">Add a payout method so we know where to send your money.</p>
                 <Button size="sm" onClick={() => setMethodOpen(true)}>
                   <Plus /> Add
                 </Button>
@@ -397,10 +397,10 @@ export function PaymentGateway({ initial }: { initial?: PaymentSummary }) {
                 ["We pay on " + data.payoutTerms, "You'll get an email as soon as the payment is sent."],
               ].map(([t, d], i) => (
                 <li key={t} className="flex gap-3">
-                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#0F1222] text-[11px] font-bold text-white">{i + 1}</span>
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-oz-ink text-[11px] font-bold text-oz-on-ink">{i + 1}</span>
                   <span>
                     <span className="block font-semibold">{t}</span>
-                    <span className="text-[#5F6479]">{d}</span>
+                    <span className="text-oz-muted">{d}</span>
                   </span>
                 </li>
               ))}
@@ -422,20 +422,20 @@ export function PaymentGateway({ initial }: { initial?: PaymentSummary }) {
             description={`Once you reach ${money(data.minimum)} in approved earnings, request a payout and it will show up here.`}
           />
         ) : (
-          <ul className="divide-y divide-[#0F1222]/[0.05]">
+          <ul className="divide-y divide-oz-ink/[0.05]">
             {data.payouts.map((p) => {
               const st = PAYOUT_STATUS[p.status] || { label: p.status, variant: "default" as const }
               const done = p.status === "completed" || p.status === "paid"
               return (
                 <li key={p.id} className="flex items-center gap-3 rounded-2xl px-2.5 py-3">
-                  <span className={cn("flex h-10 w-10 shrink-0 items-center justify-center rounded-xl", done ? "bg-emerald-50 text-emerald-600" : "bg-[#F2F0FF] text-[#4C2EE6]")}>
+                  <span className={cn("flex h-10 w-10 shrink-0 items-center justify-center rounded-xl", done ? "bg-oz-good-soft text-oz-good" : "bg-oz-brand-soft text-oz-brand-ink")}>
                     {done ? <CheckCircle2 className="h-5 w-5" /> : <Clock3 className="h-5 w-5" />}
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="text-[14.5px] font-semibold">
-                      Payout #{p.id} <span className="font-normal text-[#5F6479]">· {METHOD_META[p.method]?.label || p.method}</span>
+                      Payout #{p.id} <span className="font-normal text-oz-muted">· {METHOD_META[p.method]?.label || p.method}</span>
                     </p>
-                    <p className="truncate text-[12.5px] text-[#5F6479]">
+                    <p className="truncate text-[12.5px] text-oz-muted">
                       Requested <LocalTime value={p.createdAt} />
                       {p.processedAt && (
                         <>
@@ -447,7 +447,7 @@ export function PaymentGateway({ initial }: { initial?: PaymentSummary }) {
                     </p>
                   </div>
                   <div className="flex shrink-0 flex-col items-end gap-1">
-                    <span className={cn("text-[15px] font-semibold tabular-nums", p.status === "rejected" && "text-[#0F1222]/40 line-through")}>{money(p.amount)}</span>
+                    <span className={cn("text-[15px] font-semibold tabular-nums", p.status === "rejected" && "text-oz-ink/40 line-through")}>{money(p.amount)}</span>
                     <Badge variant={st.variant}>{st.label}</Badge>
                   </div>
                 </li>

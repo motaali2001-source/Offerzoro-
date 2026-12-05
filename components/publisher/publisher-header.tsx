@@ -85,7 +85,7 @@ function PendingSpinner({ active }: { active: boolean }) {
       aria-hidden="true"
       className={cn(
         "ml-auto h-3.5 w-3.5 shrink-0 animate-spin rounded-full border",
-        "border-[#5B3DF5]/25 border-t-[#5B3DF5]",
+        "border-oz-brand/25 border-t-oz-brand",
       )}
     />
   ) : null
@@ -96,7 +96,7 @@ function NavList({ activeTab, onNavigate, large }: { activeTab?: TabId; onNaviga
     <nav aria-label="Publisher" className="space-y-5">
       {GROUPS.map((group) => (
         <div key={group.title}>
-          <p className="px-2.5 pb-1.5 text-[12px] font-medium text-[#8A8FA3]">{group.title}</p>
+          <p className="px-2.5 pb-1.5 text-[12px] font-medium text-oz-faint">{group.title}</p>
           <div className="space-y-0.5">
             {group.tabs.map((tab) => {
               const Icon = tab.icon
@@ -110,13 +110,13 @@ function NavList({ activeTab, onNavigate, large }: { activeTab?: TabId; onNaviga
                   className={cn(
                     "group flex items-center gap-2.5 rounded-lg px-2.5 font-medium transition-colors duration-150",
                     large ? "py-2.5 text-[15.5px]" : "py-[7px] text-[14px]",
-                    active ? "bg-[#F2F0FF] text-[#4C2EE6]" : "text-[#3D4152] hover:bg-[#F4F5F8] hover:text-[#0F1222]",
+                    active ? "bg-oz-brand-soft text-oz-brand-ink" : "text-oz-body hover:bg-oz-soft-2 hover:text-oz-ink",
                   )}
                 >
-                  <Icon className={cn("h-[18px] w-[18px] shrink-0", active ? "text-[#5B3DF5]" : "text-[#8A8FA3] group-hover:text-[#5F6479]")} />
+                  <Icon className={cn("h-[18px] w-[18px] shrink-0", active ? "text-oz-brand-text" : "text-oz-faint group-hover:text-oz-muted")} />
                   {tab.label}
                   {tab.isNew && !active ? (
-                    <span className="ml-auto rounded-md bg-[#F2F0FF] px-1.5 py-0.5 text-[11px] font-medium text-[#4C2EE6]">New</span>
+                    <span className="ml-auto rounded-md bg-oz-brand-soft px-1.5 py-0.5 text-[11px] font-medium text-oz-brand-ink">New</span>
                   ) : (
                     <PendingSpinner active={active} />
                   )}
@@ -133,12 +133,12 @@ function NavList({ activeTab, onNavigate, large }: { activeTab?: TabId; onNaviga
 /** A friendly help card at the bottom of the menu. */
 function HelpCard({ onNavigate }: { onNavigate?: () => void }) {
   return (
-    <div className="rounded-xl border border-[#E8EAF0] bg-[#F7F8FA] p-3.5">
-      <p className="text-[13.5px] font-semibold text-[#0F1222]">Need help?</p>
-      <p className="mt-0.5 text-[12.5px] leading-relaxed text-[#5F6479]">Our publisher team answers by email.</p>
+    <div className="rounded-xl border border-oz-line bg-oz-soft p-3.5">
+      <p className="text-[13.5px] font-semibold text-oz-ink">Need help?</p>
+      <p className="mt-0.5 text-[12.5px] leading-relaxed text-oz-muted">Our publisher team answers by email.</p>
       <a
         href={SUPPORT_HREF}
-        className="mt-2.5 inline-flex items-center gap-1.5 text-[13px] font-medium text-[#4C2EE6] hover:underline"
+        className="mt-2.5 inline-flex items-center gap-1.5 text-[13px] font-medium text-oz-brand-ink hover:underline"
       >
         <Mail className="h-4 w-4" />
         Email support
@@ -177,28 +177,28 @@ export function PublisherHeader({ activeTab: activeProp }: PublisherHeaderProps)
       {/* Desktop sidebar */}
       <aside
         data-portal-sidebar
-        className="fixed inset-y-0 left-0 z-40 hidden w-[256px] flex-col border-r border-[#E8EAF0] bg-white lg:flex"
+        className="fixed inset-y-0 left-0 z-40 hidden w-[256px] flex-col border-r border-oz-line bg-oz-surface lg:flex"
       >
         <div className="flex h-16 shrink-0 items-center gap-2.5 px-5">
           <Link href="/" aria-label="OfferZoro home">
             <BrandLockup tone="dark" />
           </Link>
-          <span className="rounded-md border border-[#E8EAF0] bg-[#F7F8FA] px-1.5 py-0.5 text-[11px] font-medium text-[#5F6479]">Publisher</span>
+          <span className="rounded-md border border-oz-line bg-oz-soft px-1.5 py-0.5 text-[11px] font-medium text-oz-muted">Publisher</span>
         </div>
         <div className="flex-1 overflow-y-auto px-3 pb-4 pt-1">
           <NavList activeTab={activeTab} />
         </div>
-        <div className="space-y-2 border-t border-[#E8EAF0] p-3">
+        <div className="space-y-2 border-t border-oz-line p-3">
           <HelpCard />
           <SignOutButton
             showLabel
-            className="h-9 w-full justify-center rounded-lg border border-[#E8EAF0] text-[13px] font-medium text-[#3D4152] hover:bg-[#FDF2F2] hover:text-[#C2272D]"
+            className="h-9 w-full justify-center rounded-lg border border-oz-line text-[13px] font-medium text-oz-body hover:bg-oz-bad-soft hover:text-oz-bad"
           />
         </div>
       </aside>
 
       {/* Phone / tablet top bar */}
-      <header className="sticky top-0 z-[60] border-b border-[#E8EAF0] bg-white/95 backdrop-blur lg:hidden">
+      <header className="sticky top-0 z-[60] border-b border-oz-line bg-oz-surface/95 backdrop-blur lg:hidden">
         <div className="flex h-16 items-center gap-2.5 px-3 sm:px-5">
           <button
             type="button"
@@ -206,7 +206,7 @@ export function PublisherHeader({ activeTab: activeProp }: PublisherHeaderProps)
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
             aria-controls="publisher-mobile-menu"
-            className="flex h-10 w-10 items-center justify-center rounded-lg border border-[#E8EAF0] bg-white text-[#0F1222] transition hover:bg-[#F7F8FA]"
+            className="flex h-10 w-10 items-center justify-center rounded-lg border border-oz-line bg-oz-surface text-oz-ink transition hover:bg-oz-soft"
           >
             {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
           </button>
@@ -214,20 +214,20 @@ export function PublisherHeader({ activeTab: activeProp }: PublisherHeaderProps)
             <BrandLockup tone="dark" />
           </Link>
           {current && !open && (
-            <span className="ml-auto hidden truncate rounded-md bg-[#F2F3F7] px-2 py-1 text-[12px] font-medium text-[#3D4152] min-[420px]:inline">
+            <span className="ml-auto hidden truncate rounded-md bg-oz-soft-2 px-2 py-1 text-[12px] font-medium text-oz-body min-[420px]:inline">
               {current.label}
             </span>
           )}
         </div>
 
         {open && (
-          <div id="publisher-mobile-menu" className="h-[calc(100dvh-64px)] overflow-y-auto bg-white px-3 pb-10 pt-4 sm:px-5">
+          <div id="publisher-mobile-menu" className="h-[calc(100dvh-64px)] overflow-y-auto bg-oz-surface px-3 pb-10 pt-4 sm:px-5">
             <NavList activeTab={activeTab} onNavigate={() => setOpen(false)} large />
-            <div className="mt-5 space-y-3 border-t border-[#E8EAF0] pt-4">
+            <div className="mt-5 space-y-3 border-t border-oz-line pt-4">
               <HelpCard onNavigate={() => setOpen(false)} />
               <SignOutButton
                 showLabel
-                className="h-11 w-full justify-center rounded-lg border border-[#E8EAF0] text-[15px] font-medium text-[#3D4152]"
+                className="h-11 w-full justify-center rounded-lg border border-oz-line text-[15px] font-medium text-oz-body"
               />
             </div>
           </div>
