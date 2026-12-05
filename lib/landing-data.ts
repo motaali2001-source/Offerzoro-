@@ -75,7 +75,24 @@ const CATEGORY_LABELS: Record<string, string> = {
 }
 
 // Offers we don't feature on the public home page (they stay live on the wall).
-const NOT_FOR_HOMEPAGE = /\b(casino|poker|slots?|sportsbook|betting|gambl\w*|bet365|codere|lottery|adult|dating)\b/i
+const NOT_FOR_HOMEPAGE =
+  /(casino|poker|\bslots?\b|sportsbook|\bbet(s|ting)?\b|gambl|bet365|codere|lotter|lotto|jackpot|bingo|adult|dating|flirt|hookup|singles|\bsex(y|ual)?\b|xxx|escort|\bcams?\b|milf|onlyfans)/i
+
+const REGION_NAMES = new Intl.DisplayNames(["en"], { type: "region" })
+// Retired codes that Intl still maps onto a current country.
+const RETIRED_CODES = new Set(["AN", "BU", "CS", "DD", "FX", "SU", "TP", "UK", "YU", "ZR"])
+
+/** True for a current ISO country code, false for "XX", "EU", regions and retired codes. */
+function isRealCountry(code: string): boolean {
+  if (!/^[A-Z]{2}$/.test(code) || RETIRED_CODES.has(code)) return false
+  let name = code
+  try {
+    name = REGION_NAMES.of(code) ?? code
+  } catch {
+    return false
+  }
+  return name !== code && !/unknown|outlying|european union|united nations|eurozone/i.test(name)
+}
 
 /** "iOS & Android", "Web", ... from the offer's device list. */
 function platformLabel(devices: string[] | null | undefined, category: string | null | undefined): string {
@@ -188,13 +205,6 @@ async function loadStats(): Promise<LandingStats> {
     select
       (select count(*) from "offer" where "status" = 'active')::int as "liveOffers",
       (
-        select count(distinct case when upper(trim(c)) = 'UK' then 'GB' else upper(trim(c)) end)
-        from "offer", unnest("countries") as c
-        where "status" = 'active'
-          and length(trim(c)) = 2
-          and upper(trim(c)) not in ('WW', 'XX', 'ZZ', 'EU')
-      )::int as "countries",
-      (
         select count(distinct ("offerwallId", "externalUserId"))
         from "offerwall_click"
       )::int as "users",
@@ -215,18 +225,20 @@ async function loadStats(): Promise<LandingStats> {
       and upper(trim(c)) not in ('WW', 'XX', 'ZZ', 'EU')
     group by 1
     order by 2 desc, 1
-    limit 12
   `)
-  const topCountries = ((top as unknown as { rows: { code: string }[] }).rows ?? [])
+  // Networks sometimes send codes that are not countries ("XX", "AP", old codes),
+  // so only real, current country codes are counted.
+  const codes = ((top as unknown as { rows: { code: string }[] }).rows ?? [])
     .map((r) => String(r.code || ""))
-    .filter((code) => /^[A-Z]{2}$/.test(code))
+    .filter(isRealCountry)
+  const topCountries = codes.slice(0, 12)
   const num = (value: unknown) => {
     const n = Number(value)
     return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0
   }
   return {
     liveOffers: num(row.liveOffers),
-    countries: num(row.countries),
+    countries: codes.length,
     users: num(row.users),
     networks: num(row.networks),
     topCountries,
