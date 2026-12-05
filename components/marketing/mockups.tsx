@@ -352,7 +352,7 @@ export function ChartCard({ className, title = "Conversions", value = "2,841", d
 
 export function CodeCard({ className }: { className?: string }) {
   return (
-    <div className={cn("rounded-2xl bg-[#0D0E16] p-5 font-mono text-[12.5px] leading-[1.75] text-white/80 shadow-[0_30px_60px_-30px_rgba(0,0,0,0.9)] ring-1 ring-white/[0.08]", className)}>
+    <div className={cn("rounded-2xl bg-[#0D0E16] p-5 font-mono text-[12.5px] leading-[1.75] text-white/80 [overflow-wrap:anywhere] shadow-[0_30px_60px_-30px_rgba(0,0,0,0.9)] ring-1 ring-white/[0.08]", className)}>
       <div className="mb-3 flex gap-1.5" aria-hidden="true">
         <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
         <span className="h-2.5 w-2.5 rounded-full bg-white/15" />

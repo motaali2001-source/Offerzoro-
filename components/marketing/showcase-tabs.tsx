@@ -8,7 +8,7 @@ export function ShowcaseTabs({ tabs }: { tabs: { id: string; label: string; titl
   const [active, setActive] = useState(tabs[0]?.id)
   const current = tabs.find((t) => t.id === active) ?? tabs[0]
   return (
-    <div className="grid gap-8 lg:grid-cols-[0.85fr_1.15fr] lg:items-center lg:gap-14">
+    <div className="grid grid-cols-1 gap-8 lg:grid-cols-[0.85fr_1.15fr] lg:items-center lg:gap-14">
       <div>
         <div role="tablist" aria-label="Product preview" className="flex flex-col gap-2">
           {tabs.map((t) => {

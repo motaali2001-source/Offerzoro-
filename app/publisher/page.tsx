@@ -235,7 +235,7 @@ export default async function PublisherPage() {
         </HeroStats>
       </PageHero>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <section aria-label="Performance" className="min-w-0">
           <div className="mb-3 flex items-end justify-between">
             <h2 className="text-[15.5px] font-semibold tracking-[-0.01em] text-oz-ink">Performance</h2>
@@ -297,7 +297,7 @@ export default async function PublisherPage() {
         </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <Panel
           title="Latest conversions"
           description="The most recent offers your users completed"
