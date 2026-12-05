@@ -214,7 +214,7 @@ function OrbitStage({ stage, offers, className, style }: { stage: Stage; offers:
               className="mn-orbit-icon overflow-hidden bg-white/[0.06] shadow-[0_20px_40px_-14px_rgba(0,0,0,0.9)] ring-1 ring-white/[0.14]"
               style={{ width: sp.size, height: sp.size, borderRadius: Math.round(sp.size * 0.26), animationDelay: `${-(i % 7) * 0.85}s` }}
             >
-              <OfferIcon src={o.image} name={o.name} eager className="h-full w-full text-[18px]" />
+              <OfferIcon src={o.image} name={o.name} className="h-full w-full text-[18px]" />
             </div>
           </div>
         )
@@ -241,7 +241,11 @@ function OrbitChip({ icon, title, text, tone, className }: { icon: ReactNode; ti
   )
 }
 
-/** Real offer logos circling the OfferZoro symbol. */
+/**
+ * Real offer logos circling the OfferZoro symbol. The phone and computer
+ * layouts are both in the page; the logos load lazily, so a phone only
+ * downloads the ones in the layout it actually shows.
+ */
 function Orbit({ offers }: { offers: LandingOffer[] }) {
   const icons = offers.length >= 6 ? offers : SAMPLE_OFFERS
   const chips = (
