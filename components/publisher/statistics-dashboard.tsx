@@ -1,19 +1,21 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { StatTile, Panel, EmptyState, Shimmer } from "@/components/shared/ui-kit"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import Link from "next/link"
+import { Shimmer } from "@/components/shared/ui-kit"
 import { cn } from "@/lib/utils"
-import {
-  TrendingUp, DollarSign, MousePointer,
-  RefreshCw, Filter, Globe, Target, Hash, ListOrdered,
-  CheckCircle, Clock, XCircle, AlertCircle, Download,
-} from "lucide-react"
+import { Calendar, Check, ChevronDown, Download, RefreshCw, SlidersHorizontal, TrendingUp } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet"
 import { getPublisherStatistics } from "@/app/actions/statistics"
 import { OfferIcon } from "@/components/home/offer-icon"
+import { EmptyNote, Label, MetricStrip, StatusChip, Surface } from "@/components/publisher/studio"
 import {
   AreaChart,
   Area,
@@ -53,13 +55,6 @@ interface StatisticsData {
   countryOptions: string[]
   myOffers: Array<{ id: number; name: string }>
   dateRange: { start: string; end: string }
-}
-
-const statusConfig: Record<string, { icon: React.ElementType; color: string; bgColor: string; badge: string }> = {
-  approved: { icon: CheckCircle, color: "text-oz-good", bgColor: "bg-oz-good-soft dark:bg-green-950/30", badge: "bg-oz-good-soft text-oz-good dark:bg-green-900/40 dark:text-green-300" },
-  pending: { icon: Clock, color: "text-oz-warn", bgColor: "bg-oz-warn-soft dark:bg-yellow-950/30", badge: "bg-oz-warn-soft text-oz-warn dark:bg-yellow-900/40 dark:text-yellow-300" },
-  rejected: { icon: XCircle, color: "text-oz-bad", bgColor: "bg-oz-bad-soft dark:bg-red-950/30", badge: "bg-oz-bad-soft text-oz-bad dark:bg-red-900/40 dark:text-red-300" },
-  chargeback: { icon: AlertCircle, color: "text-oz-orange", bgColor: "bg-oz-orange-soft dark:bg-orange-950/30", badge: "bg-oz-orange-soft text-oz-orange dark:bg-orange-900/40 dark:text-orange-300" },
 }
 
 function flagEmoji(code: string) {
@@ -164,21 +159,12 @@ export function StatisticsDashboard() {
   if (loading && !data) {
     return (
       <div className="space-y-5" aria-busy="true" aria-label="Loading statistics">
-        <div className="flex flex-wrap gap-2">
-          {[0, 1, 2, 3].map((i) => <Shimmer key={i} className="h-10 w-20 rounded-full" />)}
+        <div className="flex gap-2">
+          <Shimmer className="h-10 w-40 rounded-full" />
+          <Shimmer className="ml-auto h-10 w-28 rounded-full" />
         </div>
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          {[0, 1, 2, 3].map((i) => (
-            <div key={i} className="rounded-xl bg-oz-surface p-5 ring-1 ring-oz-ink/[0.06]">
-              <Shimmer className="h-3.5 w-20" />
-              <Shimmer className="mt-4 h-7 w-24" />
-            </div>
-          ))}
-        </div>
-        <div className="rounded-2xl bg-oz-surface p-6 ring-1 ring-oz-ink/[0.06]">
-          <Shimmer className="h-5 w-40" />
-          <Shimmer className="mt-5 h-56 w-full rounded-2xl" />
-        </div>
+        <Shimmer className="h-[104px] w-full rounded-[22px]" />
+        <Shimmer className="h-[340px] w-full rounded-[22px]" />
       </div>
     )
   }
@@ -186,83 +172,127 @@ export function StatisticsDashboard() {
   if (!data) return null
 
   const maxCountryPayout = Math.max(...data.countryStats.map((c) => Number(c.payout)), 1)
+  const maxOfferPayout = Math.max(...data.topOffers.map((o) => Number(o.payout)), 1)
   const statusTotal = data.conversionsByStatus.reduce((sum, s) => sum + s.count, 0)
   const STATUS_BAR: Record<string, string> = {
-    approved: "bg-emerald-500",
-    pending: "bg-amber-400",
-    rejected: "bg-rose-500",
-    chargeback: "bg-orange-500",
+    approved: "bg-[#3DDC97]",
+    pending: "bg-[#F6C454]",
+    rejected: "bg-[#FF8080]",
+    chargeback: "bg-[#FDA460]",
   }
   const fmtDay = (iso: string) =>
     new Date(iso + (iso.length === 10 ? "T00:00:00" : "")).toLocaleDateString("en-US", { month: "short", day: "numeric" })
+  const RANGES = [
+    { label: "Today", days: 0 },
+    { label: "Last 7 days", days: 7 },
+    { label: "Last 30 days", days: 30 },
+    { label: "Last 90 days", days: 90 },
+  ]
+  const rangeLabel = RANGES.find((r) => r.days === preset)?.label ?? "Custom range"
+  const filtersOn = Boolean(filters.offerId || filters.country || filters.status)
+  const field =
+    "h-11 w-full rounded-xl border border-white/10 bg-white/[0.04] px-3.5 text-base text-white outline-none focus:border-[#8C70FF] focus:ring-4 focus:ring-[#7C5CFF]/20 md:text-[14px] [color-scheme:dark]"
 
   return (
     <div className={cn("space-y-5 transition-opacity", loading && "opacity-60")}>
-      {/* Toolbar */}
-      <div className="flex flex-col gap-3 rounded-2xl bg-oz-surface p-3 ring-1 ring-oz-ink/[0.06] shadow-[0_14px_34px_-30px_rgba(28,20,66,0.35)] sm:flex-row sm:items-center sm:justify-between sm:p-4">
-        <div className="flex items-center gap-3">
-          <div className="inline-flex h-11 items-center rounded-full bg-oz-ink/[0.055] p-1">
-            {[
-              { label: "Today", days: 0 },
-              { label: "7D", days: 7 },
-              { label: "30D", days: 30 },
-              { label: "90D", days: 90 },
-            ].map((p) => (
-              <button
-                key={p.label}
-                type="button"
-                onClick={() => applyPreset(p.days)}
-                aria-pressed={preset === p.days}
-                className={cn(
-                  "h-full select-none rounded-full px-3.5 text-[13.5px] font-semibold transition-[background-color,color,box-shadow] duration-150",
-                  preset === p.days ? "bg-oz-surface text-oz-ink shadow-[0_1px_2px_rgba(28,20,66,0.08),0_4px_12px_-6px_rgba(28,20,66,0.18)]" : "text-oz-ink/55 hover:text-oz-ink",
-                )}
+      {/* Range, filters and export */}
+      <div className="flex flex-wrap items-center gap-2">
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button
+              type="button"
+              className="flex h-10 items-center gap-2 rounded-full border border-white/10 bg-white/[0.05] pl-3.5 pr-3 text-[13.5px] font-medium text-white hover:bg-white/[0.08]"
+            >
+              <Calendar className="h-4 w-4 text-[#B2A4FF]" />
+              {rangeLabel}
+              <ChevronDown className="h-4 w-4 text-white/45" />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start" className="w-52 rounded-2xl border-white/10 bg-[#11121A] p-1.5">
+            {RANGES.map((r) => (
+              <DropdownMenuItem
+                key={r.label}
+                onSelect={() => applyPreset(r.days)}
+                className="justify-between rounded-xl px-2.5 py-2 text-[13.5px] text-white/80 focus:bg-white/[0.06] focus:text-white"
               >
-                {p.label}
-              </button>
+                {r.label}
+                {preset === r.days && <Check className="h-4 w-4 text-[#B2A4FF]" />}
+              </DropdownMenuItem>
             ))}
-          </div>
-          <p className="hidden text-[13px] text-oz-muted md:block">
-            {fmtDay(data.dateRange.start)} – {fmtDay(data.dateRange.end)}
-            {data.dateRange.start.slice(0, 4) !== data.dateRange.end.slice(0, 4) ? `, ${data.dateRange.end.slice(0, 4)}` : ""}
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <Button variant={showFilters ? "secondary" : "outline"} size="sm" onClick={() => setShowFilters(!showFilters)} aria-expanded={showFilters}>
-            <Filter /> Filters
-          </Button>
-          <Button variant="outline" size="sm" onClick={exportCsv}>
-            <Download /> Export
-          </Button>
-          <Button variant="outline" size="icon-sm" onClick={() => fetchStats()} disabled={loading} aria-label="Refresh">
-            <RefreshCw className={loading ? "animate-spin" : ""} />
-          </Button>
+            <DropdownMenuItem
+              onSelect={() => setShowFilters(true)}
+              className="rounded-xl px-2.5 py-2 text-[13.5px] text-white/80 focus:bg-white/[0.06] focus:text-white"
+            >
+              Custom dates…
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+        <span className={cn("text-[13px] text-white/40", rangeLabel !== "Custom range" && "hidden sm:inline")}>
+          {fmtDay(data.dateRange.start)} – {fmtDay(data.dateRange.end)}
+          {data.dateRange.start.slice(0, 4) !== data.dateRange.end.slice(0, 4) ? `, ${data.dateRange.end.slice(0, 4)}` : ""}
+        </span>
+        <div className="ml-auto flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => setShowFilters(true)}
+            className={cn(
+              "flex h-10 items-center gap-2 rounded-full border px-3.5 text-[13px] font-medium transition-colors",
+              filtersOn ? "border-[#7C5CFF]/50 bg-[#7C5CFF]/15 text-white" : "border-white/10 bg-white/[0.04] text-white/70 hover:text-white",
+            )}
+          >
+            <SlidersHorizontal className="h-4 w-4" />
+            <span className="hidden sm:inline">Filters</span>
+            {filtersOn && <span className="h-1.5 w-1.5 rounded-full bg-[#B2A4FF]" />}
+          </button>
+          <button
+            type="button"
+            onClick={exportCsv}
+            aria-label="Export CSV"
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-white/70 hover:text-white"
+          >
+            <Download className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => fetchStats()}
+            disabled={loading}
+            aria-label="Refresh"
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-white/70 hover:text-white disabled:opacity-50"
+          >
+            <RefreshCw className={cn("h-4 w-4", loading && "animate-spin")} />
+          </button>
         </div>
       </div>
 
-      {showFilters && (
-        <Panel title="Refine this report" className="portal-enter">
-          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-5">
-            {[
-              ["From", "startDate"],
-              ["To", "endDate"],
-            ].map(([label, key]) => (
-              <label key={key} className="space-y-1.5">
-                <span className="block text-[13.5px] font-medium text-oz-ink/80">{label}</span>
-                <input
-                  type="date"
-                  value={(filters as Record<string, unknown>)[key] as string}
-                  onChange={(e) => setFilters((f) => ({ ...f, [key]: e.target.value }))}
-                  className="h-11 w-full rounded-xl border border-oz-field bg-oz-soft px-3.5 text-base text-oz-ink outline-none focus:border-oz-brand focus:bg-oz-surface focus:ring-4 focus:ring-oz-brand/15 md:text-[14px]"
-                />
-              </label>
-            ))}
-            <label className="space-y-1.5">
-              <span className="block text-[13.5px] font-medium text-oz-ink/80">Offer</span>
+      <Sheet open={showFilters} onOpenChange={setShowFilters}>
+        <SheetContent side="right" className="w-full gap-0 border-white/10 bg-[#0E0F17] p-0 sm:max-w-[420px]">
+          <div className="border-b border-white/[0.07] px-6 pb-4 pt-6">
+            <SheetTitle className="font-display text-[20px] font-semibold tracking-[-0.03em] text-white">Refine this report</SheetTitle>
+            <SheetDescription className="mt-1 text-[13px] text-white/50">Choose dates, an offer, a country or a status.</SheetDescription>
+          </div>
+          <div className="flex-1 space-y-4 overflow-y-auto px-6 py-5">
+            <div className="grid grid-cols-2 gap-3">
+              {[
+                ["From", "startDate"],
+                ["To", "endDate"],
+              ].map(([label, key]) => (
+                <label key={key} className="space-y-1.5">
+                  <span className="block text-[13px] font-medium text-white/70">{label}</span>
+                  <input
+                    type="date"
+                    value={(filters as Record<string, unknown>)[key] as string}
+                    onChange={(e) => setFilters((f) => ({ ...f, [key]: e.target.value }))}
+                    className={field}
+                  />
+                </label>
+              ))}
+            </div>
+            <label className="block space-y-1.5">
+              <span className="block text-[13px] font-medium text-white/70">Offer</span>
               <select
                 value={filters.offerId || ""}
                 onChange={(e) => setFilters((f) => ({ ...f, offerId: e.target.value ? Number(e.target.value) : undefined }))}
-                className="h-11 w-full rounded-xl border border-oz-field bg-oz-soft px-3.5 text-base text-oz-ink outline-none focus:border-oz-brand focus:bg-oz-surface focus:ring-4 focus:ring-oz-brand/15 md:text-[14px]"
+                className={field}
               >
                 <option value="">All offers</option>
                 {data?.myOffers?.map((o) => (
@@ -272,13 +302,9 @@ export function StatisticsDashboard() {
                 ))}
               </select>
             </label>
-            <label className="space-y-1.5">
-              <span className="block text-[13.5px] font-medium text-oz-ink/80">Country</span>
-              <select
-                value={filters.country}
-                onChange={(e) => setFilters((f) => ({ ...f, country: e.target.value }))}
-                className="h-11 w-full rounded-xl border border-oz-field bg-oz-soft px-3.5 text-base text-oz-ink outline-none focus:border-oz-brand focus:bg-oz-surface focus:ring-4 focus:ring-oz-brand/15 md:text-[14px]"
-              >
+            <label className="block space-y-1.5">
+              <span className="block text-[13px] font-medium text-white/70">Country</span>
+              <select value={filters.country} onChange={(e) => setFilters((f) => ({ ...f, country: e.target.value }))} className={field}>
                 <option value="">All countries</option>
                 {data?.countryOptions?.map((c) => (
                   <option key={c} value={c}>
@@ -287,13 +313,9 @@ export function StatisticsDashboard() {
                 ))}
               </select>
             </label>
-            <label className="space-y-1.5">
-              <span className="block text-[13.5px] font-medium text-oz-ink/80">Status</span>
-              <select
-                value={filters.status}
-                onChange={(e) => setFilters((f) => ({ ...f, status: e.target.value }))}
-                className="h-11 w-full rounded-xl border border-oz-field bg-oz-soft px-3.5 text-base text-oz-ink outline-none focus:border-oz-brand focus:bg-oz-surface focus:ring-4 focus:ring-oz-brand/15 md:text-[14px]"
-              >
+            <label className="block space-y-1.5">
+              <span className="block text-[13px] font-medium text-white/70">Status</span>
+              <select value={filters.status} onChange={(e) => setFilters((f) => ({ ...f, status: e.target.value }))} className={field}>
                 <option value="">All statuses</option>
                 <option value="approved">Approved</option>
                 <option value="pending">Pending</option>
@@ -302,192 +324,215 @@ export function StatisticsDashboard() {
               </select>
             </label>
           </div>
-          <div className="mt-4 flex justify-end gap-2">
-            <Button variant="ghost" onClick={resetFilters}>
+          <div className="flex gap-2 border-t border-white/[0.07] px-6 py-4">
+            <Button variant="frost" className="h-11 flex-1 rounded-full" onClick={resetFilters}>
               Reset
             </Button>
-            <Button onClick={applyFilters}>Apply filters</Button>
+            <Button variant="bright" className="h-11 flex-1 rounded-full font-semibold" onClick={applyFilters}>
+              Show results
+            </Button>
           </div>
-        </Panel>
-      )}
+        </SheetContent>
+      </Sheet>
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatTile highlight icon={DollarSign} label="Earnings" value={`$${data.summary.payout}`} hint={`Avg $${data.summary.avgPayout} per conversion`} />
-        <StatTile icon={TrendingUp} tone="green" label="Conversions" value={data.summary.conversions.toLocaleString("en-US")} hint={`${data.summary.conversionRate}% conversion rate`} />
-        <StatTile icon={MousePointer} tone="sky" label="Clicks" value={data.summary.clicks.toLocaleString("en-US")} hint="Tracked clicks" />
-        <StatTile icon={Target} tone="amber" label="EPC" value={`$${data.summary.epc}`} hint="Earnings per click" />
-      </div>
+      <MetricStrip
+        items={[
+          { label: "Earnings", value: `$${data.summary.payout}`, note: `avg $${data.summary.avgPayout} per conversion`, tone: "brand" },
+          { label: "Conversions", value: data.summary.conversions.toLocaleString("en-US"), note: `${data.summary.conversionRate}% of clicks` },
+          { label: "Clicks", value: data.summary.clicks.toLocaleString("en-US"), note: "tracked clicks" },
+          { label: "EPC", value: `$${data.summary.epc}`, note: "earnings per click", tone: "good" },
+        ]}
+      />
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
-        <Panel title="Earnings over time" description={`${data.dailyStats.length} day${data.dailyStats.length === 1 ? "" : "s"} with activity`}>
-          {data.dailyStats.length === 0 ? (
-            <EmptyState icon={TrendingUp} title="No earnings in this range" description="Pick a wider range to see the trend." className="py-8" />
-          ) : (
-            <div className="-ml-2 h-64">
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={data.dailyStats} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
-                  <defs>
-                    <linearGradient id="colorPayout" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="var(--oz-brand)" stopOpacity={0.32} />
-                      <stop offset="100%" stopColor="var(--oz-brand)" stopOpacity={0} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid vertical={false} stroke="var(--oz-line)" />
-                  <XAxis dataKey="date" tickLine={false} axisLine={false} tick={{ fontSize: 12, fill: "var(--oz-muted)" }} tickFormatter={fmtDay} minTickGap={24} />
-                  <YAxis tickLine={false} axisLine={false} width={48} tick={{ fontSize: 12, fill: "var(--oz-muted)" }} tickFormatter={(v) => `$${v}`} />
-                  <Tooltip
-                    cursor={{ stroke: "var(--oz-brand)", strokeOpacity: 0.35 }}
-                    contentStyle={{ borderRadius: 14, border: "1px solid var(--oz-line)", background: "var(--oz-raised)", color: "var(--oz-ink)", boxShadow: "0 18px 40px -18px rgba(0,0,0,0.6)", fontSize: 13 }}
-                    labelStyle={{ color: "var(--oz-muted)" }}
-                    itemStyle={{ color: "var(--oz-ink)" }}
-                    formatter={(value: number) => [`$${value.toFixed(2)}`, "Earnings"]}
-                    labelFormatter={(label) => fmtDay(String(label))}
-                  />
-                  <Area type="monotone" dataKey="payout" stroke="var(--oz-brand-text)" strokeWidth={2.5} fill="url(#colorPayout)" />
-                </AreaChart>
-              </ResponsiveContainer>
-            </div>
-          )}
-        </Panel>
+      <Surface className="p-5 sm:p-6">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <Label>Earnings by day</Label>
+            <p className="mt-1.5 text-[13px] text-white/45">
+              {data.dailyStats.length} day{data.dailyStats.length === 1 ? "" : "s"} with activity
+            </p>
+          </div>
+        </div>
+        {data.dailyStats.length === 0 ? (
+          <EmptyNote icon={TrendingUp} title="No earnings in this range" text="Pick a wider range to see the trend." className="py-12" />
+        ) : (
+          <div className="-ml-3 mt-4 h-[260px]">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={data.dailyStats} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
+                <defs>
+                  <linearGradient id="reportArea" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#8C70FF" stopOpacity={0.42} />
+                    <stop offset="100%" stopColor="#8C70FF" stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid vertical={false} stroke="rgba(255,255,255,0.06)" strokeDasharray="3 5" />
+                <XAxis dataKey="date" tickLine={false} axisLine={false} tick={{ fontSize: 11.5, fill: "rgba(255,255,255,0.4)" }} tickFormatter={fmtDay} minTickGap={24} />
+                <YAxis tickLine={false} axisLine={false} width={48} tick={{ fontSize: 11.5, fill: "rgba(255,255,255,0.35)" }} tickFormatter={(v) => `$${v}`} />
+                <Tooltip
+                  cursor={{ stroke: "rgba(255,255,255,0.18)" }}
+                  contentStyle={{ borderRadius: 14, border: "1px solid rgba(255,255,255,0.1)", background: "#13141C", color: "#F4F5F9", fontSize: 13 }}
+                  labelStyle={{ color: "rgba(255,255,255,0.55)" }}
+                  itemStyle={{ color: "#F4F5F9" }}
+                  formatter={(value: number) => [`$${value.toFixed(2)}`, "Earnings"]}
+                  labelFormatter={(label) => fmtDay(String(label))}
+                />
+                <Area type="monotone" dataKey="payout" stroke="#A090FF" strokeWidth={2.4} fill="url(#reportArea)" isAnimationActive={false} />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+        )}
 
-        <Panel title="Status breakdown" description={`${statusTotal.toLocaleString("en-US")} conversions in this range`}>
-          <div className="flex h-3 overflow-hidden rounded-full bg-[#0F1222]/[0.06]">
-            {statusTotal > 0 &&
+        {/* Status split under the chart */}
+        <div className="mt-5 border-t border-white/[0.06] pt-5">
+          <div className="flex items-center justify-between text-[12.5px] text-white/45">
+            <span>By status</span>
+            <span>{statusTotal.toLocaleString("en-US")} conversions</span>
+          </div>
+          <div className="mt-2.5 flex h-2.5 gap-1 overflow-hidden rounded-full">
+            {statusTotal > 0 ? (
               ["approved", "pending", "rejected", "chargeback"].map((st) => {
                 const c = data.conversionsByStatus.find((x) => x.status === st)?.count || 0
-                return c ? <div key={st} className={STATUS_BAR[st]} style={{ width: `${(c / statusTotal) * 100}%` }} /> : null
-              })}
+                return c ? <div key={st} className={cn("rounded-full", STATUS_BAR[st])} style={{ width: `${(c / statusTotal) * 100}%` }} /> : null
+              })
+            ) : (
+              <div className="w-full rounded-full bg-white/[0.06]" />
+            )}
           </div>
-          <ul className="mt-5 space-y-2.5">
+          <ul className="mt-3 grid grid-cols-2 gap-x-6 gap-y-2 sm:grid-cols-4">
             {["approved", "pending", "rejected", "chargeback"].map((st) => {
               const row = data.conversionsByStatus.find((x) => x.status === st)
               return (
-                <li key={st} className="flex items-center justify-between gap-3 text-[14px]">
-                  <span className="flex items-center gap-2.5 capitalize text-oz-ink/75">
-                    <span className={cn("h-2.5 w-2.5 rounded-full", STATUS_BAR[st])} />
+                <li key={st} className="flex items-center justify-between gap-2 text-[13px]">
+                  <span className="flex items-center gap-2 capitalize text-white/60">
+                    <span className={cn("h-2 w-2 rounded-full", STATUS_BAR[st])} />
                     {st}
                   </span>
-                  <span className="tabular-nums">
-                    <span className="font-semibold">{row?.count || 0}</span>
-                    <span className="ml-2 text-oz-muted">${row?.payout || "0.00"}</span>
+                  <span className="tabular-nums text-white">
+                    {row?.count || 0}
+                    <span className="ml-1.5 text-white/40">${row?.payout || "0.00"}</span>
                   </span>
                 </li>
               )
             })}
           </ul>
-        </Panel>
-      </div>
+        </div>
+      </Surface>
 
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-        <Panel title="Top offers" icon={ListOrdered}>
-          {data.topOffers.length === 0 ? (
-            <EmptyState title="No data for this range" className="py-8" />
-          ) : (
-            <ol className="space-y-1">
-              {data.topOffers.map((offer, index) => (
-                <li key={offer.offerId} className="flex items-center gap-3 rounded-2xl px-2 py-2 hover:bg-oz-soft">
-                  <span className="w-5 text-center text-[13px] font-semibold tabular-nums text-oz-ink/35">{index + 1}</span>
-                  <OfferIcon src={offer.offerImage} name={offer.offerName} className="h-10 w-10 shrink-0 rounded-xl text-sm" />
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-[14px] font-semibold">{offer.offerName}</p>
-                    <p className="text-[12.5px] text-oz-muted">{offer.conversions} conversions</p>
-                  </div>
-                  <span className="text-[14.5px] font-semibold tabular-nums text-oz-brand-ink">${offer.payout}</span>
-                </li>
-              ))}
-            </ol>
-          )}
-        </Panel>
+      <BreakdownCard
+        offers={data.topOffers.map((o) => ({
+          key: String(o.offerId),
+          name: o.offerName,
+          image: o.offerImage,
+          sub: `${o.conversions} conversion${o.conversions === 1 ? "" : "s"}`,
+          value: Number(o.payout),
+          share: Number(o.payout) / maxOfferPayout,
+        }))}
+        countries={data.countryStats.map((c) => ({
+          key: c.country,
+          name: c.country,
+          flag: flagEmoji(c.country),
+          sub: `${c.conversions} conversion${c.conversions === 1 ? "" : "s"}`,
+          value: Number(c.payout),
+          share: Number(c.payout) / maxCountryPayout,
+        }))}
+      />
 
-        <Panel title="By country" icon={Globe}>
-          {data.countryStats.length === 0 ? (
-            <EmptyState title="No data for this range" className="py-8" />
-          ) : (
-            <div className="space-y-3.5">
-              {data.countryStats.map((c) => (
-                <div key={c.country}>
-                  <div className="mb-1.5 flex items-center justify-between text-[14px]">
-                    <span className="font-medium">
-                      <span className="mr-1.5">{flagEmoji(c.country)}</span>
-                      {c.country}
-                      <span className="ml-2 text-[12.5px] text-oz-muted">{c.conversions} conv.</span>
-                    </span>
-                    <span className="font-semibold tabular-nums">${c.payout}</span>
-                  </div>
-                  <div className="h-2 overflow-hidden rounded-full bg-[#0F1222]/[0.06]">
-                    <div className="h-full rounded-full bg-gradient-to-r from-[#8F74FF] to-oz-brand-hover" style={{ width: `${(Number(c.payout) / maxCountryPayout) * 100}%` }} />
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </Panel>
-      </div>
-
-      <Panel title="Conversion details" description={`The ${data.recentConversions.length} most recent conversions in this range`} bodyClassName="px-0 pb-2 sm:px-0">
+      <Surface className="overflow-hidden">
+        <div className="flex items-center justify-between gap-3 p-5 pb-3 sm:p-6 sm:pb-3">
+          <div>
+            <Label>In this range</Label>
+            <p className="mt-1.5 text-[16px] font-semibold tracking-[-0.015em] text-white">Latest conversions</p>
+          </div>
+          <Link href="/publisher/conversions" className="rounded-full px-2.5 py-1 text-[13px] font-medium text-[#C2B6FF] hover:bg-white/[0.05] hover:text-white">
+            All conversions →
+          </Link>
+        </div>
         {data.recentConversions.length === 0 ? (
-          <EmptyState title="No conversions for this range" className="py-8" />
+          <EmptyNote title="No conversions for this range" className="py-8" />
         ) : (
-          <>
-            <ul className="divide-y divide-oz-ink/[0.05] px-2 md:hidden">
-              {data.recentConversions.map((c) => (
-                <li key={c.id} className="flex items-center gap-3 px-3 py-3">
-                  <OfferIcon src={c.offerImage} name={c.offerName} className="h-10 w-10 shrink-0 rounded-xl text-xs" />
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-[14px] font-semibold">{c.offerName}</p>
-                    <p className="truncate text-[12.5px] text-oz-muted">
-                      {formatDate(c.createdAt)} · {flagEmoji(c.country)} {c.country}
-                    </p>
-                  </div>
-                  <div className="flex shrink-0 flex-col items-end gap-1">
-                    <span className="text-[14.5px] font-semibold tabular-nums">${c.payout}</span>
-                    <Badge variant={c.status === "approved" ? "success" : c.status === "pending" ? "warning" : "destructive"} className="capitalize">
-                      {c.status}
-                    </Badge>
-                  </div>
-                </li>
-              ))}
-            </ul>
-            <div className="hidden md:block" style={{ ["--table-edge" as string]: "1.5rem" }}>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Date</TableHead>
-                    <TableHead>Offer</TableHead>
-                    <TableHead>Country</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead className="text-right">Payout</TableHead>
-                    <TableHead>Transaction</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {data.recentConversions.map((c) => (
-                    <TableRow key={c.id}>
-                      <TableCell className="text-[13px] text-oz-ink/60">{formatDate(c.createdAt)}</TableCell>
-                      <TableCell>
-                        <div className="flex max-w-[260px] items-center gap-2.5">
-                          <OfferIcon src={c.offerImage} name={c.offerName} className="h-8 w-8 shrink-0 rounded-lg text-[11px]" />
-                          <span className="truncate font-semibold">{c.offerName}</span>
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        {flagEmoji(c.country)} {c.country}
-                      </TableCell>
-                      <TableCell>
-                        <Badge variant={c.status === "approved" ? "success" : c.status === "pending" ? "warning" : "destructive"} className="capitalize">
-                          {c.status}
-                        </Badge>
-                      </TableCell>
-                      <TableCell className="text-right font-semibold">${c.payout}</TableCell>
-                      <TableCell className="max-w-[160px] truncate font-mono text-[12px] text-oz-ink/50">{c.transactionId || "—"}</TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
-          </>
+          <ul className="divide-y divide-white/[0.06] border-t border-white/[0.06]">
+            {data.recentConversions.slice(0, 8).map((c) => (
+              <li key={c.id} className="flex items-center gap-3 px-5 py-3 sm:px-6">
+                <OfferIcon src={c.offerImage} name={c.offerName} className="h-10 w-10 shrink-0 rounded-xl text-xs ring-1 ring-white/10" />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[14px] font-medium text-white">{c.offerName}</p>
+                  <p className="truncate text-[12.5px] text-white/45">
+                    {formatDate(c.createdAt)} · {flagEmoji(c.country)} {c.country}
+                    <span className="hidden font-mono text-[11.5px] text-white/30 sm:inline"> · {c.transactionId || "no transaction ID"}</span>
+                  </p>
+                </div>
+                <div className="flex shrink-0 flex-col items-end gap-1">
+                  <span className="text-[14px] font-semibold tabular-nums text-white">${c.payout}</span>
+                  <StatusChip status={c.status} />
+                </div>
+              </li>
+            ))}
+          </ul>
         )}
-      </Panel>
+      </Surface>
     </div>
+  )
+}
+
+type Row = { key: string; name: string; image?: string | null; flag?: string; sub: string; value: number; share: number }
+
+/** Top offers and countries in one card, switched by tabs. */
+function BreakdownCard({ offers, countries }: { offers: Row[]; countries: Row[] }) {
+  const [tab, setTab] = useState<"offers" | "countries">("offers")
+  const rows = tab === "offers" ? offers : countries
+  return (
+    <Surface className="p-5 sm:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <Label>Where earnings come from</Label>
+          <p className="mt-1.5 text-[16px] font-semibold tracking-[-0.015em] text-white">{tab === "offers" ? "Top offers" : "Top countries"}</p>
+        </div>
+        <div role="tablist" aria-label="Breakdown" className="inline-flex rounded-full border border-white/[0.08] bg-white/[0.03] p-1">
+          {(["offers", "countries"] as const).map((t) => (
+            <button
+              key={t}
+              type="button"
+              role="tab"
+              aria-selected={tab === t}
+              onClick={() => setTab(t)}
+              className={cn(
+                "rounded-full px-3.5 py-1.5 text-[12.5px] font-medium capitalize transition-colors",
+                tab === t ? "bg-white text-[#07080C]" : "text-white/55 hover:text-white",
+              )}
+            >
+              {t}
+            </button>
+          ))}
+        </div>
+      </div>
+      {rows.length === 0 ? (
+        <EmptyNote title="No data for this range" className="py-8" />
+      ) : (
+        <ol className="mt-4 space-y-2">
+          {rows.map((r, i) => (
+            <li key={r.key} className="relative overflow-hidden rounded-2xl border border-white/[0.05] px-3 py-2.5">
+              <div
+                aria-hidden="true"
+                className="absolute inset-y-0 left-0 bg-[linear-gradient(90deg,rgba(124,92,255,0.22),rgba(124,92,255,0.04))]"
+                style={{ width: `${Math.max(4, r.share * 100)}%` }}
+              />
+              <div className="relative flex items-center gap-3">
+                <span className="w-5 text-center text-[12.5px] font-semibold tabular-nums text-white/35">{i + 1}</span>
+                {r.flag !== undefined ? (
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/[0.06] text-[18px]">{r.flag || "🌐"}</span>
+                ) : (
+                  <OfferIcon src={r.image} name={r.name} className="h-9 w-9 shrink-0 rounded-xl text-xs ring-1 ring-white/10" />
+                )}
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[14px] font-medium text-white">{r.name}</p>
+                  <p className="text-[12px] text-white/45">{r.sub}</p>
+                </div>
+                <span className="text-[14px] font-semibold tabular-nums text-white">${r.value.toFixed(2)}</span>
+              </div>
+            </li>
+          ))}
+        </ol>
+      )}
+    </Surface>
   )
 }

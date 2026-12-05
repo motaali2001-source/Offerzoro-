@@ -5,6 +5,7 @@ import { toast } from "sonner"
 import { Clock3, Copy, Globe, MousePointerClick, Send } from "lucide-react"
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
 import { Badge } from "@/components/ui/badge"
+import { StatusChip } from "@/components/publisher/studio"
 import { OfferIcon } from "@/components/home/offer-icon"
 import { LocalTime } from "@/components/shared/local-time"
 import { cn } from "@/lib/utils"
@@ -60,9 +61,9 @@ function Row({ label, value, mono, copyable }: { label: string; value: React.Rea
 
 function Block({ icon: Icon, title, children }: { icon: typeof Globe; title: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-xl bg-oz-surface px-4 py-3 ring-1 ring-oz-ink/[0.06]">
-      <h3 className="flex items-center gap-2 pb-1 pt-1 text-[14px] font-semibold">
-        <Icon className="h-4 w-4 text-oz-brand-ink" /> {title}
+    <section className="rounded-2xl border border-white/[0.07] bg-white/[0.03] px-4 py-3">
+      <h3 className="flex items-center gap-2 pb-1 pt-1 text-[11.5px] font-semibold uppercase tracking-[0.14em] text-white/45">
+        <Icon className="h-3.5 w-3.5 text-[#B2A4FF]" /> {title}
       </h3>
       <dl className="divide-y divide-oz-ink/[0.05]">{children}</dl>
     </section>
@@ -76,31 +77,24 @@ export function ConversionSheet({ conversion, onOpenChange }: { conversion: Shee
   const maskedIp = c?.ipAddress ? (c.ipAddress.includes(".") ? c.ipAddress.split(".").slice(0, 3).join(".") + ".*" : c.ipAddress.split(":").slice(0, 3).join(":") + ":*") : null
   return (
     <Dialog open={!!c} onOpenChange={onOpenChange}>
-      <DialogContent className="flex max-h-[92dvh] flex-col gap-0 overflow-hidden bg-oz-canvas p-0 sm:max-w-md">
+      <DialogContent className="flex max-h-[92dvh] flex-col gap-0 overflow-hidden rounded-[26px] border border-white/10 bg-[#05060A] p-0 sm:max-w-md">
         {c && (
           <>
-            <div className="portal-glow shrink-0 bg-[#0F1222] px-5 pb-5 pt-6 text-white">
-              <div className="flex items-center gap-3.5 pr-8">
-                <OfferIcon src={c.offerImage} name={c.offerName} className="h-14 w-14 shrink-0 rounded-xl text-lg ring-4 ring-white/10" />
-                <div className="min-w-0">
-                  <DialogTitle className="truncate text-[19px] text-white">{c.offerName}</DialogTitle>
-                  <DialogDescription className="mt-0.5 text-[13px] text-white/55">
-                    <LocalTime value={c.createdAt} mode="datetime" />
-                  </DialogDescription>
-                </div>
+            <div className="relative shrink-0 overflow-hidden px-5 pb-5 pt-7">
+              <OfferIcon src={c.offerImage} name={c.offerName} className="pointer-events-none absolute inset-0 h-full w-full scale-150 opacity-30 blur-3xl" />
+              <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-[#05060A]/20 to-[#05060A]" />
+              <div className="relative flex flex-col items-center text-center">
+                <OfferIcon src={c.offerImage} name={c.offerName} className="h-16 w-16 rounded-[20px] text-lg shadow-[0_16px_36px_-14px_rgba(0,0,0,0.9)] ring-1 ring-white/20" />
+                <DialogTitle className="mt-3 max-w-full truncate text-[18px] text-white">{c.offerName}</DialogTitle>
+                <DialogDescription className="mt-0.5 text-[13px] text-white/50">
+                  <LocalTime value={c.createdAt} mode="datetime" />
+                </DialogDescription>
+                <p className={cn("mt-4 font-display text-[36px] font-semibold leading-none tracking-[-0.045em] tabular-nums text-white", c.status === "rejected" && "text-white/40 line-through")}>
+                  {formatMoney(amount)}
+                </p>
+                <StatusChip status={c.status} className="mt-3" />
+                {STATUS_NOTE[c.status] && <p className="mt-3 max-w-[320px] text-[12.5px] leading-relaxed text-white/50">{STATUS_NOTE[c.status]}</p>}
               </div>
-              <div className="mt-4 flex items-end justify-between gap-3">
-                <div>
-                  <p className="text-[12px] text-white/50">Your payout</p>
-                  <p className={cn("text-[32px] font-semibold leading-none tracking-[-0.04em] tabular-nums", c.status === "rejected" && "text-white/40 line-through")}>
-                    {formatMoney(amount)}
-                  </p>
-                </div>
-                <Badge variant={c.status === "approved" ? "success" : c.status === "rejected" ? "destructive" : "warning"} className="mb-1 capitalize">
-                  {c.status}
-                </Badge>
-              </div>
-              {STATUS_NOTE[c.status] && <p className="mt-3 text-[12.5px] leading-relaxed text-white/55">{STATUS_NOTE[c.status]}</p>}
             </div>
 
             <div className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain p-3">

@@ -136,65 +136,51 @@ export function GetLinkButton({ offerId, offerName, offerImage, payout, category
     <>
       <Button
         size={compact ? "sm" : "default"}
-        variant={existingLink ? "outline" : "default"}
-        className={compact ? "min-w-[92px]" : "w-full"}
+        variant={existingLink ? "frost" : "default"}
+        className={compact ? "h-9 min-w-[96px] rounded-full px-4 font-semibold" : "h-12 w-full rounded-full text-[15px] font-semibold"}
         onClick={handleGetLink}
         disabled={loading}
       >
         {loading ? (
           <span aria-label="Loading" className="h-4 w-4 animate-spin rounded-full border border-current/30 border-t-current" />
         ) : existingLink ? (
-          "Your link"
+          <>
+            <Link2 /> Your link
+          </>
         ) : (
           "Get link"
         )}
       </Button>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="gap-0 overflow-hidden rounded-2xl border-0 p-0 sm:max-w-lg">
-          <div className="portal-glow relative bg-ink px-6 pb-6 pt-7 text-white">
-            <DialogHeader className="text-left">
-              <div className="flex items-center gap-4">
-                <OfferIcon src={offerImage} name={offerName} className="h-14 w-14 shrink-0 rounded-2xl text-lg ring-4 ring-white/10" />
+        <DialogContent className="gap-0 overflow-hidden rounded-[26px] border border-white/10 bg-[#0E0F17] p-0 sm:max-w-lg">
+          <div className="relative overflow-hidden px-6 pb-5 pt-7">
+            <OfferIcon src={offerImage} name={offerName} className="pointer-events-none absolute inset-0 h-full w-full scale-150 opacity-30 blur-3xl" />
+            <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-[#0E0F17]/20 to-[#0E0F17]" />
+            <DialogHeader className="relative text-left">
+              <div className="flex items-center gap-4 pr-8">
+                <OfferIcon src={offerImage} name={offerName} className="h-14 w-14 shrink-0 rounded-2xl text-lg shadow-[0_14px_30px_-12px_rgba(0,0,0,0.9)] ring-1 ring-white/20" />
                 <div className="min-w-0">
-                  <DialogTitle className="truncate text-[20px] font-semibold tracking-[-0.02em] text-white">{offerName}</DialogTitle>
-                  <DialogDescription className="mt-0.5 text-[13px] text-white/60">
+                  <DialogTitle className="truncate text-[19px] font-semibold tracking-[-0.02em] text-white">{offerName}</DialogTitle>
+                  <DialogDescription className="mt-0.5 text-[13px] text-white/55">
                     {category ? `${category.charAt(0).toUpperCase()}${category.slice(1)} · ` : ""}Offer #{offerId}
+                    {payoutValue != null && Number.isFinite(payoutValue) ? ` · ${formatMoney(payoutValue)} per conversion` : ""}
                   </DialogDescription>
                 </div>
               </div>
             </DialogHeader>
-            {payoutValue != null && Number.isFinite(payoutValue) && (
-              <div className="mt-5 flex items-center justify-between rounded-2xl bg-white/[0.07] px-4 py-3 ring-1 ring-inset ring-white/10">
-                <span className="text-[13px] text-white/60">Payout per conversion</span>
-                <span className="text-[20px] font-semibold tabular-nums">{formatMoney(payoutValue)}</span>
-              </div>
-            )}
           </div>
 
-          <div className="space-y-5 px-6 pb-6 pt-5">
-            <div>
-              <Label className="flex items-center gap-2 text-[13px] font-semibold text-ink">
-                <Link2 className="h-4 w-4 text-oz-brand-text" />
-                Your tracking link
+          <div className="space-y-4 px-6 pb-6">
+            <div className="rounded-2xl border border-[#7C5CFF]/30 bg-[#7C5CFF]/[0.07] p-4">
+              <Label className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.12em] text-[#C2B6FF]">
+                <Link2 className="h-3.5 w-3.5" />
+                Tracking link
               </Label>
-              <div className="mt-2 flex items-stretch gap-2">
-                <div className="min-w-0 flex-1 rounded-2xl bg-canvas px-4 py-3 ring-1 ring-inset ring-ink/[0.08]">
-                  <p className="break-all font-mono text-[12px] leading-relaxed text-ink">{finalLink || "Generating..."}</p>
-                </div>
-                <Button
-                  size="icon"
-                  variant="outline"
-                  onClick={copyToClipboard}
-                  aria-label="Copy tracking link"
-                  className="h-auto w-12 shrink-0 rounded-2xl border-ink/10"
-                >
-                  {copied ? <Check className="h-4 w-4 text-oz-good" /> : <Copy className="h-4 w-4" />}
-                </Button>
-              </div>
+              <p className="mt-2 break-all font-mono text-[12.5px] leading-relaxed text-white/90">{finalLink || "Generating..."}</p>
             </div>
 
-            <div className="rounded-2xl ring-1 ring-inset ring-ink/[0.08]">
+            <div className="rounded-2xl border border-white/[0.08] bg-white/[0.02]">
               <button
                 type="button"
                 onClick={() => setShowSubIds((v) => !v)}
@@ -202,17 +188,20 @@ export function GetLinkButton({ offerId, offerName, offerImage, payout, category
                 className="flex w-full items-center justify-between px-4 py-3 text-left"
               >
                 <span>
-                  <span className="block text-[14px] font-semibold text-ink">Click ID & Sub IDs {filledSubIds > 0 && <span className="ml-1 rounded-full bg-oz-brand-soft px-2 py-0.5 text-[11px] text-oz-brand-ink">{filledSubIds} added</span>}</span>
-                  <span className="block text-[12px] text-muted-foreground">Track sources, campaigns or placements</span>
+                  <span className="block text-[14px] font-semibold text-white">
+                    Click ID & Sub IDs{" "}
+                    {filledSubIds > 0 && <span className="ml-1 rounded-full bg-[#7C5CFF]/20 px-2 py-0.5 text-[11px] text-[#C2B6FF]">{filledSubIds} added</span>}
+                  </span>
+                  <span className="block text-[12px] text-white/45">Track sources, campaigns or placements</span>
                 </span>
-                <ChevronDown className={`h-4 w-4 text-muted-foreground transition ${showSubIds ? "rotate-180" : ""}`} />
+                <ChevronDown className={`h-4 w-4 text-white/45 transition ${showSubIds ? "rotate-180" : ""}`} />
               </button>
               {showSubIds && (
-                <div className="border-t border-ink/[0.06] px-4 pb-4 pt-3">
-                  <p className="text-[12px] leading-relaxed text-muted-foreground">
+                <div className="border-t border-white/[0.07] px-4 pb-4 pt-3">
+                  <p className="text-[12px] leading-relaxed text-white/50">
                     All of these come back to you in your conversions and postback: your click ID as{" "}
-                    <code className="font-mono">{"{click_id}"}</code>, Sub IDs as <code className="font-mono">{"{sub1}"}</code> to{" "}
-                    <code className="font-mono">{"{sub5}"}</code>. Tracker macros like <code className="font-mono">{"{clickid}"}</code> work too.
+                    <code className="font-mono text-white/75">{"{click_id}"}</code>, Sub IDs as <code className="font-mono text-white/75">{"{sub1}"}</code> to{" "}
+                    <code className="font-mono text-white/75">{"{sub5}"}</code>. Tracker macros like <code className="font-mono text-white/75">{"{clickid}"}</code> work too.
                   </p>
                   <div className="mt-3">
                     <Input
@@ -220,7 +209,7 @@ export function GetLinkButton({ offerId, offerName, offerImage, payout, category
                       value={clickParam}
                       onChange={(e) => setClickParam(e.target.value)}
                       aria-label="Your click ID"
-                      className="h-11 rounded-xl bg-oz-surface font-mono text-sm"
+                      className="h-11 rounded-xl font-mono text-sm"
                     />
                   </div>
                   <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -231,14 +220,14 @@ export function GetLinkButton({ offerId, offerName, offerImage, payout, category
                           value={subId}
                           onChange={(e) => updateSubId(index, e.target.value)}
                           aria-label={`Sub ID ${index + 1}`}
-                          className="h-11 rounded-xl bg-oz-surface pr-9 text-sm"
+                          className="h-11 rounded-xl pr-9 text-sm"
                         />
                         {subId && (
                           <button
                             type="button"
                             onClick={() => clearSubId(index)}
                             aria-label={`Clear sub ID ${index + 1}`}
-                            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-ink"
+                            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-white/40 hover:text-white"
                           >
                             <X className="h-4 w-4" />
                           </button>
@@ -250,23 +239,21 @@ export function GetLinkButton({ offerId, offerName, offerImage, payout, category
               )}
             </div>
 
-            <div className="grid gap-2 sm:grid-cols-[1fr_auto_auto]">
-              <Button onClick={copyToClipboard} className="h-12 rounded-full bg-brand-600 text-[15px] font-semibold text-white hover:bg-brand-500">
-                {copied ? <Check className="mr-1 h-4 w-4" /> : <Copy className="mr-1 h-4 w-4" />}
+            <div className="flex gap-2">
+              <Button onClick={copyToClipboard} variant="bright" className="h-12 flex-1 rounded-full text-[15px] font-semibold">
+                {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
                 {copied ? "Copied" : "Copy link"}
               </Button>
               {finalLink && (
-                <Button asChild variant="outline" className="h-12 rounded-full px-5">
+                <Button asChild variant="frost" size="icon-lg" className="h-12 w-12 rounded-full" aria-label="Open link to test it">
                   <a href={finalLink} target="_blank" rel="noopener noreferrer">
-                    <ExternalLink className="mr-1 h-4 w-4" />
-                    Test
+                    <ExternalLink className="h-4 w-4" />
                   </a>
                 </Button>
               )}
               {canShare && (
-                <Button variant="outline" onClick={shareLink} className="h-12 rounded-full px-5">
-                  <Share2 className="mr-1 h-4 w-4" />
-                  Share
+                <Button variant="frost" size="icon-lg" onClick={shareLink} className="h-12 w-12 rounded-full" aria-label="Share link">
+                  <Share2 className="h-4 w-4" />
                 </Button>
               )}
             </div>

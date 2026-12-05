@@ -2,20 +2,7 @@ import { formatMoney } from "@/lib/money"
 import { getRequestSession } from "@/lib/session"
 import { redirect } from "next/navigation"
 import Link from "next/link"
-import {
-  ArrowRight,
-  ArrowUpRight,
-  BookOpen,
-  Gift,
-  LayoutGrid,
-  Link2,
-  MousePointerClick,
-  Target,
-  TrendingDown,
-  TrendingUp,
-  Wallet,
-  Webhook,
-} from "lucide-react"
+import { ArrowRight, BarChart3, Check, Gift, MousePointerClick, Target, Wallet } from "lucide-react"
 import {
   getPublisherConversions,
   getPublisherProfile,
@@ -27,10 +14,9 @@ import { Button } from "@/components/ui/button"
 import { RegisterPublisher } from "@/components/publisher/register-publisher"
 import { AccountStateCard } from "@/components/publisher/account-state"
 import { LiveStatsUpdater } from "@/components/publisher/live-stats-updater"
-import { DashboardMetrics } from "@/components/publisher/dashboard-metrics"
+import { PerformanceCard, TodayCard } from "@/components/publisher/home-insights"
+import { EmptyNote, Label, MoreLink, Ring, Screen, ScreenHeader, StatusChip, Surface, SurfaceHead } from "@/components/publisher/studio"
 import { OfferIcon } from "@/components/home/offer-icon"
-import { QuestRow, XpBar } from "@/components/fun/kit"
-import { EmptyState, HeroStat, HeroStats, PageHero, Panel } from "@/components/shared/ui-kit"
 import { cn } from "@/lib/utils"
 
 const PAYOUT_MINIMUM = 50
@@ -50,24 +36,11 @@ function timeAgo(date: Date | string | null) {
   return new Date(date).toLocaleDateString("en-US", { month: "short", day: "numeric" })
 }
 
-const STATUS_PILL: Record<string, string> = {
-  approved: "bg-oz-good-soft text-oz-good",
-  pending: "bg-oz-warn-soft text-oz-warn",
-  rejected: "bg-oz-bad-soft text-oz-bad",
-}
-
 const AMOUNT_TEXT: Record<string, string> = {
-  approved: "text-oz-ink",
-  pending: "text-oz-muted",
-  rejected: "text-oz-ghost line-through",
+  approved: "text-white",
+  pending: "text-white/60",
+  rejected: "text-white/30 line-through",
 }
-
-const QUICK_ACTIONS: { href: string; icon: typeof Link2; title: string; text: string }[] = [
-  { href: "/publisher/offers", icon: Link2, title: "Get a tracking link", text: "Pick an offer and copy your link" },
-  { href: "/publisher/offerwall", icon: LayoutGrid, title: "Offerwall settings", text: "Currency, colors and embed code" },
-  { href: "/publisher/postbacks", icon: Webhook, title: "Postbacks", text: "Send conversions to your server" },
-  { href: "/docs", icon: BookOpen, title: "Documentation", text: "Integration guides and macros" },
-]
 
 export default async function PublisherPage() {
   const [session, profile] = await Promise.all([getRequestSession(), getPublisherProfile().catch(() => null)])
@@ -83,9 +56,14 @@ export default async function PublisherPage() {
         state="pending"
         title="Your application is under review"
         action={
-          <Button asChild variant="outline">
-            <Link href="/">Back to home</Link>
-          </Button>
+          <>
+            <Button asChild variant="bright" className="h-11 rounded-full px-6 font-semibold">
+              <Link href="/docs">Read the integration docs</Link>
+            </Button>
+            <Button asChild variant="frost" className="h-11 rounded-full px-6">
+              <Link href="/">Back to home</Link>
+            </Button>
+          </>
         }
       >
         Thanks for applying. Our team is reviewing your account, and you&apos;ll get full access as soon as it&apos;s
@@ -102,10 +80,10 @@ export default async function PublisherPage() {
         title={suspended ? "Your account is suspended" : "Your application wasn't approved"}
         action={
           <>
-            <Button asChild>
+            <Button asChild variant="bright" className="h-11 rounded-full px-6 font-semibold">
               <a href="mailto:support@offerzoro.com">Contact support</a>
             </Button>
-            <Button asChild variant="outline">
+            <Button asChild variant="frost" className="h-11 rounded-full px-6">
               <Link href="/">Back to home</Link>
             </Button>
           </>
@@ -135,9 +113,6 @@ export default async function PublisherPage() {
   const totalClicks = stats.totalClicks || 0
   const totalConversions = stats.totalConversions || 0
   const lifetime = stats.totalEarnings || 0
-  const todayEarnings = stats.todayEarnings ?? 0
-  const yesterdayEarnings = stats.yesterdayEarnings ?? 0
-  const change = yesterdayEarnings > 0 ? ((todayEarnings - yesterdayEarnings) / yesterdayEarnings) * 100 : null
   const canWithdraw = approvedBalance >= PAYOUT_MINIMUM
   const offers = (topOffers.network.length ? topOffers.network : topOffers.personal).slice(0, 5)
 
@@ -181,227 +156,206 @@ export default async function PublisherPage() {
   const questsDone = quests.filter((q) => q.done).length
   const allQuestsDone = questsDone === quests.length
   const nextQuest = quests.find((q) => !q.done)
+  const hasMethod = Boolean(profile.payoutDetails?.trim())
+  const toMinimum = Math.max(0, PAYOUT_MINIMUM - approvedBalance)
+  const progress = Math.min(100, (approvedBalance / PAYOUT_MINIMUM) * 100)
 
   return (
-    <div className="portal-enter space-y-6">
+    <Screen>
       <LiveStatsUpdater />
 
-      <PageHero
-        eyebrow={`Publisher ID ${affiliateId}`}
-        title={`Welcome back, ${firstName}`}
-        description="Here's how your traffic and earnings are doing. Numbers refresh automatically."
-        actions={
-          <>
-            <Button asChild variant="outline">
-              <Link href="/publisher/offers">
-                <Gift /> Browse offers
-              </Link>
-            </Button>
-            {canWithdraw ? (
-              <Button asChild>
+      <ScreenHeader note={`Publisher #${affiliateId}`} title={`Hi, ${firstName}`} subtitle="Your traffic, earnings and payouts at a glance. Numbers refresh on their own." />
+
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:gap-5">
+        {/* Wallet */}
+        <section aria-label="Wallet" className="mn-edge relative overflow-hidden rounded-[26px] bg-[#0C0D15] p-6 sm:p-7 lg:col-span-7">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-32 -top-40 h-[440px] w-[520px] rounded-full bg-[radial-gradient(closest-side,rgba(124,92,255,0.42),transparent)]"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-40 -left-24 h-[360px] w-[420px] rounded-full bg-[radial-gradient(closest-side,rgba(95,212,255,0.12),transparent)]"
+          />
+          <div aria-hidden="true" className="mn-grain" />
+          <div className="relative">
+            <div className="flex items-center justify-between gap-3">
+              <Label>Available to withdraw</Label>
+              <span className="shrink-0 whitespace-nowrap rounded-full border border-white/10 bg-white/[0.05] px-2.5 py-1 text-[11.5px] text-white/60">
+                Min. ${PAYOUT_MINIMUM}
+              </span>
+            </div>
+            <p className="mt-3 font-display text-[42px] font-semibold leading-none tracking-[-0.045em] tabular-nums text-white sm:text-[52px]">
+              {money(approvedBalance)}
+            </p>
+            <div className="mt-6">
+              <div className="h-2 overflow-hidden rounded-full bg-white/[0.08]">
+                <div className="h-full rounded-full bg-[linear-gradient(90deg,#8C70FF,#5FD4FF)]" style={{ width: `${Math.max(progress, 2)}%` }} />
+              </div>
+              <p className="mt-2 text-[13px] text-white/55">
+                {canWithdraw ? "You can request a payout now." : `${money(toMinimum)} more to reach the ${money(PAYOUT_MINIMUM)} payout minimum`}
+              </p>
+            </div>
+            <div className="mt-6 flex flex-wrap gap-2">
+              <Button asChild variant="bright" className="h-11 rounded-full px-5 font-semibold">
                 <Link href="/publisher/payments">
-                  <Wallet /> Request payout
+                  <Wallet />
+                  {canWithdraw ? "Request payout" : hasMethod ? "Open wallet" : "Add payout method"}
                 </Link>
               </Button>
-            ) : (
-              <Button asChild>
-                <Link href="/publisher/offerwall">
-                  <LayoutGrid /> Offerwall
+              <Button asChild variant="frost" className="h-11 rounded-full px-5">
+                <Link href="/publisher/statistics">
+                  <BarChart3 /> Reports
+                </Link>
+              </Button>
+            </div>
+            <dl className="mt-7 grid grid-cols-2 gap-4 border-t border-white/[0.08] pt-5">
+              <div>
+                <dt className="text-[12.5px] text-white/45">In review</dt>
+                <dd className="mt-1 font-display text-[19px] font-semibold tracking-[-0.03em] tabular-nums text-white">{money(pendingBalance)}</dd>
+              </div>
+              <div>
+                <dt className="text-[12.5px] text-white/45">Earned all time</dt>
+                <dd className="mt-1 font-display text-[19px] font-semibold tracking-[-0.03em] tabular-nums text-white">{money(lifetime)}</dd>
+                <dd className="text-[12px] text-white/35">{totalConversions.toLocaleString("en-US")} conversions</dd>
+              </div>
+            </dl>
+          </div>
+        </section>
+
+        <TodayCard initial={stats.metrics} className="lg:col-span-5" />
+      </div>
+
+      <PerformanceCard initial={stats.metrics} />
+
+      {!allQuestsDone && (
+        <Surface className="p-5 sm:p-6">
+          <div className="flex items-center gap-4">
+            <Ring value={questsDone} max={quests.length}>
+              {questsDone}/{quests.length}
+            </Ring>
+            <div className="min-w-0 flex-1">
+              <p className="text-[16px] font-semibold tracking-[-0.015em] text-white">Launch plan</p>
+              <p className="truncate text-[13px] text-white/50">{nextQuest ? `Next up: ${nextQuest.title}` : "All set"}</p>
+            </div>
+            {nextQuest && (
+              <Button asChild variant="bright" size="sm" className="hidden h-9 rounded-full px-4 font-semibold sm:inline-flex">
+                <Link href={nextQuest.href}>
+                  {nextQuest.cta} <ArrowRight />
                 </Link>
               </Button>
             )}
-          </>
-        }
-      >
-        <HeroStats>
-          <HeroStat
-            label="Earned today"
-            value={money(todayEarnings)}
-            hint={
-              change === null ? (
-                "No earnings yesterday"
-              ) : (
-                <span className={cn("inline-flex items-center gap-1", change >= 0 ? "text-oz-good" : "text-oz-bad")}>
-                  {change >= 0 ? <TrendingUp className="h-3.5 w-3.5" /> : <TrendingDown className="h-3.5 w-3.5" />}
-                  {change >= 0 ? "+" : ""}
-                  {change.toFixed(1)}% vs yesterday
-                </span>
-              )
-            }
-          />
-          <HeroStat label="Available balance" value={money(approvedBalance)} hint="Approved and ready to withdraw" />
-          <HeroStat label="Pending" value={money(pendingBalance)} hint="Being reviewed" />
-          <HeroStat label="Lifetime earnings" value={money(lifetime)} hint={`${totalConversions.toLocaleString("en-US")} conversions`} />
-        </HeroStats>
-      </PageHero>
-
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-        <section aria-label="Performance" className="min-w-0">
-          <div className="mb-3 flex items-end justify-between">
-            <h2 className="text-[15.5px] font-semibold tracking-[-0.01em] text-oz-ink">Performance</h2>
-            <Link href="/publisher/statistics" className="inline-flex items-center gap-1 text-[13.5px] font-medium text-oz-brand-ink hover:underline">
-              Full statistics <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
           </div>
-          <DashboardMetrics
-            initialStats={{
-              totalClicks: stats.totalClicks,
-              totalConversions: stats.totalConversions,
-              totalEarnings: stats.totalEarnings,
-              metrics: stats.metrics,
-            }}
-          />
-        </section>
+          <ol className="-mx-5 mt-5 flex snap-x gap-3 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:-mx-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-5 lg:overflow-visible lg:px-0 [&::-webkit-scrollbar]:hidden">
+            {quests.map((q, i) => {
+              const next = q === nextQuest
+              return (
+                <li
+                  key={q.title}
+                  className={cn(
+                    "flex w-[210px] shrink-0 snap-start flex-col rounded-2xl border p-4 lg:w-auto",
+                    q.done
+                      ? "border-[#10B981]/20 bg-[#10B981]/[0.05]"
+                      : next
+                        ? "border-[#7C5CFF]/45 bg-[#7C5CFF]/[0.09] shadow-[0_12px_30px_-18px_rgba(124,92,255,0.8)]"
+                        : "border-white/[0.07] bg-white/[0.02]",
+                  )}
+                >
+                  <span
+                    className={cn(
+                      "flex h-7 w-7 items-center justify-center rounded-full text-[12px] font-semibold",
+                      q.done ? "bg-[#10B981] text-[#04120C]" : next ? "bg-[#7C5CFF] text-white" : "bg-white/[0.07] text-white/55",
+                    )}
+                  >
+                    {q.done ? <Check className="h-4 w-4" strokeWidth={3} /> : i + 1}
+                  </span>
+                  <p className={cn("mt-3 text-[14px] font-semibold leading-snug", q.done ? "text-white/60" : "text-white")}>{q.title}</p>
+                  <p className="mt-1 text-[12.5px] leading-snug text-white/45">{q.text}</p>
+                  {!q.done && (
+                    <Link href={q.href} className="mt-auto inline-flex items-center gap-1 pt-3 text-[13px] font-medium text-[#C2B6FF] hover:text-white">
+                      {q.cta} <span aria-hidden="true">→</span>
+                    </Link>
+                  )}
+                </li>
+              )
+            })}
+          </ol>
+        </Surface>
+      )}
 
-        <div className="space-y-6">
-          <Panel title="Next payout" description={`Payouts unlock at ${money(PAYOUT_MINIMUM)} in approved earnings`}>
-            <XpBar
-              value={Math.min(approvedBalance, PAYOUT_MINIMUM)}
-              max={PAYOUT_MINIMUM}
-              label={canWithdraw ? "Ready to withdraw" : `${money(Math.max(0, PAYOUT_MINIMUM - approvedBalance))} to go`}
-              right={`${money(Math.min(approvedBalance, PAYOUT_MINIMUM))} / ${money(PAYOUT_MINIMUM)}`}
-            />
-            <div className="mt-4 flex items-center justify-between gap-3 rounded-lg bg-oz-soft px-3 py-2.5 text-[13px]">
-              <span className="text-oz-muted">Payout method</span>
-              {profile.payoutDetails?.trim() ? (
-                <span className="font-medium capitalize text-oz-ink">{profile.payoutMethod || "Added"}</span>
-              ) : (
-                <Link href="/publisher/payments" className="font-medium text-oz-brand-ink hover:underline">
-                  Add method
-                </Link>
-              )}
-            </div>
-          </Panel>
-
-          {!allQuestsDone && (
-            <Panel title="Get set up" description={`${questsDone} of ${quests.length} steps done`} bodyClassName="pt-2">
-              <XpBar value={questsDone} max={quests.length} fill="mint" className="mb-1" />
-              <div className="divide-y divide-oz-line-soft">
-                {quests.map((q, i) => (
-                  <QuestRow
-                    key={q.title}
-                    index={i + 1}
-                    done={q.done}
-                    title={q.title}
-                    text={q.text}
-                    action={
-                      <Button asChild size="sm" variant={q === nextQuest ? "default" : "outline"}>
-                        <Link href={q.href}>{q.cta}</Link>
-                      </Button>
-                    }
-                  />
-                ))}
-              </div>
-            </Panel>
-          )}
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-        <Panel
-          title="Latest conversions"
-          description="The most recent offers your users completed"
-          action={
-            <Button asChild variant="outline" size="sm">
-              <Link href="/publisher/conversions">
-                View all <ArrowRight />
-              </Link>
-            </Button>
-          }
-          bodyClassName="px-0 pb-1"
-        >
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:gap-5">
+        <Surface className="overflow-hidden lg:col-span-7">
+          <SurfaceHead label="Latest activity" title="Recent conversions" action={<MoreLink href="/publisher/conversions">All conversions</MoreLink>} className="p-5 pb-3 sm:p-6 sm:pb-3" />
           {recent.length === 0 ? (
-            <EmptyState
+            <EmptyNote
               icon={Target}
               title="No conversions yet"
-              description="Share a tracking link or launch your offerwall, and conversions will appear here as they happen."
+              text="Share a tracking link or launch your offerwall. Conversions show up here as they happen."
               action={
-                <Button asChild size="sm">
+                <Button asChild variant="bright" size="sm" className="h-9 rounded-full px-4 font-semibold">
                   <Link href="/publisher/offers">
-                    <Gift /> Browse offers
+                    <Gift /> Find an offer
                   </Link>
                 </Button>
               }
             />
           ) : (
-            <ul className="divide-y divide-oz-line-soft border-t border-oz-line-soft">
+            <ul className="divide-y divide-white/[0.06] border-t border-white/[0.06]">
               {recent.map((c) => (
-                <li key={c.id} className="flex items-center gap-3 px-5 py-3">
-                  <OfferIcon src={c.offerImage} name={c.offerName || "Offer"} className="h-9 w-9 shrink-0 rounded-lg text-[13px]" />
+                <li key={c.id} className="flex items-center gap-3 px-5 py-3.5 sm:px-6">
+                  <OfferIcon src={c.offerImage} name={c.offerName || "Offer"} className="h-10 w-10 shrink-0 rounded-xl text-[13px] ring-1 ring-white/10" />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[14px] font-medium text-oz-ink">{c.offerName}</p>
-                    <p className="mt-0.5 truncate text-[12.5px] text-oz-muted">
+                    <p className="truncate text-[14px] font-medium text-white">{c.offerName}</p>
+                    <p className="mt-0.5 truncate text-[12.5px] text-white/45">
                       {timeAgo(c.createdAt)} · {c.country || "—"}
                     </p>
                   </div>
-                  <span className={cn("rounded-full px-2 py-0.5 text-[11.5px] font-medium capitalize", STATUS_PILL[c.status || ""] || "bg-oz-soft-2 text-oz-muted")}>
-                    {c.status}
-                  </span>
-                  <span className={cn("w-20 text-right text-[14px] font-semibold tabular-nums", AMOUNT_TEXT[c.status || ""] || "text-oz-ink")}>
-                    {money(parseFloat(String(c.payout ?? 0)))}
-                  </span>
+                  <div className="flex flex-col items-end gap-1">
+                    <span className={cn("text-[14px] font-semibold tabular-nums", AMOUNT_TEXT[c.status || ""] || "text-white")}>
+                      {money(parseFloat(String(c.payout ?? 0)))}
+                    </span>
+                    <StatusChip status={c.status} />
+                  </div>
                 </li>
               ))}
             </ul>
           )}
-        </Panel>
+        </Surface>
 
-        <Panel title="Shortcuts" bodyClassName="px-2 pb-2 pt-2">
-          <ul>
-            {QUICK_ACTIONS.map(({ href, icon: Icon, title, text }) => (
-              <li key={href}>
-                <Link href={href} className="group flex items-center gap-3 rounded-lg px-3 py-2.5 transition-colors hover:bg-oz-soft">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-oz-line bg-oz-surface text-oz-brand-text">
-                    <Icon className="h-4 w-4" />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[14px] font-medium text-oz-ink">{title}</span>
-                    <span className="block truncate text-[12.5px] text-oz-muted">{text}</span>
-                  </span>
-                  <ArrowUpRight className="h-4 w-4 shrink-0 text-oz-ghost transition-colors group-hover:text-oz-brand-text" />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </Panel>
+        <Surface className="p-5 sm:p-6 lg:col-span-5">
+          <SurfaceHead label="Trending" title="Offers people click most" action={<MoreLink href="/publisher/offers">All offers</MoreLink>} />
+          {offers.length === 0 ? (
+            <EmptyNote icon={Gift} title="No offers to show yet" text="Offers appear here once the feed has synced." className="py-8" />
+          ) : (
+            <ul className="mt-4 grid grid-cols-2 gap-2.5">
+              {offers.slice(0, 4).map((o) => (
+                <li key={o.id}>
+                  <Link
+                    href={`/publisher/offers?q=${encodeURIComponent(o.name)}`}
+                    className="group block overflow-hidden rounded-2xl border border-white/[0.07] bg-white/[0.025] transition-colors hover:border-white/[0.14]"
+                  >
+                    <div className="relative h-20 overflow-hidden">
+                      <OfferIcon src={o.image} name={o.name} className="absolute inset-0 h-full w-full scale-150 opacity-50 blur-xl" />
+                      <div className="absolute inset-0 flex items-center justify-center">
+                        <OfferIcon src={o.image} name={o.name} className="h-11 w-11 rounded-xl text-[15px] shadow-[0_10px_24px_-10px_rgba(0,0,0,0.8)] ring-1 ring-white/20 transition-transform group-hover:scale-105" />
+                      </div>
+                    </div>
+                    <div className="px-3 pb-3 pt-2">
+                      <p className="truncate text-[13px] font-medium text-white">{o.name}</p>
+                      <p className="mt-0.5 flex items-center justify-between text-[12px] text-white/45">
+                        <span className="inline-flex items-center gap-1">
+                          <MousePointerClick className="h-3 w-3" /> {(o.totalClicks || 0).toLocaleString("en-US")}
+                        </span>
+                        <span className="font-semibold tabular-nums text-[#3DDC97]">{money(Number(o.payoutAmount || 0))}</span>
+                      </p>
+                    </div>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Surface>
       </div>
-
-      {offers.length > 0 && (
-        <section aria-label="Popular offers">
-          <div className="mb-3 flex items-end justify-between gap-3">
-            <div>
-              <h2 className="text-[15.5px] font-semibold tracking-[-0.01em] text-oz-ink">Popular right now</h2>
-              <p className="text-[13px] text-oz-muted">Offers getting the most clicks across OfferZoro</p>
-            </div>
-            <Link href="/publisher/offers" className="inline-flex shrink-0 items-center gap-1 text-[13.5px] font-medium text-oz-brand-ink hover:underline">
-              All offers <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
-          <div className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 lg:grid-cols-5 [&::-webkit-scrollbar]:hidden">
-            {offers.map((o) => (
-              <Link
-                key={o.id}
-                href={`/publisher/offers?q=${encodeURIComponent(o.name)}`}
-                className="w-[46%] shrink-0 snap-start rounded-xl border border-oz-line bg-oz-surface p-3 transition-shadow hover:shadow-[0_12px_32px_-20px_rgba(15,18,34,0.35)] sm:w-auto"
-              >
-                <div className="relative aspect-[1/0.75] overflow-hidden rounded-lg bg-oz-soft-2">
-                  <OfferIcon src={o.image} name={o.name} className="absolute inset-0 h-full w-full text-[24px]" />
-                  <span className="absolute left-2 top-2 rounded-md bg-oz-surface/90 px-1.5 py-0.5 text-[10.5px] font-semibold uppercase text-oz-body">
-                    {o.payoutType || "CPA"}
-                  </span>
-                </div>
-                <p className="mt-2.5 truncate text-[13.5px] font-medium text-oz-ink">{o.name}</p>
-                <div className="mt-1 flex items-center justify-between text-[12.5px]">
-                  <span className="flex items-center gap-1 text-oz-muted">
-                    <MousePointerClick className="h-3 w-3" /> {(o.totalClicks || 0).toLocaleString("en-US")}
-                  </span>
-                  <span className="font-semibold tabular-nums text-oz-ink">{money(Number(o.payoutAmount || 0))}</span>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
-    </div>
+    </Screen>
   )
 }

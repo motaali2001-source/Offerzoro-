@@ -4,7 +4,9 @@ import { useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
 import { toast } from "sonner"
-import { ArrowUpRight, Coins, Loader2, Plus, Settings, Trash2 } from "lucide-react"
+import { ArrowUpRight, Loader2, Settings2, Trash2 } from "lucide-react"
+import { CurrencyToken, textOn } from "@/components/offerwall/wall-theme"
+import { cn } from "@/lib/utils"
 import { deleteOfferwall } from "@/app/actions/offerwall"
 import type { Offerwall } from "@/lib/db/schema"
 import { Button } from "@/components/ui/button"
@@ -42,105 +44,96 @@ export function OfferwallList({ offerwalls }: { offerwalls: Offerwall[] }) {
   }
 
   return (
-    <div className="space-y-4">
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        {offerwalls.map((wall) => {
-          const color = wall.primaryColor || "#5B3DF5"
-          const ctr = wall.totalImpressions > 0 ? (wall.totalClicks / wall.totalImpressions) * 100 : 0
-          return (
-            <article
-              key={wall.id}
-              className="flex min-w-0 flex-col overflow-hidden rounded-2xl bg-oz-surface ring-1 ring-oz-ink/[0.06] shadow-[0_18px_40px_-34px_rgba(28,20,66,0.35)]"
-            >
-              <div className="relative overflow-hidden bg-[#0F1222] px-5 pb-5 pt-5 text-white">
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0"
-                  style={{ background: `radial-gradient(90% 120% at 100% 100%, ${color}88, transparent 65%)` }}
-                />
-                <div className="relative flex items-start justify-between gap-3">
-                  <span className="flex h-11 w-11 items-center justify-center rounded-2xl ring-1 ring-white/15" style={{ backgroundColor: `${color}33` }}>
-                    <Coins className="h-5 w-5" style={{ color }} />
-                  </span>
-                  <span
-                    className={
-                      wall.isActive
-                        ? "inline-flex items-center gap-1.5 rounded-full bg-emerald-400/15 px-2.5 py-1 text-[12px] font-semibold text-emerald-300"
-                        : "inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[12px] font-semibold text-white/60"
-                    }
-                  >
-                    <span className={wall.isActive ? "h-1.5 w-1.5 rounded-full bg-emerald-400" : "h-1.5 w-1.5 rounded-full bg-white/40"} />
-                    {wall.isActive ? "Live" : "Paused"}
-                  </span>
+    <div className="space-y-3">
+      {offerwalls.map((wall) => {
+        const color = wall.primaryColor || "#6F52FF"
+        const ctr = wall.totalImpressions > 0 ? (wall.totalClicks / wall.totalImpressions) * 100 : 0
+        return (
+          <article
+            key={wall.id}
+            className="relative overflow-hidden rounded-[22px] border border-white/[0.07] bg-[linear-gradient(180deg,rgba(255,255,255,0.04),rgba(255,255,255,0.014))]"
+          >
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -left-16 -top-20 h-56 w-72 rounded-full opacity-30"
+              style={{ background: `radial-gradient(closest-side, ${color}, transparent)` }}
+            />
+            <div className="relative flex flex-col gap-4 p-4 sm:p-5 md:flex-row md:items-center">
+              <div className="flex min-w-0 flex-1 items-center gap-4">
+                <span
+                  className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.25)]"
+                  style={{ background: color, color: textOn(color) }}
+                >
+                  <CurrencyToken className="h-6 w-6" />
+                </span>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <h3 className="truncate text-[17px] font-semibold tracking-[-0.02em] text-white">{wall.name}</h3>
+                    <span
+                      className={cn(
+                        "inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 py-0.5 text-[11.5px] font-medium",
+                        wall.isActive ? "bg-[#10B981]/15 text-[#3DDC97]" : "bg-white/[0.06] text-white/50",
+                      )}
+                    >
+                      <span className={cn("h-1.5 w-1.5 rounded-full", wall.isActive ? "bg-[#3DDC97]" : "bg-white/40")} />
+                      {wall.isActive ? "Live" : "Paused"}
+                    </span>
+                  </div>
+                  <p className="mt-0.5 truncate text-[13px] text-white/50">
+                    $1 = {wall.pointsPerDollar.toLocaleString("en-US")} {wall.currencyName} · {wall.theme === "light" ? "Light" : "Dark"} theme
+                  </p>
                 </div>
-                <h3 className="relative mt-4 truncate text-[19px] font-semibold tracking-[-0.025em]">{wall.name}</h3>
-                <p className="relative mt-0.5 text-[13px] text-white/60">
-                  $1 = {wall.pointsPerDollar.toLocaleString("en-US")} {wall.currencyName}
-                </p>
               </div>
 
-              <dl className="grid grid-cols-3 divide-x divide-oz-ink/[0.06] border-b border-oz-ink/[0.06]">
+              <dl className="grid grid-cols-3 gap-2 md:w-[300px] md:shrink-0">
                 {[
                   ["Views", wall.totalImpressions.toLocaleString("en-US")],
                   ["Clicks", wall.totalClicks.toLocaleString("en-US")],
                   ["Conversions", wall.totalConversions.toLocaleString("en-US")],
                 ].map(([k, v]) => (
-                  <div key={k} className="px-3 py-3.5 text-center">
-                    <dd className="text-[17px] font-semibold tabular-nums tracking-[-0.02em]">{v}</dd>
-                    <dt className="mt-0.5 text-[11.5px] text-oz-muted">{k}</dt>
+                  <div key={k} className="rounded-2xl bg-white/[0.035] px-3 py-2.5">
+                    <dd className="font-display text-[16px] font-semibold tracking-[-0.03em] tabular-nums text-white">{v}</dd>
+                    <dt className="text-[11.5px] text-white/45">{k}</dt>
                   </div>
                 ))}
               </dl>
 
-              <div className="flex items-center gap-2 p-4">
-                <Button asChild className="flex-1">
+              <div className="flex items-center gap-2 md:shrink-0">
+                <Button asChild variant="bright" className="h-10 flex-1 rounded-full px-5 font-semibold md:flex-none">
                   <Link href={`/publisher/offerwall/${wall.id}`}>
-                    <Settings /> Manage
+                    <Settings2 /> Manage
                   </Link>
                 </Button>
-                <Button asChild variant="outline" size="icon" aria-label={`Open ${wall.name}`}>
-                  <a href={`/offerwall/${wall.apiKey}`} target="_blank" rel="noopener noreferrer">
+                <Button asChild variant="frost" size="icon" className="h-10 w-10 rounded-full" aria-label={`Open ${wall.name}`}>
+                  <a href={`/offerwall/${wall.apiKey}/demo_user`} target="_blank" rel="noopener noreferrer">
                     <ArrowUpRight />
                   </a>
                 </Button>
                 <Button
-                  variant="outline"
+                  variant="frost"
                   size="icon"
                   onClick={() => setConfirm(wall)}
                   disabled={deletingId === wall.id}
                   aria-label={`Delete ${wall.name}`}
-                  className="text-oz-bad hover:text-oz-bad"
+                  className="h-10 w-10 rounded-full text-[#FF8080] hover:text-[#FF9A9A]"
                 >
                   {deletingId === wall.id ? <Loader2 className="animate-spin" /> : <Trash2 />}
                 </Button>
               </div>
-              <p className="-mt-2 px-4 pb-4 text-[12px] text-oz-muted">{ctr.toFixed(1)}% of views turn into clicks</p>
-            </article>
-          )
-        })}
-
-        {canCreate && (
-          <Link
-            href="/publisher/offerwall/new"
-            className="pressable flex min-h-[240px] flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-oz-ink/15 bg-oz-soft p-6 text-center hover:border-oz-brand/50 hover:bg-oz-brand-soft"
-          >
-            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-oz-brand-soft text-oz-brand-ink">
-              <Plus className="h-6 w-6" />
-            </span>
-            <span className="text-[15px] font-semibold">Create another offerwall</span>
-            <span className="text-[13px] text-oz-muted">
-              {MAX_OFFERWALLS - offerwalls.length} of {MAX_OFFERWALLS} left
-            </span>
-          </Link>
-        )}
-      </div>
+            </div>
+            <p className="relative border-t border-white/[0.05] px-4 py-2.5 text-[12px] text-white/40 sm:px-5">
+              {ctr.toFixed(1)}% of views turn into clicks
+            </p>
+          </article>
+        )
+      })}
 
       {!canCreate && (
-        <p className="px-1 text-[13px] text-oz-muted">You&apos;re using all {MAX_OFFERWALLS} offerwalls. Delete one to create another.</p>
+        <p className="px-1 pt-1 text-[13px] text-white/45">You&apos;re using all {MAX_OFFERWALLS} offerwalls. Delete one to create another.</p>
       )}
 
       <AlertDialog open={!!confirm} onOpenChange={(o) => !o && setConfirm(null)}>
-        <AlertDialogContent>
+        <AlertDialogContent className="rounded-[26px] border border-white/10 bg-[#0E0F17]">
           <AlertDialogHeader>
             <AlertDialogTitle>Delete “{confirm?.name}”?</AlertDialogTitle>
             <AlertDialogDescription>
@@ -149,10 +142,12 @@ export function OfferwallList({ offerwalls }: { offerwalls: Offerwall[] }) {
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel asChild>
-              <Button variant="outline">Keep it</Button>
+              <Button variant="frost" className="rounded-full">
+                Keep it
+              </Button>
             </AlertDialogCancel>
             <AlertDialogAction asChild>
-              <Button variant="destructive" onClick={() => confirm && handleDelete(confirm)}>
+              <Button variant="destructive" className="rounded-full" onClick={() => confirm && handleDelete(confirm)}>
                 Delete offerwall
               </Button>
             </AlertDialogAction>

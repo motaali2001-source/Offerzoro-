@@ -1,9 +1,9 @@
 import { redirect } from "next/navigation"
-import { CheckCircle2, Code2, Send, ShieldCheck, Webhook } from "lucide-react"
+import { ArrowRight, CheckCircle2, Send, ShieldCheck } from "lucide-react"
 import { getPublisherProfile } from "@/app/actions/publisher"
 import { PublisherPostbackForm } from "@/components/publisher/publisher-postback-form"
 import { RecentPostbacks } from "@/components/publisher/recent-postbacks"
-import { PageHero, Panel } from "@/components/shared/ui-kit"
+import { Screen, ScreenHeader, Surface } from "@/components/publisher/studio"
 
 export const metadata = {
   title: "Postbacks | OfferZoro Publisher",
@@ -22,47 +22,46 @@ export default async function PublisherPostbacksPage() {
   const configured = !!profile.postbackUrl
 
   return (
-    <div className="portal-enter space-y-5">
-      <PageHero
-        eyebrow="Postbacks"
-        icon={Webhook}
-        title="Send every conversion to your server"
-        description="Add your tracker's postback URL and OfferZoro will call it the moment a conversion is approved."
+    <Screen>
+      <ScreenHeader
+        title="Postbacks"
+        subtitle="Add your tracker's postback URL and OfferZoro calls it the moment one of your conversions is approved."
         actions={
           <span
             className={
               configured
-                ? "inline-flex items-center gap-1.5 rounded-full bg-oz-good-soft px-3 py-1.5 text-[13px] font-medium text-oz-good ring-1 ring-inset ring-oz-good/15"
-                : "inline-flex items-center gap-1.5 rounded-full bg-oz-warn-soft px-3 py-1.5 text-[13px] font-medium text-oz-warn ring-1 ring-inset ring-oz-warn/15"
+                ? "inline-flex items-center gap-1.5 rounded-full bg-[#10B981]/15 px-3 py-1.5 text-[13px] font-medium text-[#3DDC97]"
+                : "inline-flex items-center gap-1.5 rounded-full bg-[#F59E0B]/15 px-3 py-1.5 text-[13px] font-medium text-[#F6C454]"
             }
           >
-            <span className={configured ? "h-2 w-2 rounded-full bg-[#10B981]" : "h-2 w-2 rounded-full bg-[#F59E0B]"} />
-            {configured ? "Postback is set up" : "Not set up yet"}
+            <span className={configured ? "h-2 w-2 rounded-full bg-[#3DDC97]" : "h-2 w-2 rounded-full bg-[#F6C454]"} />
+            {configured ? "Live" : "Not set up yet"}
           </span>
         }
-      >
-        <ol className="grid gap-2.5 sm:grid-cols-3">
-          {STEPS.map(({ icon: Icon, title, text }, i) => (
-            <li key={title} className="flex items-start gap-3 rounded-xl border border-oz-line bg-oz-surface p-3.5 shadow-[0_1px_2px_rgba(16,24,40,0.05)]">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-oz-brand-soft text-oz-brand-text">
+      />
+
+      <ol className="flex flex-col gap-2 sm:flex-row sm:items-stretch">
+        {STEPS.map(({ icon: Icon, title, text }, i) => (
+          <li key={title} className="flex flex-1 items-stretch gap-2">
+            <div className="flex flex-1 items-start gap-3 rounded-2xl border border-white/[0.07] bg-white/[0.025] p-3.5">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#7C5CFF]/15 text-[#C2B6FF]">
                 <Icon className="h-4 w-4" />
               </span>
               <span className="min-w-0">
-                <span className="block text-[13.5px] font-semibold text-oz-ink">
-                  {i + 1}. {title}
-                </span>
-                <span className="block text-[12.5px] text-oz-muted">{text}</span>
+                <span className="block text-[13.5px] font-medium text-white">{title}</span>
+                <span className="block text-[12.5px] text-white/45">{text}</span>
               </span>
-            </li>
-          ))}
-        </ol>
-      </PageHero>
+            </div>
+            {i < STEPS.length - 1 && <ArrowRight aria-hidden="true" className="hidden h-4 w-4 shrink-0 self-center text-white/25 sm:block" />}
+          </li>
+        ))}
+      </ol>
 
-      <Panel title="Your postback URL" description="Save it, then send a test to make sure your tracker receives it." icon={Code2}>
+      <Surface className="p-5 sm:p-6">
         <PublisherPostbackForm currentUrl={profile.postbackUrl} />
-      </Panel>
+      </Surface>
 
       <RecentPostbacks />
-    </div>
+    </Screen>
   )
 }

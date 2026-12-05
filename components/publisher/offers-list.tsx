@@ -2,24 +2,18 @@
 
 import { formatMoney } from "@/lib/money"
 import { useEffect, useMemo, useRef, useState } from "react"
-import {
-  ArrowDownWideNarrow,
-  ChevronLeft,
-  ChevronRight,
-  Globe,
-  ListChecks,
-  Monitor,
-  Search,
-  Smartphone,
-  TrendingUp,
-  X,
-} from "lucide-react"
+import { ArrowUpDown, Check, Globe, ListChecks, Monitor, Search, Smartphone, Sparkles, TrendingUp, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 import { GetLinkButton } from "@/components/publisher/get-link-button"
 import { OfferIcon } from "@/components/home/offer-icon"
-import { EmptyState } from "@/components/shared/ui-kit"
+import { EmptyNote } from "@/components/publisher/studio"
 import { cn } from "@/lib/utils"
 
 interface ConversionEvent {
@@ -52,9 +46,10 @@ interface OffersListProps {
   offers: Offer[]
   myOffers: MyOffer[]
   initialQuery?: string
+  summary: { total: number; categories: number; best: number; linked: number }
 }
 
-const PAGE_SIZE = 24
+const STEP = 24
 
 const SORTS = {
   popular: "Most popular",
@@ -63,6 +58,13 @@ const SORTS = {
   name: "A to Z",
 } as const
 type SortKey = keyof typeof SORTS
+
+const DEVICES = {
+  all: "All devices",
+  mobile: "Mobile",
+  desktop: "Desktop",
+} as const
+type DeviceKey = keyof typeof DEVICES
 
 function flag(code: string | null): string {
   if (!code || code.length !== 2) return ""
@@ -79,48 +81,42 @@ const num = (v: string | null | undefined) => {
   return Number.isFinite(n) ? n : 0
 }
 
-function DeviceIcons({ devices }: { devices: string[] | null }) {
-  if (!devices || devices.length === 0) {
-    return (
-      <span className="inline-flex items-center gap-1" title="All devices">
-        <Globe className="h-3.5 w-3.5" /> All
-      </span>
-    )
-  }
-  const mobile = devices.some((d) => d === "android" || d === "ios" || d === "mobile")
-  const desktop = devices.includes("desktop")
+const isMobile = (devices: string[] | null) => !devices || devices.length === 0 || devices.some((d) => d === "android" || d === "ios" || d === "mobile")
+const isDesktop = (devices: string[] | null) => !devices || devices.length === 0 || devices.includes("desktop")
+
+function deviceText(devices: string[] | null) {
+  if (!devices || devices.length === 0) return "All devices"
+  const names = devices.map((d) => (d === "ios" ? "iOS" : titleCase(d)))
+  return names.length > 2 ? `${names.length} devices` : names.join(" · ")
+}
+
+function countryText(countries: string[] | null) {
+  if (!countries || countries.length === 0) return "Worldwide"
+  const shown = countries.slice(0, 3).map(flag).join(" ")
+  return countries.length > 3 ? `${shown} +${countries.length - 3}` : shown
+}
+
+function Chip({ children, tone }: { children: React.ReactNode; tone?: "good" }) {
   return (
-    <span className="inline-flex items-center gap-1.5" title={devices.join(", ")}>
-      {mobile && <Smartphone className="h-3.5 w-3.5" />}
-      {desktop && <Monitor className="h-3.5 w-3.5" />}
-      <span className="capitalize">{devices.length > 2 ? `${devices.length} devices` : devices.join(" · ")}</span>
+    <span
+      className={cn(
+        "inline-flex max-w-full items-center gap-1 truncate rounded-full px-2 py-1 text-[11.5px]",
+        tone === "good" ? "bg-[#10B981]/[0.12] font-medium text-[#3DDC97]" : "bg-white/[0.05] text-white/60",
+      )}
+    >
+      {children}
     </span>
   )
 }
 
-function Countries({ countries }: { countries: string[] | null }) {
-  if (!countries || countries.length === 0) {
-    return (
-      <span className="inline-flex items-center gap-1">
-        <Globe className="h-3.5 w-3.5" /> Worldwide
-      </span>
-    )
-  }
-  return (
-    <span className="inline-flex items-center gap-1" title={countries.join(", ")}>
-      <span className="text-[14px] leading-none">{countries.slice(0, 3).map(flag).join(" ")}</span>
-      {countries.length > 3 && <span className="text-oz-ink/45">+{countries.length - 3}</span>}
-    </span>
-  )
-}
-
-export function OffersList({ offers, myOffers, initialQuery = "" }: OffersListProps) {
+export function OffersList({ offers, myOffers, initialQuery = "", summary }: OffersListProps) {
   const [search, setSearch] = useState(initialQuery)
   const [category, setCategory] = useState("all")
   const [sort, setSort] = useState<SortKey>("popular")
+  const [device, setDevice] = useState<DeviceKey>("all")
   const [selected, setSelected] = useState<Offer | null>(null)
-  const [page, setPage] = useState(1)
-  const topRef = useRef<HTMLDivElement>(null)
+  const [visible, setVisible] = useState(STEP)
+  const resultsRef = useRef<HTMLDivElement>(null)
 
   const categories = useMemo(() => {
     const counts = new Map<string, number>()
@@ -132,7 +128,8 @@ export function OffersList({ offers, myOffers, initialQuery = "" }: OffersListPr
     const q = search.trim().toLowerCase()
     const list = offers.filter((o) => {
       const matchesSearch = !q || o.name.toLowerCase().includes(q) || String(o.id) === q
-      return matchesSearch && (category === "all" || o.category === category)
+      const matchesDevice = device === "all" || (device === "mobile" ? isMobile(o.devices) : isDesktop(o.devices))
+      return matchesSearch && matchesDevice && (category === "all" || o.category === category)
     })
     const sorted = [...list]
     if (sort === "payout") sorted.sort((a, b) => num(b.payoutAmount) - num(a.payoutAmount))
@@ -140,164 +137,218 @@ export function OffersList({ offers, myOffers, initialQuery = "" }: OffersListPr
     else if (sort === "name") sorted.sort((a, b) => a.name.localeCompare(b.name))
     else sorted.sort((a, b) => (b.popularity ?? 0) - (a.popularity ?? 0))
     return sorted
-  }, [offers, search, category, sort])
+  }, [offers, search, category, sort, device])
 
-  useEffect(() => setPage(1), [search, category, sort])
+  useEffect(() => setVisible(STEP), [search, category, sort, device])
 
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
-  const currentPage = Math.min(page, totalPages)
-  const paged = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
+  const shown = filtered.slice(0, visible)
+  const linkFor = useMemo(() => new Map(myOffers.map((o) => [o.offerId, o.trackingLink])), [myOffers])
+  const filtersOn = search.trim() !== "" || category !== "all" || device !== "all"
 
-  const goTo = (p: number) => {
-    setPage(p)
-    topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })
+  const reset = () => {
+    setSearch("")
+    setCategory("all")
+    setDevice("all")
   }
 
-  const linkFor = useMemo(() => new Map(myOffers.map((o) => [o.offerId, o.trackingLink])), [myOffers])
-
   return (
-    <div ref={topRef} className="scroll-mt-24 space-y-4">
-      {/* Toolbar */}
-      <div className="rounded-2xl bg-oz-surface p-3 ring-1 ring-oz-ink/[0.06] shadow-[0_14px_34px_-30px_rgba(28,20,66,0.35)] sm:p-4">
-        <div className="flex flex-col gap-2.5 sm:flex-row">
-          <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-oz-ink/40" />
-            <Input
+    <div className="space-y-5">
+      {/* Search hero */}
+      <section className="mn-edge relative overflow-hidden rounded-[26px] bg-[#0C0D15] px-5 pb-5 pt-6 sm:px-7 sm:pb-7 sm:pt-8">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-24 -top-36 h-[380px] w-[560px] rounded-full bg-[radial-gradient(closest-side,rgba(124,92,255,0.36),transparent)]"
+        />
+        <div aria-hidden="true" className="mn-grain" />
+        <div className="relative">
+          <h1 className="font-display text-[26px] font-semibold leading-[1.08] tracking-[-0.035em] text-white sm:text-[32px]">Find an offer to promote</h1>
+          <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[13.5px] text-white/55">
+            <span>
+              <b className="font-semibold text-white">{summary.total.toLocaleString("en-US")}</b> live offers
+            </span>
+            <span aria-hidden="true" className="text-white/20">
+              /
+            </span>
+            <span>
+              <b className="font-semibold text-white">{summary.categories}</b> categories
+            </span>
+            <span aria-hidden="true" className="text-white/20">
+              /
+            </span>
+            <span>
+              top payout <b className="font-semibold text-[#3DDC97]">{formatMoney(summary.best)}</b>
+            </span>
+            {summary.linked > 0 && (
+              <>
+                <span aria-hidden="true" className="text-white/20">
+                  /
+                </span>
+                <span>
+                  <b className="font-semibold text-white">{summary.linked}</b> linked by you
+                </span>
+              </>
+            )}
+          </p>
+          <div className="relative mt-5">
+            <Search className="pointer-events-none absolute left-5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-white/40" />
+            <input
               type="search"
               inputMode="search"
-              placeholder="Search by offer name or ID"
+              placeholder="Search by name or offer ID"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="pl-10 pr-10 [&::-webkit-search-cancel-button]:hidden"
               aria-label="Search offers"
+              className="h-14 w-full rounded-full border border-white/10 bg-white/[0.05] pl-12 pr-12 text-[16px] text-white outline-none transition-[border-color,box-shadow,background-color] placeholder:text-white/35 focus:border-[#8C70FF] focus:bg-white/[0.07] focus:shadow-[0_0_0_4px_rgba(124,92,255,0.18)] [&::-webkit-search-cancel-button]:hidden"
             />
             {search && (
               <button
                 type="button"
                 onClick={() => setSearch("")}
                 aria-label="Clear search"
-                className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-oz-ink/45 hover:bg-oz-ink/[0.06] hover:text-oz-ink"
+                className="absolute right-3 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-white/50 hover:bg-white/10 hover:text-white"
               >
                 <X className="h-4 w-4" />
               </button>
             )}
           </div>
-          <label className="relative flex items-center">
-            <ArrowDownWideNarrow className="pointer-events-none absolute left-3.5 h-4 w-4 text-oz-ink/45" />
-            <span className="sr-only">Sort offers</span>
-            <select
-              value={sort}
-              onChange={(e) => setSort(e.target.value as SortKey)}
-              className="h-11 w-full appearance-none rounded-xl border border-oz-field bg-oz-soft pl-10 pr-9 text-[14px] font-medium text-oz-ink outline-none focus:border-oz-brand focus:bg-oz-surface focus:ring-4 focus:ring-oz-brand/15 sm:w-[190px]"
-            >
-              {Object.entries(SORTS).map(([k, v]) => (
-                <option key={k} value={k}>
-                  {v}
-                </option>
+        </div>
+      </section>
+
+      {/* Category tabs, device and sort */}
+      <div ref={resultsRef} className="scroll-mt-24">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+          <div className="-mx-4 min-w-0 flex-1 overflow-x-auto px-4 [scrollbar-width:none] sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0 [&::-webkit-scrollbar]:hidden">
+            <div role="tablist" aria-label="Categories" className="flex w-max gap-5 border-b border-white/[0.07]">
+              {[["all", offers.length] as [string, number], ...categories].map(([cat]) => {
+                const on = category === cat
+                return (
+                  <button
+                    key={cat}
+                    type="button"
+                    role="tab"
+                    aria-selected={on}
+                    onClick={() => setCategory(cat)}
+                    className={cn(
+                      "relative -mb-px whitespace-nowrap pb-3 pt-1 text-[14px] font-medium transition-colors",
+                      on ? "text-white" : "text-white/45 hover:text-white/80",
+                    )}
+                  >
+                    {cat === "all" ? "All offers" : titleCase(cat)}
+                    {on && <span className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-[linear-gradient(90deg,#8C70FF,#5FD4FF)]" />}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <div className="inline-flex rounded-full border border-white/[0.08] bg-white/[0.03] p-1">
+              {(Object.keys(DEVICES) as DeviceKey[]).map((d) => (
+                <button
+                  key={d}
+                  type="button"
+                  aria-pressed={device === d}
+                  onClick={() => setDevice(d)}
+                  className={cn(
+                    "flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12.5px] font-medium transition-colors",
+                    device === d ? "bg-white/[0.1] text-white" : "text-white/50 hover:text-white",
+                  )}
+                >
+                  {d === "mobile" && <Smartphone className="h-3.5 w-3.5" />}
+                  {d === "desktop" && <Monitor className="h-3.5 w-3.5" />}
+                  {d === "all" ? "All" : <span className="sr-only sm:not-sr-only">{DEVICES[d]}</span>}
+                </button>
               ))}
-            </select>
-            <ChevronRight className="pointer-events-none absolute right-3 h-4 w-4 rotate-90 text-oz-ink/40" />
-          </label>
+            </div>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  type="button"
+                  className="ml-auto flex h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-white/[0.08] bg-white/[0.03] px-3.5 text-[12.5px] font-medium text-white/75 hover:text-white lg:ml-0"
+                >
+                  <ArrowUpDown className="h-3.5 w-3.5" />
+                  {SORTS[sort]}
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-48 rounded-2xl border-white/10 bg-[#11121A] p-1.5">
+                {(Object.keys(SORTS) as SortKey[]).map((k) => (
+                  <DropdownMenuItem
+                    key={k}
+                    onSelect={() => setSort(k)}
+                    className="justify-between rounded-xl px-2.5 py-2 text-[13.5px] text-white/80 focus:bg-white/[0.06] focus:text-white"
+                  >
+                    {SORTS[k]}
+                    {sort === k && <Check className="h-4 w-4 text-[#B2A4FF]" />}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
         </div>
 
-        <div className="-mx-3 mt-3 flex gap-1.5 overflow-x-auto px-3 pb-0.5 [scrollbar-width:none] sm:-mx-4 sm:px-4 [&::-webkit-scrollbar]:hidden">
-          {[["all", offers.length] as [string, number], ...categories].map(([cat, count]) => (
-            <button
-              key={cat}
-              type="button"
-              onClick={() => setCategory(cat)}
-              aria-pressed={category === cat}
-              className={cn(
-                "inline-flex h-9 shrink-0 select-none items-center gap-1.5 rounded-full px-3.5 text-[13px] font-semibold transition-[background-color,color,transform] duration-150 active:scale-95",
-                category === cat ? "bg-oz-ink text-oz-on-ink" : "bg-oz-ink/[0.05] text-oz-ink/65 hover:bg-oz-ink/[0.09] hover:text-oz-ink",
-              )}
-            >
-              {cat === "all" ? "All" : titleCase(cat)}
-              <span className={cn("tabular-nums", category === cat ? "text-white/55" : "text-oz-ink/35")}>{count}</span>
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div className="flex items-center justify-between px-1 text-[13px] text-oz-muted">
-        <span>
-          {filtered.length === 0
-            ? "No offers match"
-            : `${filtered.length.toLocaleString("en-US")} offer${filtered.length === 1 ? "" : "s"}`}
-        </span>
-        {totalPages > 1 && (
-          <span className="tabular-nums">
-            Page {currentPage} of {totalPages}
+        <div className="mt-4 flex items-center justify-between text-[13px] text-white/45">
+          <span>
+            {filtered.length === 0 ? "Nothing matches yet" : `Showing ${shown.length.toLocaleString("en-US")} of ${filtered.length.toLocaleString("en-US")}`}
           </span>
-        )}
+          {filtersOn && (
+            <button type="button" onClick={reset} className="rounded-full px-2.5 py-1 text-[13px] font-medium text-[#C2B6FF] hover:bg-white/[0.05]">
+              Clear filters
+            </button>
+          )}
+        </div>
       </div>
 
-      {/* Offer list */}
-      <div className="overflow-hidden rounded-2xl bg-oz-surface ring-1 ring-oz-ink/[0.06] shadow-[0_18px_40px_-34px_rgba(28,20,66,0.35)]">
-        <div className="hidden grid-cols-[minmax(0,2.4fr)_minmax(0,0.8fr)_minmax(0,0.8fr)_minmax(0,1fr)_minmax(0,1fr)_120px] items-center gap-4 border-b border-oz-ink/[0.06] px-5 py-3 text-[11.5px] font-semibold uppercase tracking-[0.06em] text-oz-ink/45 lg:grid">
-          <span>Offer</span>
-          <span>Payout</span>
-          <span>EPC</span>
-          <span>Devices</span>
-          <span>Countries</span>
-          <span className="text-right">Link</span>
-        </div>
-
-        {filtered.length === 0 ? (
-          <EmptyState
+      {filtered.length === 0 ? (
+        <div className="rounded-[22px] border border-dashed border-white/10">
+          <EmptyNote
             icon={Search}
             title="No offers found"
-            description="Try another name, or clear the filters to see every available offer."
+            text="Try another name, or clear the filters to see every available offer."
             action={
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  setSearch("")
-                  setCategory("all")
-                }}
-              >
+              <Button variant="frost" className="h-10 rounded-full px-5" onClick={reset}>
                 Clear filters
               </Button>
             }
           />
-        ) : (
-          <ul className="divide-y divide-oz-ink/[0.05]">
-            {paged.map((offer) => (
-              <li
-                key={offer.id}
-                className="group grid cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-3.5 py-3 transition-colors hover:bg-oz-soft sm:px-5 lg:grid-cols-[minmax(0,2.4fr)_minmax(0,0.8fr)_minmax(0,0.8fr)_minmax(0,1fr)_minmax(0,1fr)_120px] lg:gap-4"
-                onClick={() => setSelected(offer)}
-              >
-                <div className="flex min-w-0 items-center gap-3">
-                  <OfferIcon src={offer.image} name={offer.name} className="h-12 w-12 shrink-0 rounded-lg text-[16px]" />
-                  <div className="min-w-0">
-                    <p className="truncate text-[14.5px] font-semibold tracking-[-0.01em] text-oz-ink">{offer.name}</p>
-                    <p className="mt-0.5 flex items-center gap-1.5 truncate text-[12.5px] text-oz-muted">
-                      <span>{titleCase(offer.category)}</span>
-                      <span className="text-oz-ink/20">·</span>
-                      <span className="font-mono text-[11.5px]">#{offer.id}</span>
-                    </p>
-                    {/* phone-only meta line */}
-                    <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[12px] text-oz-ink/55 lg:hidden">
-                      <span className="inline-flex items-center gap-1 font-medium text-oz-good">
-                        <TrendingUp className="h-3 w-3" /> EPC ${num(offer.epc).toFixed(2)}
-                      </span>
-                      <Countries countries={offer.countries} />
-                    </p>
+        </div>
+      ) : (
+        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          {shown.map((offer) => {
+            const linked = linkFor.has(offer.id)
+            return (
+              <li key={offer.id} className="group flex flex-col overflow-hidden rounded-[22px] border border-white/[0.07] bg-[linear-gradient(180deg,rgba(255,255,255,0.04),rgba(255,255,255,0.015))] transition-colors hover:border-white/[0.15]">
+                <button type="button" onClick={() => setSelected(offer)} className="flex-1 p-4 text-left outline-none focus-visible:bg-white/[0.04]">
+                  <div className="flex items-start gap-3.5">
+                    <OfferIcon src={offer.image} name={offer.name} className="h-14 w-14 shrink-0 rounded-2xl text-[18px] ring-1 ring-white/10" />
+                    <div className="min-w-0 flex-1">
+                      <p className="line-clamp-2 text-[15px] font-semibold leading-snug tracking-[-0.01em] text-white">{offer.name}</p>
+                      <p className="mt-1 truncate text-[12.5px] text-white/45">
+                        {titleCase(offer.category)} · #{offer.id}
+                      </p>
+                    </div>
+                    <div className="shrink-0 text-right">
+                      <p className="font-display text-[18px] font-semibold tracking-[-0.03em] tabular-nums text-white">{formatMoney(num(offer.payoutAmount))}</p>
+                      <p className="text-[11px] uppercase tracking-[0.08em] text-white/35">{offer.payoutType || "CPA"}</p>
+                    </div>
                   </div>
-                </div>
-
-                <span className="hidden text-[15px] font-semibold tabular-nums text-oz-ink lg:block">{formatMoney(num(offer.payoutAmount))}</span>
-                <span className="hidden text-[14px] font-medium tabular-nums text-oz-good lg:block">${num(offer.epc).toFixed(2)}</span>
-                <span className="hidden text-[13px] text-oz-ink/65 lg:block">
-                  <DeviceIcons devices={offer.devices} />
-                </span>
-                <span className="hidden text-[13px] text-oz-ink/65 lg:block">
-                  <Countries countries={offer.countries} />
-                </span>
-                <div className="flex flex-col items-end gap-1.5 lg:flex-row lg:justify-end" onClick={(e) => e.stopPropagation()}>
-                  <span className="text-[16px] font-semibold tabular-nums tracking-[-0.02em] text-oz-ink lg:hidden">{formatMoney(num(offer.payoutAmount))}</span>
+                  <div className="mt-4 flex flex-wrap gap-1.5">
+                    <Chip tone="good">
+                      <TrendingUp className="h-3 w-3" /> EPC ${num(offer.epc).toFixed(2)}
+                    </Chip>
+                    <Chip>
+                      {isMobile(offer.devices) && offer.devices?.length ? <Smartphone className="h-3 w-3" /> : null}
+                      {deviceText(offer.devices)}
+                    </Chip>
+                    <Chip>
+                      {offer.countries?.length ? null : <Globe className="h-3 w-3" />}
+                      {countryText(offer.countries)}
+                    </Chip>
+                  </div>
+                </button>
+                <div className="flex items-center justify-between gap-3 border-t border-white/[0.06] px-4 py-3">
+                  <span className={cn("inline-flex items-center gap-1.5 text-[12px]", linked ? "text-[#3DDC97]" : "text-white/35")}>
+                    {linked ? <Check className="h-3.5 w-3.5" /> : <Sparkles className="h-3.5 w-3.5" />}
+                    {linked ? "Link ready" : offer.conversionEvents?.length ? `${offer.conversionEvents.length} steps` : "Single step"}
+                  </span>
                   <GetLinkButton
                     offerId={offer.id}
                     offerName={offer.name}
@@ -309,93 +360,85 @@ export function OffersList({ offers, myOffers, initialQuery = "" }: OffersListPr
                   />
                 </div>
               </li>
-            ))}
-          </ul>
-        )}
-      </div>
+            )
+          })}
+        </ul>
+      )}
 
-      {totalPages > 1 && (
-        <nav className="flex items-center justify-center gap-2" aria-label="Pages">
-          <Button variant="outline" size="icon" disabled={currentPage === 1} onClick={() => goTo(currentPage - 1)} aria-label="Previous page">
-            <ChevronLeft />
+      {visible < filtered.length && (
+        <div className="flex justify-center pt-2">
+          <Button variant="frost" className="h-11 rounded-full px-6" onClick={() => setVisible((v) => v + STEP)}>
+            Show {Math.min(STEP, filtered.length - visible)} more offers
           </Button>
-          <span className="min-w-[96px] text-center text-[13.5px] font-semibold tabular-nums text-oz-ink/70">
-            {currentPage} / {totalPages}
-          </span>
-          <Button variant="outline" size="icon" disabled={currentPage === totalPages} onClick={() => goTo(currentPage + 1)} aria-label="Next page">
-            <ChevronRight />
-          </Button>
-        </nav>
+        </div>
       )}
 
       {/* Offer details */}
       <Dialog open={!!selected} onOpenChange={(open) => !open && setSelected(null)}>
-        <DialogContent className="max-h-[92dvh] gap-0 overflow-hidden rounded-2xl border-0 p-0 sm:max-w-lg">
+        <DialogContent className="max-h-[92dvh] gap-0 overflow-hidden rounded-[26px] border border-white/10 bg-[#0E0F17] p-0 sm:max-w-lg">
           {selected && (
             <>
-              <div className="portal-glow relative bg-[#0F1222] px-6 pb-6 pt-7 text-white">
-                <DialogHeader className="text-left">
-                  <div className="flex items-center gap-4 pr-6">
-                    <OfferIcon src={selected.image} name={selected.name} className="h-16 w-16 shrink-0 rounded-xl text-[22px] ring-4 ring-white/10" />
-                    <div className="min-w-0">
-                      <DialogTitle className="truncate text-[21px] text-white">{selected.name}</DialogTitle>
-                      <DialogDescription className="mt-0.5 text-[13px] text-white/60">
-                        {titleCase(selected.category)} · Offer #{selected.id}
-                      </DialogDescription>
+              <div className="relative overflow-hidden px-6 pb-6 pt-8">
+                <OfferIcon src={selected.image} name={selected.name} className="pointer-events-none absolute inset-0 h-full w-full scale-150 opacity-35 blur-3xl" />
+                <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-[#0E0F17]/30 to-[#0E0F17]" />
+                <div className="relative flex flex-col items-center text-center">
+                  <OfferIcon src={selected.image} name={selected.name} className="h-20 w-20 rounded-[22px] text-[26px] shadow-[0_18px_40px_-14px_rgba(0,0,0,0.9)] ring-1 ring-white/20" />
+                  <DialogTitle className="mt-4 text-[20px] font-semibold tracking-[-0.02em] text-white">{selected.name}</DialogTitle>
+                  <DialogDescription className="mt-1 text-[13px] text-white/55">
+                    {titleCase(selected.category)} · Offer #{selected.id}
+                  </DialogDescription>
+                  <div className="mt-5 grid w-full grid-cols-3 divide-x divide-white/[0.08] rounded-2xl border border-white/[0.08] bg-white/[0.04]">
+                    <div className="px-2 py-3">
+                      <p className="text-[11.5px] text-white/45">Payout</p>
+                      <p className="mt-0.5 font-display text-[17px] font-semibold tabular-nums text-white">{formatMoney(num(selected.payoutAmount))}</p>
                     </div>
-                  </div>
-                </DialogHeader>
-                <div className="mt-5 grid grid-cols-2 gap-2.5">
-                  <div className="rounded-2xl bg-white/[0.07] px-4 py-3 ring-1 ring-inset ring-white/10">
-                    <p className="text-[12px] text-white/55">Payout</p>
-                    <p className="mt-0.5 text-[22px] font-semibold tabular-nums">{formatMoney(num(selected.payoutAmount))}</p>
-                  </div>
-                  <div className="rounded-2xl bg-white/[0.07] px-4 py-3 ring-1 ring-inset ring-white/10">
-                    <p className="text-[12px] text-white/55">EPC</p>
-                    <p className="mt-0.5 text-[22px] font-semibold tabular-nums text-emerald-300">${num(selected.epc).toFixed(2)}</p>
+                    <div className="px-2 py-3">
+                      <p className="text-[11.5px] text-white/45">EPC</p>
+                      <p className="mt-0.5 font-display text-[17px] font-semibold tabular-nums text-[#3DDC97]">${num(selected.epc).toFixed(2)}</p>
+                    </div>
+                    <div className="px-2 py-3">
+                      <p className="text-[11.5px] text-white/45">Type</p>
+                      <p className="mt-0.5 font-display text-[17px] font-semibold text-white">{selected.payoutType || "CPA"}</p>
+                    </div>
                   </div>
                 </div>
               </div>
 
-              <div className="max-h-[42dvh] space-y-5 overflow-y-auto px-6 py-5">
-                <div className="grid grid-cols-2 gap-3 text-[13px]">
-                  <div>
-                    <p className="text-[12px] font-medium text-oz-muted">Devices</p>
-                    <p className="mt-1 text-oz-ink/80">
-                      <DeviceIcons devices={selected.devices} />
-                    </p>
+              <div className="max-h-[38dvh] space-y-5 overflow-y-auto px-6 pb-5">
+                <dl className="grid grid-cols-2 gap-3 text-[13px]">
+                  <div className="rounded-2xl bg-white/[0.03] px-3.5 py-3">
+                    <dt className="text-[12px] text-white/45">Devices</dt>
+                    <dd className="mt-1 text-white/85">{deviceText(selected.devices)}</dd>
                   </div>
-                  <div>
-                    <p className="text-[12px] font-medium text-oz-muted">Countries</p>
-                    <p className="mt-1 text-oz-ink/80">
+                  <div className="rounded-2xl bg-white/[0.03] px-3.5 py-3">
+                    <dt className="text-[12px] text-white/45">Countries</dt>
+                    <dd className="mt-1 text-white/85">
                       {selected.countries && selected.countries.length > 0
                         ? `${selected.countries.slice(0, 8).map(flag).join(" ")}${selected.countries.length > 8 ? ` +${selected.countries.length - 8}` : ""}`
                         : "Worldwide"}
-                    </p>
+                    </dd>
                   </div>
-                </div>
+                </dl>
 
                 {selected.description && (
                   <div>
-                    <p className="text-[12px] font-medium text-oz-muted">How to complete it</p>
-                    <p className="mt-1 text-[14px] leading-relaxed text-oz-ink/80">{selected.description}</p>
+                    <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-white/40">How to complete it</p>
+                    <p className="mt-2 text-[14px] leading-relaxed text-white/75">{selected.description}</p>
                   </div>
                 )}
 
                 {selected.conversionEvents && selected.conversionEvents.length > 0 && (
                   <div>
-                    <p className="flex items-center gap-1.5 text-[12px] font-medium text-oz-muted">
+                    <p className="flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.12em] text-white/40">
                       <ListChecks className="h-3.5 w-3.5" /> Steps ({selected.conversionEvents.length})
                     </p>
-                    <ol className="mt-2 space-y-1.5">
+                    <ol className="relative mt-3 space-y-3 border-l border-white/10 pl-5">
                       {selected.conversionEvents.map((event, idx) => (
-                        <li key={event.id || idx} className="flex items-center gap-3 rounded-xl bg-oz-soft px-3 py-2.5">
-                          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-oz-brand text-[11px] font-bold text-white">
-                            {idx + 1}
-                          </span>
-                          <span className="flex-1 text-[13.5px] text-oz-ink/80">{event.action || `Step ${idx + 1}`}</span>
+                        <li key={event.id || idx} className="relative flex items-center gap-3">
+                          <span className="absolute -left-[26px] flex h-3 w-3 items-center justify-center rounded-full bg-[#7C5CFF] ring-4 ring-[#0E0F17]" />
+                          <span className="flex-1 text-[13.5px] text-white/80">{event.action || `Step ${idx + 1}`}</span>
                           {typeof event.payout === "number" && event.payout > 0 && (
-                            <span className="text-[13.5px] font-semibold tabular-nums text-oz-good">{formatMoney(event.payout)}</span>
+                            <span className="text-[13.5px] font-semibold tabular-nums text-[#3DDC97]">{formatMoney(event.payout)}</span>
                           )}
                         </li>
                       ))}
@@ -404,7 +447,7 @@ export function OffersList({ offers, myOffers, initialQuery = "" }: OffersListPr
                 )}
               </div>
 
-              <div className="border-t border-oz-ink/[0.06] bg-oz-soft px-6 py-4">
+              <div className="border-t border-white/[0.07] px-6 py-4">
                 <GetLinkButton
                   offerId={selected.id}
                   offerName={selected.name}

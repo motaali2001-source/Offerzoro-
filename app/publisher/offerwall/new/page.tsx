@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation"
-import { PageHero } from "@/components/shared/ui-kit"
+import { Screen, ScreenHeader } from "@/components/publisher/studio"
 import Link from "next/link"
 import { ArrowLeft } from "lucide-react"
 import { getPublisherProfile } from "@/app/actions/publisher"
@@ -20,18 +20,14 @@ export default async function NewOfferwallPage() {
   }
 
   return (
-    <div className="portal-enter space-y-5">
-      <PageHero
-        size="compact"
-        kicker={
-          <Link href="/publisher/offerwall" className="inline-flex items-center gap-1.5 text-[13px] font-medium text-oz-muted hover:text-oz-ink">
-            <ArrowLeft className="h-4 w-4" /> All offerwalls
-          </Link>
-        }
-        title="Create an offerwall"
-        description="Name it, pick your currency and colours, and you'll get an embed link right away."
-      />
+    <Screen>
+      <div>
+        <Link href="/publisher/offerwall" className="inline-flex items-center gap-1.5 rounded-full py-1 pr-2 text-[13px] font-medium text-white/50 hover:text-white">
+          <ArrowLeft className="h-4 w-4" /> Offerwalls
+        </Link>
+        <ScreenHeader className="mt-2" title="New offerwall" subtitle="Name it, choose your currency and colours, and you'll get an embed link right away." />
+      </div>
       <OfferwallSetup />
-    </div>
+    </Screen>
   )
 }

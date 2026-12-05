@@ -549,6 +549,10 @@
 .midnight .bg-oz-surface {
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.022), rgba(255, 255, 255, 0) 140px);
 }
+/* Example text in empty fields stays clearly dimmer than a value someone typed */
+:is(.midnight, html:has(.midnight)) :is(input, textarea)::placeholder {
+  color: rgba(255, 255, 255, 0.3);
+}
 
 /* Soft colour glows behind heroes */
 .mn-aurora {

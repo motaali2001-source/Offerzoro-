@@ -1,9 +1,9 @@
 import { redirect } from "next/navigation"
 
 /**
- * Publisher payouts has been retired. Keep the old URL safe for bookmarks
+ * Payouts now live in the wallet. Keep the old URL working for bookmarks
  * and links in previously sent emails.
  */
 export default function PublisherPayoutsPage() {
-  redirect("/publisher")
+  redirect("/publisher/payments")
 }
