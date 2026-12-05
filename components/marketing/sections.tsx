@@ -31,7 +31,7 @@ export function ProductHero({
             <Eyebrow icon={icon}>{eyebrow}</Eyebrow>
           </Rise>
           <Rise delay={60}>
-            <h1 className="mt-4 text-balance text-[40px] font-semibold leading-[1.04] tracking-[-0.04em] text-[#0F1222] sm:text-[56px]">{title}</h1>
+            <h1 className="mt-4 text-balance text-[34px] font-semibold leading-[1.06] text-[#0F1222] sm:text-[46px]">{title}</h1>
           </Rise>
           <Rise delay={120}>
             <p className="mt-5 max-w-[560px] text-pretty text-[18px] leading-[1.6] text-[#5F6479]">{text}</p>

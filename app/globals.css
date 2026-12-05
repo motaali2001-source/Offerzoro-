@@ -91,10 +91,9 @@
 }
 
 @theme inline {
-  --font-sans: var(--font-brand-sans), 'Inter', system-ui, sans-serif;
-  --font-display: var(--font-brand-sans), 'Inter', system-ui, sans-serif;
+  --font-sans: var(--font-brand-sans), 'DM Sans', system-ui, sans-serif;
+  --font-display: var(--font-brand-display), 'Archivo', var(--font-brand-sans), system-ui, sans-serif;
   --font-mono: var(--font-brand-mono), 'Geist Mono', ui-monospace, monospace;
-  --font-serif: var(--font-brand-serif), 'Instrument Serif', Georgia, serif;
   --color-ink: #0F1222;
   --color-canvas: #F7F8FA;
   --color-mist: #EEF2F8;
@@ -343,4 +342,11 @@
   --ow-info-bg: rgba(59, 130, 246, 0.14);
   --ow-info-text: #93C5FD;
   color-scheme: dark;
+}
+
+/* Public site: big headings use the expanded display face. */
+.site :is(h1, h2) {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.03em;
 }

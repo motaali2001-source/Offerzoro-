@@ -23,7 +23,7 @@ export default async function PublishersPage() {
   const live = s && s.liveOffers >= 50 ? roundDownForDisplay(s.liveOffers) : null
 
   return (
-    <div className="min-h-screen bg-white font-sans text-[#0F1222] antialiased">
+    <div className="site min-h-screen bg-white font-sans text-[#0F1222] antialiased">
       <SiteHeader />
       <main>
         <ProductHero

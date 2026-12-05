@@ -25,7 +25,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
   const defaultTopic: Topic = TOPICS.includes(topic as Topic) ? (topic as Topic) : "advertising"
 
   return (
-    <div className="min-h-screen bg-white font-sans text-[#0F1222] antialiased">
+    <div className="site min-h-screen bg-white font-sans text-[#0F1222] antialiased">
       <SiteHeader />
       <main>
         <section className="relative isolate overflow-hidden">

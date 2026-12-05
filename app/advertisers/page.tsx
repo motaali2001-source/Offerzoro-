@@ -42,7 +42,7 @@ export default async function AdvertisersPage() {
   const countries = s && s.countries >= 10 ? roundDownForDisplay(s.countries) : null
 
   return (
-    <div className="min-h-screen bg-white font-sans text-[#0F1222] antialiased">
+    <div className="site min-h-screen bg-white font-sans text-[#0F1222] antialiased">
       <SiteHeader />
       <main>
         <ProductHero

@@ -71,7 +71,7 @@ export default async function HomePage() {
   }
 
   return (
-    <div className="min-h-screen bg-white font-sans text-[#0F1222] antialiased">
+    <div className="site min-h-screen bg-white font-sans text-[#0F1222] antialiased">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <noscript>
         <style>{"[data-reveal]{opacity:1!important;transform:none!important}"}</style>

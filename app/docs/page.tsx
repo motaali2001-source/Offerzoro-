@@ -35,7 +35,7 @@ export default function DocsPage() {
   )
 
   return (
-    <div className="min-h-screen bg-white font-sans text-ink">
+    <div className="site min-h-screen bg-white font-sans text-ink">
       <SiteHeader />
       <section className="relative isolate overflow-hidden border-b border-[#E8EAF0] px-5 pb-14 sm:pb-16">
         <div aria-hidden="true" className="grid-fade absolute inset-x-0 top-0 -z-10 h-[420px]" />

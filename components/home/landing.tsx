@@ -62,7 +62,7 @@ export function Hero({ data }: { data: LandingData }) {
         className="absolute left-1/2 top-[-300px] -z-10 h-[640px] w-[1040px] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(91,61,245,0.13),transparent)]"
       />
       <Container className="pt-14 sm:pt-20">
-        <div className="mx-auto max-w-[940px] text-center">
+        <div className="mx-auto max-w-[1040px] text-center">
           <Rise>
             <span className="inline-flex items-center gap-2 rounded-full border border-[#E8EAF0] bg-white/80 px-3.5 py-1.5 text-[13px] font-medium text-[#3D4152] shadow-[0_1px_2px_rgba(16,24,40,0.04)] backdrop-blur">
               <span className="relative flex h-2 w-2">
@@ -73,9 +73,9 @@ export function Hero({ data }: { data: LandingData }) {
             </span>
           </Rise>
           <Rise delay={60}>
-            <h1 className="mt-7 text-balance text-[46px] font-semibold leading-[1.0] tracking-[-0.045em] text-[#0F1222] sm:text-[68px] lg:text-[84px]">
+            <h1 className="mt-7 text-balance text-[36px] font-semibold leading-[1.04] text-[#0F1222] sm:text-[54px] lg:text-[66px]">
               Rewards that drive{" "}
-              <span className="whitespace-nowrap font-serif text-[1.08em] font-normal italic tracking-[-0.02em] text-[#5B3DF5]">growth</span>{" "}
+              <span className="text-[#5B3DF5]">growth</span>{" "}
               and revenue.
             </h1>
           </Rise>
@@ -138,7 +138,7 @@ export function Hero({ data }: { data: LandingData }) {
 function wallColumns(offers: LandingOffer[], count: number, perColumn: number): LandingOffer[][] {
   if (offers.length === 0) return []
   return Array.from({ length: count }, (_, c) =>
-    Array.from({ length: perColumn }, (_, i) => offers[(c * 5 + i * 3 + c) % offers.length]),
+    Array.from({ length: perColumn }, (_, i) => offers[(c * 7 + i) % offers.length]),
   )
 }
 
@@ -308,7 +308,7 @@ export function FeaturedOffers({ data }: { data: LandingData }) {
             </Eyebrow>
             <h2 id="featured-title" className="mt-4 text-balance text-[32px] font-semibold leading-[1.08] tracking-[-0.035em] sm:text-[44px]">
               Real offers from brands{" "}
-              <span className="font-serif text-[1.08em] font-normal italic tracking-[-0.01em] text-[#B9AEFF]">users know</span>.
+              <span className="text-[#B9AEFF]">users know</span>.
             </h2>
             <p className="mt-4 text-pretty text-[16.5px] leading-[1.6] text-white/60">
               A few of the offers running on OfferZoro today. Every wall shows the offers available in each user&apos;s country, refreshed

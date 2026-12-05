@@ -20,7 +20,7 @@ const ADMIN_FEATURES = [
 export function AuthShell({ children, variant = "publisher" }: { children: ReactNode; variant?: "publisher" | "admin" }) {
   const admin = variant === "admin"
   return (
-    <main className="min-h-svh bg-white font-sans text-[#0F1222] lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
+    <main className="site min-h-svh bg-white font-sans text-[#0F1222] lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
       <section className="flex min-h-svh flex-col px-5 py-6 sm:px-10 lg:px-14">
         <div className="flex items-center justify-between">
           <Link href="/" aria-label="OfferZoro home" className="w-fit">
