@@ -26,6 +26,8 @@ export type LandingOffer = {
   image: string
   category: string
   type: string
+  /** Where the offer runs: "iOS", "Android", "iOS & Android", "Web" or "All devices". */
+  platform: string
   /** Reward a user would see on a wall that uses the platform defaults. */
   points: number
 }
@@ -75,6 +77,27 @@ const CATEGORY_LABELS: Record<string, string> = {
 // Offers we don't feature on the public home page (they stay live on the wall).
 const NOT_FOR_HOMEPAGE = /\b(casino|poker|slots?|sportsbook|betting|gambl\w*|bet365|codere|lottery|adult|dating)\b/i
 
+/** "iOS & Android", "Web", ... from the offer's device list. */
+function platformLabel(devices: string[] | null | undefined, category: string | null | undefined): string {
+  const list = (devices || []).map((d) => d.toLowerCase())
+  const ios = list.some((d) => d.includes("ios") || d.includes("iphone") || d.includes("ipad"))
+  const android = list.some((d) => d.includes("android"))
+  const web = list.some((d) => d.includes("desktop") || d.includes("web"))
+  if (ios && android) return "iOS & Android"
+  if (ios) return "iOS"
+  if (android) return "Android"
+  if (web || (category || "").trim().toLowerCase() === "web") return "Web"
+  return "All devices"
+}
+
+/** Images the browser can show without mixed-content warnings. */
+function usableImage(image: string): boolean {
+  if (/^https:\/\//i.test(image)) return true
+  if (image.startsWith("/") && !image.startsWith("//")) return true
+  // Some networks send small logos inline; keep the reasonably sized ones.
+  return /^data:image\/(png|jpe?g|webp|gif);base64,/i.test(image) && image.length <= 40_000
+}
+
 function categoryLabel(raw: string | null | undefined): string {
   const key = (raw || "").trim().toLowerCase()
   if (!key) return "Offer"
@@ -120,11 +143,12 @@ async function loadOffers(): Promise<LandingOffer[]> {
         payoutType: offer.payoutType,
         payoutAmount: offer.payoutAmount,
         publisherCutPercent: offer.publisherCutPercent,
+        devices: offer.devices,
       })
       .from(offer)
       .where(and(eq(offer.status, "active"), isNotNull(offer.image), isLiveOffer))
-      .orderBy(desc(offer.popularity), desc(offer.id))
-      .limit(80),
+      .orderBy(desc(offer.popularity), desc(offer.epc), desc(offer.id))
+      .limit(240),
     getDefaultPublisherCutPercent(),
     getDefaultPointsPerDollar(),
   ])
@@ -133,15 +157,15 @@ async function loadOffers(): Promise<LandingOffer[]> {
   const offers: LandingOffer[] = []
   for (const row of rows) {
     const image = (row.image || "").trim()
-    // Only https or same-origin images: anything else would be blocked as mixed content.
-    const sameOrigin = image.startsWith("/") && !image.startsWith("//")
-    if (!sameOrigin && !/^https:\/\//i.test(image)) continue
+    if (!usableImage(image)) continue
     const name = cleanOfferName(row.name || "")
     if (name.length < 2) continue
     if (NOT_FOR_HOMEPAGE.test(row.name || "") || NOT_FOR_HOMEPAGE.test(row.category || "")) continue
+    // One tile per brand and per logo, so the same picture never shows twice.
     const key = name.toLowerCase()
-    if (seen.has(key)) continue
+    if (seen.has(key) || seen.has(image)) continue
     seen.add(key)
+    seen.add(image)
 
     const gross = parseFloat(String(row.payoutAmount ?? "0"))
     const net = getPublisherNetPayout(Number.isFinite(gross) ? gross : 0, row.publisherCutPercent, defaultCut)
@@ -151,9 +175,10 @@ async function loadOffers(): Promise<LandingOffer[]> {
       image,
       category: categoryLabel(row.category),
       type: (row.payoutType || "cpa").toUpperCase(),
+      platform: platformLabel(row.devices, row.category),
       points: offerwallPointsForUser(net, DEFAULT_USER_PAYOUT_PERCENT, pointsPerDollar),
     })
-    if (offers.length >= 16) break
+    if (offers.length >= 40) break
   }
   return offers
 }

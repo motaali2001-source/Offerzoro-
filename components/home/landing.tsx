@@ -21,12 +21,11 @@ import { Reveal, Rise } from "@/components/home/reveal"
 import { OfferIcon } from "@/components/home/offer-icon"
 import { ArrowLink, CheckList, Container, CtaLink, Eyebrow, SectionHeading } from "@/components/marketing/primitives"
 import {
-  ConversionsCard,
   EarningsCard,
-  GameCard,
   OfferStepsCard,
   PhoneOfferwall,
   RewardToast,
+  SAMPLE_OFFERS,
 } from "@/components/marketing/mockups"
 import { ContactForm } from "@/components/marketing/contact-form"
 import { SiteFooter, SUPPORT_EMAIL } from "@/components/marketing/site-footer"
@@ -50,21 +49,22 @@ const HERO_POINTS = ["Pay only for completed actions", "Real-time postbacks", "N
 
 export function Hero({ data }: { data: LandingData }) {
   const s = data.stats
-  const badge =
-    s && s.liveOffers >= 50
-      ? `${display(s.liveOffers)} live offers${s.countries >= 10 ? ` in ${display(s.countries)} countries` : ""}`
-      : "The rewarded offerwall marketplace"
+  const live = data.offers.length >= 6 ? data.offers : []
+  const total = s && s.liveOffers >= 50 ? display(s.liveOffers) : null
+  const badge = total
+    ? `${total} live offers${s && s.countries >= 10 ? ` in ${display(s.countries)} countries` : ""} · updated daily`
+    : "The rewarded offerwall marketplace"
   return (
     <section className="relative isolate overflow-hidden">
       <div aria-hidden="true" className="grid-fade absolute inset-x-0 top-0 -z-10 h-[640px]" />
       <div
         aria-hidden="true"
-        className="absolute left-1/2 top-[-280px] -z-10 h-[600px] w-[960px] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(91,61,245,0.11),transparent)]"
+        className="absolute left-1/2 top-[-300px] -z-10 h-[640px] w-[1040px] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(91,61,245,0.13),transparent)]"
       />
       <Container className="pt-14 sm:pt-20">
-        <div className="mx-auto max-w-[900px] text-center">
+        <div className="mx-auto max-w-[940px] text-center">
           <Rise>
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#E8EAF0] bg-white px-3.5 py-1.5 text-[13px] font-medium text-[#3D4152] shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#E8EAF0] bg-white/80 px-3.5 py-1.5 text-[13px] font-medium text-[#3D4152] shadow-[0_1px_2px_rgba(16,24,40,0.04)] backdrop-blur">
               <span className="relative flex h-2 w-2">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#10B981] opacity-60 motion-reduce:animate-none" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-[#10B981]" />
@@ -73,12 +73,14 @@ export function Hero({ data }: { data: LandingData }) {
             </span>
           </Rise>
           <Rise delay={60}>
-            <h1 className="mt-6 text-balance text-[44px] font-semibold leading-[1.02] tracking-[-0.04em] text-[#0F1222] sm:text-[64px] lg:text-[76px]">
-              Rewards that drive growth and revenue.
+            <h1 className="mt-7 text-balance text-[46px] font-semibold leading-[1.0] tracking-[-0.045em] text-[#0F1222] sm:text-[68px] lg:text-[84px]">
+              Rewards that drive{" "}
+              <span className="whitespace-nowrap font-serif text-[1.08em] font-normal italic tracking-[-0.02em] text-[#5B3DF5]">growth</span>{" "}
+              and revenue.
             </h1>
           </Rise>
           <Rise delay={120}>
-            <p className="mx-auto mt-6 max-w-[660px] text-pretty text-[18px] leading-[1.6] text-[#5F6479] sm:text-[20px]">
+            <p className="mx-auto mt-7 max-w-[640px] text-pretty text-[18px] leading-[1.6] text-[#5F6479] sm:text-[20px]">
               OfferZoro connects advertisers who need engaged users with apps and websites that reward their audience. Advertisers pay for
               completed actions. Publishers earn on every one.
             </p>
@@ -95,52 +97,148 @@ export function Hero({ data }: { data: LandingData }) {
             </div>
           </Rise>
           <Rise delay={240}>
-            <ul className="mx-auto mt-8 flex flex-col items-center justify-center gap-x-7 gap-y-2 text-[14.5px] text-[#3D4152] sm:flex-row sm:flex-wrap">
-              {HERO_POINTS.map((p) => (
-                <li key={p} className="flex items-center gap-2">
-                  <Check className="h-4 w-4 text-[#10B981]" strokeWidth={2.5} />
-                  {p}
-                </li>
-              ))}
-            </ul>
+            {live.length >= 6 ? (
+              <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
+                <div className="flex -space-x-2.5" aria-hidden="true">
+                  {(live.length >= 20 ? live.slice(14, 20) : live.slice(0, 6)).map((o) => (
+                    <OfferIcon
+                      key={o.id}
+                      src={o.image}
+                      name={o.name}
+                      className="h-9 w-9 rounded-full bg-white text-[12px] ring-[3px] ring-white shadow-[0_2px_6px_rgba(15,18,34,0.12)]"
+                    />
+                  ))}
+                </div>
+                <p className="text-[14.5px] text-[#5F6479]">
+                  {total ? <span className="font-semibold text-[#0F1222]">{total} live offers</span> : "Live offers"} from apps, games and
+                  brands
+                </p>
+              </div>
+            ) : (
+              <ul className="mx-auto mt-8 flex flex-col items-center justify-center gap-x-7 gap-y-2 text-[14.5px] text-[#3D4152] sm:flex-row sm:flex-wrap">
+                {HERO_POINTS.map((p) => (
+                  <li key={p} className="flex items-center gap-2">
+                    <Check className="h-4 w-4 text-[#10B981]" strokeWidth={2.5} />
+                    {p}
+                  </li>
+                ))}
+              </ul>
+            )}
           </Rise>
         </div>
-        <Rise delay={300} y={40}>
-          <ProductCollage offers={data.offers} />
-        </Rise>
       </Container>
+      <Rise delay={300} y={40}>
+        <OfferStage offers={live} total={total} />
+      </Rise>
     </section>
   )
 }
 
-function ProductCollage({ offers }: { offers: LandingOffer[] }) {
-  // Real offers from the feed once there are enough of them, otherwise the samples.
-  const live = offers.length >= 6 ? offers : []
+/** Spread the icons over the wall's columns, repeating them so every column is full. */
+function wallColumns(offers: LandingOffer[], count: number, perColumn: number): LandingOffer[][] {
+  if (offers.length === 0) return []
+  return Array.from({ length: count }, (_, c) =>
+    Array.from({ length: perColumn }, (_, i) => offers[(c * 5 + i * 3 + c) % offers.length]),
+  )
+}
+
+function IconColumn({
+  items,
+  reverse,
+  duration,
+  className,
+  opacity,
+}: {
+  items: LandingOffer[]
+  reverse?: boolean
+  duration: number
+  className?: string
+  opacity: number
+}) {
+  const loop = [...items, ...items]
   return (
-    <div className="mist-panel relative mt-14 overflow-hidden rounded-[28px] border border-[#E8EAF0] sm:mt-16">
-      <div className="relative mx-auto h-[520px] max-w-[1100px] sm:h-[600px]">
-        <div className="absolute left-1/2 top-10 z-10 -translate-x-1/2">
+    <div className={cn("relative h-full w-[54px] shrink-0 overflow-hidden sm:w-[84px]", className)} style={{ opacity }}>
+      <div className={reverse ? "home-marquee-down" : "home-marquee-up"} style={{ animationDuration: `${duration}s` }}>
+        {loop.map((o, i) => (
+          <div key={`${o.id}-${i}`} className="pb-3.5 sm:pb-[18px]">
+            <div className="aspect-square w-full overflow-hidden rounded-[15px] bg-white/[0.06] shadow-[0_18px_36px_-18px_rgba(0,0,0,0.8)] ring-1 ring-white/10 sm:rounded-[22px]">
+              <OfferIcon src={o.image} name={o.name} className="h-full w-full text-[20px]" />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+const GLASS =
+  "rounded-2xl border border-white/10 bg-white/[0.07] text-white shadow-[0_24px_60px_-24px_rgba(0,0,0,0.7)] backdrop-blur-xl"
+
+/** The dark stage under the hero: a wall of real offer logos around the wall users see. */
+function OfferStage({ offers, total }: { offers: LandingOffer[]; total: string | null }) {
+  const icons = offers.length >= 6 ? offers : SAMPLE_OFFERS
+  const cols = wallColumns(icons, 6, 8)
+  const featured = offers.length > 14 ? offers[14] : offers[0]
+  const side = (from: number, reverse: boolean) =>
+    [0, 1, 2].map((k) => (
+      <IconColumn
+        key={from + k}
+        items={cols[from + k] ?? []}
+        reverse={reverse ? k % 2 === 0 : k % 2 === 1}
+        duration={[52, 64, 44][k]}
+        opacity={[1, 0.72, 0.45][k]}
+        className={k === 1 ? "hidden md:block" : k === 2 ? "hidden lg:block" : undefined}
+      />
+    ))
+  return (
+    <div className="mx-auto mt-14 w-full max-w-[1320px] px-3 sm:mt-16 sm:px-5">
+      <div className="relative h-[540px] overflow-hidden rounded-[28px] bg-[#0A0B14] shadow-[0_60px_120px_-50px_rgba(15,18,34,0.6)] ring-1 ring-[#0F1222]/10 sm:h-[640px] sm:rounded-[36px]">
+        <div aria-hidden="true" className="absolute left-1/2 top-[-200px] h-[560px] w-[960px] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(110,84,255,0.5),transparent)]" />
+        <div aria-hidden="true" className="absolute bottom-[-260px] left-[-160px] h-[520px] w-[680px] rounded-full bg-[radial-gradient(closest-side,rgba(14,165,233,0.2),transparent)]" />
+        <div aria-hidden="true" className="absolute bottom-[-260px] right-[-160px] h-[520px] w-[680px] rounded-full bg-[radial-gradient(closest-side,rgba(236,72,153,0.16),transparent)]" />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 [background-image:linear-gradient(rgba(255,255,255,0.045)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.045)_1px,transparent_1px)] [background-size:56px_56px] [mask-image:radial-gradient(ellipse_at_center,black_25%,transparent_75%)]"
+        />
+
+        {/* Logo wall */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 flex justify-between px-3 [mask-image:linear-gradient(to_bottom,transparent,black_12%,black_88%,transparent)] sm:px-8"
+        >
+          <div className="flex flex-row-reverse gap-3 sm:gap-[18px]">{side(0, false)}</div>
+          <div className="flex gap-3 sm:gap-[18px]">{side(3, true)}</div>
+        </div>
+        <div
+          aria-hidden="true"
+          className="absolute inset-y-0 left-1/2 w-[420px] -translate-x-1/2 bg-[radial-gradient(closest-side,rgba(10,11,20,0.9),transparent)] sm:w-[560px]"
+        />
+
+        {/* The wall users see */}
+        <div className="absolute left-1/2 top-8 z-10 origin-top -translate-x-1/2 scale-[0.84] sm:top-12 sm:scale-100">
           <PhoneOfferwall offers={offers} />
         </div>
-        <div className="home-float absolute left-[2%] top-10 hidden lg:block">
-          <GameCard offer={live[0] ?? null} />
-        </div>
-        <div className="absolute left-[1%] top-[318px] hidden lg:block">
-          <ConversionsCard />
-        </div>
-        <div className="home-float home-float-delay absolute right-[2%] top-14 hidden lg:block">
-          <OfferStepsCard />
-        </div>
-        <div className="absolute right-[1%] top-[268px] hidden lg:block">
-          <EarningsCard />
-        </div>
-        <div className="absolute left-0 top-16 hidden origin-top-left scale-[0.8] md:block lg:hidden">
-          <GameCard offer={live[0] ?? null} />
-        </div>
-        <div className="absolute right-0 top-40 hidden origin-top-right scale-[0.82] md:block lg:hidden">
-          <OfferStepsCard />
-        </div>
-        <div className="absolute bottom-12 left-1/2 z-20 hidden translate-x-[60px] md:block">
+
+        {total && (
+          <div className={cn(GLASS, "home-float absolute left-[21%] top-16 z-20 hidden w-[210px] p-4 xl:block")}>
+            <p className="text-[12px] font-medium text-white/60">Live on OfferZoro</p>
+            <p className="mt-1 text-[30px] font-semibold leading-none tracking-[-0.03em]">{total}</p>
+            <p className="mt-1.5 text-[12.5px] text-white/60">offers, synced daily</p>
+          </div>
+        )}
+        {featured && (
+          <div className={cn(GLASS, "home-float home-float-delay absolute right-[20%] top-[210px] z-20 hidden w-[236px] items-center gap-3 p-3 xl:flex")}>
+            <OfferIcon src={featured.image} name={featured.name} className="h-11 w-11 shrink-0 rounded-[12px] text-[14px]" />
+            <div className="min-w-0">
+              <p className="truncate text-[13.5px] font-semibold">{featured.name}</p>
+              <p className="flex items-center gap-1.5 text-[11.5px] text-white/60">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#34D399]" />
+                Live · {featured.platform}
+              </p>
+            </div>
+          </div>
+        )}
+        <div className="absolute bottom-10 left-1/2 z-20 hidden translate-x-[70px] md:block">
           <RewardToast />
         </div>
       </div>
@@ -149,41 +247,109 @@ function ProductCollage({ offers }: { offers: LandingOffer[] }) {
 }
 
 /* -------------------------------------------------------------------------- */
-/*                               Live offer strip                             */
+/*                               Live offer logos                             */
 /* -------------------------------------------------------------------------- */
+
+function LogoPill({ offer }: { offer: LandingOffer }) {
+  return (
+    <li className="px-2">
+      <div className="flex items-center gap-3 rounded-2xl border border-[#E8EAF0] bg-white py-2.5 pl-2.5 pr-5 shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
+        <OfferIcon src={offer.image} name={offer.name} className="h-11 w-11 shrink-0 rounded-[12px] text-[14px] ring-1 ring-black/5" />
+        <div className="min-w-0">
+          <p className="max-w-[190px] truncate text-[14.5px] font-semibold text-[#0F1222]">{offer.name}</p>
+          <p className="text-[12.5px] text-[#8A8FA3]">{offer.platform}</p>
+        </div>
+      </div>
+    </li>
+  )
+}
 
 export function LiveOffers({ offers }: { offers: LandingOffer[] }) {
   // Only real offers from the live feed are shown here, never samples.
   if (offers.length < 6) return null
-  const items = offers.slice(0, 16)
+  const items = offers.slice(0, 32)
+  const half = Math.ceil(items.length / 2)
+  const rows = [items.slice(0, half), items.slice(half).length >= 4 ? items.slice(half) : items.slice(0, half).reverse()]
   return (
     <section aria-labelledby="live-offers-title" className="pt-20 sm:pt-24">
       <Container>
-        <div className="mx-auto max-w-[640px] text-center">
-          <Eyebrow icon={Gamepad2}>Live right now</Eyebrow>
-          <h2 id="live-offers-title" className="mt-3 text-balance text-[30px] font-semibold leading-[1.1] tracking-[-0.03em] text-[#0F1222] sm:text-[38px]">
-            Games and apps running on OfferZoro
-          </h2>
-          <p className="mx-auto mt-4 max-w-[520px] text-pretty text-[16px] leading-[1.6] text-[#5F6479] sm:text-[17px]">
-            Real offers from our live feed, updated automatically. Users earn rewards for playing, signing up and trying new apps.
-          </p>
-        </div>
+        <p id="live-offers-title" className="text-center text-[13px] font-semibold uppercase tracking-[0.14em] text-[#8A8FA3]">
+          Live on OfferZoro right now
+        </p>
       </Container>
-      <div className="relative mt-10 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)]">
-        <ul className="home-marquee flex w-max py-2">
-          {[...items, ...items].map((offer, i) => (
-            <li key={`${offer.id}-${i}`} aria-hidden={i >= items.length} className="w-[164px] shrink-0 px-2.5 sm:w-[184px]">
-              <div className="relative aspect-square overflow-hidden rounded-[26px] border border-[#E8EAF0] bg-[#F2F3F7] shadow-[0_18px_36px_-22px_rgba(15,18,34,0.4)]">
-                <OfferIcon src={offer.image} name={offer.name} className="h-full w-full text-[44px]" />
+      <div className="mt-8 space-y-4 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_7%,black_93%,transparent)]">
+        {rows.map((row, r) => (
+          <ul key={r} className={cn("flex w-max", r === 0 ? "home-marquee" : "home-marquee-rev")}>
+            {[...row, ...row].map((offer, i) => (
+              <LogoPill key={`${offer.id}-${i}`} offer={offer} />
+            ))}
+          </ul>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+/* -------------------------------------------------------------------------- */
+/*                               Featured offers                              */
+/* -------------------------------------------------------------------------- */
+
+export function FeaturedOffers({ data }: { data: LandingData }) {
+  const offers = data.offers
+  if (offers.length < 8) return null
+  const total = data.stats && data.stats.liveOffers >= 50 ? display(data.stats.liveOffers) : null
+  return (
+    <section aria-labelledby="featured-title" className="bg-[#0A0B14] py-20 text-white sm:py-28">
+      <Container>
+        <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+          <div className="max-w-[620px]">
+            <Eyebrow icon={Sparkles} light>
+              Live offers
+            </Eyebrow>
+            <h2 id="featured-title" className="mt-4 text-balance text-[32px] font-semibold leading-[1.08] tracking-[-0.035em] sm:text-[44px]">
+              Real offers from brands{" "}
+              <span className="font-serif text-[1.08em] font-normal italic tracking-[-0.01em] text-[#B9AEFF]">users know</span>.
+            </h2>
+            <p className="mt-4 text-pretty text-[16.5px] leading-[1.6] text-white/60">
+              A few of the offers running on OfferZoro today. Every wall shows the offers available in each user&apos;s country, refreshed
+              daily.
+            </p>
+          </div>
+          <ArrowLink href="/sign-up" light>
+            {total ? `Browse all ${total} offers` : "Browse all offers"}
+          </ArrowLink>
+        </div>
+        <ul className="mt-12 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+          {(offers.length >= 16 ? offers.slice(6, 14) : offers.slice(0, 8)).map((o) => (
+            <li
+              key={o.id}
+              className="group overflow-hidden rounded-[22px] border border-white/10 bg-white/[0.04] transition-colors hover:border-white/20 hover:bg-white/[0.06]"
+            >
+              <div className="relative h-[128px] overflow-hidden sm:h-[156px]">
+                <OfferIcon src={o.image} name={o.name} className="absolute inset-0 h-full w-full scale-[1.7] opacity-60 blur-2xl" />
+                <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-transparent to-[#0A0B14]/40" />
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <OfferIcon
+                    src={o.image}
+                    name={o.name}
+                    className="h-[68px] w-[68px] rounded-[19px] text-[22px] shadow-[0_18px_36px_-12px_rgba(0,0,0,0.7)] ring-1 ring-white/25 transition-transform duration-300 group-hover:scale-105 sm:h-[84px] sm:w-[84px] sm:rounded-[22px]"
+                  />
+                </div>
+                <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-black/45 px-2 py-0.5 text-[11px] font-medium text-white backdrop-blur-sm">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#34D399]" />
+                  Live
+                </span>
               </div>
-              <p className="mt-3 truncate px-0.5 text-[14.5px] font-semibold text-[#0F1222]">{offer.name}</p>
-              <p className="mt-0.5 truncate px-0.5 text-[13px] text-[#5F6479]">
-                {offer.category} · {offer.type}
-              </p>
+              <div className="p-4">
+                <p className="truncate text-[14.5px] font-semibold sm:text-[15.5px]">{o.name}</p>
+                <p className="mt-0.5 truncate text-[12.5px] text-white/55 sm:text-[13px]">
+                  {o.platform} · {o.type}
+                </p>
+              </div>
             </li>
           ))}
         </ul>
-      </div>
+      </Container>
     </section>
   )
 }

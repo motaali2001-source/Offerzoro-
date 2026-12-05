@@ -94,6 +94,7 @@
   --font-sans: var(--font-brand-sans), 'Inter', system-ui, sans-serif;
   --font-display: var(--font-brand-sans), 'Inter', system-ui, sans-serif;
   --font-mono: var(--font-brand-mono), 'Geist Mono', ui-monospace, monospace;
+  --font-serif: var(--font-brand-serif), 'Instrument Serif', Georgia, serif;
   --color-ink: #0F1222;
   --color-canvas: #F7F8FA;
   --color-mist: #EEF2F8;
@@ -226,6 +227,14 @@
 }
 .home-marquee { animation: home-marquee 70s linear infinite; }
 .home-marquee:hover { animation-play-state: paused; }
+.home-marquee-rev { animation: home-marquee 80s linear infinite reverse; }
+.home-marquee-rev:hover { animation-play-state: paused; }
+@keyframes home-marquee-up {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(0, -50%, 0); }
+}
+.home-marquee-up { animation: home-marquee-up 48s linear infinite; }
+.home-marquee-down { animation: home-marquee-up 48s linear infinite reverse; }
 .home-float { animation: home-float 7s ease-in-out infinite; }
 .home-float-delay { animation-delay: -3.5s; }
 
@@ -279,7 +288,7 @@
 .portal-enter { animation: portal-enter 0.25s cubic-bezier(0.22, 1, 0.36, 1) both; }
 
 @media (prefers-reduced-motion: reduce) {
-  .home-marquee, .home-float, .home-rise, .portal-enter, .portal-shimmer, .portal-shimmer-dark, .ow-shimmer {
+  .home-marquee, .home-marquee-rev, .home-marquee-up, .home-marquee-down, .home-float, .home-rise, .portal-enter, .portal-shimmer, .portal-shimmer-dark, .ow-shimmer {
     animation: none;
   }
   [data-reveal] { opacity: 1; transform: none; transition: none; }

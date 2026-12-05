@@ -22,6 +22,13 @@ const brandMono = localFont({
   display: 'swap',
   variable: '--font-brand-mono',
 })
+const brandSerif = localFont({
+  src: './fonts/InstrumentSerif-Italic-Latin.woff2',
+  weight: '400',
+  style: 'italic',
+  display: 'swap',
+  variable: '--font-brand-serif',
+})
 
 const SITE_URL = (
   process.env.NEXT_PUBLIC_SITE_URL ||
@@ -129,7 +136,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" className={`${brandSans.variable} ${brandMono.variable} bg-background`} style={{ colorScheme: 'light' }} suppressHydrationWarning>
+    <html lang="en" className={`${brandSans.variable} ${brandMono.variable} ${brandSerif.variable} bg-background`} style={{ colorScheme: 'light' }} suppressHydrationWarning>
       <body className="font-sans antialiased">
         <ThemeProvider attribute="class" disableTransitionOnChange>
           <ImpersonationBanner />

@@ -6,6 +6,7 @@ import {
   ContactBand,
   FAQ_ITEMS,
   Faq,
+  FeaturedOffers,
   Hero,
   LiveOffers,
   Products,
@@ -81,6 +82,7 @@ export default async function HomePage() {
         <PartnerStrip />
         <LiveOffers offers={data.offers} />
         <Products offers={data.offers} />
+        <FeaturedOffers data={data} />
         <WhyUs data={data} />
         <UseCases />
         <BuiltIn />

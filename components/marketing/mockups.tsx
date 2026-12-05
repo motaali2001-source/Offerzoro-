@@ -14,12 +14,12 @@ import { cn } from "@/lib/utils"
 // illustrations (public/images/samples), not real advertisers. Wherever enough
 // live offers exist, the real ones from the offer feed are shown instead.
 export const SAMPLE_OFFERS: LandingOffer[] = [
-  { id: -1, name: "Galaxy Merge", image: "/images/samples/galaxy-merge.svg", category: "Gaming", type: "CPE", points: 2400 },
-  { id: -2, name: "Quick Survey", image: "/images/samples/quick-survey.svg", category: "Surveys", type: "CPA", points: 150 },
-  { id: -3, name: "Budget Buddy", image: "/images/samples/budget-buddy.svg", category: "Finance", type: "CPA", points: 900 },
-  { id: -4, name: "Word Garden", image: "/images/samples/word-garden.svg", category: "Gaming", type: "CPI", points: 320 },
-  { id: -5, name: "Shop & Save", image: "/images/samples/shop-save.svg", category: "Shopping", type: "CPS", points: 600 },
-  { id: -6, name: "Fit Tracker", image: "/images/samples/fit-tracker.svg", category: "Apps", type: "CPI", points: 450 },
+  { id: -1, name: "Galaxy Merge", image: "/images/samples/galaxy-merge.svg", category: "Gaming", type: "CPE", platform: "iOS & Android", points: 2400 },
+  { id: -2, name: "Quick Survey", image: "/images/samples/quick-survey.svg", category: "Surveys", type: "CPA", platform: "Web", points: 150 },
+  { id: -3, name: "Budget Buddy", image: "/images/samples/budget-buddy.svg", category: "Finance", type: "CPA", platform: "iOS & Android", points: 900 },
+  { id: -4, name: "Word Garden", image: "/images/samples/word-garden.svg", category: "Gaming", type: "CPI", platform: "Android", points: 320 },
+  { id: -5, name: "Shop & Save", image: "/images/samples/shop-save.svg", category: "Shopping", type: "CPS", platform: "Web", points: 600 },
+  { id: -6, name: "Fit Tracker", image: "/images/samples/fit-tracker.svg", category: "Apps", type: "CPI", platform: "iOS", points: 450 },
 ]
 
 const SAMPLE_ART: Record<string, string> = Object.fromEntries(SAMPLE_OFFERS.map((o) => [o.name, o.image]))
