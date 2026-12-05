@@ -4,7 +4,9 @@ import { LocalTime } from "@/components/shared/local-time"
 import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import Image from 'next/image'
-import { Clock, CheckCircle2, AlertCircle, Zap, Trophy } from 'lucide-react'
+import { Clock, CheckCircle2, AlertCircle, Zap, Trophy, Info } from 'lucide-react'
+import { Coin } from '@/components/fun/coin'
+import { cn } from '@/lib/utils'
 
 interface Reward {
   id: number
@@ -77,186 +79,145 @@ export function OfferwallRewardsTracker({
     }
   }, [apiKey, userId])
 
-  const getStatusIcon = (status: string) => {
-    switch (status) {
-      case 'converted':
-        return <CheckCircle2 className="w-5 h-5 text-green-500" />
-      case 'clicked':
-        return <Clock className="w-5 h-5 text-amber-500" />
-      case 'rejected':
-        return <AlertCircle className="w-5 h-5 text-red-500" />
-      default:
-        return <AlertCircle className="w-5 h-5 text-gray-500" />
-    }
-  }
-
-  const getStatusLabel = (status: string) => {
-    switch (status) {
-      case 'converted':
-        return 'Approved'
-      case 'clicked':
-        return 'Pending'
-      case 'rejected':
-        return 'Rejected'
-      default:
-        return 'Unknown'
-    }
-  }
-
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'converted':
-        return 'bg-green-50 dark:bg-green-950/30 border-green-200 dark:border-green-800'
-      case 'clicked':
-        return 'bg-amber-50 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800'
-      case 'rejected':
-        return 'bg-red-50 dark:bg-red-950/30 border-red-200 dark:border-red-800'
-      default:
-        return 'bg-gray-50 dark:bg-gray-950/30 border-gray-200 dark:border-gray-800'
-    }
+  const STATUS: Record<string, { label: string; chip: string; icon: typeof Clock }> = {
+    converted: { label: 'Approved', chip: 'bg-[#DCFBEF] text-[#067A55]', icon: CheckCircle2 },
+    clicked: { label: 'Pending', chip: 'bg-[#FFF3C4] text-[#8A5A00]', icon: Clock },
+    rejected: { label: 'Rejected', chip: 'bg-[#FFE4EC] text-[#BE123C]', icon: AlertCircle },
   }
 
   if (loading) {
     return (
-      <div className="flex justify-center items-center h-64">
-        <div className="text-gray-500">Loading rewards...</div>
+      <div className="space-y-3" aria-busy="true" aria-label="Loading rewards">
+        <div className="grid grid-cols-3 gap-2.5">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <div key={i} className="h-[92px] rounded-[22px] border-2 border-[color:var(--ow-border)] bg-[color:var(--ow-card)]" />
+          ))}
+        </div>
+        {Array.from({ length: 3 }).map((_, i) => (
+          <div key={i} className="h-[76px] rounded-[22px] border-2 border-[color:var(--ow-border)] bg-[color:var(--ow-card)]" />
+        ))}
       </div>
     )
   }
 
+  const tiles = [
+    { label: `Total ${currency}`, value: stats.totalPoints.toLocaleString('en-US'), icon: <Coin className="h-8 w-8" /> },
+    {
+      label: 'Approved',
+      value: stats.completedOffers.toLocaleString('en-US'),
+      icon: (
+        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[linear-gradient(135deg,#3BD9A4,#0E9F72)] text-white shadow-[0_2px_0_#0A7A57]">
+          <CheckCircle2 className="h-4 w-4" />
+        </span>
+      ),
+    },
+    {
+      label: 'Pending',
+      value: stats.pendingOffers.toLocaleString('en-US'),
+      icon: (
+        <span className="sun-gradient flex h-8 w-8 items-center justify-center rounded-full text-white shadow-[0_2px_0_#C2510F]">
+          <Clock className="h-4 w-4" />
+        </span>
+      ),
+    },
+  ]
+
   return (
-    <div className="w-full space-y-4">
-      {/* Stats Header */}
-      <div className="grid grid-cols-3 gap-3">
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="p-4 rounded-lg border bg-white dark:bg-gray-950 text-center"
-        >
-          <div className="text-2xl font-bold" style={{ color: accentColor }}>
-            {stats.totalPoints}
-          </div>
-          <div className="text-xs text-gray-600 dark:text-gray-400 mt-1">
-            Total {currency}
-          </div>
-        </motion.div>
-
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-          className="p-4 rounded-lg border bg-white dark:bg-gray-950 text-center"
-        >
-          <div className="text-2xl font-bold text-green-600 dark:text-green-400">
-            {stats.completedOffers}
-          </div>
-          <div className="text-xs text-gray-600 dark:text-gray-400 mt-1">
-            Approved
-          </div>
-        </motion.div>
-
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
-          className="p-4 rounded-lg border bg-white dark:bg-gray-950 text-center"
-        >
-          <div className="text-2xl font-bold text-amber-600 dark:text-amber-400">
-            {stats.pendingOffers}
-          </div>
-          <div className="text-xs text-gray-600 dark:text-gray-400 mt-1">
-            Pending
-          </div>
-        </motion.div>
+    <div className="w-full space-y-5">
+      <div className="grid grid-cols-3 gap-2.5">
+        {tiles.map((tile, i) => (
+          <motion.div
+            key={tile.label}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: i * 0.08 }}
+            className="flex min-w-0 flex-col items-center rounded-[22px] border-2 border-[color:var(--ow-border)] bg-[color:var(--ow-card)] px-2 py-3.5 text-center shadow-[0_4px_0_var(--ow-ledge)]"
+          >
+            {tile.icon}
+            <div className="mt-2 max-w-full truncate font-display text-[24px] font-semibold leading-none tabular-nums">{tile.value}</div>
+            <div className="mt-1 max-w-full truncate text-[11.5px] font-extrabold text-[color:var(--ow-muted)]">{tile.label}</div>
+          </motion.div>
+        ))}
       </div>
 
-      {/* Rewards List */}
-      <div className="space-y-3">
-        <h3 className="font-semibold text-sm flex items-center gap-2">
-          <Trophy className="w-4 h-4" />
-          Reward History
+      <div>
+        <h3 className="flex items-center gap-2 font-display text-[18px] font-semibold">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg text-white" style={{ background: accentColor }}>
+            <Trophy className="h-4 w-4" />
+          </span>
+          Reward history
         </h3>
 
         {rewards.length === 0 ? (
-          <div className="text-center py-8 text-gray-500">
-            <Zap className="w-8 h-8 mx-auto mb-2 opacity-50" />
-            <p>No rewards yet. Complete offers to earn!</p>
+          <div className="mt-3 flex flex-col items-center rounded-[26px] border-2 border-dashed border-[color:var(--ow-border)] px-6 py-10 text-center">
+            <Coin className="h-14 w-14 fun-float" />
+            <p className="mt-4 font-display text-[19px] font-semibold">No rewards yet</p>
+            <p className="mt-1 max-w-[260px] text-[13.5px] font-semibold text-[color:var(--ow-muted)]">Complete an offer and your {currency.toLowerCase()} will show up here.</p>
           </div>
         ) : (
-          <div className="space-y-2 max-h-96 overflow-y-auto">
+          <div className="mt-3 max-h-[28rem] space-y-2.5 overflow-y-auto pb-1">
             <AnimatePresence>
-              {rewards.map((reward, idx) => (
-                <motion.div
-                  key={reward.id}
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: 20 }}
-                  transition={{ delay: idx * 0.05 }}
-                  className={`p-3 rounded-lg border flex items-center gap-3 transition-all ${getStatusColor(
-                    reward.status
-                  )}`}
-                >
-                  {/* Offer Image */}
-                  {reward.offerImage ? (
-                    <div className="w-12 h-12 rounded flex-shrink-0 overflow-hidden bg-gray-200 dark:bg-gray-800">
-                      <Image
-                        src={reward.offerImage}
-                        alt={reward.offerName}
-                        width={48}
-                        height={48}
-                        className="w-full h-full object-cover"
-                      />
-                    </div>
-                  ) : (
-                    <div className="w-12 h-12 rounded flex-shrink-0 flex items-center justify-center bg-gray-200 dark:bg-gray-800">
-                      <Zap className="w-6 h-6 text-gray-400" />
-                    </div>
-                  )}
+              {rewards.map((reward, idx) => {
+                const status = STATUS[reward.status] ?? { label: 'Unknown', chip: 'bg-[color:var(--ow-soft)] text-[color:var(--ow-muted)]', icon: AlertCircle }
+                const StatusIcon = status.icon
+                return (
+                  <motion.div
+                    key={reward.id}
+                    initial={{ opacity: 0, x: -20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: 20 }}
+                    transition={{ delay: Math.min(idx, 8) * 0.04 }}
+                    className="flex items-center gap-3 rounded-[22px] border-2 border-[color:var(--ow-border)] bg-[color:var(--ow-card)] p-2.5 shadow-[0_3px_0_var(--ow-ledge)]"
+                  >
+                    {reward.offerImage ? (
+                      <div className="h-12 w-12 shrink-0 overflow-hidden rounded-2xl bg-[color:var(--ow-soft)]">
+                        <Image src={reward.offerImage} alt={reward.offerName} width={48} height={48} className="h-full w-full object-cover" />
+                      </div>
+                    ) : (
+                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[color:var(--ow-soft)]">
+                        <Zap className="h-6 w-6 text-[color:var(--ow-faint)]" />
+                      </div>
+                    )}
 
-                  {/* Reward Info */}
-                  <div className="flex-1 min-w-0">
-                    <p className="font-medium text-sm truncate">
-                      {reward.offerName}
-                    </p>
-                    <div className="flex items-center gap-2 mt-1">
-                      <span
-                        className="text-xs font-semibold"
-                        style={{ color: accentColor }}
-                      >
-                        +{reward.pointsAwarded} {currency}
-                      </span>
-                      <span className="text-xs text-gray-500">
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-[14.5px] font-extrabold">{reward.offerName}</p>
+                      <p className="mt-0.5 truncate text-[12px] font-semibold text-[color:var(--ow-muted)]">
                         <LocalTime value={reward.createdAt} />
+                      </p>
+                    </div>
+
+                    <div className="flex shrink-0 flex-col items-end gap-1.5">
+                      <span
+                        className={cn(
+                          'inline-flex items-center gap-1 rounded-full py-0.5 pl-0.5 pr-2.5 text-[12.5px] font-extrabold tabular-nums',
+                          reward.status === 'rejected' ? 'bg-[color:var(--ow-soft)] text-[color:var(--ow-faint)] line-through' : 'bg-[#FFC024] text-[#4A2E00] shadow-[0_2px_0_#D98E00]',
+                        )}
+                      >
+                        <Coin className="h-4 w-4" />+{reward.pointsAwarded.toLocaleString('en-US')}
+                      </span>
+                      <span className={cn('inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-extrabold', status.chip)}>
+                        <StatusIcon className="h-3 w-3" />
+                        {status.label}
                       </span>
                     </div>
-                  </div>
-
-                  {/* Status */}
-                  <div className="flex flex-col items-end gap-1 flex-shrink-0">
-                    {getStatusIcon(reward.status)}
-                    <span className="text-xs font-medium">
-                      {getStatusLabel(reward.status)}
-                    </span>
-                  </div>
-                </motion.div>
-              ))}
+                  </motion.div>
+                )
+              })}
             </AnimatePresence>
           </div>
         )}
       </div>
 
-      {/* Info Box */}
       {stats.pendingOffers > 0 && (
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          className="p-3 rounded-lg bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800"
+          className="flex items-start gap-2.5 rounded-[20px] border-2 border-[#CDEBFA] bg-[#EAF7FF] p-3.5 text-[#0B5E8E]"
         >
-          <p className="text-xs text-blue-900 dark:text-blue-200">
-            ℹ️ You have{' '}
-            <span className="font-semibold">{stats.pendingOffers}</span> pending{' '}
-            {stats.pendingOffers === 1 ? 'reward' : 'rewards'}. These will be
-            approved within 24-48 hours.
+          <Info className="mt-0.5 h-4 w-4 shrink-0" />
+          <p className="text-[13px] font-semibold leading-relaxed">
+            You have <span className="font-extrabold">{stats.pendingOffers}</span> pending{' '}
+            {stats.pendingOffers === 1 ? 'reward' : 'rewards'}. These will be approved within 24-48 hours.
           </p>
         </motion.div>
       )}

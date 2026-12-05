@@ -1,15 +1,12 @@
 import { cn } from "@/lib/utils"
 
 /**
- * OfferZoroLogo — a custom brand mark for OfferZoro.
+ * OfferZoroLogo — the OfferZoro brand mark.
  *
- * Concept: affiliate growth & boost. Three ascending bars represent compounding
- * growth, an upward arrow signals "boost", and the linked node (top-right)
- * represents the affiliate referral network spreading outward.
- *
- * Designed to render crisply on any solid background (the strokes/fills use
- * `currentColor` so it inherits the parent text color — e.g. white on the
- * cyan→teal gradient chip).
+ * Concept: growing rewards. Three bubbly ascending bars keep the original
+ * "growth" idea, and a gold sparkle pops out above the tallest bar for the
+ * reward your users earn. The bars use `currentColor` (white on the gradient
+ * brand tile); the sparkle is always gold.
  */
 export function OfferZoroLogo({ className }: { className?: string }) {
   return (
@@ -21,23 +18,15 @@ export function OfferZoroLogo({ className }: { className?: string }) {
       aria-hidden="true"
     >
       {/* Ascending growth bars */}
-      <rect x="3" y="14" width="3.2" height="6" rx="1.2" fill="currentColor" opacity="0.55" />
-      <rect x="8.4" y="10.5" width="3.2" height="9.5" rx="1.2" fill="currentColor" opacity="0.8" />
-      <rect x="13.8" y="6.5" width="3.2" height="13.5" rx="1.2" fill="currentColor" />
-      {/* Boost arrow climbing across the bars */}
+      <rect x="2.6" y="14.6" width="4.8" height="6.6" rx="2.4" fill="currentColor" opacity="0.72" />
+      <rect x="9.1" y="11.4" width="4.8" height="9.8" rx="2.4" fill="currentColor" opacity="0.88" />
+      <rect x="15.6" y="9.6" width="4.8" height="11.6" rx="2.4" fill="currentColor" />
+      {/* Reward sparkle above the tallest bar */}
       <path
-        d="M4 12.5L10 9L14.5 11L21 4.5"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      {/* Referral network node at the arrow tip */}
-      <path
-        d="M16.5 4.2H21.3V9"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
+        d="M18 0.6C18.26 2.96 20.04 4.74 22.4 5C20.04 5.26 18.26 7.04 18 9.4C17.74 7.04 15.96 5.26 13.6 5C15.96 4.74 17.74 2.96 18 0.6Z"
+        fill="#FFD84D"
+        stroke="#FFF6CC"
+        strokeWidth="0.6"
         strokeLinejoin="round"
       />
     </svg>

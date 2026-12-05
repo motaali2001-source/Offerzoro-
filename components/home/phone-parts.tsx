@@ -1,6 +1,7 @@
 import { ChevronRight, Sparkles } from "lucide-react"
 import { OfferIcon } from "@/components/home/offer-icon"
 import type { LandingOffer } from "@/lib/landing-data"
+import { Coin } from "@/components/fun/coin"
 import { cn } from "@/lib/utils"
 
 // Shared pieces of the landing-page phone. No "use client": these render on
@@ -10,47 +11,37 @@ export function formatPoints(points: number) {
   return points > 0 ? `+${points.toLocaleString("en-US")}` : "Earn"
 }
 
+/** The gold OfferZoro coin (see components/fun/coin.tsx). */
 export function CoinIcon({ className }: { className?: string }) {
-  return (
-    <span
-      aria-hidden="true"
-      className={cn(
-        "inline-flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#FCD34D] to-[#F59E0B] text-[8px] font-black text-[#7C2D12] shadow-[inset_0_-1px_0_rgba(0,0,0,0.15)]",
-        className,
-      )}
-    >
-      C
-    </span>
-  )
+  return <Coin className={cn("h-4 w-4", className)} />
 }
 
 export function OfferTile({ offer }: { offer: LandingOffer }) {
   return (
-    <div className="min-w-0 rounded-[18px] bg-white/[0.06] p-2 ring-1 ring-white/[0.06]">
-      <div className="relative aspect-[1/0.92] overflow-hidden rounded-[14px] bg-[#0D2B40]">
+    <div className="min-w-0 rounded-[18px] border-2 border-[#EEE9FD] bg-white p-1.5 shadow-[0_3px_0_#E4DCFF]">
+      <div className="relative aspect-[1/0.86] overflow-hidden rounded-[13px] bg-[#EFEAFE]">
         {/* Soft halo of the artwork behind the icon */}
         <OfferIcon
           src={offer.image}
           name={offer.name}
-          className="absolute inset-0 h-full w-full scale-125 opacity-60 blur-xl"
+          className="absolute inset-0 h-full w-full scale-125 opacity-40 blur-xl"
         />
         <div className="absolute inset-0 flex items-center justify-center">
           <OfferIcon
             src={offer.image}
             name={offer.name}
-            className="h-[62%] w-[62%] rounded-[22%] text-[22px] shadow-[0_10px_24px_-8px_rgba(0,0,0,0.7)]"
+            className="h-[60%] w-[60%] rounded-[22%] text-[22px] shadow-[0_8px_18px_-8px_rgba(28,20,66,0.55)]"
           />
         </div>
-        <span className="absolute left-1.5 top-1.5 rounded-full bg-black/55 px-1.5 py-[3px] text-[8.5px] font-semibold uppercase tracking-wide text-white/90 backdrop-blur">
+        <span className="absolute left-1.5 top-1.5 rounded-full bg-white/90 px-1.5 py-[3px] text-[8.5px] font-extrabold uppercase tracking-wide text-[#5537EE]">
           {offer.type}
         </span>
       </div>
-      <p className="mt-2 truncate px-0.5 text-[10px] text-white/45">{offer.category}</p>
-      <p className="truncate px-0.5 text-[12px] font-semibold text-white">{offer.name}</p>
-      <div className="mt-2 flex items-center gap-1 border-t border-white/[0.07] px-0.5 pt-2">
+      <p className="mt-1.5 truncate px-0.5 text-[12px] font-extrabold text-[#1C1442]">{offer.name}</p>
+      <p className="truncate px-0.5 text-[10px] font-semibold text-[#6B6589]">{offer.category}</p>
+      <div className="mt-1.5 flex items-center justify-center gap-1 rounded-full bg-[#FFC024] py-1 text-[11.5px] font-extrabold text-[#4A2E00] shadow-[0_2px_0_#D98E00]">
         <CoinIcon className="h-3.5 w-3.5" />
-        <span className="text-[12px] font-semibold text-white">{formatPoints(offer.points)}</span>
-        <span className="text-[10px] text-white/40">Coins</span>
+        {formatPoints(offer.points)}
       </div>
     </div>
   )
@@ -58,15 +49,15 @@ export function OfferTile({ offer }: { offer: LandingOffer }) {
 
 export function OfferRow({ offer }: { offer: LandingOffer }) {
   return (
-    <div className="flex items-center gap-2.5 rounded-2xl bg-white/[0.04] p-2 ring-1 ring-white/[0.05]">
+    <div className="flex items-center gap-2.5 rounded-2xl border-2 border-[#EEE9FD] bg-white p-1.5 pr-2 shadow-[0_3px_0_#E4DCFF]">
       <OfferIcon src={offer.image} name={offer.name} className="h-10 w-10 shrink-0 rounded-xl text-[15px]" />
       <div className="min-w-0 flex-1">
-        <p className="truncate text-[12px] font-semibold text-white">{offer.name}</p>
-        <p className="truncate text-[10px] text-white/45">
+        <p className="truncate text-[12px] font-extrabold text-[#1C1442]">{offer.name}</p>
+        <p className="truncate text-[10px] font-semibold text-[#6B6589]">
           {offer.category} · {offer.type}
         </p>
       </div>
-      <span className="flex shrink-0 items-center gap-1 rounded-full bg-[#0279B0] px-2.5 py-1 text-[11px] font-semibold text-white">
+      <span className="flex shrink-0 items-center gap-1 rounded-full bg-[#FFC024] px-2 py-1 text-[11px] font-extrabold text-[#4A2E00] shadow-[0_2px_0_#D98E00]">
         <CoinIcon className="h-3 w-3" />
         {formatPoints(offer.points)}
       </span>
@@ -77,11 +68,11 @@ export function OfferRow({ offer }: { offer: LandingOffer }) {
 export function PopularHeader() {
   return (
     <div className="flex items-center justify-between px-1">
-      <p className="flex items-center gap-1.5 text-[13px] font-semibold text-white">
-        <Sparkles className="h-3.5 w-3.5 text-[#6FCDF2]" />
+      <p className="flex items-center gap-1.5 text-[13px] font-extrabold text-[#1C1442]">
+        <Sparkles className="h-3.5 w-3.5 text-[#FF4D9D]" />
         Popular now
       </p>
-      <span className="flex items-center rounded-full bg-white/[0.07] px-2 py-0.5 text-[10px] font-medium text-white/60">
+      <span className="flex items-center text-[10.5px] font-extrabold text-[#6A4CFF]">
         View all
         <ChevronRight className="h-3 w-3" />
       </span>

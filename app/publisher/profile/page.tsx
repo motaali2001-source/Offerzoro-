@@ -125,7 +125,7 @@ export default async function PublisherProfilePage() {
           </dl>
         </div>
 
-        <Link href="/publisher/postbacks" className="pressable group flex items-center gap-3 rounded-[24px] bg-white p-4 ring-1 ring-[#001F33]/[0.06] shadow-[0_14px_34px_-30px_rgba(0,31,51,0.35)] hover:ring-[#0279B0]/30 sm:p-5"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#001F33] text-[#AEE5FA]"><Webhook className="h-5 w-5" /></span><span className="min-w-0 flex-1"><span className="block text-[15px] font-semibold">Postback settings</span><span className="block text-[13px] text-[#546878]">Set your URL, send a test and see every delivery.</span></span><ArrowUpRight className="h-5 w-5 shrink-0 text-[#001F33]/30 transition-colors group-hover:text-[#03679A]" /></Link>
+        <Link href="/publisher/postbacks" className="pressable group flex items-center gap-3 rounded-[24px] bg-white p-4 ring-1 ring-[#1C1442]/[0.06] shadow-[0_14px_34px_-30px_rgba(28,20,66,0.35)] hover:ring-[#6A4CFF]/30 sm:p-5"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#1C1442] text-[#D7CCFF]"><Webhook className="h-5 w-5" /></span><span className="min-w-0 flex-1"><span className="block text-[15px] font-semibold">Postback settings</span><span className="block text-[13px] text-[#6B6589]">Set your URL, send a test and see every delivery.</span></span><ArrowUpRight className="h-5 w-5 shrink-0 text-[#1C1442]/30 transition-colors group-hover:text-[#5537EE]" /></Link>
 
         {/* Edit form */}
         <Card>

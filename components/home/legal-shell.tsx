@@ -19,27 +19,27 @@ export function LegalShell({
   wide?: boolean
 }) {
   return (
-    <div className="min-h-screen bg-[#F4F9FC] font-sans text-[#001F33] antialiased">
+    <div className="min-h-screen bg-[#F7F4FF] font-sans text-[#1C1442] antialiased">
       <SiteHeader />
       <section className={cn("relative isolate overflow-hidden px-5 pb-14 text-center sm:pb-20", HEADER_OFFSET)}>
-        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,#B8F1FF_0%,#DDF6FE_70%,#F4F9FC_100%)]" />
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,#E3D8FF_0%,#EEE7FF_55%,#F7F4FF_100%)]" />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute left-1/2 top-0 -z-10 h-[420px] w-[1000px] -translate-x-1/2 bg-[radial-gradient(circle,rgba(10,159,220,0.35)_1.4px,transparent_1.8px)] bg-[size:15px_15px] [mask-image:radial-gradient(closest-side,black,transparent)]"
+          className="pointer-events-none absolute left-1/2 top-0 -z-10 h-[420px] w-[1000px] -translate-x-1/2 bg-[radial-gradient(circle,rgba(124,92,255,0.28)_1.4px,transparent_1.8px)] bg-[size:15px_15px] [mask-image:radial-gradient(closest-side,black,transparent)]"
         />
         <div className="pt-10 sm:pt-16">
-          <span className="home-rise inline-flex items-center rounded-full bg-white px-4 py-1.5 text-[13px] font-semibold text-[#0279B0] shadow-[0_6px_16px_-10px_rgba(0,31,51,0.4)]">
+          <span className="home-rise inline-flex items-center rounded-full border-2 border-[#EEE9FD] bg-white px-4 py-1.5 text-[13.5px] font-extrabold text-[#5537EE] shadow-[0_3px_0_#E4DCFF]">
             {eyebrow}
           </span>
           <h1
-            className="home-rise mx-auto mt-5 max-w-[820px] text-balance text-[38px] font-bold leading-[1.04] tracking-[-0.045em] sm:text-[60px]"
+            className="home-rise mx-auto mt-5 max-w-[820px] text-balance font-display text-[40px] font-semibold leading-[1.04] sm:text-[62px]"
             style={{ animationDelay: "80ms" }}
           >
             {title}
           </h1>
           {subtitle && (
             <p
-              className="home-rise mx-auto mt-4 max-w-[600px] text-pretty text-[16px] leading-relaxed text-[#001F33]/70 sm:text-[18px]"
+              className="home-rise mx-auto mt-4 max-w-[600px] text-pretty text-[16px] leading-relaxed text-[#1C1442]/70 sm:text-[18px]"
               style={{ animationDelay: "160ms" }}
             >
               {subtitle}

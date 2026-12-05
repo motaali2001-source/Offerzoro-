@@ -121,7 +121,7 @@ export function SettingsForm({ initialDefaultCut = 0 }: { initialDefaultCut?: nu
             </div>
             <div className="space-y-2">
               <Label>Publisher Receives</Label>
-              <div className="flex h-10 items-center rounded-md border border-input bg-[#F4F9FC] px-3 text-base font-semibold text-brand-700">
+              <div className="flex h-10 items-center rounded-md border border-input bg-[#F8F6FF] px-3 text-base font-semibold text-brand-700">
                 {publisherShare === null ? "—" : `${publisherShare}%`}
                 <span className="ml-2 text-xs font-normal text-muted-foreground">of each payout</span>
               </div>

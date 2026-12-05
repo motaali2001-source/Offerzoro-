@@ -4,43 +4,61 @@ import { BadgeCheck, CreditCard, ShieldCheck, Users } from "lucide-react"
 import { BrandLockup } from "@/components/home/brand"
 import { PhoneMockup } from "@/components/home/phone-mockup"
 import { TaskChip } from "@/components/home/task-chip"
+import { Coin } from "@/components/fun/coin"
+import { IconTile, type Tone } from "@/components/fun/kit"
 
-const ADMIN_TILES = [
-  { label: "Publisher approvals", icon: Users },
-  { label: "Conversion review", icon: BadgeCheck },
-  { label: "Payout requests", icon: CreditCard },
-  { label: "Fraud & network health", icon: ShieldCheck },
+const ADMIN_TILES: { label: string; icon: typeof Users; tone: Tone }[] = [
+  { label: "Publisher approvals", icon: Users, tone: "candy" },
+  { label: "Conversion review", icon: BadgeCheck, tone: "mint" },
+  { label: "Payout requests", icon: CreditCard, tone: "coin" },
+  { label: "Fraud & network health", icon: ShieldCheck, tone: "sky" },
 ]
 
 /**
- * Shared frame for sign-in, sign-up and the verification steps: a light sky
- * brand panel (top on phones, left on desktop) and the form on a white card.
+ * Shared frame for sign-in, sign-up and the verification steps: a bright
+ * gradient brand panel (top on phones, left on desktop) and the form on a
+ * chunky white card.
  */
 export function AuthShell({ children, variant = "publisher" }: { children: ReactNode; variant?: "publisher" | "admin" }) {
   const admin = variant === "admin"
   return (
-    <main className="min-h-svh bg-[#F4F9FC] font-sans text-[#001F33] lg:grid lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
-      <section className="relative isolate overflow-hidden rounded-b-[32px] lg:sticky lg:top-0 lg:h-svh lg:rounded-b-none lg:rounded-r-[48px]">
-        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,#B8F1FF_0%,#D2F4FF_55%,#ECF9FE_100%)]" />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute bottom-[-80px] left-1/2 -z-10 h-[640px] w-[900px] -translate-x-1/2 bg-[radial-gradient(circle,rgba(10,159,220,0.4)_1.4px,transparent_1.8px)] bg-[size:15px_15px] [mask-image:radial-gradient(closest-side,black,transparent)]"
-        />
+    <main className="min-h-svh bg-[#F7F4FF] font-sans text-[#1C1442] lg:grid lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
+      <section className="relative isolate overflow-hidden rounded-b-[32px] text-white shadow-[0_6px_0_#3A20B5] lg:sticky lg:top-0 lg:h-svh lg:rounded-b-none lg:rounded-r-[48px] lg:shadow-[6px_0_0_#3A20B5]">
+        <div aria-hidden="true" className="absolute inset-0 -z-20 bg-[linear-gradient(160deg,#5B3DF5_0%,#8B3DF0_48%,#E0368A_100%)]" />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+          <span className="absolute -left-24 top-1/3 h-80 w-80 rounded-full bg-[#23B5F2]/25 blur-[80px]" />
+          <span className="absolute -right-20 -top-20 h-72 w-72 rounded-full bg-[#FFC024]/25 blur-[80px]" />
+          <span className="absolute left-[12%] top-[22%] h-2.5 w-2.5 rotate-45 rounded-[3px] bg-[#FFE680]" />
+          <span className="absolute right-[14%] top-[14%] h-2 w-2 rounded-full bg-white/80" />
+          <span className="absolute right-[22%] top-[44%] hidden h-3 w-3 rotate-12 rounded-[4px] bg-[#7DF2C7]/80 lg:block" />
+          <span className="absolute left-[8%] top-[62%] hidden h-2 w-2 rounded-full bg-[#FFB3D9] lg:block" />
+        </div>
+        <span aria-hidden="true" className="fun-float pointer-events-none absolute right-6 top-5 [--fun-rot:-12deg] sm:right-10 sm:top-8">
+          <Coin className="h-10 w-10 sm:h-12 sm:w-12" />
+        </span>
 
         <div className="flex h-full flex-col px-6 pb-8 pt-6 sm:px-10 lg:px-14 lg:pb-0 lg:pt-10">
           <Link href="/" aria-label="OfferZoro home" className="w-fit">
-            <BrandLockup tone="brand" />
+            <BrandLockup tone="light" />
           </Link>
 
           <div className="mt-7 max-w-[540px] lg:mt-14">
-            <span className="hidden items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-[13px] font-semibold text-[#0279B0] shadow-[0_6px_16px_-10px_rgba(0,31,51,0.4)] sm:inline-flex">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+            <span className="hidden items-center gap-2 rounded-full bg-white/15 px-3.5 py-1.5 text-[13px] font-extrabold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.25)] sm:inline-flex">
+              <span className="h-2 w-2 rounded-full bg-[#7DF2C7]" />
               {admin ? "Admin console" : "Free for publishers"}
             </span>
-            <p className="text-balance text-[30px] font-bold leading-[1.04] tracking-[-0.035em] text-[#001F33] sm:mt-5 sm:text-[44px] lg:text-[52px]">
-              {admin ? "Run OfferZoro from one place." : "Your users get rewarded. You get paid."}
+            <p className="text-balance font-display text-[32px] font-semibold leading-[1.02] text-white drop-shadow-[0_3px_0_rgba(58,32,181,0.35)] sm:mt-5 sm:text-[46px] lg:text-[54px]">
+              {admin ? (
+                <>
+                  Run OfferZoro from <span className="gold-text">one place.</span>
+                </>
+              ) : (
+                <>
+                  Your users get rewarded. <span className="gold-text">You get paid.</span>
+                </>
+              )}
             </p>
-            <p className="mt-4 hidden max-w-[460px] text-[17px] leading-[1.6] text-[#001F33]/70 sm:block">
+            <p className="mt-4 hidden max-w-[460px] text-[17px] font-semibold leading-[1.6] text-white/85 sm:block">
               {admin
                 ? "Approve publishers, review conversions, pay out and keep every network healthy."
                 : "Add the OfferZoro offerwall to your app or site, set your own currency and earn on every completed offer."}
@@ -49,13 +67,11 @@ export function AuthShell({ children, variant = "publisher" }: { children: React
 
           {admin ? (
             <div className="mt-auto hidden grid-cols-2 gap-3 pb-12 lg:grid">
-              {ADMIN_TILES.map(({ label, icon: TileIcon }) => (
-                <div key={label} className="rounded-[22px] bg-white/80 p-5 shadow-[0_18px_40px_-30px_rgba(0,31,51,0.6)] ring-1 ring-white backdrop-blur">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#001F33] text-white">
-                    <TileIcon className="h-5 w-5" />
-                  </span>
-                  <p className="mt-4 text-[15px] font-semibold">{label}</p>
-                  <p className="mt-1 text-[13px] text-[#001F33]/55">In your admin console</p>
+              {ADMIN_TILES.map(({ label, icon, tone }) => (
+                <div key={label} className="rounded-[24px] bg-white p-5 text-[#1C1442] shadow-[0_5px_0_rgba(58,32,181,0.35)]">
+                  <IconTile icon={icon} tone={tone} />
+                  <p className="mt-4 text-[15px] font-extrabold">{label}</p>
+                  <p className="mt-1 text-[13px] font-semibold text-[#6B6589]">In your admin console</p>
                 </div>
               ))}
             </div>
@@ -71,8 +87,8 @@ export function AuthShell({ children, variant = "publisher" }: { children: React
         </div>
       </section>
 
-      <section className="flex justify-center px-4 pb-16 pt-6 sm:px-6 sm:pt-10 lg:items-center lg:py-16">
-        <div className="w-full max-w-[440px] rounded-[28px] bg-white p-6 shadow-[0_30px_80px_-40px_rgba(0,31,51,0.35)] ring-1 ring-[#001F33]/[0.06] sm:p-9">
+      <section className="flex justify-center px-4 pb-16 pt-8 sm:px-6 sm:pt-12 lg:items-center lg:py-16">
+        <div className="w-full max-w-[440px] rounded-[30px] border-2 border-[#EEE9FD] bg-white p-6 shadow-[0_6px_0_#EEE9FD,0_30px_60px_-40px_rgba(28,20,66,0.35)] sm:p-9">
           {children}
         </div>
       </section>

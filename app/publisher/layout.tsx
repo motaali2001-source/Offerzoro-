@@ -2,7 +2,6 @@ import { redirect } from "next/navigation"
 import { getRequestRole, getRequestSession } from '@/lib/session'
 import { auth } from "@/lib/auth"
 import { headers } from "next/headers"
-import { SupportChatButton } from "@/components/publisher/support-chat-button"
 import { PublisherHeader } from "@/components/publisher/publisher-header"
 import { PublisherBottomNav } from "@/components/publisher/publisher-bottom-nav"
 import { SignOutButton } from "@/components/publisher/sign-out-button"
@@ -35,13 +34,13 @@ export default async function PublisherRootLayout({
   // portal navigation (those pages would only send them back here).
   if (!profile || profile.status !== "active") {
     return (
-      <div className="min-h-screen bg-canvas text-ink">
-        <header className="bg-[#001F33]">
+      <div className="candy-bg min-h-screen text-ink">
+        <header className="border-b-2 border-[#EEE9FD] bg-white/80 backdrop-blur">
           <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6">
             <Link href="/" aria-label="OfferZoro home">
-              <BrandLockup />
+              <BrandLockup tone="dark" />
             </Link>
-            <SignOutButton showLabel className="h-10 rounded-full px-4 text-[14px] font-semibold text-white/70 hover:bg-white/10 hover:text-white" />
+            <SignOutButton showLabel className="h-10 rounded-xl border-2 border-[#EEE9FD] px-4 text-[14px] font-extrabold text-[#1C1442]/70 hover:bg-[#FFF1F4] hover:text-[#C0123C]" />
           </div>
         </header>
         <main className="mx-auto flex min-h-[calc(100dvh-64px)] w-full max-w-5xl items-start justify-center px-4 py-10 sm:items-center sm:py-16">
@@ -62,7 +61,6 @@ export default async function PublisherRootLayout({
         </main>
       </div>
       <PublisherBottomNav />
-      <SupportChatButton />
     </div>
   )
 }

@@ -31,7 +31,7 @@ export function PhoneFeed({ offers }: { offers: LandingOffer[] }) {
 
   return (
     <LayoutGroup>
-      <div className="mt-4 rounded-[24px] bg-white/[0.04] p-2.5 ring-1 ring-white/[0.07]">
+      <div className="mt-3 rounded-[22px] bg-[#EFEAFE] p-2">
         <PopularHeader />
         <div className="mt-2.5 grid grid-cols-2 gap-2">
           <AnimatePresence mode="popLayout" initial={false}>
@@ -52,7 +52,7 @@ export function PhoneFeed({ offers }: { offers: LandingOffer[] }) {
         </div>
       </div>
 
-      <div className="mt-3 space-y-2">
+      <div className="mt-2.5 space-y-2">
         <AnimatePresence mode="popLayout" initial={false}>
           {more.map((offer) => (
             <motion.div

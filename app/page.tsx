@@ -1,4 +1,4 @@
-import type { Metadata } from "next"
+import type { Metadata, Viewport } from "next"
 import { SiteHeader } from "@/components/home/site-header"
 import {
   Audiences,
@@ -16,6 +16,9 @@ import { getLandingData } from "@/lib/landing-data"
 
 // Rebuild the page with fresh offers and numbers every 15 minutes.
 export const revalidate = 900
+
+// Match the phone browser bar to the top of the violet hero.
+export const viewport: Viewport = { themeColor: "#5B3DF5" }
 
 export const metadata: Metadata = {
   description:
@@ -67,7 +70,7 @@ export default async function HomePage() {
   }
 
   return (
-    <div className="min-h-screen bg-white font-sans text-[#001F33] antialiased">
+    <div className="min-h-screen bg-[#F7F4FF] font-sans text-[#1C1442] antialiased">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <noscript>
         <style>{"[data-reveal]{opacity:1!important;transform:none!important}"}</style>

@@ -305,16 +305,16 @@ export function PublisherAuthForm({
       <AuthShell>
         <div className="w-full max-w-sm text-center">
           <div className="mb-6 flex justify-center">
-            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-red-100">
-              <ShieldAlert className="h-8 w-8 text-red-600" />
+            <div className="flex h-16 w-16 items-center justify-center rounded-[22px] bg-[linear-gradient(135deg,#FF7A9A,#E11D48)] text-white shadow-[0_4px_0_#9F1239,inset_0_2px_0_rgba(255,255,255,0.35)]">
+              <ShieldAlert className="h-8 w-8" />
             </div>
           </div>
-          <h1 className="text-[28px] font-semibold tracking-[-0.03em] text-red-600">Access Blocked</h1>
-          <p className="mt-4 text-sm text-[#546878]">
+          <h1 className="font-display text-[30px] font-semibold leading-tight text-[#E11D48]">Access Blocked</h1>
+          <p className="mt-4 text-sm text-[#6B6589]">
             We&apos;ve detected that you&apos;re using a VPN, proxy, or similar service.
             To protect our platform from fraud, we don&apos;t allow sign-ups from these connections.
           </p>
-          <p className="mt-4 text-sm text-[#546878]">
+          <p className="mt-4 text-sm text-[#6B6589]">
             Please disable your VPN/proxy and refresh the page to continue.
           </p>
           <Button
@@ -323,13 +323,13 @@ export function PublisherAuthForm({
               setError(null)
               checkProxy()
             }}
-            className="mt-6 rounded-full bg-[#0279B0] text-white hover:bg-[#0A8BCB]"
+            className="mt-6"
           >
             Try Again
           </Button>
-          <p className="mt-6 text-center text-sm text-[#546878]">
+          <p className="mt-6 text-center text-[14px] font-semibold text-[#6B6589]">
             Already have an account?{' '}
-            <Link href="/sign-in" className="font-medium text-brand-600 underline-offset-4 hover:underline">
+            <Link href="/sign-in" className="font-extrabold text-[#5537EE] underline-offset-4 hover:underline">
               Sign in
             </Link>
           </p>
@@ -344,12 +344,12 @@ export function PublisherAuthForm({
   const Messages = (
     <>
       {info && (
-        <div className="rounded-md bg-brand-50 border border-brand-200 p-3 text-center text-sm text-brand-700">
+        <div className="rounded-2xl border-2 border-[#E4DCFF] bg-[#F5F1FF] p-3 text-center text-[13.5px] font-bold text-[#4527D6]">
           {info}
         </div>
       )}
       {error && (
-        <p className="text-sm text-red-600" role="alert">{error}</p>
+        <p className="rounded-2xl border-2 border-[#FFD1DC] bg-[#FFF1F4] px-3 py-2.5 text-[13.5px] font-bold text-[#BE123C]" role="alert">{error}</p>
       )}
     </>
   )
@@ -357,13 +357,13 @@ export function PublisherAuthForm({
   const OtpField = (
     <div className="flex flex-col items-center gap-2">
       <InputOTP maxLength={6} value={otp} onChange={setOtp} containerClassName="justify-center">
-        <InputOTPGroup>
-          <InputOTPSlot index={0} className="h-12 w-12 text-base" />
-          <InputOTPSlot index={1} className="h-12 w-12 text-base" />
-          <InputOTPSlot index={2} className="h-12 w-12 text-base" />
-          <InputOTPSlot index={3} className="h-12 w-12 text-base" />
-          <InputOTPSlot index={4} className="h-12 w-12 text-base" />
-          <InputOTPSlot index={5} className="h-12 w-12 text-base" />
+        <InputOTPGroup className="gap-2">
+          <InputOTPSlot index={0} className="h-14 w-12 rounded-2xl border-2 border-[#E7E1FB] bg-white font-display text-[22px] font-semibold first:rounded-l-2xl first:border-l-2 last:rounded-r-2xl" />
+          <InputOTPSlot index={1} className="h-14 w-12 rounded-2xl border-2 border-[#E7E1FB] bg-white font-display text-[22px] font-semibold first:rounded-l-2xl first:border-l-2 last:rounded-r-2xl" />
+          <InputOTPSlot index={2} className="h-14 w-12 rounded-2xl border-2 border-[#E7E1FB] bg-white font-display text-[22px] font-semibold first:rounded-l-2xl first:border-l-2 last:rounded-r-2xl" />
+          <InputOTPSlot index={3} className="h-14 w-12 rounded-2xl border-2 border-[#E7E1FB] bg-white font-display text-[22px] font-semibold first:rounded-l-2xl first:border-l-2 last:rounded-r-2xl" />
+          <InputOTPSlot index={4} className="h-14 w-12 rounded-2xl border-2 border-[#E7E1FB] bg-white font-display text-[22px] font-semibold first:rounded-l-2xl first:border-l-2 last:rounded-r-2xl" />
+          <InputOTPSlot index={5} className="h-14 w-12 rounded-2xl border-2 border-[#E7E1FB] bg-white font-display text-[22px] font-semibold first:rounded-l-2xl first:border-l-2 last:rounded-r-2xl" />
         </InputOTPGroup>
       </InputOTP>
     </div>
@@ -383,14 +383,14 @@ export function PublisherAuthForm({
           {Logo}
           <div className="mb-6 text-center">
             <div className="mb-4 flex justify-center">
-              <div className="flex h-14 w-14 items-center justify-center rounded-full bg-brand-50">
-                <MailCheck className="h-7 w-7 text-brand-600" />
+              <div className="flex h-16 w-16 items-center justify-center rounded-[22px] bg-[linear-gradient(135deg,#8F74FF,#5537EE)] text-white shadow-[0_4px_0_#3F25C9,inset_0_2px_0_rgba(255,255,255,0.35)]">
+                <MailCheck className="h-8 w-8" />
               </div>
             </div>
-            <h1 className="text-[28px] font-semibold tracking-[-0.03em] text-ink">
+            <h1 className="font-display text-[30px] font-semibold leading-tight text-[#1C1442]">
               {isReset ? 'Reset your password' : step === 'login-otp' ? 'Verify it\u2019s you' : 'Verify your email'}
             </h1>
-            <p className="mt-2 text-sm text-[#546878]">
+            <p className="mt-2 text-[14.5px] font-semibold text-[#6B6589]">
               {isReset
                 ? 'Enter the code we sent and your new password.'
                 : 'Enter the 6-digit code we emailed you to continue.'}
@@ -403,7 +403,7 @@ export function PublisherAuthForm({
 
             {isReset && (
               <div className="space-y-2">
-                <Label htmlFor="newPassword" className="text-sm text-[#001F33]/80">New password</Label>
+                <Label htmlFor="newPassword">New password</Label>
                 <Input
                   id="newPassword"
                   type="password"
@@ -413,7 +413,7 @@ export function PublisherAuthForm({
                   minLength={8}
                   autoComplete="new-password"
                   placeholder="Min. 8 characters"
-                  className="h-12 rounded-xl border-[#DCE7EE] bg-[#F4F9FC] px-4 text-[15px] focus:border-brand-500 focus:ring-brand-500"
+                  className="h-12 px-4 text-[15px]"
                 />
               </div>
             )}
@@ -421,19 +421,19 @@ export function PublisherAuthForm({
             <Button
               type="submit"
               disabled={loading || otp.length !== 6 || (isReset && newPassword.length < 8)}
-              className="h-12 w-full rounded-full border-0 bg-[#001F33] text-[15px] font-semibold text-white shadow-[0_14px_30px_-14px_rgba(0,31,51,0.85)] hover:bg-[#0B3350]"
+              size="lg" className="w-full"
             >
               {loading ? 'Please wait...' : isReset ? 'Reset password' : 'Verify'}
             </Button>
           </form>
 
-          <div className="mt-4 text-center text-sm text-[#546878]">
+          <div className="mt-4 text-center text-sm text-[#6B6589]">
             Didn&apos;t get a code?{' '}
             <button
               type="button"
               onClick={() => resendCode(resendType)}
               disabled={resendIn > 0}
-              className="font-medium text-brand-600 underline-offset-4 hover:underline disabled:text-[#001F33]/40 disabled:no-underline"
+              className="font-extrabold text-[#5537EE] underline-offset-4 hover:underline disabled:text-[#1C1442]/40 disabled:no-underline"
             >
               {resendIn > 0 ? `Resend in ${resendIn}s` : 'Resend code'}
             </button>
@@ -442,7 +442,7 @@ export function PublisherAuthForm({
           <button
             type="button"
             onClick={backToCredentials}
-            className="mt-6 flex w-full items-center justify-center gap-1 text-sm text-[#546878] hover:text-[#001F33]/80"
+            className="mt-6 flex w-full items-center justify-center gap-1 text-[14px] font-bold text-[#6B6589] hover:text-[#5537EE]"
           >
             <ArrowLeft className="h-4 w-4" /> Back
           </button>
@@ -458,15 +458,15 @@ export function PublisherAuthForm({
         <div className="w-full max-w-sm">
           {Logo}
           <div className="mb-8 text-center">
-            <h1 className="text-[28px] font-semibold tracking-[-0.03em] text-ink">Forgot password</h1>
-            <p className="mt-2 text-sm text-[#546878]">
+            <h1 className="font-display text-[30px] font-semibold leading-tight text-[#1C1442]">Forgot password</h1>
+            <p className="mt-2 text-[14.5px] font-semibold text-[#6B6589]">
               Enter your email and we&apos;ll send you a reset code.
             </p>
           </div>
           <form onSubmit={handleForgotSend} className="space-y-4">
             {Messages}
             <div className="space-y-2">
-              <Label htmlFor="email" className="text-sm text-[#001F33]/80">Email</Label>
+              <Label htmlFor="email">Email</Label>
               <Input
                 id="email"
                 type="email"
@@ -475,13 +475,13 @@ export function PublisherAuthForm({
                 required
                 autoComplete="email"
                 placeholder="you@example.com"
-                className="h-12 rounded-xl border-[#DCE7EE] bg-[#F4F9FC] px-4 text-[15px] focus:border-brand-500 focus:ring-brand-500"
+                className="h-12 px-4 text-[15px]"
               />
             </div>
             <Button
               type="submit"
               disabled={loading}
-              className="h-12 w-full rounded-full border-0 bg-[#001F33] text-[15px] font-semibold text-white shadow-[0_14px_30px_-14px_rgba(0,31,51,0.85)] hover:bg-[#0B3350]"
+              size="lg" className="w-full"
             >
               {loading ? 'Please wait...' : 'Send reset code'}
             </Button>
@@ -489,7 +489,7 @@ export function PublisherAuthForm({
           <button
             type="button"
             onClick={backToCredentials}
-            className="mt-6 flex w-full items-center justify-center gap-1 text-sm text-[#546878] hover:text-[#001F33]/80"
+            className="mt-6 flex w-full items-center justify-center gap-1 text-[14px] font-bold text-[#6B6589] hover:text-[#5537EE]"
           >
             <ArrowLeft className="h-4 w-4" /> Back to sign in
           </button>
@@ -504,24 +504,24 @@ export function PublisherAuthForm({
       <div className="w-full max-w-sm">
         {Logo}
         <div className="mb-8 text-center">
-          <h1 className="text-[28px] font-semibold tracking-[-0.03em] text-ink">
+          <h1 className="font-display text-[30px] font-semibold leading-tight text-[#1C1442]">
             {isSignUp ? 'Create your account' : 'Welcome back'}
           </h1>
-          <p className="mt-2 text-sm text-[#546878]">
+          <p className="mt-2 text-[14.5px] font-semibold text-[#6B6589]">
             {isSignUp ? 'Start earning commissions as a publisher' : 'Sign in to your publisher account'}
           </p>
         </div>
 
         <form onSubmit={isSignUp ? handleSignUp : handleSignIn} className="space-y-4">
           {checkingProxy && isSignUp && (
-            <div className="rounded-md bg-brand-50 border border-brand-200 p-3 text-center text-sm text-brand-700">
+            <div className="rounded-2xl border-2 border-[#E4DCFF] bg-[#F5F1FF] p-3 text-center text-[13.5px] font-bold text-[#4527D6]">
               Verifying your connection...
             </div>
           )}
           {Messages}
           {isSignUp && (
             <div className="space-y-2">
-              <Label htmlFor="name" className="text-sm text-[#001F33]/80">Name</Label>
+              <Label htmlFor="name">Name</Label>
               <Input
                 id="name"
                 value={name}
@@ -529,12 +529,12 @@ export function PublisherAuthForm({
                 required
                 autoComplete="name"
                 placeholder="Your name"
-                className="h-12 rounded-xl border-[#DCE7EE] bg-[#F4F9FC] px-4 text-[15px] focus:border-brand-500 focus:ring-brand-500"
+                className="h-12 px-4 text-[15px]"
               />
             </div>
           )}
           <div className="space-y-2">
-            <Label htmlFor="email" className="text-sm text-[#001F33]/80">Email</Label>
+            <Label htmlFor="email">Email</Label>
             <Input
               id="email"
               type="email"
@@ -543,12 +543,12 @@ export function PublisherAuthForm({
               required
               autoComplete="email"
               placeholder="you@example.com"
-              className="h-12 rounded-xl border-[#DCE7EE] bg-[#F4F9FC] px-4 text-[15px] focus:border-brand-500 focus:ring-brand-500"
+              className="h-12 px-4 text-[15px]"
             />
           </div>
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <Label htmlFor="password" className="text-sm text-[#001F33]/80">Password</Label>
+              <Label htmlFor="password">Password</Label>
               {!isSignUp && emailCodes && (
                 <button
                   type="button"
@@ -557,7 +557,7 @@ export function PublisherAuthForm({
                     setError(null)
                     setInfo(null)
                   }}
-                  className="text-xs font-medium text-brand-600 underline-offset-4 hover:underline"
+                  className="text-xs font-extrabold text-[#5537EE] underline-offset-4 hover:underline"
                 >
                   Forgot password?
                 </button>
@@ -572,24 +572,24 @@ export function PublisherAuthForm({
               minLength={8}
               autoComplete={isSignUp ? 'new-password' : 'current-password'}
               placeholder="Min. 8 characters"
-              className="h-12 rounded-xl border-[#DCE7EE] bg-[#F4F9FC] px-4 text-[15px] focus:border-brand-500 focus:ring-brand-500"
+              className="h-12 px-4 text-[15px]"
             />
           </div>
 
           <Button
             type="submit"
             disabled={loading}
-            className="h-12 w-full rounded-full border-0 bg-[#001F33] text-[15px] font-semibold text-white shadow-[0_14px_30px_-14px_rgba(0,31,51,0.85)] hover:bg-[#0B3350]"
+            size="lg" className="w-full"
           >
             {loading ? 'Please wait...' : isSignUp ? 'Create account' : 'Sign in'}
           </Button>
         </form>
 
-        <p className="mt-6 text-center text-sm text-[#546878]">
+        <p className="mt-6 text-center text-[14px] font-semibold text-[#6B6589]">
           {isSignUp ? 'Already have an account? ' : "Don't have an account? "}
           <Link
             href={isSignUp ? '/sign-in' : '/sign-up'}
-            className="font-medium text-brand-600 underline-offset-4 hover:underline"
+            className="font-extrabold text-[#5537EE] underline-offset-4 hover:underline"
           >
             {isSignUp ? 'Sign in' : 'Sign up'}
           </Link>

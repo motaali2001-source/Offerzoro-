@@ -1,4 +1,5 @@
 import { headers } from "next/headers"
+import { getOfferwallByApiKey } from "@/app/actions/offerwall"
 import { OfferwallWidget } from "@/components/offerwall/offerwall-widget"
 
 interface PageProps {
@@ -20,7 +21,7 @@ export default async function OfferwallPage({ params, searchParams }: PageProps)
 
   // Detect the visitor's country from Vercel's geo IP header so offers are
   // geo-filtered even when no ?country= override is supplied.
-  const hdrs = await headers()
+  const [hdrs, wall] = await Promise.all([headers(), getOfferwallByApiKey(apiKey).catch(() => null)])
   const detectedCountry =
     country || hdrs.get("x-vercel-ip-country") || undefined
 
@@ -35,6 +36,8 @@ export default async function OfferwallPage({ params, searchParams }: PageProps)
       sub4={sub4}
       sub5={sub5}
       country={detectedCountry}
+      initialTheme={wall?.theme}
+      initialAccent={wall?.primaryColor}
     />
   )
 }

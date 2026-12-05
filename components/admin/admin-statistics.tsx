@@ -34,7 +34,7 @@ const dayIso = (daysAgo: number) => {
 }
 const fmtDay = (iso: string) => new Date(iso.length === 10 ? `${iso}T00:00:00` : iso).toLocaleDateString("en-US", { month: "short", day: "numeric" })
 const fieldCls =
-  "mt-1.5 h-11 w-full rounded-xl border border-[#DCE7EE] bg-[#F4F9FC] px-3.5 text-base text-[#001F33] outline-none focus:border-[#0A8BCB] focus:bg-white focus:ring-4 focus:ring-[#0279B0]/15 md:text-[14px]"
+  "mt-1.5 h-11 w-full rounded-xl border border-[#E7E1FB] bg-[#F8F6FF] px-3.5 text-base text-[#1C1442] outline-none focus:border-[#7C61FF] focus:bg-white focus:ring-4 focus:ring-[#6A4CFF]/15 md:text-[14px]"
 
 export function AdminStatistics() {
   const [data, setData] = useState<Data | null>(null)
@@ -103,7 +103,7 @@ export function AdminStatistics() {
                   aria-pressed={preset === p.days}
                   className={cn(
                     "h-full rounded-full px-3 text-[13px] font-semibold transition-colors",
-                    preset === p.days ? "bg-white text-[#001F33]" : "text-white/65 hover:text-white",
+                    preset === p.days ? "bg-white text-[#1C1442]" : "text-white/65 hover:text-white",
                   )}
                 >
                   {p.label}
@@ -126,22 +126,22 @@ export function AdminStatistics() {
       {showFilters && (
         <Panel title="Filters" className="portal-enter">
           <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-5">
-            <label className="text-[13.5px] font-medium text-[#001F33]/80">
+            <label className="text-[13.5px] font-medium text-[#1C1442]/80">
               From
               <input type="date" value={filters.startDate} onChange={(e) => setFilters({ ...filters, startDate: e.target.value })} className={fieldCls} />
             </label>
-            <label className="text-[13.5px] font-medium text-[#001F33]/80">
+            <label className="text-[13.5px] font-medium text-[#1C1442]/80">
               To
               <input type="date" value={filters.endDate} onChange={(e) => setFilters({ ...filters, endDate: e.target.value })} className={fieldCls} />
             </label>
-            <label className="text-[13.5px] font-medium text-[#001F33]/80">
+            <label className="text-[13.5px] font-medium text-[#1C1442]/80">
               Country
               <select value={filters.country} onChange={(e) => setFilters({ ...filters, country: e.target.value })} className={fieldCls}>
                 <option value="">All countries</option>
                 {data?.countries.map((c) => c && <option key={c} value={c}>{c}</option>)}
               </select>
             </label>
-            <label className="text-[13.5px] font-medium text-[#001F33]/80">
+            <label className="text-[13.5px] font-medium text-[#1C1442]/80">
               Offer
               <select value={filters.offerId} onChange={(e) => setFilters({ ...filters, offerId: e.target.value })} className={fieldCls}>
                 <option value="">All offers</option>
@@ -152,7 +152,7 @@ export function AdminStatistics() {
                 ))}
               </select>
             </label>
-            <label className="text-[13.5px] font-medium text-[#001F33]/80">
+            <label className="text-[13.5px] font-medium text-[#1C1442]/80">
               Status
               <select value={filters.status} onChange={(e) => setFilters({ ...filters, status: e.target.value })} className={fieldCls}>
                 <option value="">All statuses</option>
@@ -183,13 +183,13 @@ export function AdminStatistics() {
         <div className="space-y-5" aria-busy="true">
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             {[0, 1, 2, 3].map((i) => (
-              <div key={i} className="rounded-[22px] bg-white p-5 ring-1 ring-[#001F33]/[0.06]">
+              <div key={i} className="rounded-[22px] bg-white p-5 ring-1 ring-[#1C1442]/[0.06]">
                 <Shimmer className="h-3.5 w-20" />
                 <Shimmer className="mt-4 h-7 w-24" />
               </div>
             ))}
           </div>
-          <div className="rounded-[24px] bg-white p-6 ring-1 ring-[#001F33]/[0.06]">
+          <div className="rounded-[24px] bg-white p-6 ring-1 ring-[#1C1442]/[0.06]">
             <Shimmer className="h-60 w-full rounded-2xl" />
           </div>
         </div>
@@ -212,20 +212,20 @@ export function AdminStatistics() {
                     <AreaChart data={data.dailyStats} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
                       <defs>
                         <linearGradient id="adminRev" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stopColor="#0279B0" stopOpacity={0.28} />
-                          <stop offset="100%" stopColor="#0279B0" stopOpacity={0} />
+                          <stop offset="0%" stopColor="#6A4CFF" stopOpacity={0.28} />
+                          <stop offset="100%" stopColor="#6A4CFF" stopOpacity={0} />
                         </linearGradient>
                       </defs>
-                      <CartesianGrid vertical={false} stroke="#001F33" strokeOpacity={0.06} />
-                      <XAxis dataKey="date" tickLine={false} axisLine={false} tick={{ fontSize: 12, fill: "#546878" }} tickFormatter={fmtDay} minTickGap={24} />
-                      <YAxis tickLine={false} axisLine={false} width={48} tick={{ fontSize: 12, fill: "#546878" }} tickFormatter={(v) => `$${v}`} />
+                      <CartesianGrid vertical={false} stroke="#1C1442" strokeOpacity={0.06} />
+                      <XAxis dataKey="date" tickLine={false} axisLine={false} tick={{ fontSize: 12, fill: "#6B6589" }} tickFormatter={fmtDay} minTickGap={24} />
+                      <YAxis tickLine={false} axisLine={false} width={48} tick={{ fontSize: 12, fill: "#6B6589" }} tickFormatter={(v) => `$${v}`} />
                       <Tooltip
-                        cursor={{ stroke: "#0279B0", strokeOpacity: 0.25 }}
-                        contentStyle={{ borderRadius: 14, border: "none", boxShadow: "0 18px 40px -18px rgba(0,31,51,0.45)", fontSize: 13 }}
+                        cursor={{ stroke: "#6A4CFF", strokeOpacity: 0.25 }}
+                        contentStyle={{ borderRadius: 14, border: "none", boxShadow: "0 18px 40px -18px rgba(28,20,66,0.45)", fontSize: 13 }}
                         formatter={(value: number, name: string) => [`$${Number(value).toFixed(2)}`, name === "revenue" ? "Revenue" : "Payout"]}
                         labelFormatter={(l) => fmtDay(String(l))}
                       />
-                      <Area type="monotone" dataKey="revenue" stroke="#0279B0" strokeWidth={2.5} fill="url(#adminRev)" />
+                      <Area type="monotone" dataKey="revenue" stroke="#6A4CFF" strokeWidth={2.5} fill="url(#adminRev)" />
                       <Area type="monotone" dataKey="payout" stroke="#10B981" strokeWidth={2} fill="transparent" />
                     </AreaChart>
                   </ResponsiveContainer>
@@ -234,25 +234,25 @@ export function AdminStatistics() {
             </Panel>
 
             <Panel title="Conversion status" description={`${statusTotal.toLocaleString("en-US")} in this range`}>
-              <div className="flex h-3 overflow-hidden rounded-full bg-[#001F33]/[0.06]">
+              <div className="flex h-3 overflow-hidden rounded-full bg-[#1C1442]/[0.06]">
                 {statusTotal > 0 &&
                   data.statuses.map((st) => (
-                    <div key={st.status} className={STATUS_BAR[st.status] || "bg-[#001F33]/30"} style={{ width: `${(st.count / statusTotal) * 100}%` }} />
+                    <div key={st.status} className={STATUS_BAR[st.status] || "bg-[#1C1442]/30"} style={{ width: `${(st.count / statusTotal) * 100}%` }} />
                   ))}
               </div>
               <ul className="mt-5 space-y-2.5">
                 {data.statuses.length === 0 ? (
-                  <li className="text-[13.5px] text-[#546878]">No conversions in this range.</li>
+                  <li className="text-[13.5px] text-[#6B6589]">No conversions in this range.</li>
                 ) : (
                   data.statuses.map((st) => (
                     <li key={st.status} className="flex items-center justify-between text-[14px]">
-                      <span className="flex items-center gap-2.5 capitalize text-[#001F33]/75">
-                        <span className={cn("h-2.5 w-2.5 rounded-full", STATUS_BAR[st.status] || "bg-[#001F33]/30")} />
+                      <span className="flex items-center gap-2.5 capitalize text-[#1C1442]/75">
+                        <span className={cn("h-2.5 w-2.5 rounded-full", STATUS_BAR[st.status] || "bg-[#1C1442]/30")} />
                         {st.status}
                       </span>
                       <span className="tabular-nums">
                         <span className="font-semibold">{st.count}</span>
-                        <span className="ml-2 text-[#546878]">${st.payout.toFixed(2)}</span>
+                        <span className="ml-2 text-[#6B6589]">${st.payout.toFixed(2)}</span>
                       </span>
                     </li>
                   ))
@@ -277,7 +277,7 @@ export function AdminStatistics() {
                   <TableBody>
                     {data.recent.map((r) => (
                       <TableRow key={r.id}>
-                        <TableCell className="text-[13px] text-[#001F33]/60">
+                        <TableCell className="text-[13px] text-[#1C1442]/60">
                           {new Date(r.date).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}
                         </TableCell>
                         <TableCell className="max-w-[240px] truncate font-semibold">{r.offer}</TableCell>
@@ -289,7 +289,7 @@ export function AdminStatistics() {
                         </TableCell>
                         <TableCell>${r.revenue}</TableCell>
                         <TableCell className="font-semibold">${r.payout}</TableCell>
-                        <TableCell className="max-w-[160px] truncate font-mono text-[12px] text-[#001F33]/45">{r.transactionId || "—"}</TableCell>
+                        <TableCell className="max-w-[160px] truncate font-mono text-[12px] text-[#1C1442]/45">{r.transactionId || "—"}</TableCell>
                       </TableRow>
                     ))}
                   </TableBody>

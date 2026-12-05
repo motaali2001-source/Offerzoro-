@@ -245,7 +245,7 @@ export default function OffersPage() {
       <Card className="gap-0 p-0">
         <div className="flex flex-col gap-2.5 p-3 sm:p-4 lg:flex-row">
           <div className="flex-1 relative">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#001F33]/40" />
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#1C1442]/40" />
             <Input
               placeholder="Search by name or ID"
               value={search}
@@ -281,7 +281,7 @@ export default function OffersPage() {
         
         {/* Bulk Actions */}
         {selectedOffers.length > 0 && (
-          <div className="mx-3 mb-3 flex flex-wrap items-center gap-3 rounded-2xl bg-[#001F33] p-2.5 pl-4 text-white sm:mx-4 sm:mb-4">
+          <div className="mx-3 mb-3 flex flex-wrap items-center gap-3 rounded-2xl bg-[#1C1442] p-2.5 pl-4 text-white sm:mx-4 sm:mb-4">
             <span className="text-[13.5px] font-semibold">{selectedOffers.length} selected</span>
             <div className="flex gap-2">
               <Button size="sm" variant="outline" onClick={() => handleBulkAction("activate")}>
@@ -326,7 +326,7 @@ export default function OffersPage() {
           <>
             <div className="overflow-x-auto">
             <table className="w-full">
-              <thead className="border-b border-[#001F33]/[0.06]">
+              <thead className="border-b border-[#1C1442]/[0.06]">
                 <tr>
                   <th className="p-3 text-left">
                     <input
@@ -336,19 +336,19 @@ export default function OffersPage() {
                       className="rounded"
                     />
                   </th>
-                  <th className="px-3 py-3 text-left text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#001F33]/45">Offer</th>
-                  <th className="px-3 py-3 text-left text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#001F33]/45">Status</th>
-                  <th className="px-3 py-3 text-left text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#001F33]/45">Payout</th>
-                  <th className="px-3 py-3 text-left text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#001F33]/45">EPC</th>
-                  <th className="px-3 py-3 text-left text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#001F33]/45">Category</th>
-                  <th className="px-3 py-3 text-left text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#001F33]/45">Countries</th>
-                  <th className="px-3 py-3 text-left text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#001F33]/45">Source</th>
-                  <th className="px-3 py-3 text-left text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#001F33]/45">Actions</th>
+                  <th className="px-3 py-3 text-left text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#1C1442]/45">Offer</th>
+                  <th className="px-3 py-3 text-left text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#1C1442]/45">Status</th>
+                  <th className="px-3 py-3 text-left text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#1C1442]/45">Payout</th>
+                  <th className="px-3 py-3 text-left text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#1C1442]/45">EPC</th>
+                  <th className="px-3 py-3 text-left text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#1C1442]/45">Category</th>
+                  <th className="px-3 py-3 text-left text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#1C1442]/45">Countries</th>
+                  <th className="px-3 py-3 text-left text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#1C1442]/45">Source</th>
+                  <th className="px-3 py-3 text-left text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#1C1442]/45">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#001F33]/[0.05]">
+              <tbody className="divide-y divide-[#1C1442]/[0.05]">
                 {filteredOffers.map((offer) => (
-                  <tr key={offer.id} className="transition-colors hover:bg-[#F4F9FC]">
+                  <tr key={offer.id} className="transition-colors hover:bg-[#F8F6FF]">
                     <td className="px-3 py-3">
                       <input
                         type="checkbox"
@@ -362,7 +362,7 @@ export default function OffersPage() {
                         <OfferIcon src={offer.image} name={offer.name} className="h-10 w-10 shrink-0 rounded-xl text-sm" />
                         <div className="min-w-0">
                           <p className="max-w-[240px] truncate text-[14px] font-semibold">{offer.name}</p>
-                          <p className="text-[12px] text-[#546878]">#{offer.id}</p>
+                          <p className="text-[12px] text-[#6B6589]">#{offer.id}</p>
                         </div>
                       </div>
                     </td>
@@ -684,7 +684,7 @@ function EditOfferModal({
           </div>
 
           {detectedSteps.length > 0 && (
-            <div className="rounded-lg border border-border bg-[#F4F9FC] p-3">
+            <div className="rounded-lg border border-border bg-[#F8F6FF] p-3">
               <div className="mb-2 flex items-center gap-2">
                 <ListChecks className="h-4 w-4 text-primary" />
                 <p className="text-sm font-medium">
@@ -737,7 +737,7 @@ function EditOfferModal({
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="flex h-24 w-24 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-lg border-2 border-dashed border-muted-foreground/25 bg-[#F4F9FC] text-muted-foreground transition-colors hover:border-muted-foreground/50 hover:bg-muted"
+                  className="flex h-24 w-24 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-lg border-2 border-dashed border-muted-foreground/25 bg-[#F8F6FF] text-muted-foreground transition-colors hover:border-muted-foreground/50 hover:bg-muted"
                 >
                   {uploading ? (
                     <div className="h-5 w-5 animate-spin rounded-full border-2 border-primary border-t-transparent" />

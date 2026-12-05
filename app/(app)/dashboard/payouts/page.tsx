@@ -128,10 +128,10 @@ export default function AdminPayoutsPage() {
             key={k.label}
             className={cn(
               "rounded-[22px] p-4 ring-1 sm:p-5",
-              i === 0 ? "portal-glow bg-ink text-white ring-white/10" : "bg-white text-ink ring-ink/[0.06] shadow-[0_14px_34px_-30px_rgba(0,31,51,0.35)]",
+              i === 0 ? "portal-glow bg-ink text-white ring-white/10" : "bg-white text-ink ring-ink/[0.06] shadow-[0_14px_34px_-30px_rgba(28,20,66,0.35)]",
             )}
           >
-            <p className={cn("text-[13px]", i === 0 ? "text-[#8FD8F6]" : "text-muted-foreground")}>{k.label}</p>
+            <p className={cn("text-[13px]", i === 0 ? "text-[#C9BBFF]" : "text-muted-foreground")}>{k.label}</p>
             <p className="mt-2 text-[26px] font-semibold tracking-[-0.03em] tabular-nums sm:text-[30px]">
               {isLoading ? <span className={cn("inline-block h-7 w-24 rounded-lg", i === 0 ? "portal-shimmer-dark" : "portal-shimmer")} /> : k.value}
             </p>
@@ -140,7 +140,7 @@ export default function AdminPayoutsPage() {
         ))}
       </div>
 
-      <div className="flex w-fit max-w-full gap-1 overflow-x-auto rounded-full bg-[#001F33]/[0.055] p-1 [scrollbar-width:none]">
+      <div className="flex w-fit max-w-full gap-1 overflow-x-auto rounded-full bg-[#1C1442]/[0.055] p-1 [scrollbar-width:none]">
         {(
           [
             ["requests", `Requests (${requests.length})`],
@@ -154,7 +154,7 @@ export default function AdminPayoutsPage() {
             onClick={() => setTab(id)}
             className={cn(
               "shrink-0 rounded-full px-4 py-2 text-[13.5px] font-semibold transition-colors",
-              tab === id ? "bg-white text-ink shadow-[0_1px_2px_rgba(0,31,51,0.08),0_4px_12px_-6px_rgba(0,31,51,0.18)]" : "text-ink/55 hover:text-ink",
+              tab === id ? "bg-white text-ink shadow-[0_1px_2px_rgba(28,20,66,0.08),0_4px_12px_-6px_rgba(28,20,66,0.18)]" : "text-ink/55 hover:text-ink",
             )}
           >
             {label}
@@ -285,7 +285,7 @@ export default function AdminPayoutsPage() {
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="bg-[#F4F9FC] text-[12px] text-muted-foreground">
+                <thead className="bg-[#F8F6FF] text-[12px] text-muted-foreground">
                   <tr>
                     <th className="px-5 py-3 font-medium">Publisher</th>
                     <th className="px-5 py-3 font-medium">Amount</th>

@@ -213,7 +213,7 @@ export function PayoutsManager() {
   return (
     <div className="space-y-6">
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Card className="border-[#001F33]/[0.07] bg-white shadow-sm transition-shadow hover:shadow-md">
+        <Card className="border-[#1C1442]/[0.07] bg-white shadow-sm transition-shadow hover:shadow-md">
           <CardContent className="p-5">
             <div className="flex items-center gap-3">
               <div className="p-2 bg-blue-100 rounded-lg">
@@ -226,7 +226,7 @@ export function PayoutsManager() {
             </div>
           </CardContent>
         </Card>
-        <Card className="border-[#001F33]/[0.07] bg-white shadow-sm transition-shadow hover:shadow-md">
+        <Card className="border-[#1C1442]/[0.07] bg-white shadow-sm transition-shadow hover:shadow-md">
           <CardContent className="p-5">
             <div className="flex items-center gap-3">
               <div className="p-2 bg-yellow-100 rounded-lg">
@@ -239,7 +239,7 @@ export function PayoutsManager() {
             </div>
           </CardContent>
         </Card>
-        <Card className="border-[#001F33]/[0.07] bg-white shadow-sm transition-shadow hover:shadow-md">
+        <Card className="border-[#1C1442]/[0.07] bg-white shadow-sm transition-shadow hover:shadow-md">
           <CardContent className="p-5">
             <div className="flex items-center gap-3">
               <div className="p-2 bg-green-100 rounded-lg">
@@ -252,7 +252,7 @@ export function PayoutsManager() {
             </div>
           </CardContent>
         </Card>
-        <Card className="border-[#001F33]/[0.07] bg-white shadow-sm transition-shadow hover:shadow-md">
+        <Card className="border-[#1C1442]/[0.07] bg-white shadow-sm transition-shadow hover:shadow-md">
           <CardContent className="p-5">
             <div className="flex items-center gap-3">
               <div className="p-2 bg-brand-100 rounded-lg">
@@ -267,10 +267,10 @@ export function PayoutsManager() {
         </Card>
       </div>
 
-      <Card className="border-[#001F33]/[0.07] bg-white shadow-sm"><CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between"><div><p className="text-sm font-semibold text-ink">Settlement queue</p><p className="mt-1 text-xs text-[#546878]">Review requests against the NET 45 payout policy before releasing funds.</p></div><Badge variant="outline" className="w-fit border-brand-200 bg-brand-50 text-brand-700">{stats.pending} awaiting review</Badge></CardContent></Card>
+      <Card className="border-[#1C1442]/[0.07] bg-white shadow-sm"><CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between"><div><p className="text-sm font-semibold text-ink">Settlement queue</p><p className="mt-1 text-xs text-[#6B6589]">Review requests against the NET 45 payout policy before releasing funds.</p></div><Badge variant="outline" className="w-fit border-brand-200 bg-brand-50 text-brand-700">{stats.pending} awaiting review</Badge></CardContent></Card>
 
       {/* Actions Bar */}
-      <div className="flex flex-col gap-3 rounded-3xl border border-[#001F33]/[0.07] bg-white p-3 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 rounded-3xl border border-[#1C1442]/[0.07] bg-white p-3 shadow-sm sm:flex-row sm:items-center sm:justify-between">
         <div className="flex gap-2">
           <div className="relative flex-1 sm:w-64">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -301,7 +301,7 @@ export function PayoutsManager() {
 
       {/* Filters Panel */}
       {showFilters && (
-        <Card className="border-[#001F33]/[0.07] bg-white shadow-sm transition-shadow hover:shadow-md">
+        <Card className="border-[#1C1442]/[0.07] bg-white shadow-sm transition-shadow hover:shadow-md">
           <CardContent className="p-5">
             <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
               <div>
@@ -373,7 +373,7 @@ export function PayoutsManager() {
           <CardContent>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
               {affiliatesWithBalance.slice(0, 6).map((aff) => (
-                <div key={aff.id} className="flex items-center justify-between p-3 bg-[#F4F9FC] rounded-lg">
+                <div key={aff.id} className="flex items-center justify-between p-3 bg-[#F8F6FF] rounded-lg">
                   <div>
                     <p className="font-medium text-sm">{aff.name}</p>
                     <p className="text-xs text-muted-foreground">{aff.email}</p>
@@ -390,7 +390,7 @@ export function PayoutsManager() {
       )}
 
       {/* Payouts Table */}
-      <Card className="overflow-hidden border-[#001F33]/[0.07] shadow-sm">
+      <Card className="overflow-hidden border-[#1C1442]/[0.07] shadow-sm">
         <CardHeader className="flex flex-row items-center justify-between">
           <CardTitle>Payment History ({filteredPayouts.length})</CardTitle>
           <Button variant="outline" size="sm">
@@ -407,8 +407,8 @@ export function PayoutsManager() {
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full">
-                <thead className="border-b bg-[#F4F9FC]">
-                  <tr className="text-left text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#001F33]/45">
+                <thead className="border-b bg-[#F8F6FF]">
+                  <tr className="text-left text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#1C1442]/45">
                     <th className="p-3">ID</th>
                     <th className="p-3">Date</th>
                     <th className="p-3">Publisher</th>
@@ -421,7 +421,7 @@ export function PayoutsManager() {
                 </thead>
                 <tbody>
                   {filteredPayouts.map((payout) => (
-                    <tr key={payout.id} className="border-b last:border-0 hover:bg-[#F4F9FC]">
+                    <tr key={payout.id} className="border-b last:border-0 hover:bg-[#F8F6FF]">
                       <td className="p-3 font-mono text-xs">#{payout.id}</td>
                       <td className="p-3 text-sm text-muted-foreground">
                         <LocalTime value={payout.createdAt} />

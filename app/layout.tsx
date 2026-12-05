@@ -8,12 +8,18 @@ import { ImpersonationBanner } from '@/components/admin/impersonation-banner'
 import './globals.css'
 
 // Fonts ship with the app (app/fonts, SIL Open Font License), so builds never
-// depend on reaching Google Fonts.
+// depend on reaching Google Fonts. Nunito for text, Fredoka for headings.
 const brandSans = localFont({
-  src: './fonts/InstrumentSans-Latin.woff2',
-  weight: '400 700',
+  src: './fonts/Nunito-Latin.woff2',
+  weight: '200 1000',
   display: 'swap',
   variable: '--font-brand-sans',
+})
+const brandDisplay = localFont({
+  src: './fonts/Fredoka-Latin.woff2',
+  weight: '300 700',
+  display: 'swap',
+  variable: '--font-brand-display',
 })
 const brandMono = localFont({
   src: './fonts/GeistMono-Variable.woff2',
@@ -80,7 +86,7 @@ export const metadata: Metadata = {
       'A rewarded offerwall marketplace connecting advertisers and publishers. Browse thousands of CPA, CPI, CPL & CPS offers, monetize traffic, and earn on every conversion.',
     images: [
       {
-        url: '/og-image.png',
+        url: '/og-image.jpg',
         width: 1200,
         height: 630,
         alt: 'OfferZoro — Offerwall Marketplace for Advertisers & Publishers',
@@ -92,7 +98,7 @@ export const metadata: Metadata = {
     title: 'OfferZoro — Offerwall Marketplace for Advertisers & Publishers',
     description:
       'A rewarded offerwall marketplace connecting advertisers and publishers. Thousands of offers, real payouts, earn on every conversion.',
-    images: ['/og-image.png'],
+    images: ['/og-image.jpg'],
     creator: '@offerzoro',
   },
   robots: {
@@ -119,7 +125,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 1,
   // Pages start on the light sky header, so the phone browser bar matches it.
-  themeColor: '#B8F1FF',
+  themeColor: '#EDE4FF',
   colorScheme: 'light',
 }
 
@@ -129,7 +135,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" className={`${brandSans.variable} ${brandMono.variable} bg-background`} style={{ colorScheme: 'light' }} suppressHydrationWarning>
+    <html lang="en" className={`${brandSans.variable} ${brandDisplay.variable} ${brandMono.variable} bg-background`} style={{ colorScheme: 'light' }} suppressHydrationWarning>
       <body className="font-sans antialiased">
         <ThemeProvider attribute="class" disableTransitionOnChange>
           <ImpersonationBanner />

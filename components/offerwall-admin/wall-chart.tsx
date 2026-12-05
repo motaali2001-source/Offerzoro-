@@ -26,10 +26,10 @@ export function WallMiniChart({
 }) {
   const total = data.reduce((s, d) => s + d[dataKey], 0)
   return (
-    <figure className="min-w-0 rounded-[22px] bg-white p-4 ring-1 ring-[#001F33]/[0.06] sm:p-5">
+    <figure className="min-w-0 rounded-[22px] bg-white p-4 ring-1 ring-[#1C1442]/[0.06] sm:p-5">
       <figcaption className="flex items-baseline justify-between gap-2">
-        <span className="text-[13px] font-medium text-[#546878]">{title}</span>
-        <span className="text-[20px] font-semibold tracking-[-0.03em] tabular-nums text-[#001F33]">{total.toLocaleString("en-US")}</span>
+        <span className="text-[13px] font-medium text-[#6B6589]">{title}</span>
+        <span className="text-[20px] font-semibold tracking-[-0.03em] tabular-nums text-[#1C1442]">{total.toLocaleString("en-US")}</span>
       </figcaption>
       <div className="mt-3 h-[150px]">
         <ResponsiveContainer width="100%" height="100%">
@@ -40,21 +40,21 @@ export function WallMiniChart({
                 <stop offset="100%" stopColor={color} stopOpacity={0} />
               </linearGradient>
             </defs>
-            <CartesianGrid vertical={false} stroke="#001F33" strokeOpacity={0.06} />
-            <XAxis dataKey="day" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "#546878" }} tickFormatter={fmtDay} minTickGap={28} />
+            <CartesianGrid vertical={false} stroke="#1C1442" strokeOpacity={0.06} />
+            <XAxis dataKey="day" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "#6B6589" }} tickFormatter={fmtDay} minTickGap={28} />
             <YAxis
               tickLine={false}
               axisLine={false}
-              tick={{ fontSize: 11, fill: "#546878" }}
+              tick={{ fontSize: 11, fill: "#6B6589" }}
               allowDecimals={false}
               width={40}
               tickFormatter={(v: number) => new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 }).format(v)}
             />
             <Tooltip
-              cursor={{ stroke: "#001F33", strokeOpacity: 0.15 }}
+              cursor={{ stroke: "#1C1442", strokeOpacity: 0.15 }}
               labelFormatter={(v) => fmtDay(String(v))}
               formatter={(v) => [Number(v).toLocaleString("en-US"), title]}
-              contentStyle={{ borderRadius: 14, border: "none", boxShadow: "0 12px 30px -12px rgba(0,31,51,.35)", fontSize: 13 }}
+              contentStyle={{ borderRadius: 14, border: "none", boxShadow: "0 12px 30px -12px rgba(28,20,66,.35)", fontSize: 13 }}
             />
             <Area type="monotone" isAnimationActive={false} dataKey={dataKey} stroke={color} strokeWidth={2} fill={`url(#${id})`} activeDot={{ r: 4, strokeWidth: 2, stroke: "#fff" }} />
           </AreaChart>

@@ -1,10 +1,16 @@
 <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <rect width="48" height="48" rx="11" fill="#06b6d4"/>
-  <g transform="translate(12 12)">
-    <rect x="0" y="14" width="4.5" height="10" rx="1.6" fill="#ffffff" opacity="0.55"/>
-    <rect x="7.6" y="9" width="4.5" height="15" rx="1.6" fill="#ffffff" opacity="0.8"/>
-    <rect x="15.2" y="3.5" width="4.5" height="20.5" rx="1.6" fill="#ffffff"/>
-    <path d="M1.5 12L9 7.5L15 10L23 1.5" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M17.5 1H23.5V7" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <defs>
+    <linearGradient id="oz-icon-bg" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#7C5CFF"/>
+      <stop offset="0.55" stop-color="#C43DFF"/>
+      <stop offset="1" stop-color="#FF4D9D"/>
+    </linearGradient>
+  </defs>
+  <rect width="48" height="48" rx="14" fill="url(#oz-icon-bg)"/>
+  <g transform="translate(9.5 9) scale(1.2)">
+    <rect x="2.6" y="14.6" width="4.8" height="6.6" rx="2.4" fill="#ffffff" opacity="0.72"/>
+    <rect x="9.1" y="11.4" width="4.8" height="9.8" rx="2.4" fill="#ffffff" opacity="0.88"/>
+    <rect x="15.6" y="9.6" width="4.8" height="11.6" rx="2.4" fill="#ffffff"/>
+    <path d="M18 0.6C18.26 2.96 20.04 4.74 22.4 5C20.04 5.26 18.26 7.04 18 9.4C17.74 7.04 15.96 5.26 13.6 5C15.96 4.74 17.74 2.96 18 0.6Z" fill="#FFD84D" stroke="#FFF6CC" stroke-width="0.6" stroke-linejoin="round"/>
   </g>
 </svg>

@@ -506,7 +506,7 @@ fetch('${origin}/api/offerwall/rewards?api_key=${offerwall.apiKey}&user_id=YOUR_
                       { macro: "{txn_id}", desc: "Transaction ID (also available as {transaction_id})" },
                       { macro: "{sub1}", desc: "Your passthrough sub ID (also {sub2}, {sub3})" },
                     ].map((item) => (
-                      <div key={item.macro} className="flex gap-3 rounded-lg border p-3 bg-[#F4F9FC]">
+                      <div key={item.macro} className="flex gap-3 rounded-lg border p-3 bg-[#F8F6FF]">
                         <code className="font-mono font-medium text-sm text-brand-600 flex-shrink-0">
                           {item.macro}
                         </code>
@@ -516,7 +516,7 @@ fetch('${origin}/api/offerwall/rewards?api_key=${offerwall.apiKey}&user_id=YOUR_
                   </div>
                 </div>
 
-                <div className="rounded-lg border p-4 bg-[#F4F9FC]">
+                <div className="rounded-lg border p-4 bg-[#F8F6FF]">
                   <p className="text-sm font-medium mb-3">Example Postback URL:</p>
                   <code className="text-xs break-all text-muted-foreground">
                     https://yoursite.com/api/credit?user_id=&lbrace;user_id&rbrace;&reward=&lbrace;user_reward&rbrace;&currency=&lbrace;currency&rbrace;&txn=&lbrace;transaction_id&rbrace;&status=&lbrace;status&rbrace;
@@ -529,7 +529,7 @@ fetch('${origin}/api/offerwall/rewards?api_key=${offerwall.apiKey}&user_id=YOUR_
                 </div>
               </div>
 
-              <div className="rounded-lg border bg-[#F4F9FC] p-4 space-y-3">
+              <div className="rounded-lg border bg-[#F8F6FF] p-4 space-y-3">
                 <div>
                   <h4 className="text-sm font-medium">Test your webhook</h4>
                   <p className="text-xs text-muted-foreground">
