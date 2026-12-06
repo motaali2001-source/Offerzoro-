@@ -8,6 +8,7 @@ import { and, desc, eq, sql, ilike, gte, lte, inArray } from 'drizzle-orm'
 import { headers } from 'next/headers'
 import { revalidatePath } from 'next/cache'
 import { getPayoutCutPercent, setPayoutCutPercent, getDefaultPublisherCutPercent, setDefaultPublisherCutPercent, getInboundPostbackToken, regenerateInboundPostbackToken } from '@/lib/settings'
+import { getConversionApprovalMode, setConversionApprovalMode, type ConversionApprovalMode } from '@/lib/app-settings'
 import {
   approveConversion as approveConversionSafely,
   rejectConversion as rejectConversionSafely,
@@ -50,6 +51,22 @@ export async function updatePlatformDefaultCut(percent: number) {
   revalidatePath('/publisher/my-offers')
   revalidatePath('/dashboard/settings')
   return { success: true, defaultPublisherCutPercent: percent }
+}
+
+// What happens when a network confirms a conversion: approved and postback
+// fired instantly ("auto"), or held for review ("manual").
+export async function getConversionApproval(): Promise<ConversionApprovalMode> {
+  await requireAdmin()
+  return getConversionApprovalMode()
+}
+
+export async function updateConversionApproval(mode: ConversionApprovalMode) {
+  await requireAdmin()
+  if (mode !== 'auto' && mode !== 'manual') throw new Error('Unknown approval mode')
+  await setConversionApprovalMode(mode)
+  revalidatePath('/dashboard/settings')
+  revalidatePath('/dashboard/offerwalls')
+  return { success: true, mode }
 }
 
 // ==================== GLOBAL INBOUND POSTBACK URL ====================

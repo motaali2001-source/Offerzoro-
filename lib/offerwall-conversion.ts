@@ -6,7 +6,7 @@ import {
   safeAmount,
 } from "@/lib/settings"
 import { deliverOfferwallPostback } from "@/lib/offerwall-postback"
-import { deliverPublisherPostback } from "@/lib/publisher-postback"
+import { deliverPublisherPostback } from "@/lib/postback/outbound"
 import { ensureConversionColumns } from "@/lib/db/ensure-schema"
 import { cleanParam, lockConversionKey } from "@/lib/postback-utils"
 import { logRewardPostback } from "@/lib/offerwall-admin/store"

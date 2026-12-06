@@ -55,6 +55,9 @@ interface Offer {
   status: string
   payoutType: string
   payoutAmount: string
+  /** What the publisher sees and earns after your margin. */
+  publisherPayout?: string
+  publisherCutPercent?: string | null
   countries: string[] | null
   devices: string[] | null
   epc: string | null
@@ -338,7 +341,7 @@ export default function OffersPage() {
                   </th>
                   <th className="px-3 py-3 text-left text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#0F1222]/45">Offer</th>
                   <th className="px-3 py-3 text-left text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#0F1222]/45">Status</th>
-                  <th className="px-3 py-3 text-left text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#0F1222]/45">Payout</th>
+                  <th className="px-3 py-3 text-left text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#0F1222]/45">Payout / Pub</th>
                   <th className="px-3 py-3 text-left text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#0F1222]/45">EPC</th>
                   <th className="px-3 py-3 text-left text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#0F1222]/45">Category</th>
                   <th className="px-3 py-3 text-left text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#0F1222]/45">Countries</th>
@@ -372,7 +375,12 @@ export default function OffersPage() {
                       </Badge>
                     </td>
                     <td className="px-3 py-3">
-                      <span className="text-[14px] font-semibold tabular-nums">${Number(offer.payoutAmount || 0).toFixed(2)}</span>
+                      <span className="block text-[14px] font-semibold tabular-nums">${Number(offer.payoutAmount || 0).toFixed(2)}</span>
+                      {offer.publisherPayout !== undefined && (
+                        <span className="block whitespace-nowrap text-[12px] tabular-nums text-[#5F6479]" title="What publishers see and earn after your margin">
+                          Pub ${Number(offer.publisherPayout).toFixed(2)}
+                        </span>
+                      )}
                     </td>
                     <td className="px-3 py-3">
                       <span className="text-[13.5px] font-medium tabular-nums text-emerald-700">${Number(offer.epc || 0).toFixed(2)}</span>

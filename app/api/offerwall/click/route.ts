@@ -6,6 +6,7 @@ import { eq } from "drizzle-orm"
 import { detectVisitorCountry } from "@/lib/geo"
 import { buildOfferTrackingUrl } from "@/lib/offerwall-url"
 import { recordOfferwallConversion } from "@/lib/offerwall-conversion"
+import { kickOutboundQueue } from "@/lib/postback/outbound"
 
 export async function POST(request: NextRequest) {
   try {
@@ -119,6 +120,8 @@ export async function POST(request: NextRequest) {
       }
     }
     
+    // Normal traffic also sends any postbacks that are due for a retry.
+    kickOutboundQueue()
     return NextResponse.json({
       success: true,
       redirectUrl: redirectUrl,

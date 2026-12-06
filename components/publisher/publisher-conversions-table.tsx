@@ -338,6 +338,7 @@ export function PublisherConversionsTable({
                 >
                   <option value="">All postbacks</option>
                   <option value="sent">Sent</option>
+                  <option value="retrying">Retrying</option>
                   <option value="pending">Pending</option>
                   <option value="failed">Failed</option>
                 </select>
@@ -422,7 +423,9 @@ export function PublisherConversionsTable({
                               ? 'text-[#3DDC97]'
                               : conv.postbackStatus === 'failed'
                                 ? 'text-[#FF8080]'
-                                : 'text-white/35',
+                                : conv.postbackStatus === 'retrying'
+                                  ? 'text-[#F6C454]'
+                                  : 'text-white/35',
                           )}
                           title={conv.postbackResponse || conv.postbackUrl || 'No postback attempt recorded'}
                         >

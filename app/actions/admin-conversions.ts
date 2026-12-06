@@ -7,7 +7,7 @@ import { eq, sql, desc, and } from "drizzle-orm"
 import { revalidatePath } from "next/cache"
 import { auth } from "@/lib/auth"
 import { headers } from "next/headers"
-import { deliverPublisherPostback } from "@/lib/publisher-postback"
+import { deliverPublisherPostback } from "@/lib/postback/outbound"
 import { ensureConversionColumns } from "@/lib/db/ensure-schema"
 
 // Why a pending-only status change matched no row: missing vs. already decided.
@@ -113,9 +113,8 @@ export async function approveConversion(conversionId: number) {
       }
     }
 
-    // Fire the outbound server-to-server postback to the publisher's own URL.
-    // This is the single place a publisher gets notified of a confirmed
-    // conversion. It never throws and records its own delivery status.
+    // The publisher's postback: queued once, sent now, retried automatically
+    // if their server doesn't answer. Never throws.
     const delivery = await deliverPublisherPostback(conversionId)
 
     revalidatePath('/dashboard')
@@ -129,7 +128,7 @@ export async function approveConversion(conversionId: number) {
           ? 'Conversion approved and postback sent to publisher'
           : delivery.status === 'skipped'
             ? 'Conversion approved (publisher has no postback URL)'
-            : 'Conversion approved, but postback delivery failed',
+            : "Conversion approved. The publisher's server didn't answer yet; the postback will be retried automatically",
       postback: delivery.status,
     }
   } catch (error) {

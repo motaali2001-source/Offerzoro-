@@ -1,12 +1,17 @@
 import { NextResponse } from "next/server"
+import { isAdminRequest } from "@/lib/cron-auth"
 import { db } from "@/lib/db"
 import { offer } from "@/lib/db/schema"
 import { eq } from "drizzle-orm"
 
 /**
- * Disable all AdBreak offers (public endpoint for manual trigger)
+ * Pause every AdBreak offer (admin only)
  */
 export async function POST() {
+  // Admin only.
+  if (!(await isAdminRequest())) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  }
   try {
     // Update all AdBreak offers to paused status
     await db

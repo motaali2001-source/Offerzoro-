@@ -364,10 +364,15 @@ export async function getOfferwallOffers(apiKey: string, country?: string) {
       events = [{ id: 'complete', action: 'Complete the offer', points: totalPoints }]
     }
 
+    // This list is public (it feeds the wall), so it carries only what the
+    // wall shows: the publisher's payout, never OfferZoro's gross or margin.
+    const { publisherCutPercent: _margin, payoutAmount: grossText, epc: grossEpc, ...shown } = o
+    const gross = parseFloat(grossText || '0')
+    const net = netFor(gross, o)
     return {
-      ...o,
-      // The publisher's payout, never OfferZoro's gross.
-      payoutAmount: money4(netFor(parseFloat(o.payoutAmount || '0'), o)),
+      ...shown,
+      payoutAmount: money4(net),
+      epc: grossEpc === null ? null : money4(gross > 0 ? (parseFloat(String(grossEpc)) || 0) * (net / gross) : 0),
       points: totalPoints,
       featured: rules.featured.has(o.id),
       conversionEvents: events,
@@ -413,7 +418,8 @@ export async function getOfferwallUserBalance(apiKey: string, externalUserId: st
       eq(offerwallClick.externalUserId, externalUserId)
     ))
   
-  const completedClicks = userClicks.filter(c => c.status === 'converted')
+  // Converted, or converted and then approved by an admin: both are earned.
+  const completedClicks = userClicks.filter(c => c.status === 'converted' || c.status === 'approved')
   const pendingClicks = userClicks.filter(c => c.status === 'clicked')
   
   const totalEarned = completedClicks.reduce((sum, c) => sum + (c.pointsAwarded || 0), 0)
@@ -557,14 +563,15 @@ export async function getUserRewardStatus(apiKey: string, externalUserId: string
     )
     .orderBy(desc(offerwallClick.createdAt))
   
+  const earned = (status: string) => status === 'converted' || status === 'approved'
   const totalPoints = clicks
-    .filter(c => c.status === 'converted')
+    .filter(c => earned(c.status))
     .reduce((sum, c) => sum + (c.pointsAwarded || 0), 0)
   
   return {
     rewards: clicks,
     totalPoints,
     pendingOffers: clicks.filter(c => c.status === 'clicked').length,
-    completedOffers: clicks.filter(c => c.status === 'converted').length,
+    completedOffers: clicks.filter(c => earned(c.status)).length,
   }
 }

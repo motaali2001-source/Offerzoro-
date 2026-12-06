@@ -1,9 +1,14 @@
 import { db } from '@/lib/db'
 import { sql } from 'drizzle-orm'
 import { NextResponse } from 'next/server'
+import { isAdminRequest } from '@/lib/cron-auth'
 import { ensureConversionColumns } from '@/lib/db/ensure-schema'
 
 export async function GET() {
+  // Admin only.
+  if (!(await isAdminRequest())) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  }
   try {
     // Conversion columns the schema expects (sub3/sub4/sub5 were missing).
     await ensureConversionColumns()

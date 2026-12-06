@@ -51,8 +51,9 @@ export function GlobalPostbackCard({ initialUrl }: { initialUrl: string }) {
           Global Postback URL
         </CardTitle>
         <CardDescription>
-          One inbound URL for every advertiser/network. When a conversion lands here and you
-          approve it, we automatically forward it to the matching publisher&apos;s own postback URL.
+          One inbound URL for every advertiser/network. When a conversion lands here, the matching
+          publisher&apos;s own postback fires with their payout after your margin: instantly, or when you
+          approve it (see below). Failed postbacks are retried automatically.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">

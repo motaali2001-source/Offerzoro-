@@ -1,6 +1,11 @@
 import { NextResponse } from "next/server"
+import { isAdminRequest } from "@/lib/cron-auth"
 
 export async function GET() {
+  // Admin only.
+  if (!(await isAdminRequest())) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  }
   const placementIdentifier = process.env.ADBREAK_PLACEMENT_IDENTIFIER
   const publisherKey = process.env.ADBREAK_PUBLISHER_KEY
 

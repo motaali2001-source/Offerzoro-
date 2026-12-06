@@ -21,13 +21,22 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
-import { Percent } from "lucide-react"
-import { updatePlatformDefaultCut } from "@/app/actions/admin"
+import { Percent, Zap } from "lucide-react"
+import { updateConversionApproval, updatePlatformDefaultCut } from "@/app/actions/admin"
 
-export function SettingsForm({ initialDefaultCut = 0 }: { initialDefaultCut?: number }) {
+export function SettingsForm({
+  initialDefaultCut = 0,
+  initialApprovalMode = "auto",
+}: {
+  initialDefaultCut?: number
+  initialApprovalMode?: "auto" | "manual"
+}) {
   const [isSaving, setIsSaving] = useState(false)
   const [payoutCut, setPayoutCut] = useState(String(initialDefaultCut))
   const [isSavingCut, setIsSavingCut] = useState(false)
+  const [approvalMode, setApprovalMode] = useState<"auto" | "manual">(initialApprovalMode)
+  const [savedApprovalMode, setSavedApprovalMode] = useState<"auto" | "manual">(initialApprovalMode)
+  const [isSavingApproval, setIsSavingApproval] = useState(false)
   const [settings, setSettings] = useState({
     // General
     platformName: "OfferZoro",
@@ -42,7 +51,6 @@ export function SettingsForm({ initialDefaultCut = 0 }: { initialDefaultCut?: nu
     // Payouts
     minimumPayout: "50",
     payoutFrequency: "monthly",
-    autoApproveConversions: false,
     holdPeriod: "7",
     
     // Notifications
@@ -63,17 +71,30 @@ export function SettingsForm({ initialDefaultCut = 0 }: { initialDefaultCut?: nu
   const handleSaveCut = async () => {
     const value = parseFloat(payoutCut)
     if (Number.isNaN(value) || value < 0 || value > 100) {
-      toast.error("Default cut must be between 0 and 100")
+      toast.error("Margin must be between 0 and 100")
       return
     }
     setIsSavingCut(true)
     try {
       await updatePlatformDefaultCut(value)
-      toast.success(`Default cut set to ${value}%. Applied to offers without their own cut.`)
+      toast.success(`Margin set to ${value}%. Publishers now see and earn ${Math.max(0, 100 - value)}% of each payout.`)
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to save default cut")
+      toast.error(err instanceof Error ? err.message : "Failed to save margin")
     } finally {
       setIsSavingCut(false)
+    }
+  }
+
+  const handleSaveApproval = async () => {
+    setIsSavingApproval(true)
+    try {
+      await updateConversionApproval(approvalMode)
+      setSavedApprovalMode(approvalMode)
+      toast.success(approvalMode === "auto" ? "Conversions are approved and postbacks fire instantly" : "Conversions now wait for your review")
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to save")
+    } finally {
+      setIsSavingApproval(false)
     }
   }
 
@@ -85,55 +106,122 @@ export function SettingsForm({ initialDefaultCut = 0 }: { initialDefaultCut?: nu
 
   return (
     <div className="space-y-6">
-      {/* Payout Cut (Commission) */}
+      {/* Margin */}
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Percent className="h-5 w-5 text-brand-600" />
-            Default Publisher Payout Cut
+            Your margin
           </CardTitle>
           <CardDescription>
-            Set the default percentage your platform keeps. This applies to offers that don&apos;t
-            have their own cut set on the offer page. It affects both the payout publishers see and
-            the amount they actually earn on each conversion for those offers.
+            The share of each AdBreak payout you keep. Publishers only ever see and earn the rest: on the offers list,
+            in their balance and in their postback. An offer with its own margin (offer page) uses that instead.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid gap-4 md:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="payoutCut">Default Platform Cut (%)</Label>
+              <Label htmlFor="payoutCut">Margin (%)</Label>
               <div className="relative max-w-[200px]">
                 <Input
                   id="payoutCut"
                   type="number"
                   min="0"
                   max="100"
-                  step="1"
+                  step="0.5"
                   value={payoutCut}
                   onChange={(e) => setPayoutCut(e.target.value)}
                   className="pr-8 text-base"
                 />
                 <Percent className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               </div>
-              <p className="text-xs text-muted-foreground">
-                e.g. 30 means you keep 30% and publishers receive 70%.
-              </p>
+              <p className="text-xs text-muted-foreground">e.g. 10 means you keep 10% and publishers get 90%.</p>
             </div>
             <div className="space-y-2">
-              <Label>Publisher Receives</Label>
-              <div className="flex h-10 items-center rounded-md border border-input bg-[#F7F8FA] px-3 text-base font-semibold text-brand-700">
-                {publisherShare === null ? "—" : `${publisherShare}%`}
-                <span className="ml-2 text-xs font-normal text-muted-foreground">of each payout</span>
+              <Label>Example</Label>
+              <div className="space-y-1.5 rounded-md border border-input bg-[#F7F8FA] px-3 py-2.5 text-[13.5px]">
+                <div className="flex justify-between gap-3">
+                  <span className="text-muted-foreground">AdBreak pays you</span>
+                  <span className="font-semibold tabular-nums">$20.00</span>
+                </div>
+                <div className="flex justify-between gap-3">
+                  <span className="text-muted-foreground">Publisher sees and gets</span>
+                  <span className="font-semibold tabular-nums text-brand-700">
+                    {publisherShare === null ? "—" : `$${(20 * (publisherShare / 100)).toFixed(2)}`}
+                  </span>
+                </div>
+                <div className="flex justify-between gap-3 border-t border-input pt-1.5">
+                  <span className="text-muted-foreground">You keep</span>
+                  <span className="font-semibold tabular-nums text-emerald-700">
+                    {publisherShare === null ? "—" : `$${(20 - 20 * (publisherShare / 100)).toFixed(2)}`}
+                  </span>
+                </div>
               </div>
               <p className="text-xs text-muted-foreground">
-                Example: a $10.00 offer pays publishers $
-                {publisherShare === null ? "0.00" : (10 * (publisherShare / 100)).toFixed(2)}.
+                If AdBreak pays less than listed, the publisher&apos;s payout drops with it, so you never pay out more than you received.
               </p>
             </div>
           </div>
           <div className="flex justify-end">
             <Button onClick={handleSaveCut} disabled={isSavingCut}>
-              {isSavingCut ? "Saving..." : "Save Default Cut"}
+              {isSavingCut ? "Saving..." : "Save margin"}
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Approval and postbacks */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Zap className="h-5 w-5 text-brand-600" />
+            When AdBreak confirms a conversion
+          </CardTitle>
+          <CardDescription>
+            Applies to tracking links and offerwalls. Reversals from AdBreak always undo the conversion (or open a chargeback if it was approved).
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid gap-3 md:grid-cols-2">
+            {([
+              {
+                value: "auto",
+                title: "Approve and notify instantly",
+                text: "The publisher is credited and their postback fires the same second. Failed postbacks are retried automatically.",
+              },
+              {
+                value: "manual",
+                title: "Hold for my review",
+                text: "Conversions wait as pending. The publisher's postback fires when you approve one on the Conversions page.",
+              },
+            ] as const).map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                onClick={() => setApprovalMode(option.value)}
+                aria-pressed={approvalMode === option.value}
+                className={`rounded-lg border p-3.5 text-left transition-colors ${
+                  approvalMode === option.value ? "border-brand-600 bg-brand-50 ring-1 ring-brand-600" : "border-input hover:bg-[#F7F8FA]"
+                }`}
+              >
+                <span className="flex items-center gap-2 text-[14px] font-semibold">
+                  <span
+                    className={`flex h-4 w-4 items-center justify-center rounded-full border ${
+                      approvalMode === option.value ? "border-brand-600" : "border-[#0F1222]/25"
+                    }`}
+                  >
+                    {approvalMode === option.value && <span className="h-2 w-2 rounded-full bg-brand-600" />}
+                  </span>
+                  {option.title}
+                  {option.value === "auto" && <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">Recommended</span>}
+                </span>
+                <span className="mt-1.5 block text-[13px] leading-relaxed text-muted-foreground">{option.text}</span>
+              </button>
+            ))}
+          </div>
+          <div className="flex justify-end">
+            <Button onClick={handleSaveApproval} disabled={isSavingApproval || approvalMode === savedApprovalMode}>
+              {isSavingApproval ? "Saving..." : "Save"}
             </Button>
           </div>
         </CardContent>
@@ -301,20 +389,6 @@ export function SettingsForm({ initialDefaultCut = 0 }: { initialDefaultCut?: nu
             </p>
           </div>
           
-          <Separator />
-          
-          <div className="flex items-center justify-between">
-            <div className="space-y-0.5">
-              <Label>Auto-Approve Conversions</Label>
-              <p className="text-sm text-muted-foreground">
-                Automatically approve conversions after the hold period
-              </p>
-            </div>
-            <Switch
-              checked={settings.autoApproveConversions}
-              onCheckedChange={(checked) => setSettings({ ...settings, autoApproveConversions: checked })}
-            />
-          </div>
         </CardContent>
       </Card>
 

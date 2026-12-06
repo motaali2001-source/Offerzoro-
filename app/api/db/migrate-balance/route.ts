@@ -1,8 +1,13 @@
 import { db } from '@/lib/db'
 import { sql } from 'drizzle-orm'
 import { NextResponse } from 'next/server'
+import { isAdminRequest } from '@/lib/cron-auth'
 
 export async function GET() {
+  // Admin only.
+  if (!(await isAdminRequest())) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  }
   try {
     // Add new columns if they don't exist
     await db.execute(sql`

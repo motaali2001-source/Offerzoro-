@@ -3,6 +3,10 @@
     {
       "path": "/api/sync-offers",
       "schedule": "0 0 * * *"
+    },
+    {
+      "path": "/api/cron/postbacks",
+      "schedule": "17 6 * * *"
     }
   ]
 }

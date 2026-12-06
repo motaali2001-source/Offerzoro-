@@ -145,15 +145,6 @@ export async function getAvailableOffers() {
   return offers.map((o) => applyOfferCut(o, defaultCut, customs.get(o.id)))
 }
 
-export async function getOfferDetails(offerId: number) {
-  const defaultCut = await getDefaultPublisherCutPercent()
-  const [[result], customs] = await Promise.all([
-    db.select().from(offer).where(and(eq(offer.id, offerId), eq(offer.status, 'active'), isLiveOffer)),
-    myCustomCommissions(),
-  ])
-  return result ? applyOfferCut(result, defaultCut, customs.get(result.id)) : result
-}
-
 /** Custom commissions an admin gave the signed-in publisher, by offer. */
 async function myCustomCommissions(): Promise<Map<number, string>> {
   const profile = await getPublisherProfileInternal()
@@ -178,9 +169,15 @@ function applyOfferCut<
         payout: publisherPayout(Number(e.payout || 0), o, ctx),
       }))
     : o.conversionEvents
+  const gross = Number(o.payoutAmount || 0)
+  const net = publisherPayout(gross, o, ctx)
+  // EPC is the network's earnings per click; publishers see their share of it.
+  const epc = (o as { epc?: string | number | null }).epc
+  const netEpc = epc === null || epc === undefined ? epc : money4(gross > 0 ? (Number(epc) || 0) * (net / gross) : 0)
   return {
     ...o,
-    payoutAmount: money4(publisherPayout(Number(o.payoutAmount || 0), o, ctx)),
+    payoutAmount: money4(net),
+    ...(epc !== undefined ? { epc: netEpc } : {}),
     conversionEvents: events,
   }
 }
@@ -302,30 +299,6 @@ export async function getTrackingLink(offerId: number) {
   return { trackingLink }
 }
 
-export async function getMyOfferRequests() {
-  const profile = await getPublisherProfileInternal()
-  if (!profile) return []
-  
-  return db
-    .select({
-      id: offerRequest.id,
-      offerId: offerRequest.offerId,
-      offerName: offer.name,
-      offerCategory: offer.category,
-      payoutAmount: offer.payoutAmount,
-      payoutType: offer.payoutType,
-      status: offerRequest.status,
-      message: offerRequest.message,
-      adminNotes: offerRequest.adminNotes,
-      createdAt: offerRequest.createdAt,
-      reviewedAt: offerRequest.reviewedAt,
-    })
-    .from(offerRequest)
-    .innerJoin(offer, eq(offerRequest.offerId, offer.id))
-    .where(eq(offerRequest.affiliateId, profile.id))
-    .orderBy(desc(offerRequest.createdAt))
-}
-
 // ==================== MY APPROVED OFFERS ====================
 
 export async function getMyOffers() {
@@ -352,10 +325,11 @@ export async function getMyOffers() {
     .where(eq(affiliateOffer.affiliateId, profile.id))
     .orderBy(desc(affiliateOffer.createdAt))
 
-  // The publisher's own payout (custom commission, else the cut): what they are paid.
-  return rows.map((r) => ({
+  // The publisher's own payout (custom commission, else your margin): what
+  // they are paid. The margin itself and the gross never leave the server.
+  return rows.map(({ publisherCutPercent, customCommission, payoutAmount, ...r }) => ({
     ...r,
-    payoutAmount: money4(publisherPayout(Number(r.payoutAmount || 0), r, { defaultCut, customCommission: r.customCommission })),
+    payoutAmount: money4(publisherPayout(Number(payoutAmount || 0), { payoutAmount, publisherCutPercent }, { defaultCut, customCommission })),
   }))
 }
 
@@ -409,29 +383,6 @@ export async function getPublisherProfile() {
     .from(affiliate)
     .where(eq(affiliate.email, session.user.email))
   return profile
-}
-
-export async function getPublisherClicks(limit: number = 10) {
-  const profile = await getPublisherProfileInternal()
-  if (!profile) return []
-  
-  return db
-    .select({
-      id: click.id,
-      clickId: click.clickId,
-      ipAddress: click.ipAddress,
-      country: click.country,
-      device: click.device,
-      browser: click.browser,
-      createdAt: click.createdAt,
-      offerName: offer.name,
-      offerPayout: offer.payoutAmount,
-    })
-    .from(click)
-    .innerJoin(offer, eq(click.offerId, offer.id))
-    .where(eq(click.affiliateId, profile.id))
-    .orderBy(desc(click.createdAt))
-    .limit(limit)
 }
 
 export async function getPublisherConversions(limit: number = 10) {
@@ -724,47 +675,6 @@ export async function updatePublisherPostbackUrl(postbackUrl: string) {
   return { success: true }
 }
 
-export async function getPublisherOfferwallStats() {
-  const profile = await getPublisherProfileInternal()
-  if (!profile) return null
-  
-  // Get publisher's offerwall
-  const [wall] = await db
-    .select()
-    .from(offerwall)
-    .where(eq(offerwall.affiliateId, profile.id))
-    .limit(1)
-  
-  if (!wall) return null
-  
-  // Get recent offerwall clicks/conversions
-  const recentActivity = await db
-    .select({
-      id: offerwallClick.id,
-      clickId: offerwallClick.clickId,
-      externalUserId: offerwallClick.externalUserId,
-      ipAddress: offerwallClick.ipAddress,
-      status: offerwallClick.status,
-      pointsAwarded: offerwallClick.pointsAwarded,
-      createdAt: offerwallClick.createdAt,
-      convertedAt: offerwallClick.convertedAt,
-      offerName: offer.name,
-      offerPayout: offer.payoutAmount,
-    })
-    .from(offerwallClick)
-    .innerJoin(offer, eq(offerwallClick.offerId, offer.id))
-    .where(eq(offerwallClick.offerwallId, wall.id))
-    .orderBy(desc(offerwallClick.createdAt))
-    .limit(20)
-  
-  return {
-    totalImpressions: wall.totalImpressions,
-    totalClicks: wall.totalClicks,
-    totalConversions: wall.totalConversions,
-    recentActivity,
-  }
-}
-
 /**
  * Test the publisher's postback webhook with sample data.
  * Fires a test postback to their configured URL with all macros populated.
@@ -847,16 +757,17 @@ export async function getPublisherTopOffersWithImages() {
   // Publishers see their own payout: the same number they are paid.
   const mine = (o: { id: number; payoutAmount: string; publisherCutPercent: string | null }) =>
     publisherPayout(Number(o.payoutAmount || 0), o, { defaultCut, customCommission: customs.get(o.id) })
+  // Only what the panel shows: no margin, no network-wide revenue.
+  const safe = (o: (typeof personalOffers)[number]) => ({
+    id: o.id,
+    name: o.name,
+    image: o.image,
+    payoutType: o.payoutType,
+    totalClicks: o.totalClicks,
+    payoutAmount: mine(o),
+  })
   return {
-    personal: personalOffers.map(o => ({
-      ...o,
-      payoutAmount: mine(o),
-      totalRevenue: parseFloat(o.totalRevenue.toString()),
-    })),
-    network: networkOffers.map(o => ({
-      ...o,
-      payoutAmount: mine(o),
-      totalRevenue: parseFloat(o.totalRevenue.toString()),
-    })),
+    personal: personalOffers.map(safe),
+    network: networkOffers.map(safe),
   }
 }

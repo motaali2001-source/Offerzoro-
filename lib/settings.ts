@@ -1,6 +1,7 @@
 import { db } from '@/lib/db'
 import { platformSettings } from '@/lib/db/schema'
 import { eq } from 'drizzle-orm'
+import { getConversionApprovalMode, setConversionApprovalMode, type ConversionApprovalMode } from '@/lib/app-settings'
 
 // Returns the global payout cut percentage that the PLATFORM keeps (0-100).
 // Example: 30 means the platform keeps 30% and the publisher earns 70%.
@@ -27,15 +28,28 @@ export async function setPayoutCutPercent(percent: number): Promise<void> {
 
 // ==================== PUBLISHER CUT (per-offer with default fallback) ========
 
-// Default percentage the PLATFORM keeps, applied to any offer whose own
-// publisherCutPercent is not set (NULL). Example: 10 => publisher earns 90%.
+// Default percentage the PLATFORM keeps (your margin), applied to any offer
+// whose own publisherCutPercent is not set (NULL). Example: 10 => an offer
+// that pays you $20 shows and pays the publisher $18.
+//
+// This number decides what publishers see and are paid, so a failed read
+// must never turn into "0% margin" (publishers would see and earn your gross).
+// On an error it uses the last value read; with none, it throws, and the
+// caller fails (a network postback then answers 500 and is retried).
+let lastDefaultCut: number | null = null
+
 export async function getDefaultPublisherCutPercent(): Promise<number> {
   try {
-    const [row] = await db.select().from(platformSettings).where(eq(platformSettings.id, 1))
-    if (!row) return 0
-    return parseFloat(row.defaultPublisherCutPercent?.toString() || '0')
-  } catch {
-    return 0
+    const [row] = await db
+      .select({ cut: platformSettings.defaultPublisherCutPercent })
+      .from(platformSettings)
+      .where(eq(platformSettings.id, 1))
+    const value = row ? parseFloat(row.cut?.toString() || '0') : 0
+    lastDefaultCut = Number.isFinite(value) ? Math.min(100, Math.max(0, value)) : 0
+    return lastDefaultCut
+  } catch (error) {
+    if (lastDefaultCut !== null) return lastDefaultCut
+    throw error
   }
 }
 
@@ -48,6 +62,7 @@ export async function setDefaultPublisherCutPercent(percent: number): Promise<vo
       target: platformSettings.id,
       set: { defaultPublisherCutPercent: clamped.toString(), updatedAt: new Date() },
     })
+  lastDefaultCut = clamped
 }
 
 // Resolve which cut % applies to an offer: the offer's own cut when set,
@@ -112,27 +127,16 @@ export async function setDefaultPointsPerDollar(points: number): Promise<void> {
     })
 }
 
-export type OfferwallApprovalMode = 'manual' | 'auto'
+export type OfferwallApprovalMode = ConversionApprovalMode
 
-// How offerwall conversions are processed when a postback arrives.
-export async function getOfferwallApprovalMode(): Promise<OfferwallApprovalMode> {
-  try {
-    const [row] = await db.select().from(platformSettings).where(eq(platformSettings.id, 1))
-    return row?.offerwallApprovalMode === 'auto' ? 'auto' : 'manual'
-  } catch {
-    return 'manual'
-  }
+// One approval setting for every network conversion, offerwall or tracking
+// link (lib/app-settings.ts). These names stay for the Offerwalls page.
+export function getOfferwallApprovalMode(): Promise<OfferwallApprovalMode> {
+  return getConversionApprovalMode()
 }
 
-export async function setOfferwallApprovalMode(mode: OfferwallApprovalMode): Promise<void> {
-  const normalized: OfferwallApprovalMode = mode === 'auto' ? 'auto' : 'manual'
-  await db
-    .insert(platformSettings)
-    .values({ id: 1, offerwallApprovalMode: normalized, updatedAt: new Date() })
-    .onConflictDoUpdate({
-      target: platformSettings.id,
-      set: { offerwallApprovalMode: normalized, updatedAt: new Date() },
-    })
+export function setOfferwallApprovalMode(mode: OfferwallApprovalMode): Promise<void> {
+  return setConversionApprovalMode(mode)
 }
 
 // Safely parse a monetary value coming from an external postback. Returns a

@@ -2,6 +2,8 @@ import { NextRequest } from "next/server"
 import { handleGlobalTokenPostback } from "@/lib/postback/route-helpers"
 
 export const dynamic = "force-dynamic"
+// Room to send the queued publisher/reward postbacks after answering.
+export const maxDuration = 60
 
 /**
  * THE postback URL. Give this one URL to every network:

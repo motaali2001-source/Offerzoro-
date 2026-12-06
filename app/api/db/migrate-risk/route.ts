@@ -1,9 +1,14 @@
 import { db } from '@/lib/db'
 import { sql } from 'drizzle-orm'
 import { NextResponse } from 'next/server'
+import { isAdminRequest } from '@/lib/cron-auth'
 
 // Creates the publisher_risk_review table used by the review-only fraud workflow.
 export async function GET() {
+  // Admin only.
+  if (!(await isAdminRequest())) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  }
   try {
     await db.execute(sql`
       CREATE TABLE IF NOT EXISTS publisher_risk_review (

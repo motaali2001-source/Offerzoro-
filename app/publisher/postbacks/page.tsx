@@ -13,7 +13,7 @@ export const metadata = {
 const STEPS = [
   { icon: CheckCircle2, title: "A conversion is approved", text: "OfferZoro checks the action with the advertiser." },
   { icon: Send, title: "We call your URL", text: "Macros like {click_id} and {payout} are filled in." },
-  { icon: ShieldCheck, title: "Your reply is saved", text: "Every response is logged below so you can check it." },
+  { icon: ShieldCheck, title: "We retry until it lands", text: "No 2xx answer? We try again for 36 hours. Every reply is logged below." },
 ]
 
 export default async function PublisherPostbacksPage() {

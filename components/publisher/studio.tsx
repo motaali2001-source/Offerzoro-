@@ -236,7 +236,7 @@ export function StatusChip({ status, className }: { status?: string | null; clas
   const look =
     s === "approved" || s === "paid" || s === "completed" || s === "sent" || s === "success"
       ? "bg-[#10B981]/[0.14] text-[#3DDC97]"
-      : s === "pending" || s === "processing" || s === "requested"
+      : s === "pending" || s === "processing" || s === "requested" || s === "retrying" || s === "queued"
         ? "bg-[#F59E0B]/[0.14] text-[#F6C454]"
         : s === "rejected" || s === "failed" || s === "declined" || s === "chargeback"
           ? "bg-[#EF4444]/[0.14] text-[#FF8080]"

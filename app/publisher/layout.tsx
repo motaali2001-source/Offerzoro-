@@ -7,6 +7,7 @@ import { BrandLockup } from "@/components/home/brand"
 import { getPublisherProfile } from "@/app/actions/publisher"
 import { ensureAdbreakOnly, ensureNumericPublisherIds } from "@/lib/db/ensure-schema"
 import { MIDNIGHT_VIEWPORT } from "@/lib/midnight"
+import { kickOutboundQueue } from "@/lib/postback/outbound"
 
 export const viewport = MIDNIGHT_VIEWPORT
 
@@ -24,6 +25,8 @@ export default async function PublisherRootLayout({
     getPublisherProfile().catch(() => null),
   ])
   if (!session?.user) redirect("/sign-in")
+  // Panel views also send any postbacks that are due for a retry (after the page is sent).
+  kickOutboundQueue()
 
   // Admins should use admin dashboard, not publisher portal
   if (role === "admin") {

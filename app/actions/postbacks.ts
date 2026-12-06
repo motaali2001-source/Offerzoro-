@@ -8,6 +8,7 @@ import { isAdmin } from '@/lib/auth-utils'
 import { getInboundPostbackToken } from '@/lib/settings'
 import { processPostback, type PostbackPlan, type Outcome } from '@/lib/postback/inbound'
 import { ensurePostbackLog, postbackLogStats, readPostbackLog, writePostbackLog, type PostbackLogRow } from '@/lib/postback/log'
+import { outboundSummary, retryOutbound, type OutboundSummary } from '@/lib/postback/outbound'
 
 async function requireAdmin() {
   if (!(await isAdmin())) throw new Error('Unauthorized')
@@ -438,4 +439,20 @@ export async function applyPostbackRepair(input: { days: number; includeApproved
   }
 
   return { corrected, replayed, stillDuplicate, delta }
+}
+
+// ==================== OUTBOUND (publisher and reward postbacks) ====================
+
+/** What OfferZoro is sending to publishers: waiting, retrying, failed, sent. */
+export async function getOutboundPostbacks(): Promise<OutboundSummary> {
+  await requireAdmin()
+  return outboundSummary()
+}
+
+/** Send failed or waiting postbacks again now (all, or the given jobs). */
+export async function retryOutboundPostbacks(jobIds?: number[]): Promise<{ sent: number; retrying: number; failed: number; skipped: number; summary: OutboundSummary }> {
+  await requireAdmin()
+  const outcomes = await retryOutbound(jobIds?.filter((id) => Number.isInteger(id) && id > 0))
+  const count = (status: string) => outcomes.filter((o) => o.status === status).length
+  return { sent: count('sent'), retrying: count('retry'), failed: count('failed'), skipped: count('skipped'), summary: await outboundSummary() }
 }

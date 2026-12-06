@@ -17,18 +17,20 @@
 import { and, desc, eq, inArray, isNull, or, sql } from "drizzle-orm"
 import { db } from "@/lib/db"
 import { affiliate, chargeback, click, conversion, offer, offerwall, offerwallClick, offerwallNetwork } from "@/lib/db/schema"
-import { getDefaultPublisherCutPercent, getOfferwallApprovalMode, safeAmount } from "@/lib/settings"
+import { getDefaultPublisherCutPercent, safeAmount } from "@/lib/settings"
+import { getConversionApprovalMode } from "@/lib/app-settings"
 import { DEFAULT_COUNTRY, resolveConversionCountry } from "@/lib/geo"
 import { ensureConversionColumns, ensureNumericPublisherIds } from "@/lib/db/ensure-schema"
 import { cleanParam, lockConversionKey, redactSecrets, type DbTx } from "@/lib/postback-utils"
-import { deliverOfferwallPostback } from "@/lib/offerwall-postback"
-import { buildPostbackUrl, deliverPublisherPostback, publisherMacros } from "@/lib/publisher-postback"
+import { buildPostbackUrl, publisherMacros } from "@/lib/publisher-postback"
+import { deliverSoon, ensureOutboundTable, kickOutboundQueue, queuePostback } from "@/lib/postback/outbound"
+import type { OfferwallPostbackMacros } from "@/lib/offerwall-postback"
 import { createHash, timingSafeEqual } from "crypto"
 import { affiliateOffer } from "@/lib/db/schema"
 import { findEvent, offerEvents, publisherPayout, wallPoints } from "@/lib/payout-rules"
 import { looksLikeClickId } from "@/lib/tracking"
 import { writePostbackLog } from "@/lib/postback/log"
-import { findBlock, getActiveBoost, logRewardPostback } from "@/lib/offerwall-admin/store"
+import { findBlock, getActiveBoost } from "@/lib/offerwall-admin/store"
 
 export type PostbackSource = "global" | "track" | "offerwall" | "network" | "test" | "replay"
 
@@ -217,13 +219,19 @@ function isMilestone(p: Params, offerRow: { conversionEvents?: unknown } | undef
 /**
  * The two amounts of one conversion.
  *
- *  basis   — the gross amount the publisher's payout is worked out from. It
- *            is what the publisher SAW: the milestone's listed payout for a
- *            milestone, the offer's listed payout otherwise. Only when
- *            nothing is listed does the network's payout stand in.
- *  revenue — what the network actually paid OfferZoro (its postback payout),
- *            else the basis. Your margin is revenue minus the publisher's
- *            payout, and can be negative if a network pays less than listed.
+ *  revenue — what the network actually paid OfferZoro (its postback payout,
+ *            e.g. AdBreak's $20), else the listed payout. Admins see this.
+ *  basis   — the gross amount the publisher's payout is worked out from
+ *            (payout = basis minus your margin). It is what the publisher
+ *            SAW on the offer: the milestone's listed payout for a
+ *            milestone, the offer's listed payout otherwise.
+ *            When the network pays LESS than listed, its real payout is the
+ *            basis instead, so the publisher is never paid more than
+ *            OfferZoro received minus its margin. Paying more than listed
+ *            leaves the publisher at what they were shown.
+ *
+ * Example, 10% margin: listed $20, AdBreak pays $20 → publisher $18.
+ * AdBreak pays $15 → publisher $13.50. AdBreak pays $25 → publisher $18.
  */
 function amountsFor(p: Params, offerRow: OfferRow | undefined | null): { basis: number; revenue: number; milestone: boolean } {
   const milestone = isMilestone(p, offerRow)
@@ -234,7 +242,8 @@ function amountsFor(p: Params, offerRow: OfferRow | undefined | null): { basis: 
   const evListed = ev && Number.isFinite(Number(ev.payout)) ? Math.max(0, Number(ev.payout)) : null
   const listed = milestone ? evListed : offerListed > 0 ? offerListed : null
   const fromReward = p.rewardValue ? safeAmount(p.rewardValue, 0) / (p.pointsPerUsd ?? DEFAULT_POINTS_PER_DOLLAR) : 0
-  const basis = roundMoney(listed ?? network ?? (fromReward > 0 ? fromReward : milestone ? 0 : MIN_GROSS_DOLLARS))
+  const shown = listed !== null && network !== null ? Math.min(listed, network) : listed
+  const basis = roundMoney(shown ?? network ?? (fromReward > 0 ? fromReward : milestone ? 0 : MIN_GROSS_DOLLARS))
   return { basis, revenue: network ?? basis, milestone }
 }
 
@@ -433,7 +442,10 @@ async function makePlan(p: Params, m: Match): Promise<PostbackPlan> {
   // The same cut publishers see on the offer: the offer's own cut, else the
   // platform default from Settings.
   const defaultCut = await getDefaultPublisherCutPercent()
-  const approval = await getOfferwallApprovalMode()
+  // Instant (default): an exactly matched conversion is approved on arrival
+  // and the publisher's postback fires. Manual: it waits for an admin.
+  // Conversions matched only by publisher ID, or not at all, always wait.
+  const approval = await getConversionApprovalMode()
 
   let offerData: OfferRow | undefined
   let aff: AffRow | undefined
@@ -460,6 +472,7 @@ async function makePlan(p: Params, m: Match): Promise<PostbackPlan> {
     const a = amountsFor(p, offerData)
     gross = a.revenue
     net = publisherPayout(a.basis, offerData, { defaultCut, customCommission: await customCommissionFor(m.clk.affiliateId, m.clk.offerId) })
+    status = approval === "auto" ? "approved" : "pending"
   } else if (m.kind === "offerwall-click" || m.kind === "end-user") {
     offerData = m.row.offerData
     aff = m.aff
@@ -569,8 +582,32 @@ async function bumpOfferAndNetwork(tx: DbTx, offerData: OfferRow | undefined, gr
   }
 }
 
-/** Record a new conversion. Returns its ID, or null when it was a duplicate. */
-async function record(p: Params, m: Match, plan: PostbackPlan): Promise<number | null> {
+/** The reward postback an offerwall's app gets for this conversion. */
+function rewardMacros(p: Params, row: WallRow, payout: number, points: number, status: "confirmed" | "rejected", txid?: string | null): Partial<OfferwallPostbackMacros> {
+  return {
+    click_id: row.click.clickId,
+    offer_id: row.offerData.externalId || row.click.offerId,
+    offer_name: row.offerData.name,
+    user_id: row.click.externalUserId,
+    user_reward: points,
+    points,
+    currency: row.wall.currencyName || "Points",
+    payout: money(payout),
+    status,
+    txn_id: txid || p.txid || row.click.clickId,
+    transaction_id: txid || p.txid || row.click.clickId,
+    sub1: row.click.subId1 || "",
+    sub2: row.click.subId2 || "",
+    sub3: row.click.subId3 || "",
+  }
+}
+
+/**
+ * Record a new conversion and queue its postbacks in ONE transaction, so a
+ * recorded conversion can never be missing its publisher or reward postback.
+ * Returns the conversion ID and the queued job IDs, or null for a duplicate.
+ */
+async function record(p: Params, m: Match, plan: PostbackPlan): Promise<{ id: number; jobIds: number[] } | null> {
   const net = plan.publisherPayout
   const gross = plan.grossRevenue
   const offerData = matchedOffer(m)
@@ -627,7 +664,7 @@ async function record(p: Params, m: Match, plan: PostbackPlan): Promise<number |
       if (m.kind === "offerwall-click" || m.kind === "end-user") {
         await tx.update(offerwallClick).set({ status: "rejected" }).where(eq(offerwallClick.id, m.row.click.id))
       }
-      return conv.id
+      return { id: conv.id, jobIds: [] }
     }
 
     if (m.kind === "offerwall-click" || m.kind === "end-user") {
@@ -669,7 +706,27 @@ async function record(p: Params, m: Match, plan: PostbackPlan): Promise<number |
     }
 
     await bumpOfferAndNetwork(tx, offerData, gross, 1)
-    return conv.id
+
+    // The postbacks this conversion owes, queued with it.
+    const jobIds: number[] = []
+    if (m.kind === "offerwall-click" || m.kind === "end-user") {
+      jobIds.push(
+        await queuePostback(
+          {
+            kind: "reward",
+            conversionId: conv.id,
+            event: "confirmed",
+            offerwallId: m.row.wall.id,
+            payload: rewardMacros(p, m.row, net, plan.rewardPoints ?? 0, "confirmed"),
+          },
+          tx,
+        ),
+      )
+    }
+    if (plan.status === "approved" && affId) {
+      jobIds.push(await queuePostback({ kind: "publisher", conversionId: conv.id, event: "approved" }, tx))
+    }
+    return { id: conv.id, jobIds }
   })
 }
 
@@ -678,7 +735,7 @@ async function record(p: Params, m: Match, plan: PostbackPlan): Promise<number |
  * of the pending balance. Approved: a chargeback is opened for the admin
  * (Chargebacks page), since that money may already be withdrawable.
  */
-async function reverse(p: Params, m: Match): Promise<{ id: number; result: "rejected" | "chargeback" | "already" } | null> {
+async function reverse(p: Params, m: Match): Promise<{ id: number; result: "rejected" | "chargeback" | "already"; jobIds: number[] } | null> {
   const lockKey =
     m.kind === "click" ? `click:${m.clk.clickId}` : m.kind === "offerwall-click" || m.kind === "end-user" ? `click:${m.row.click.clickId}` : p.txid ? `txid:${p.txid}` : null
   return db.transaction(async (tx) => {
@@ -686,6 +743,20 @@ async function reverse(p: Params, m: Match): Promise<{ id: number; result: "reje
     const target = await existingConversion(tx, m, p.txid, p.offerId, isMilestone(p, matchedOffer(m)))
     if (!target) return null
     const amount = safeAmount(target.payout, 0)
+
+    // The publisher's app credited their user when the conversion came in,
+    // so it is told to take those points back (as networks do to us).
+    const takeBack = async (): Promise<number[]> => {
+      if (m.kind !== "offerwall-click" && m.kind !== "end-user") return []
+      const [conv] = await tx
+        .select({ userReward: conversion.userReward, payout: conversion.payout, transactionId: conversion.transactionId })
+        .from(conversion)
+        .where(eq(conversion.id, target.id))
+        .limit(1)
+      const points = Math.round(safeAmount(conv?.userReward, 0))
+      const payload = rewardMacros(p, m.row, safeAmount(conv?.payout, 0), points, "rejected", conv?.transactionId)
+      return [await queuePostback({ kind: "reward", conversionId: target.id, event: "rejected", offerwallId: m.row.wall.id, payload }, tx)]
+    }
 
     if (target.status === "pending") {
       await tx.update(conversion).set({ status: "rejected", updatedAt: new Date() }).where(eq(conversion.id, target.id))
@@ -707,7 +778,7 @@ async function reverse(p: Params, m: Match): Promise<{ id: number; result: "reje
       if (!others?.n) {
         await tx.update(offerwallClick).set({ status: "rejected" }).where(eq(offerwallClick.clickId, target.clickId))
       }
-      return { id: target.id, result: "rejected" as const }
+      return { id: target.id, result: "rejected" as const, jobIds: await takeBack() }
     }
 
     if (target.status === "approved") {
@@ -728,10 +799,10 @@ async function reverse(p: Params, m: Match): Promise<{ id: number; result: "reje
         })
       }
       await tx.update(conversion).set({ status: "chargeback", updatedAt: new Date() }).where(eq(conversion.id, target.id))
-      return { id: target.id, result: "chargeback" as const }
+      return { id: target.id, result: "chargeback" as const, jobIds: await takeBack() }
     }
 
-    return { id: target.id, result: "already" as const }
+    return { id: target.id, result: "already" as const, jobIds: [] }
   })
 }
 
@@ -802,6 +873,7 @@ export async function processPostback(sp: URLSearchParams, ctx: PostbackContext)
     }
     await ensureConversionColumns()
     await ensureNumericPublisherIds()
+    await ensureOutboundTable()
     const m = await match(p, ctx)
     plan = await makePlan(p, m)
     const matchText = describeMatch(plan)
@@ -841,51 +913,14 @@ export async function processPostback(sp: URLSearchParams, ctx: PostbackContext)
           }
         : { httpStatus: 200, outcome: "ignored", body: { success: true, message: "Reversal for a conversion we don't have; nothing to undo" } }
       if (r) plan.existingConversion = { id: r.id, status: r.result }
-      if (r && r.result !== "already" && (m.kind === "offerwall-click" || m.kind === "end-user")) {
-        // The publisher credited their user when the conversion came in, so
-        // tell them to take those points back (same as networks do to us).
-        try {
-          const [conv] = await db
-            .select({ userReward: conversion.userReward, payout: conversion.payout, transactionId: conversion.transactionId })
-            .from(conversion)
-            .where(eq(conversion.id, r.id))
-            .limit(1)
-          const points = Math.round(safeAmount(conv?.userReward, 0))
-          const d = await deliverOfferwallPostback(m.row.wall.postbackUrl, {
-            click_id: m.row.click.clickId,
-            offer_id: m.row.offerData.externalId || m.row.click.offerId,
-            offer_name: m.row.offerData.name,
-            user_id: m.row.click.externalUserId,
-            user_reward: points,
-            points,
-            currency: m.row.wall.currencyName || "Points",
-            payout: conv?.payout ?? "0",
-            status: "rejected",
-            txn_id: conv?.transactionId || m.row.click.clickId,
-            transaction_id: conv?.transactionId || m.row.click.clickId,
-            sub1: m.row.click.subId1 || "",
-            sub2: m.row.click.subId2 || "",
-            sub3: m.row.click.subId3 || "",
-          })
-          if (d.status !== "skipped") {
-            await logRewardPostback({
-              offerwallId: m.row.wall.id,
-              conversionId: r.id,
-              clickId: m.row.click.clickId,
-              userId: m.row.click.externalUserId,
-              url: d.url,
-              status: d.status,
-              response: `Reversal · ${d.response}`,
-            })
-          }
-          result.body.rewardPostback = d.status === "sent" ? "sent" : d.status === "skipped" ? "skipped" : "retry later"
-        } catch (error) {
-          console.error("[postback] reversal reward postback error:", error)
-        }
+      if (r?.jobIds.length) {
+        deliverSoon(r.jobIds)
+        result.body.rewardPostback = "queued"
       }
     } else {
-      const conversionId = await record(p, m, plan)
-      if (conversionId === null) {
+      const recorded = await record(p, m, plan)
+      const conversionId = recorded?.id ?? null
+      if (recorded === null || conversionId === null) {
         result = {
           httpStatus: 200,
           outcome: "duplicate",
@@ -909,56 +944,20 @@ export async function processPostback(sp: URLSearchParams, ctx: PostbackContext)
           conversion_id: conversionId,
           click_id: plan.clickId,
           matched_by: plan.matchedBy,
-          payout: money(plan.publisherPayout),
         }
 
-        // Committed. Notifications below never undo the conversion.
-        if ((m.kind === "offerwall-click" || m.kind === "end-user") && plan.status !== "rejected") {
-          try {
-            const d = await deliverOfferwallPostback(m.row.wall.postbackUrl, {
-              click_id: m.row.click.clickId,
-              offer_id: m.row.offerData.externalId || m.row.click.offerId,
-              offer_name: m.row.offerData.name,
-              user_id: m.row.click.externalUserId,
-              user_reward: plan.rewardPoints ?? 0,
-              points: plan.rewardPoints ?? 0,
-              currency: m.row.wall.currencyName || "Points",
-              payout: money(plan.publisherPayout),
-              status: "confirmed",
-              txn_id: p.txid || m.row.click.clickId,
-              transaction_id: p.txid || m.row.click.clickId,
-              sub1: m.row.click.subId1 || "",
-              sub2: m.row.click.subId2 || "",
-              sub3: m.row.click.subId3 || "",
-            })
-            body.rewardPostback = d.status
-            if (d.status !== "skipped") {
-              await logRewardPostback({
-                offerwallId: m.row.wall.id,
-                conversionId,
-                clickId: m.row.click.clickId,
-                userId: m.row.click.externalUserId,
-                url: d.url,
-                status: d.status,
-                response: d.response,
-              })
-            }
-          } catch (error) {
-            console.error("[postback] reward postback error:", error)
-            body.rewardPostback = "failed"
-          }
+        // Committed, with its postbacks queued in the same transaction. They
+        // are sent right after this answer, so the network gets its 200 at
+        // once and a slow publisher server can't make it time out and retry.
+        // Anything not delivered is retried automatically.
+        if (m.kind === "offerwall-click" || m.kind === "end-user") {
+          body.rewardPostback = plan.status === "rejected" ? "not sent (blocked)" : "queued"
           body.pointsAwarded = plan.rewardPoints
         }
-        // Approved right away (offerwall auto-approve): the publisher's own
-        // postback fires now. Otherwise it fires when an admin approves.
-        if (plan.status === "approved" && plan.affiliate) {
-          try {
-            body.publisherPostback = (await deliverPublisherPostback(conversionId)).status
-          } catch (error) {
-            console.error("[postback] publisher postback error:", error)
-            body.publisherPostback = "failed"
-          }
+        if (plan.affiliate) {
+          body.publisherPostback = plan.status === "approved" ? "queued" : "sent when approved"
         }
+        deliverSoon(recorded.jobIds)
         result = { httpStatus: 200, outcome, body }
       }
     }
@@ -976,6 +975,8 @@ export async function processPostback(sp: URLSearchParams, ctx: PostbackContext)
       httpStatus: result.httpStatus,
     })
     if (result.httpStatus === 200) result = { ...result, body: cleanSuccessBody(result.body) }
+    // Also send any earlier postbacks that are due for a retry.
+    kickOutboundQueue()
     return { ...result, plan }
   } catch (error) {
     console.error("[postback] error:", error)

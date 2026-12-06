@@ -27,7 +27,7 @@ import type { OfferwallApprovalMode } from "@/lib/settings"
 export function OfferwallGlobalSettings({
   initialPayoutCut = 0,
   initialDefaultPoints = 100,
-  initialApprovalMode = "manual",
+  initialApprovalMode = "auto",
 }: {
   initialPayoutCut?: number
   initialDefaultPoints?: number
@@ -142,14 +142,14 @@ export function OfferwallGlobalSettings({
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="manual">Manual (admin approves)</SelectItem>
-                <SelectItem value="auto">Auto-approve</SelectItem>
+                <SelectItem value="auto">Instant: approve and notify</SelectItem>
+                <SelectItem value="manual">Hold for my review</SelectItem>
               </SelectContent>
             </Select>
             <p className="text-xs text-muted-foreground">
               {approvalMode === "auto"
-                ? "Offerwall conversions are approved instantly on postback."
-                : "Offerwall conversions stay pending until you approve them."}
+                ? "Every network conversion (offerwalls and tracking links) is approved instantly and the publisher's postback fires right away. Same setting as on the Settings page."
+                : "Every network conversion waits as pending; the publisher's postback fires when you approve it. Same setting as on the Settings page."}
             </p>
           </div>
         </div>

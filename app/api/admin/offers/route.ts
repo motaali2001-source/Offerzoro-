@@ -6,6 +6,8 @@ import { offer, user } from "@/lib/db/schema"
 import { eq, like, and, desc, count } from "drizzle-orm"
 import { auth } from "@/lib/auth"
 import { headers } from "next/headers"
+import { getDefaultPublisherCutPercent } from "@/lib/settings"
+import { money4, publisherPayout } from "@/lib/payout-rules"
 
 export const dynamic = 'force-dynamic'
 
@@ -72,8 +74,11 @@ export async function GET(req: NextRequest) {
       totalPayout: allOffers.reduce((sum, o) => sum + parseFloat(o.payoutAmount || "0"), 0),
     }
 
+    // What each offer pays the publisher after your margin, next to the gross.
+    const defaultCut = await getDefaultPublisherCutPercent()
     return NextResponse.json({ 
-      offers, 
+      offers: offers.map((o) => ({ ...o, publisherPayout: money4(publisherPayout(Number(o.payoutAmount || 0), o, { defaultCut })) })),
+      defaultCut,
       stats,
       pagination: {
         page,

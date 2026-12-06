@@ -1,7 +1,3 @@
-import { db } from '@/lib/db'
-import { affiliate, conversion, offer } from '@/lib/db/schema'
-import { eq } from 'drizzle-orm'
-import { ensureConversionColumns } from '@/lib/db/ensure-schema'
 export { PUBLISHER_MACROS } from '@/lib/postback/macros'
 
 // Macros a publisher can put in their postback URL, e.g.
@@ -61,7 +57,9 @@ export function publisherMacros(
     payout,
     amount: payout,
     price: payout,
-    revenue: c.revenue ?? payout,
+    // The publisher's revenue IS their payout. OfferZoro's gross (what the
+    // network paid) never leaves OfferZoro.
+    revenue: payout,
     publisher_earned: c.publisherEarned ?? payout,
     user_reward: c.userReward ?? payout,
     offer_id: c.externalOfferId || c.offerId,
@@ -120,37 +118,7 @@ export interface DeliverResult {
   response: string
 }
 
-/**
- * Fire the server-to-server postback to a single publisher's configured URL.
- * Records the outcome on the conversion row. Never throws — returns a result.
- */
-export async function deliverPublisherPostback(conversionId: number): Promise<DeliverResult> {
-  // `select()` below names every schema column; make sure they all exist.
-  await ensureConversionColumns()
-
-  // Load the conversion, its publisher, and the offer in one place.
-  const [conv] = await db.select().from(conversion).where(eq(conversion.id, conversionId)).limit(1)
-  if (!conv) {
-    return { status: 'skipped', url: null, response: 'Conversion not found' }
-  }
-
-  const [aff] = await db.select().from(affiliate).where(eq(affiliate.id, conv.affiliateId)).limit(1)
-  const template = aff?.postbackUrl?.trim()
-
-  if (!template) {
-    // Publisher hasn't set up a postback URL — nothing to fire.
-    await markPostback(conversionId, 'skipped', null, 'Publisher has no postback URL configured')
-    return { status: 'skipped', url: null, response: 'No publisher postback URL' }
-  }
-
-  const [off] = await db.select().from(offer).where(eq(offer.id, conv.offerId)).limit(1)
-
-  const url = buildPostbackUrl(template, publisherMacros(conv, aff, off?.name))
-
-  const result = await sendPostback(url)
-  await markPostback(conversionId, result.status, url, result.response)
-  return result
-}
+// Real publisher postbacks are queued and retried: lib/postback/outbound.ts.
 
 // GET the resolved URL with a 10s timeout. Never throws.
 async function sendPostback(url: string): Promise<DeliverResult> {
@@ -209,22 +177,4 @@ export async function sendTestPublisherPostback(
     ),
   )
   return sendPostback(url)
-}
-
-async function markPostback(
-  conversionId: number,
-  status: 'sent' | 'failed' | 'skipped',
-  url: string | null,
-  response: string,
-) {
-  await db
-    .update(conversion)
-    .set({
-      postbackStatus: status,
-      postbackUrl: url,
-      postbackResponse: response.slice(0, 500),
-      postbackSentAt: new Date(),
-      updatedAt: new Date(),
-    })
-    .where(eq(conversion.id, conversionId))
 }

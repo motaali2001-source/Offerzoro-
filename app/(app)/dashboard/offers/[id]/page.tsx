@@ -77,9 +77,9 @@ export default function OfferDetailPage() {
       if (!res.ok) throw new Error()
       const data = await res.json()
       setOffer((prev) => (prev ? { ...prev, publisherCutPercent: data.offer.publisherCutPercent } : prev))
-      toast.success("Publisher cut updated")
+      toast.success("Margin for this offer saved")
     } catch {
-      toast.error("Failed to update publisher cut")
+      toast.error("Failed to save the margin")
     } finally {
       setSavingCut(false)
     }
@@ -179,7 +179,7 @@ export default function OfferDetailPage() {
           <div className="mt-6 rounded-lg border border-border bg-[#F7F8FA] p-4">
             <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
               <div className="space-y-2">
-                <Label htmlFor="offerCut">Publisher Payout Cut (%)</Label>
+                <Label htmlFor="offerCut">Margin for this offer (%)</Label>
                 <div className="flex items-center gap-2">
                   <Input
                     id="offerCut"
@@ -197,13 +197,13 @@ export default function OfferDetailPage() {
                   </Button>
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  Percentage the platform keeps. Leave blank to use the platform default.
+                  The share you keep on this offer. Leave blank to use your margin from Settings.
                 </p>
               </div>
               <div className="space-y-1 md:text-right">
-                <p className="text-sm text-muted-foreground">Publisher Earns</p>
+                <p className="text-sm text-muted-foreground">Publisher sees and earns</p>
                 {cutInput.trim() === "" ? (
-                  <p className="font-medium text-muted-foreground">Uses default cut</p>
+                  <p className="font-medium text-muted-foreground">Your Settings margin applies</p>
                 ) : (
                   <p className="text-[17px] font-semibold tracking-[-0.015em]">
                     ${(Number(offer.payoutAmount) * (1 - Math.min(100, Math.max(0, parseFloat(cutInput) || 0)) / 100)).toFixed(2)}

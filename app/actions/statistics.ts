@@ -94,7 +94,8 @@ export async function getPublisherStatistics(filters: {
   const conversionsQuery = db
     .select({
       total: sql<number>`count(*)`,
-      totalRevenue: sql<number>`COALESCE(sum(revenue::numeric), 0)`,
+      // A publisher's revenue is their payout; OfferZoro's gross never reaches them.
+      totalRevenue: sql<number>`COALESCE(sum(payout::numeric), 0)`,
       totalPayout: sql<number>`COALESCE(sum(payout::numeric), 0)`,
     })
     .from(conversion)
@@ -113,7 +114,7 @@ export async function getPublisherStatistics(filters: {
     .select({
       status: conversion.status,
       count: sql<number>`count(*)`,
-      revenue: sql<number>`COALESCE(sum(revenue::numeric), 0)`,
+      revenue: sql<number>`COALESCE(sum(payout::numeric), 0)`,
       payout: sql<number>`COALESCE(sum(payout::numeric), 0)`,
     })
     .from(conversion)
@@ -125,7 +126,7 @@ export async function getPublisherStatistics(filters: {
     .select({
       date: sql<string>`DATE(${conversion.createdAt})`,
       conversions: sql<number>`count(*)`,
-      revenue: sql<number>`COALESCE(sum(revenue::numeric), 0)`,
+      revenue: sql<number>`COALESCE(sum(payout::numeric), 0)`,
       payout: sql<number>`COALESCE(sum(payout::numeric), 0)`,
     })
     .from(conversion)
@@ -140,7 +141,7 @@ export async function getPublisherStatistics(filters: {
       offerName: sql<string>`COALESCE(MAX(${offer.name}), MAX(${conversion.offerName}), 'Unknown')`,
       offerImage: sql<string | null>`MAX(${offer.image})`,
       conversions: sql<number>`count(*)`,
-      revenue: sql<number>`COALESCE(sum(${conversion.revenue}::numeric), 0)`,
+      revenue: sql<number>`COALESCE(sum(${conversion.payout}::numeric), 0)`,
       payout: sql<number>`COALESCE(sum(${conversion.payout}::numeric), 0)`,
     })
     .from(conversion)
@@ -155,7 +156,7 @@ export async function getPublisherStatistics(filters: {
     .select({
       country: sql<string>`COALESCE(${conversion.country}, 'US')`,
       conversions: sql<number>`count(*)`,
-      revenue: sql<number>`COALESCE(sum(${conversion.revenue}::numeric), 0)`,
+      revenue: sql<number>`COALESCE(sum(${conversion.payout}::numeric), 0)`,
       payout: sql<number>`COALESCE(sum(${conversion.payout}::numeric), 0)`,
     })
     .from(conversion)
@@ -180,7 +181,7 @@ export async function getPublisherStatistics(filters: {
       offerImage: offer.image,
       storedOfferName: conversion.offerName,
       status: conversion.status,
-      revenue: conversion.revenue,
+      revenue: conversion.payout,
       payout: conversion.payout,
       country: conversion.country,
       transactionId: conversion.transactionId,

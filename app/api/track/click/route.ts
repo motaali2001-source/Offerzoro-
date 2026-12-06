@@ -4,6 +4,7 @@ import { click, offer, affiliate, affiliateOffer } from '@/lib/db/schema'
 import { eq, and, or, sql } from 'drizzle-orm'
 import { NextRequest, NextResponse } from 'next/server'
 import { detectVisitorCountry } from '@/lib/geo'
+import { kickOutboundQueue } from '@/lib/postback/outbound'
 import { ensureNumericPublisherIds } from '@/lib/db/ensure-schema'
 import {
   buildOutboundUrl,
@@ -117,6 +118,8 @@ export async function GET(request: NextRequest) {
       source: offerData.externalSource,
     })
 
+    // Normal traffic also sends any postbacks that are due for a retry.
+    kickOutboundQueue()
     return NextResponse.redirect(destination)
   } catch (error) {
     console.error('Click tracking error:', error)

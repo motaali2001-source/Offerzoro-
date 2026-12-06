@@ -3,6 +3,7 @@ import { getRequestRole, getRequestSession } from '@/lib/session'
 import { AppLayout } from '@/components/layout/app-layout'
 import { getAdminCounts } from '@/app/actions/admin-console'
 import { ensureAdbreakOnly, ensureNumericPublisherIds } from '@/lib/db/ensure-schema'
+import { kickOutboundQueue } from '@/lib/postback/outbound'
 
 export default async function DashboardLayout({
   children,
@@ -21,6 +22,8 @@ export default async function DashboardLayout({
   if (!session?.user) {
     redirect('/admin/login')
   }
+  // Panel views also send any postbacks that are due for a retry (after the page is sent).
+  kickOutboundQueue()
 
   // Only admins can access dashboard
   if (role !== 'admin') {
