@@ -4,38 +4,6 @@ import { db } from "@/lib/db"
 import { getRequestSession } from '@/lib/session'
 import { click, conversion, offer, affiliateOffer, affiliate } from "@/lib/db/schema"
 import { eq, and, gte, lte, sql, desc } from "drizzle-orm"
-import { auth } from "@/lib/auth"
-import { headers } from "next/headers"
-
-export async function getAdminStatistics(filters: {
-  startDate?: string
-  endDate?: string
-  offerId?: number
-  status?: string
-  country?: string
-}) {
-  const session = await getRequestSession()
-  if (!session?.user) return { error: "Unauthorized" }
-  const startDate = filters.startDate ? new Date(`${filters.startDate}T00:00:00.000Z`) : new Date(Date.now() - 7 * 86400000)
-  const endDate = filters.endDate ? new Date(`${filters.endDate}T23:59:59.999Z`) : new Date()
-  const where = and(gte(conversion.createdAt, startDate), lte(conversion.createdAt, endDate), filters.offerId ? eq(conversion.offerId, filters.offerId) : undefined, filters.status ? eq(conversion.status, filters.status) : undefined, filters.country ? eq(conversion.country, filters.country) : undefined)
-  const clickWhere = and(gte(click.createdAt, startDate), lte(click.createdAt, endDate), filters.offerId ? eq(click.offerId, filters.offerId) : undefined, filters.country ? eq(click.country, filters.country) : undefined)
-  const [[clicks], [summary], daily, statuses, offers, countries, recent, offerOptions, countryOptions] = await Promise.all([
-    db.select({ total: sql<number>`count(*)` }).from(click).where(clickWhere),
-    db.select({ conversions: sql<number>`count(*)`, revenue: sql<number>`coalesce(sum(${conversion.revenue}::numeric),0)`, payout: sql<number>`coalesce(sum(${conversion.payout}::numeric),0)` }).from(conversion).where(where),
-    db.select({ date: sql<string>`date(${conversion.createdAt})`, conversions: sql<number>`count(*)`, revenue: sql<number>`coalesce(sum(${conversion.revenue}::numeric),0)`, payout: sql<number>`coalesce(sum(${conversion.payout}::numeric),0)` }).from(conversion).where(where).groupBy(sql`date(${conversion.createdAt})`).orderBy(sql`date(${conversion.createdAt})`),
-    db.select({ status: conversion.status, count: sql<number>`count(*)`, payout: sql<number>`coalesce(sum(${conversion.payout}::numeric),0)` }).from(conversion).where(and(gte(conversion.createdAt,startDate),lte(conversion.createdAt,endDate))).groupBy(conversion.status),
-    db.select({ id: offer.id, name: offer.name }).from(offer).orderBy(offer.name),
-    db.select({ country: conversion.country }).from(conversion).where(sql`${conversion.country} is not null`).groupBy(conversion.country),
-    db.select({ id: conversion.id, date: conversion.createdAt, offer: sql<string>`coalesce(${offer.name}, ${conversion.offerName}, 'Unknown')`, country: conversion.country, status: conversion.status, payout: conversion.payout, revenue: conversion.revenue, transactionId: conversion.transactionId }).from(conversion).leftJoin(offer,eq(conversion.offerId,offer.id)).where(where).orderBy(desc(conversion.createdAt)).limit(100),
-    db.select({ id: offer.id, name: offer.name }).from(offer).orderBy(offer.name),
-    db.select({ country: conversion.country }).from(conversion).where(sql`${conversion.country} is not null`).groupBy(conversion.country),
-  ])
-  const totalClicks = Number(clicks?.total || 0)
-  const totalConversions = Number(summary?.conversions || 0)
-  const payout = Number(summary?.payout || 0)
-  return { summary: { clicks: totalClicks, conversions: totalConversions, revenue: Number(summary?.revenue || 0).toFixed(2), payout: payout.toFixed(2), epc: totalClicks ? (payout / totalClicks).toFixed(2) : "0.00", conversionRate: totalClicks ? ((totalConversions / totalClicks) * 100).toFixed(2) : "0.00" }, dailyStats: daily.map((r) => ({ ...r, conversions: Number(r.conversions), revenue: Number(r.revenue), payout: Number(r.payout) })), statuses: statuses.map((r) => ({ ...r, count: Number(r.count), payout: Number(r.payout) })), offers: offerOptions, countries: countryOptions.map((r) => r.country).filter(Boolean), recent, dateRange: { start: filters.startDate || startDate.toISOString().slice(0,10), end: filters.endDate || endDate.toISOString().slice(0,10) } }
-}
 
 export async function getPublisherStatistics(filters: {
   startDate?: string

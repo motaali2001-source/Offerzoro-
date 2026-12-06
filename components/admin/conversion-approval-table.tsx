@@ -56,15 +56,24 @@ const EMPTY_FILTERS: ConversionSearchFilters = {
   endDate: '',
 }
 
-export function ConversionApprovalTable({ conversions: initialConversions, initialOpenId = null }: { conversions: Conversion[]; initialOpenId?: number | null }) {
+export function ConversionApprovalTable({
+  conversions: initialConversions,
+  initialOpenId = null,
+  initialFilters = null,
+}: {
+  conversions: Conversion[]
+  initialOpenId?: number | null
+  /** Set when the page was opened already filtered (e.g. from a publisher or offer page). */
+  initialFilters?: ConversionSearchFilters | null
+}) {
   const router = useRouter()
   const [isPending, startTransition] = useTransition()
   const [processingId, setProcessingId] = useState<number | null>(null)
   const [conversions, setConversions] = useState<Conversion[]>(initialConversions)
-  const [filters, setFilters] = useState<ConversionSearchFilters>(EMPTY_FILTERS)
+  const [filters, setFilters] = useState<ConversionSearchFilters>(initialFilters ? { ...EMPTY_FILTERS, ...initialFilters } : EMPTY_FILTERS)
   const [isSearching, startSearch] = useTransition()
-  const [hasSearched, setHasSearched] = useState(false)
-  const [showFilters, setShowFilters] = useState(false)
+  const [hasSearched, setHasSearched] = useState(Boolean(initialFilters))
+  const [showFilters, setShowFilters] = useState(Boolean(initialFilters))
   const [openId, setOpenId] = useState<number | null>(initialOpenId)
   const [ipVerdicts, setIpVerdicts] = useState<IpVerdicts>({})
 
@@ -106,6 +115,11 @@ export function ConversionApprovalTable({ conversions: initialConversions, initi
   }
 
   const handleReset = () => {
+    if (initialFilters) {
+      // The starting list was already filtered: go back to the full list.
+      router.push('/dashboard/conversions')
+      return
+    }
     setFilters(EMPTY_FILTERS)
     setConversions(initialConversions)
     setHasSearched(false)
@@ -390,8 +404,8 @@ export function ConversionApprovalTable({ conversions: initialConversions, initi
                     <TableCell>{renderAffiliate(conv)}</TableCell>
                     <TableCell className="font-semibold">{formatMoney(conv.payout)}</TableCell>
                     <TableCell>
-                      <Badge variant={conv.status === 'approved' ? 'success' : conv.status === 'rejected' ? 'destructive' : 'secondary'} className="capitalize">
-                        {conv.status}
+                      <Badge variant={conv.status === 'approved' ? 'success' : conv.status === 'rejected' || conv.status === 'chargeback' ? 'destructive' : 'secondary'} className="capitalize">
+                        {conv.status === 'chargeback' ? 'reversed' : conv.status}
                       </Badge>
                     </TableCell>
                     <TableCell className="font-mono text-[12px] text-[#0F1222]/55">

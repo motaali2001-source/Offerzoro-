@@ -1,14 +1,16 @@
+import { adminApiGuard } from "@/lib/admin/guard"
 import { NextRequest, NextResponse } from "next/server"
 import { getRequestSession } from '@/lib/session'
-import { auth } from "@/lib/auth"
-import { headers } from "next/headers"
 import { db } from "@/lib/db"
 import { conversion, affiliate, offer } from "@/lib/db/schema"
-import { eq, desc, and } from "drizzle-orm"
+import { eq, desc } from "drizzle-orm"
 
 export const dynamic = "force-dynamic"
 
 export async function GET(request: NextRequest) {
+  const denied = await adminApiGuard()
+  if (denied) return denied
+
   try {
     const session = await getRequestSession()
     if (!session?.user) {

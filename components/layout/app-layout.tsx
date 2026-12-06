@@ -5,18 +5,15 @@ import Link, { useLinkStatus } from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import {
   Inbox,
-  AlertTriangle,
   ArrowUpRight,
   BarChart3,
   Bell,
   CheckCircle,
-  ClipboardList,
   Gift,
   LayoutDashboard,
   LayoutGrid,
   LogOut,
   Menu,
-  MousePointerClick,
   Network,
   Settings,
   ShieldAlert,
@@ -46,15 +43,14 @@ const GROUPS: { title: string; tone: Tone; items: Item[] }[] = [
     tone: "violet",
     items: [
       { href: "/dashboard", label: "Overview", icon: LayoutDashboard, exact: true },
-      { href: "/dashboard/statistics", label: "Statistics", icon: BarChart3 },
+      { href: "/dashboard/statistics", label: "Reports", icon: BarChart3 },
     ],
   },
   {
     title: "Publishers",
     tone: "candy",
     items: [
-      { href: "/dashboard/affiliates", label: "Publishers", icon: Users },
-      { href: "/dashboard/requests", label: "Approvals", icon: ClipboardList, badge: "pendingPublishers" },
+      { href: "/dashboard/affiliates", label: "Publishers", icon: Users, badge: "pendingPublishers" },
       { href: "/dashboard/offerwalls", label: "Offerwalls", icon: LayoutGrid },
     ],
   },
@@ -65,8 +61,7 @@ const GROUPS: { title: string; tone: Tone; items: Item[] }[] = [
       { href: "/dashboard/offers", label: "Offers", icon: Gift },
       { href: "/dashboard/networks", label: "Networks", icon: Network, badge: "networkErrors" },
       { href: "/dashboard/conversions", label: "Conversions", icon: CheckCircle, badge: "pendingConversions" },
-      { href: "/dashboard/postbacks", label: "Postbacks", icon: Webhook },
-      { href: "/dashboard/tracking", label: "Clicks & tracking", icon: MousePointerClick },
+      { href: "/dashboard/postbacks", label: "Postbacks", icon: Webhook, badge: "failedPostbacks" },
     ],
   },
   {
@@ -74,7 +69,6 @@ const GROUPS: { title: string; tone: Tone; items: Item[] }[] = [
     tone: "mint",
     items: [
       { href: "/dashboard/payouts", label: "Payouts", icon: Wallet, badge: "openPayouts" },
-      { href: "/dashboard/chargebacks", label: "Chargebacks", icon: AlertTriangle },
       { href: "/dashboard/fraud", label: "Fraud & risk", icon: ShieldAlert },
     ],
   },

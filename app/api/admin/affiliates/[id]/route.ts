@@ -1,37 +1,21 @@
 import { NextResponse } from "next/server"
-import { getRequestSession } from '@/lib/session'
-import { auth } from "@/lib/auth"
-import { headers } from "next/headers"
-import { db } from "@/lib/db"
-import { affiliate } from "@/lib/db/schema"
-import { eq } from "drizzle-orm"
+import { adminApiGuard } from "@/lib/admin/guard"
+import { setPublisherStatus } from "@/app/actions/admin-console"
 
-export async function PATCH(
-  request: Request,
-  { params }: { params: Promise<{ id: string }> }
-) {
+/** Approve or reject a publisher application (used by the Publishers list). */
+export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  const denied = await adminApiGuard()
+  if (denied) return denied
+
   try {
-    const session = await getRequestSession()
-    if (!session?.user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
-    }
-
     const { id } = await params
-    const affiliateId = parseInt(id)
+    const affiliateId = Number.parseInt(id, 10)
     const { action } = await request.json()
-
-    if (action === "approve") {
-      await db
-        .update(affiliate)
-        .set({ status: "active", updatedAt: new Date() })
-        .where(eq(affiliate.id, affiliateId))
-    } else if (action === "reject") {
-      await db
-        .update(affiliate)
-        .set({ status: "rejected", updatedAt: new Date() })
-        .where(eq(affiliate.id, affiliateId))
+    if (!Number.isInteger(affiliateId) || (action !== "approve" && action !== "reject")) {
+      return NextResponse.json({ error: "Unknown action" }, { status: 400 })
     }
-
+    const res = await setPublisherStatus(affiliateId, action === "approve" ? "active" : "rejected")
+    if ("error" in res) return NextResponse.json({ error: res.error }, { status: 409 })
     return NextResponse.json({ success: true })
   } catch (error) {
     console.error("Failed to update affiliate:", error)

@@ -1,13 +1,11 @@
 'use server'
 
-import { auth } from '@/lib/auth'
 import { getRequestSession } from '@/lib/session'
 import { db } from '@/lib/db'
 import { affiliate, conversion, click, publisherRiskReview, user } from '@/lib/db/schema'
-import { and, desc, eq, sql } from 'drizzle-orm'
-import { headers } from 'next/headers'
+import { and, eq, sql } from 'drizzle-orm'
 import { revalidatePath } from 'next/cache'
-import { computeRisk, levelForScore, type RiskLevel, type RiskResult } from '@/lib/fraud-risk'
+import { computeRisk, FAST_SECONDS, levelForScore, type RiskInput, type RiskResult } from '@/lib/fraud-risk'
 
 async function requireAdmin() {
   const session = await getRequestSession()
@@ -31,14 +29,19 @@ export interface PublisherRiskProfile {
   email: string
   status: string // affiliate account status
   accountAgeDays: number
-  totalClicks: number
-  totalConversions: number
-  approvedConversions: number
-  rejectedConversions: number
-  pendingConversions: number
-  distinctIps: number
-  distinctCountries: number
-  totalPayout: number
+  metrics: {
+    clicks: number
+    uniqueIps: number
+    topIpShare: number | null
+    conversions: number
+    approved: number
+    reversed: number
+    rejected: number
+    cr: number | null
+    fastShare: number | null
+    medianSeconds: number | null
+    earnings: number
+  }
   risk: RiskResult
   review: {
     status: string
@@ -49,127 +52,139 @@ export interface PublisherRiskProfile {
   }
 }
 
-// Aggregate all the raw signals per affiliate in a few grouped queries, then
-// score them in-process with the transparent engine.
-async function buildProfiles(): Promise<PublisherRiskProfile[]> {
+/** Signals look at the last 30 days of each publisher's traffic. */
+const RISK_WINDOW_DAYS = 30
+
+const rowsOf = (r: unknown) => ((r as { rows?: Record<string, unknown>[] }).rows ?? []) as Record<string, unknown>[]
+const num = (v: unknown) => {
+  const x = typeof v === 'number' ? v : Number.parseFloat(String(v ?? 0))
+  return Number.isFinite(x) ? x : 0
+}
+
+async function buildProfiles(onlyAffiliateId?: number): Promise<{ profiles: PublisherRiskProfile[]; networkCr: number }> {
+  const since = new Date(Date.now() - RISK_WINDOW_DAYS * 86400000)
+  const only = onlyAffiliateId ? sql`and "affiliateId" = ${onlyAffiliateId}` : sql``
+
   const affiliates = await db
-    .select({
-      id: affiliate.id,
-      visibleAffId: affiliate.visibleAffId,
-      name: affiliate.name,
-      email: affiliate.email,
-      status: affiliate.status,
-      createdAt: affiliate.createdAt,
-    })
+    .select({ id: affiliate.id, visibleAffId: affiliate.visibleAffId, name: affiliate.name, email: affiliate.email, status: affiliate.status, createdAt: affiliate.createdAt })
     .from(affiliate)
+    .where(onlyAffiliateId ? eq(affiliate.id, onlyAffiliateId) : undefined)
+  if (affiliates.length === 0) return { profiles: [], networkCr: 0 }
 
-  if (affiliates.length === 0) return []
+  const [clickAgg, convAgg, speedAgg, network] = await Promise.all([
+    // The publisher's clicks (tracking links + offerwalls): IP spread and bursts.
+    db.execute(sql`
+      with clicks as (
+        select "affiliateId" as aff, "ipAddress" as ip, "createdAt" as at from click where "createdAt" >= ${since} ${only}
+        union all
+        select w."affiliateId" as aff, k."ipAddress" as ip, k."createdAt" as at
+        from offerwall_click k join offerwall w on w.id = k."offerwallId"
+        where k."createdAt" >= ${since} ${onlyAffiliateId ? sql`and w."affiliateId" = ${onlyAffiliateId}` : sql``}
+      ), per_ip as (
+        select aff, ip, count(*) as n from clicks where ip is not null and ip <> '' group by 1, 2
+      ), per_hour as (
+        select aff, date_trunc('hour', at) as h, count(*) as n from clicks group by 1, 2
+      )
+      select c.aff,
+        count(*)::int as clicks,
+        (select count(*) from per_ip p where p.aff = c.aff)::int as unique_ips,
+        coalesce((select max(n) from per_ip p where p.aff = c.aff), 0)::int as top_ip,
+        coalesce((select max(n) from per_hour h where h.aff = c.aff), 0)::int as peak_hour
+      from clicks c group by c.aff
+    `),
+    db.execute(sql`
+      select "affiliateId" as aff,
+        count(*) filter (where status in ('approved', 'pending', 'chargeback'))::int as conversions,
+        count(*) filter (where status = 'approved')::int as approved,
+        count(*) filter (where status = 'chargeback')::int as reversed,
+        count(*) filter (where status = 'rejected')::int as rejected,
+        coalesce(sum(payout::numeric) filter (where status = 'approved'), 0) as earnings
+      from conversion
+      where "createdAt" >= ${since} and coalesce("externalOfferId", '') <> 'publisher-postback-test' ${only}
+      group by 1
+    `),
+    // Seconds from the click to the conversion.
+    db.execute(sql`
+      with timed as (
+        select c."affiliateId" as aff, extract(epoch from (c."createdAt" - coalesce(k."createdAt", w."createdAt"))) as secs
+        from conversion c
+        left join click k on k."clickId" = c."clickId"
+        left join offerwall_click w on w."clickId" = c."clickId"
+        where c."createdAt" >= ${since}
+          and c.status in ('approved', 'pending', 'chargeback')
+          and coalesce(c."externalOfferId", '') <> 'publisher-postback-test'
+          and coalesce(k."createdAt", w."createdAt") is not null
+          ${onlyAffiliateId ? sql`and c."affiliateId" = ${onlyAffiliateId}` : sql``}
+      )
+      select aff, count(*)::int as timed,
+        count(*) filter (where secs < ${FAST_SECONDS})::int as fast,
+        percentile_cont(0.5) within group (order by secs) as median
+      from timed where secs >= 0 group by aff
+    `),
+    db.execute(sql`
+      select
+        (select count(*) from conversion where "createdAt" >= ${since} and status in ('approved', 'pending', 'chargeback')
+           and coalesce("externalOfferId", '') <> 'publisher-postback-test')::float as conversions,
+        ((select count(*) from click where "createdAt" >= ${since}) + (select count(*) from offerwall_click where "createdAt" >= ${since}))::float as clicks
+    `),
+  ])
 
-  // Per-affiliate conversion aggregates.
-  const convAgg = await db.execute(sql`
-    SELECT "affiliateId",
-      COUNT(*)::int AS total,
-      COUNT(*) FILTER (WHERE status = 'approved')::int AS approved,
-      COUNT(*) FILTER (WHERE status = 'rejected')::int AS rejected,
-      COUNT(*) FILTER (WHERE status = 'pending')::int AS pending,
-      COUNT(DISTINCT "ipAddress")::int AS distinct_ips,
-      COUNT(DISTINCT country)::int AS distinct_countries,
-      COALESCE(SUM(payout), 0)::float AS total_payout
-    FROM conversion
-    GROUP BY "affiliateId"
-  `)
+  const clickMap = new Map(rowsOf(clickAgg).map((r) => [num(r.aff), r]))
+  const convMap = new Map(rowsOf(convAgg).map((r) => [num(r.aff), r]))
+  const speedMap = new Map(rowsOf(speedAgg).map((r) => [num(r.aff), r]))
+  const net = rowsOf(network)[0] ?? {}
+  const networkCr = num(net.clicks) > 0 ? num(net.conversions) / num(net.clicks) : 0
 
-  // Top single-IP conversion count per affiliate (for concentration share).
-  const topIpAgg = await db.execute(sql`
-    SELECT "affiliateId", MAX(cnt)::int AS top_ip
-    FROM (
-      SELECT "affiliateId", "ipAddress", COUNT(*)::int AS cnt
-      FROM conversion
-      WHERE "ipAddress" IS NOT NULL
-      GROUP BY "affiliateId", "ipAddress"
-    ) t
-    GROUP BY "affiliateId"
-  `)
-
-  // Click totals + peak-hour concentration per affiliate.
-  const clickAgg = await db.execute(sql`
-    SELECT "affiliateId",
-      SUM(cnt)::int AS total_clicks,
-      MAX(cnt)::int AS peak_hour
-    FROM (
-      SELECT "affiliateId", date_trunc('hour', "createdAt") AS hr, COUNT(*)::int AS cnt
-      FROM click
-      GROUP BY "affiliateId", hr
-    ) t
-    GROUP BY "affiliateId"
-  `)
-
-  // Fast conversions: click seen < 20s before the conversion.
-  const fastAgg = await db.execute(sql`
-    SELECT c."affiliateId",
-      COUNT(*)::int AS fast
-    FROM conversion c
-    JOIN click k ON k."clickId" = c."clickId"
-    WHERE c."createdAt" - k."createdAt" < interval '20 seconds'
-    GROUP BY c."affiliateId"
-  `)
-
-  const rows = (r: any) => (Array.isArray(r) ? r : r?.rows || [])
-  const convMap = new Map<number, any>(rows(convAgg).map((r: any) => [Number(r.affiliateId), r]))
-  const topIpMap = new Map<number, number>(rows(topIpAgg).map((r: any) => [Number(r.affiliateId), Number(r.top_ip)]))
-  const clickMap = new Map<number, any>(rows(clickAgg).map((r: any) => [Number(r.affiliateId), r]))
-  const fastMap = new Map<number, number>(rows(fastAgg).map((r: any) => [Number(r.affiliateId), Number(r.fast)]))
-
-  const reviews = await db.select().from(publisherRiskReview)
-  const reviewMap = new Map<number, typeof reviews[number]>(reviews.map((r) => [r.affiliateId, r]))
-
+  const reviews = await db
+    .select()
+    .from(publisherRiskReview)
+    .where(onlyAffiliateId ? eq(publisherRiskReview.affiliateId, onlyAffiliateId) : undefined)
+  const reviewMap = new Map(reviews.map((r) => [r.affiliateId, r]))
   const now = Date.now()
 
-  return affiliates.map((a) => {
-    const conv = convMap.get(a.id)
-    const clk = clickMap.get(a.id)
-    const totalConversions = Number(conv?.total || 0)
-    const totalClicks = Number(clk?.total_clicks || 0)
-    const totalPayout = Number(conv?.total_payout || 0)
-    const distinctIps = Number(conv?.distinct_ips || 0)
-    const topIp = Number(topIpMap.get(a.id) || 0)
-    const peakHour = Number(clk?.peak_hour || 0)
-    const fast = Number(fastMap.get(a.id) || 0)
-    const accountAgeDays = Math.max(0, Math.floor((now - new Date(a.createdAt).getTime()) / 86400000))
-
-    const risk = computeRisk({
-      totalClicks,
-      totalConversions,
-      approvedConversions: Number(conv?.approved || 0),
-      rejectedConversions: Number(conv?.rejected || 0),
-      pendingConversions: Number(conv?.pending || 0),
-      distinctIps,
-      distinctCountries: Number(conv?.distinct_countries || 0),
-      topIpShare: totalConversions > 0 ? topIp / totalConversions : 0,
-      peakHourClickShare: totalClicks > 0 ? peakHour / totalClicks : 0,
-      fastConversionShare: totalConversions > 0 ? fast / totalConversions : 0,
-      accountAgeDays,
-      totalPayout,
-    })
-
+  const profiles = affiliates.map((a): PublisherRiskProfile => {
+    const k = clickMap.get(a.id)
+    const c = convMap.get(a.id)
+    const t = speedMap.get(a.id)
+    const clicks = num(k?.clicks)
+    const conversions = num(c?.conversions)
+    const timed = num(t?.timed)
+    const input: RiskInput = {
+      clicks,
+      uniqueIps: num(k?.unique_ips),
+      topIpClicks: num(k?.top_ip),
+      conversions,
+      timedConversions: timed,
+      fastConversions: num(t?.fast),
+      medianSeconds: t?.median == null ? null : num(t.median),
+      approved: num(c?.approved),
+      reversed: num(c?.reversed),
+      rejected: num(c?.rejected),
+      peakHourClicks: num(k?.peak_hour),
+      networkCr,
+    }
     const review = reviewMap.get(a.id)
-
     return {
       affiliateId: a.id,
       visibleAffId: a.visibleAffId,
       name: a.name,
       email: a.email,
       status: a.status,
-      accountAgeDays,
-      totalClicks,
-      totalConversions,
-      approvedConversions: Number(conv?.approved || 0),
-      rejectedConversions: Number(conv?.rejected || 0),
-      pendingConversions: Number(conv?.pending || 0),
-      distinctIps,
-      distinctCountries: Number(conv?.distinct_countries || 0),
-      totalPayout,
-      risk,
+      accountAgeDays: Math.max(0, Math.floor((now - new Date(a.createdAt).getTime()) / 86400000)),
+      metrics: {
+        clicks,
+        uniqueIps: input.uniqueIps,
+        topIpShare: clicks > 0 ? input.topIpClicks / clicks : null,
+        conversions,
+        approved: input.approved,
+        reversed: input.reversed,
+        rejected: input.rejected,
+        cr: clicks > 0 ? conversions / clicks : null,
+        fastShare: timed > 0 ? input.fastConversions / timed : null,
+        medianSeconds: input.medianSeconds,
+        earnings: num(c?.earnings),
+      },
+      risk: computeRisk(input),
       review: {
         status: review?.status || 'open',
         assignee: review?.assignee || null,
@@ -179,42 +194,50 @@ async function buildProfiles(): Promise<PublisherRiskProfile[]> {
       },
     }
   })
+  return { profiles, networkCr }
 }
 
 export interface RiskDashboard {
   profiles: PublisherRiskProfile[]
+  networkCr: number
+  windowDays: number
   summary: {
     total: number
+    active: number
     high: number
     medium: number
     low: number
     openCases: number
-    avgScore: number
-    flaggedPayout: number
   }
-  distribution: { level: RiskLevel; count: number }[]
 }
 
 export async function getRiskDashboard(): Promise<RiskDashboard> {
   await requireAdmin()
-  const profiles = (await buildProfiles()).sort((a, b) => b.risk.score - a.risk.score)
-
+  const { profiles, networkCr } = await buildProfiles()
+  // Publishers with traffic first, riskiest on top.
+  profiles.sort((a, b) => b.risk.score - a.risk.score || b.metrics.clicks - a.metrics.clicks)
   const high = profiles.filter((p) => p.risk.level === 'high').length
   const medium = profiles.filter((p) => p.risk.level === 'medium').length
-  const low = profiles.filter((p) => p.risk.level === 'low').length
-  const openCases = profiles.filter((p) => ['open', 'investigating'].includes(p.review.status) && p.risk.level !== 'low').length
-  const avgScore = profiles.length ? Math.round(profiles.reduce((s, p) => s + p.risk.score, 0) / profiles.length) : 0
-  const flaggedPayout = profiles.filter((p) => p.risk.level === 'high').reduce((s, p) => s + p.totalPayout, 0)
-
   return {
     profiles,
-    summary: { total: profiles.length, high, medium, low, openCases, avgScore, flaggedPayout },
-    distribution: [
-      { level: 'high', count: high },
-      { level: 'medium', count: medium },
-      { level: 'low', count: low },
-    ],
+    networkCr,
+    windowDays: RISK_WINDOW_DAYS,
+    summary: {
+      total: profiles.length,
+      active: profiles.filter((p) => p.metrics.clicks > 0 || p.metrics.conversions > 0).length,
+      high,
+      medium,
+      low: profiles.length - high - medium,
+      openCases: profiles.filter((p) => ['open', 'investigating'].includes(p.review.status) && p.risk.level !== 'low').length,
+    },
   }
+}
+
+/** One publisher's risk, for their admin page. */
+export async function getPublisherRisk(affiliateId: number): Promise<PublisherRiskProfile | null> {
+  await requireAdmin()
+  const { profiles } = await buildProfiles(affiliateId)
+  return profiles[0] ?? null
 }
 
 async function upsertReview(affiliateId: number, patch: Partial<typeof publisherRiskReview.$inferInsert>, score?: number) {

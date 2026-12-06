@@ -15,6 +15,7 @@
 // instead of creating one.
 
 import { and, desc, eq, inArray, isNull, or, sql } from "drizzle-orm"
+import { reverseApproved } from "@/lib/admin/reversals"
 import { db } from "@/lib/db"
 import { affiliate, chargeback, click, conversion, offer, offerwall, offerwallClick, offerwallNetwork } from "@/lib/db/schema"
 import { getDefaultPublisherCutPercent, safeAmount } from "@/lib/settings"
@@ -732,8 +733,9 @@ async function record(p: Params, m: Match, plan: PostbackPlan): Promise<{ id: nu
 
 /**
  * Undo a conversion the network reversed. Pending: rejected and taken out
- * of the pending balance. Approved: a chargeback is opened for the admin
- * (Chargebacks page), since that money may already be withdrawable.
+ * of the pending balance. Approved: the conversion is marked reversed and its
+ * payout comes off the publisher's available balance at once (it can go below
+ * zero if it was already withdrawn).
  */
 async function reverse(p: Params, m: Match): Promise<{ id: number; result: "rejected" | "chargeback" | "already"; jobIds: number[] } | null> {
   const lockKey =
@@ -782,23 +784,9 @@ async function reverse(p: Params, m: Match): Promise<{ id: number; result: "reje
     }
 
     if (target.status === "approved") {
-      const [open] = await tx
-        .select({ id: chargeback.id })
-        .from(chargeback)
-        .where(and(eq(chargeback.conversionId, target.id), eq(chargeback.status, "pending")))
-        .limit(1)
-      if (!open) {
-        await tx.insert(chargeback).values({
-          userId: target.userId,
-          conversionId: target.id,
-          affiliateId: target.affiliateId,
-          offerId: target.offerId,
-          amount: money(amount),
-          reason: `Reversed by network (status=${p.statusRaw ?? "reversed"})`,
-          status: "pending",
-        })
-      }
-      await tx.update(conversion).set({ status: "chargeback", updatedAt: new Date() }).where(eq(conversion.id, target.id))
+      // The money comes back off the publisher's balance right away.
+      const done = await reverseApproved(tx, target.id, `Reversed by network (status=${p.statusRaw ?? "reversed"})`)
+      if (!done.ok) return { id: target.id, result: "already" as const, jobIds: [] }
       return { id: target.id, result: "chargeback" as const, jobIds: await takeBack() }
     }
 

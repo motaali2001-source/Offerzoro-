@@ -3,40 +3,16 @@
 import { useState, useEffect, useCallback, useRef } from "react"
 import Image from "next/image"
 import { toast } from "sonner"
-import { 
-  Search, RefreshCw, Plus, Trash2, Pause, Play, 
-  ImageIcon, Filter, Download, Globe, Smartphone,
-  TrendingUp, DollarSign, MoreHorizontal, X, Check,
-  Upload, ListChecks, Info, Link2, Pencil, Gift, Network
-} from "lucide-react"
+import { Search, RefreshCw, Trash2, Pause, Play, ImageIcon, Globe, DollarSign, MoreHorizontal, X, Upload, ListChecks, Info, Pencil, Gift, Network } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { Switch } from "@/components/ui/switch"
+
 import { detectSteps } from "@/lib/detect-steps"
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Label } from "@/components/ui/label"
 import { PageHeader } from "@/components/layout/page-header"
 import { StatTile, Shimmer } from "@/components/shared/ui-kit"
@@ -73,7 +49,7 @@ interface Stats {
   active: number
   paused: number
   external: number
-  totalPayout: number
+  converting30: number
 }
 
 interface Pagination {
@@ -85,7 +61,7 @@ interface Pagination {
 
 export default function OffersPage() {
   const [offers, setOffers] = useState<Offer[]>([])
-  const [stats, setStats] = useState<Stats>({ total: 0, active: 0, paused: 0, external: 0, totalPayout: 0 })
+  const [stats, setStats] = useState<Stats>({ total: 0, active: 0, paused: 0, external: 0, converting30: 0 })
   const [pagination, setPagination] = useState<Pagination>({ page: 1, limit: 50, total: 0, totalPages: 0 })
   const [loading, setLoading] = useState(true)
   const [syncing, setSyncing] = useState(false)
@@ -112,7 +88,7 @@ export default function OffersPage() {
       const res = await fetch(`/api/admin/offers?${params}`)
       const data = await res.json()
       setOffers(data.offers || [])
-      setStats(data.stats || { total: 0, active: 0, paused: 0, external: 0, totalPayout: 0 })
+      setStats(data.stats || { total: 0, active: 0, paused: 0, external: 0, converting30: 0 })
       setPagination(data.pagination || { page: 1, limit: 50, total: 0, totalPages: 0 })
     } catch (err) {
       console.error("[v0] Fetch offers error:", err)
@@ -241,7 +217,7 @@ export default function OffersPage() {
         <StatTile icon={Play} tone="green" label="Active" value={stats.active.toLocaleString("en-US")} />
         <StatTile icon={Pause} tone="amber" label="Paused" value={stats.paused.toLocaleString("en-US")} />
         <StatTile icon={Network} tone="sky" label="From AdBreak" value={stats.external.toLocaleString("en-US")} />
-        <StatTile icon={DollarSign} tone="ink" label="Payout value" value={`$${stats.totalPayout.toLocaleString("en-US", { maximumFractionDigits: 0 })}`} className="col-span-2 lg:col-span-1" />
+        <StatTile icon={DollarSign} tone="ink" label="Converting · 30 days" value={stats.converting30.toLocaleString("en-US")} hint="Offers with an approved conversion" className="col-span-2 lg:col-span-1" />
       </div>
 
       {/* Search & Filters */}

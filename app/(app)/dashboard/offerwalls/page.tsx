@@ -5,20 +5,13 @@ import { StatTile } from "@/components/shared/ui-kit"
 import { OfferwallGlobalSettings } from "@/components/offerwall-admin/offerwall-global-settings"
 import { OfferwallNav } from "@/components/offerwall-admin/offerwall-nav"
 import { WallsList } from "@/components/offerwall-admin/walls-list"
-import { GlobalPostbackCard } from "@/components/settings/global-postback-card"
 import { getOfferwallGlobalSettings } from "@/app/actions/admin-offerwall"
 import { getOfferwallsOverview } from "@/app/actions/offerwall-console"
-import { getPlatformDefaultCut, getGlobalPostbackUrl } from "@/app/actions/admin"
 
 export const dynamic = "force-dynamic"
 
 export default async function OfferwallsPage() {
-  const [overview, globalSettings, defaultCut, postback] = await Promise.all([
-    getOfferwallsOverview(),
-    getOfferwallGlobalSettings(),
-    getPlatformDefaultCut(),
-    getGlobalPostbackUrl(),
-  ])
+  const [overview, globalSettings] = await Promise.all([getOfferwallsOverview(), getOfferwallGlobalSettings()])
   const t = overview.totals
   const cr = t.clicks30 ? (t.conversions30 / t.clicks30) * 100 : 0
 
@@ -68,13 +61,7 @@ export default async function OfferwallsPage() {
 
       <WallsList walls={overview.walls} />
 
-      <OfferwallGlobalSettings
-        initialPayoutCut={defaultCut}
-        initialDefaultPoints={globalSettings.defaultPointsPerDollar}
-        initialApprovalMode={globalSettings.approvalMode}
-      />
-
-      <GlobalPostbackCard initialUrl={postback.url} />
+      <OfferwallGlobalSettings initialDefaultPoints={globalSettings.defaultPointsPerDollar} />
     </div>
   )
 }

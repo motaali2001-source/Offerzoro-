@@ -3,14 +3,15 @@ import { db } from '@/lib/db'
 
 /**
  * One definition of "a conversion that counts" for every dashboard number:
- * not rejected, and not a row created by the publisher "Test postback"
- * button (older versions of that button saved a fake approved $1.00
- * conversion each time it was clicked).
+ * approved or still pending. Rejected ones never paid, and reversed ones
+ * ("chargeback": the network took the money back) no longer pay. Rows made
+ * by the publisher "Test postback" button never count either (older versions
+ * saved a fake approved $1.00 conversion each time it was clicked).
  *
  * Raw-column SQL so it can be used inside filters and joins alike.
  */
 export const COUNTED_CONVERSION_SQL = sql.raw(
-  `"conversion"."status" <> 'rejected' AND coalesce("conversion"."externalOfferId", '') <> 'publisher-postback-test'`,
+  `"conversion"."status" in ('approved', 'pending') AND coalesce("conversion"."externalOfferId", '') <> 'publisher-postback-test'`,
 )
 
 /** Only excludes the fake test rows (keeps rejected, for status breakdowns). */

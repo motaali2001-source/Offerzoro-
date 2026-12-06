@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { updateAffiliate } from "@/app/actions/tracking"
+import { setPublisherPostbackUrl } from "@/app/actions/publisher-admin"
 import { toast } from "sonner"
 import { Loader2, Save, Webhook } from "lucide-react"
 
@@ -29,8 +29,12 @@ export function AdminAffiliatePostback({
     }
     setLoading(true)
     try {
-      await updateAffiliate(affiliateId, { postbackUrl: trimmed })
-      toast.success("Publisher postback URL updated")
+      const res = await setPublisherPostbackUrl(affiliateId, trimmed)
+      if ("error" in res) {
+        toast.error(res.error)
+        return
+      }
+      toast.success(trimmed ? "Publisher postback URL updated" : "Postback URL removed")
     } catch {
       toast.error("Failed to update postback URL")
     } finally {

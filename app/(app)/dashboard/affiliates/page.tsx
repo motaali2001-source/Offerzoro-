@@ -1,10 +1,12 @@
-import Link from "next/link"
-import { UserPlus, Users } from "lucide-react"
+import { Users } from "lucide-react"
 import { PageHeader } from "@/components/layout/page-header"
 import { PublishersManager } from "@/components/admin/publishers-manager"
-import { Button } from "@/components/ui/button"
+import { CopySignUpLink } from "@/components/admin/copy-signup-link"
 
-export default function PublishersPage() {
+const STATUSES = new Set(["active", "pending", "suspended", "rejected"])
+
+export default async function PublishersPage({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
+  const { status } = await searchParams
   return (
     <div className="portal-enter space-y-5">
       <PageHeader
@@ -12,15 +14,9 @@ export default function PublishersPage() {
         icon={Users}
         title="Every publisher on OfferZoro"
         description="Approve new sign-ups, open any account, or sign in as a publisher to see exactly what they see."
-        actions={
-          <Button asChild variant="white">
-            <Link href="/dashboard/affiliates/new">
-              <UserPlus /> Add publisher
-            </Link>
-          </Button>
-        }
+        actions={<CopySignUpLink variant="white" />}
       />
-      <PublishersManager view="all" />
+      <PublishersManager initialStatus={status && STATUSES.has(status) ? status : ""} />
     </div>
   )
 }

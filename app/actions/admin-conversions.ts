@@ -5,8 +5,6 @@ import { getRequestSession } from '@/lib/session'
 import { conversion, affiliate, offerwallClick, user } from "@/lib/db/schema"
 import { eq, sql, desc, and } from "drizzle-orm"
 import { revalidatePath } from "next/cache"
-import { auth } from "@/lib/auth"
-import { headers } from "next/headers"
 import { deliverPublisherPostback } from "@/lib/postback/outbound"
 import { ensureConversionColumns } from "@/lib/db/ensure-schema"
 
@@ -223,6 +221,7 @@ export async function bulkApproveConversions(conversionIds: number[]) {
 
 // Get affiliate balance summary
 export async function getAffiliateBalanceSummary(affiliateId: number) {
+  if (!(await isAdmin())) return null
   const [aff] = await db
     .select({
       id: affiliate.id,

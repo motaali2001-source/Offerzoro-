@@ -67,14 +67,15 @@ export async function getNetworkHub() {
     `),
     db.execute(sql`
       select lower(o."externalSource") as src,
-             (count(*) filter (where c."createdAt" >= now() - interval '30 days'))::int as conv30,
-             coalesce(sum(c."revenue"::numeric) filter (where c."createdAt" >= now() - interval '30 days'), 0) as rev30,
-             coalesce(sum(c."payout"::numeric) filter (where c."createdAt" >= now() - interval '30 days'), 0) as pay30,
+             (count(*) filter (where c."createdAt" >= now() - interval '30 days' and c."status" = 'approved'))::int as conv30,
+             coalesce(sum(coalesce(c."revenue", c."payout")::numeric) filter (where c."createdAt" >= now() - interval '30 days' and c."status" = 'approved'), 0) as rev30,
+             coalesce(sum(c."payout"::numeric) filter (where c."createdAt" >= now() - interval '30 days' and c."status" = 'approved'), 0) as pay30,
              count(*)::int as "convAll",
              max(c."createdAt") as "lastConversion"
       from "conversion" c
       join "offer" o on o."id" = c."offerId"
-      where c."status" <> 'rejected'
+      -- Approved money only; the last-conversion time still counts pending ones.
+      where c."status" in ('approved', 'pending')
         and coalesce(c."externalOfferId", '') <> 'publisher-postback-test'
         and coalesce(o."externalSource", '') <> ''
       group by 1

@@ -1,7 +1,6 @@
+import { adminApiGuard } from "@/lib/admin/guard"
 import { NextResponse } from "next/server"
 import { getRequestSession } from '@/lib/session'
-import { auth } from "@/lib/auth"
-import { headers } from "next/headers"
 import { db } from "@/lib/db"
 import { payout, affiliate } from "@/lib/db/schema"
 import { eq, desc, sql } from "drizzle-orm"
@@ -9,6 +8,9 @@ import { eq, desc, sql } from "drizzle-orm"
 export const dynamic = "force-dynamic"
 
 export async function GET() {
+  const denied = await adminApiGuard()
+  if (denied) return denied
+
   try {
     const session = await getRequestSession()
     if (!session?.user) {
@@ -42,6 +44,9 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const denied = await adminApiGuard()
+  if (denied) return denied
+
   try {
     const session = await getRequestSession()
     if (!session?.user) {

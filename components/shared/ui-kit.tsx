@@ -73,11 +73,11 @@ export function HeroStat({
 }) {
   return (
     <div className="min-w-0 rounded-xl border border-oz-line bg-oz-surface px-4 py-3.5 shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
-      <p className="truncate text-[13px] font-medium text-oz-muted">{label}</p>
+      <p className="line-clamp-2 text-[13px] font-medium text-oz-muted">{label}</p>
       <p className={cn("mt-1.5 truncate text-[22px] font-semibold leading-tight tracking-[-0.02em] tabular-nums", tone ? STAT_TONE[tone] : "text-oz-ink")}>
         {value}
       </p>
-      {hint && <p className="mt-0.5 truncate text-[12.5px] text-oz-muted">{hint}</p>}
+      {hint && <p className="mt-0.5 line-clamp-2 text-[12.5px] text-oz-muted">{hint}</p>}
     </div>
   )
 }
@@ -127,7 +127,7 @@ export function StatTile({
       )}
     >
       <div className="flex items-center justify-between gap-2">
-        <span className={cn("truncate text-[13px] font-medium", highlight ? "text-white/70" : "text-oz-muted")}>{label}</span>
+        <span className={cn("line-clamp-2 text-[13px] font-medium", highlight ? "text-white/70" : "text-oz-muted")}>{label}</span>
         {Icon && (
           <span className={cn("flex h-8 w-8 shrink-0 items-center justify-center rounded-lg", highlight ? "bg-white/10 text-white" : TONES[tone])}>
             <Icon className="h-4 w-4" />
@@ -137,7 +137,7 @@ export function StatTile({
       <p className={cn("mt-2 truncate text-[24px] font-semibold leading-tight tracking-[-0.02em] tabular-nums", highlight ? "text-white" : "text-oz-ink")}>
         {value}
       </p>
-      {hint && <p className={cn("mt-0.5 truncate text-[12.5px]", highlight ? "text-white/65" : "text-oz-muted")}>{hint}</p>}
+      {hint && <p className={cn("mt-0.5 line-clamp-2 text-[12.5px]", highlight ? "text-white/65" : "text-oz-muted")}>{hint}</p>}
     </div>
   )
 }

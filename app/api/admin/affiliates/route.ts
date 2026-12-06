@@ -1,39 +1,61 @@
 import { NextResponse } from "next/server"
-import { getRequestSession } from '@/lib/session'
-import { auth } from "@/lib/auth"
-import { headers } from "next/headers"
+import { sql } from "drizzle-orm"
+import { adminApiGuard } from "@/lib/admin/guard"
 import { db } from "@/lib/db"
-import { affiliate } from "@/lib/db/schema"
-import { desc } from "drizzle-orm"
 
 export const dynamic = "force-dynamic"
 
+/**
+ * Every publisher for the admin. Earnings and conversions are worked out from
+ * approved conversions (the same rule as Overview and Reports), not from the
+ * running counters on the publisher row, which drift after reversals.
+ */
 export async function GET() {
-  try {
-    const session = await getRequestSession()
-    if (!session?.user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
-    }
+  const denied = await adminApiGuard()
+  if (denied) return denied
 
-    const affiliates = await db
-      .select({
-        id: affiliate.id,
-        userId: affiliate.userId,
-        visibleAffId: affiliate.visibleAffId,
-        name: affiliate.name,
-        email: affiliate.email,
-        balance: affiliate.balance,
-        pendingBalance: affiliate.pendingBalance,
-        approvedBalance: affiliate.approvedBalance,
-        totalEarnings: affiliate.totalEarnings,
-        totalConversions: affiliate.totalConversions,
-        paymentMethod: affiliate.payoutMethod,
-        paymentDetails: affiliate.payoutDetails,
-        status: affiliate.status,
-        createdAt: affiliate.createdAt,
-      })
-      .from(affiliate)
-      .orderBy(desc(affiliate.totalEarnings))
+  try {
+    const result = await db.execute(sql`
+      select a.id, a."userId", a."visibleAffId", a.name, a.email, a.company, a.website, a.country, a.status, a."createdAt",
+        a.balance, a."pendingBalance", a."approvedBalance", a."payoutMethod", a."payoutDetails",
+        coalesce(c.earnings, 0) as earnings, coalesce(c.conversions, 0)::int as conversions,
+        coalesce(c.earnings30, 0) as earnings30
+      from affiliate a
+      left join (
+        select "affiliateId",
+          sum(payout::numeric) filter (where status = 'approved') as earnings,
+          count(*) filter (where status = 'approved') as conversions,
+          sum(payout::numeric) filter (where status = 'approved' and "createdAt" >= now() - interval '30 days') as earnings30
+        from conversion
+        where coalesce("externalOfferId", '') <> 'publisher-postback-test'
+        group by "affiliateId"
+      ) c on c."affiliateId" = a.id
+      order by coalesce(c.earnings, 0) desc, a."createdAt" desc
+    `)
+    const rows = ((result as { rows?: Record<string, unknown>[] }).rows ?? []) as Record<string, unknown>[]
+    const money = (v: unknown) => Number.parseFloat(String(v ?? 0) || "0").toFixed(4)
+
+    const affiliates = rows.map((r) => ({
+      id: Number(r.id),
+      userId: String(r.userId ?? ""),
+      visibleAffId: r.visibleAffId ? String(r.visibleAffId) : "",
+      name: String(r.name ?? ""),
+      email: String(r.email ?? ""),
+      company: (r.company as string | null) ?? null,
+      website: (r.website as string | null) ?? null,
+      country: (r.country as string | null) ?? null,
+      status: String(r.status ?? "pending"),
+      createdAt: new Date(String(r.createdAt)).toISOString(),
+      balance: money(r.balance),
+      pendingBalance: money(r.pendingBalance),
+      approvedBalance: money(r.approvedBalance),
+      // Approved earnings, all time and last 30 days
+      totalEarnings: money(r.earnings),
+      earnings30: money(r.earnings30),
+      totalConversions: Number(r.conversions ?? 0),
+      paymentMethod: (r.payoutMethod as string | null) ?? null,
+      paymentDetails: (r.payoutDetails as string | null) ?? null,
+    }))
 
     return NextResponse.json({ affiliates })
   } catch (error) {

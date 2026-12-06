@@ -23,6 +23,7 @@ import {
   User,
   X,
   XCircle,
+  Undo2,
 } from "lucide-react"
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
@@ -32,6 +33,7 @@ import { LocalTime } from "@/components/shared/local-time"
 import { Shimmer } from "@/components/shared/ui-kit"
 import { getConversionDetails, getConversionIpQuality, type ConversionDetails } from "@/app/actions/conversion-details"
 import { approveConversion, rejectConversion } from "@/app/actions/admin"
+import { reverseConversion } from "@/app/actions/reversals"
 import type { IpIntel } from "@/lib/ip-quality"
 import { assessConversion, formatDuration, type Tone } from "@/lib/ip-assessment"
 import { cn } from "@/lib/utils"
@@ -369,6 +371,9 @@ export function ConversionDetailsDialog({
   const [intel, setIntel] = useState<IpIntel | null>(null)
   const [ipLoading, setIpLoading] = useState(false)
   const [busy, startBusy] = useTransition()
+  // Reversing an approved conversion asks for a reason first.
+  const [reversing, setReversing] = useState(false)
+  const [reason, setReason] = useState("")
 
   const loadIp = useCallback(async (id: number, refresh = false) => {
     setIpLoading(true)
@@ -401,6 +406,26 @@ export function ConversionDetailsDialog({
       cancelled = true
     }
   }, [conversionId, loadIp])
+
+  const reverse = () => {
+    if (!details) return
+    const id = details.conversion.id
+    startBusy(async () => {
+      try {
+        const res = await reverseConversion(id, reason)
+        if ("error" in res) {
+          toast.error(res.error)
+          return
+        }
+        toast.success(`Reversed. ${formatMoney(res.amount)} taken back from the publisher.`)
+        setDetails((d) => (d ? { ...d, conversion: { ...d.conversion, status: "chargeback" } } : d))
+        setReversing(false)
+        setReason("")
+      } catch (e) {
+        toast.error(e instanceof Error ? e.message : "That didn't work")
+      }
+    })
+  }
 
   const decide = (status: "approved" | "rejected") => {
     if (!details) return
@@ -447,7 +472,7 @@ export function ConversionDetailsDialog({
               {c && (
                 <div className="mt-2 flex flex-wrap items-center gap-1.5">
                   <Badge variant={STATUS_VARIANT[c.status] || "secondary"} className="capitalize">
-                    {c.status}
+                    {c.status === "chargeback" ? "reversed" : c.status}
                   </Badge>
                   {details?.offer?.payoutType && <Badge variant="secondary" className="bg-white/10 uppercase text-white/75">{details.offer.payoutType}</Badge>}
                   {details?.offer?.source && <Badge variant="secondary" className="bg-white/10 capitalize text-white/75">{details.offer.source}</Badge>}
@@ -491,6 +516,37 @@ export function ConversionDetailsDialog({
             </div>
           )}
         </div>
+
+        {c && c.status === "approved" && (
+          <div className="shrink-0 space-y-2 border-t border-[#0F1222]/[0.06] bg-white px-4 py-3 pb-[max(12px,env(safe-area-inset-bottom))] sm:px-5">
+            {reversing ? (
+              <>
+                <p className="text-[12.5px] text-[#5F6479]">
+                  Takes {formatMoney(Number(c.payout) || 0)} back off the publisher&apos;s balance (it can go below zero if they already withdrew it).
+                </p>
+                <input
+                  value={reason}
+                  onChange={(e) => setReason(e.target.value)}
+                  placeholder="Reason (e.g. fraud, duplicate)"
+                  maxLength={200}
+                  className="h-10 w-full rounded-lg border border-[#E4E7EE] px-3 text-[13.5px] outline-none focus:border-[#4C2EE6]"
+                />
+                <div className="flex gap-2">
+                  <Button className="flex-1 bg-rose-600 shadow-none hover:bg-rose-500" onClick={reverse} disabled={busy}>
+                    {busy ? <Loader2 className="animate-spin" /> : <Undo2 />} Reverse and take back
+                  </Button>
+                  <Button variant="outline" onClick={() => setReversing(false)} disabled={busy}>
+                    Cancel
+                  </Button>
+                </div>
+              </>
+            ) : (
+              <Button variant="outline" className="w-full text-rose-600" onClick={() => setReversing(true)}>
+                <Undo2 /> Reverse this conversion
+              </Button>
+            )}
+          </div>
+        )}
 
         {c && c.status === "pending" && (
           <div className="flex shrink-0 gap-2 border-t border-[#0F1222]/[0.06] bg-white px-4 py-3 pb-[max(12px,env(safe-area-inset-bottom))] sm:px-5">

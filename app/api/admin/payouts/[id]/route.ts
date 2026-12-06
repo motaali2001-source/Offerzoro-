@@ -46,7 +46,7 @@ export async function PATCH(
           processedAt: new Date(),
           updatedAt: new Date(),
         })
-        .where(and(eq(payout.id, payoutId), inArray(payout.status, ["pending", "approved"])))
+        .where(and(eq(payout.id, payoutId), inArray(payout.status, ["pending", "approved", "processing"])))
         .returning({ id: payout.id })
       if (!updated) {
         return NextResponse.json({ error: `This payout is already ${p.status}.` }, { status: 409 })
@@ -77,7 +77,7 @@ export async function PATCH(
         const [row] = await tx
           .update(payout)
           .set({ status: "rejected", notes: typeof reason === "string" && reason.trim() ? reason.trim().slice(0, 500) : p.notes, processedAt: new Date(), updatedAt: new Date() })
-          .where(and(eq(payout.id, payoutId), inArray(payout.status, ["pending", "approved"])))
+          .where(and(eq(payout.id, payoutId), inArray(payout.status, ["pending", "approved", "processing"])))
           .returning({ id: payout.id })
         if (!row) return false
         await tx

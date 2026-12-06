@@ -1,5 +1,7 @@
-import { AdminStatistics } from "@/components/admin/admin-statistics"
+import { AdminReports } from "@/components/admin/reports"
 
-export default function StatisticsPage() {
-  return <AdminStatistics />
+export const metadata = { title: "Reports | OfferZoro Admin" }
+
+export default function ReportsPage() {
+  return <AdminReports />
 }

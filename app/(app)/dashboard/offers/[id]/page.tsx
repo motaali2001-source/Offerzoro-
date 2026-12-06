@@ -1,338 +1,173 @@
-"use client"
-
-import { useParams, useRouter } from "next/navigation"
-import { useEffect, useState } from "react"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Badge } from "@/components/ui/badge"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { ArrowLeft, Copy, ExternalLink, TrendingUp, Users, MousePointerClick, DollarSign } from "lucide-react"
 import Link from "next/link"
-import { getOfferById, getOfferAffiliates, getOfferConversions } from "@/app/actions/tracking"
-import { toast } from "sonner"
+import { ArrowRight, ExternalLink, Gift } from "lucide-react"
+import { getOfferAdmin } from "@/app/actions/offer-admin"
+import { OfferMarginEditor, OfferStatusButton } from "@/components/admin/offer-controls"
+import { OfferIcon } from "@/components/home/offer-icon"
 import { PageHeader } from "@/components/layout/page-header"
-import { EmptyState, HeroStat, HeroStats, PageSkeleton } from "@/components/shared/ui-kit"
+import { EmptyState, HeroStat, HeroStats, Panel } from "@/components/shared/ui-kit"
+import { Button } from "@/components/ui/button"
+import { formatMoney } from "@/lib/money"
+import { cn } from "@/lib/utils"
 
-type Offer = {
-  id: number
-  name: string
-  description: string | null
-  url: string
-  category: string
-  status: string
-  payoutType: string
-  payoutAmount: string
-  publisherCutPercent: string | null
-  totalClicks: number
-  totalConversions: number
-  totalRevenue: string
-  createdAt: Date
+export const dynamic = "force-dynamic"
+
+const CONV: Record<string, { label: string; tone: string }> = {
+  approved: { label: "Approved", tone: "bg-[#E7F8F1] text-[#047857]" },
+  pending: { label: "Pending", tone: "bg-[#FEF5E2] text-[#9A5B00]" },
+  rejected: { label: "Rejected", tone: "bg-[#F2F3F7] text-[#5F6479]" },
+  chargeback: { label: "Reversed", tone: "bg-[#FDECEC] text-[#C2272D]" },
 }
 
-type AffiliateAssignment = {
-  id: number
-  affiliateId: number
-  affiliateName: string
-  affiliateEmail: string
-  trackingLink: string
-  customCommission: string | null
-  status: string
-  createdAt: Date
-}
+const day = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" })
+const pct = (a: number, b: number) => (b > 0 ? `${((a / b) * 100).toFixed(a / b >= 0.1 ? 1 : 2)}%` : "—")
 
-type Conversion = {
-  id: number
-  clickId: string
-  transactionId: string | null
-  status: string
-  revenue: string
-  payout: string
-  createdAt: Date
-}
-
-export default function OfferDetailPage() {
-  const params = useParams()
-  const router = useRouter()
-  const [offer, setOffer] = useState<Offer | null>(null)
-  const [affiliates, setAffiliates] = useState<AffiliateAssignment[]>([])
-  const [conversions, setConversions] = useState<Conversion[]>([])
-  const [loading, setLoading] = useState(true)
-  const [cutInput, setCutInput] = useState("")
-  const [savingCut, setSavingCut] = useState(false)
-
-  async function handleSaveCut() {
-    if (!offer) return
-    setSavingCut(true)
-    try {
-      const res = await fetch(`/api/admin/offers/${offer.id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          publisherCutPercent: cutInput.trim() === "" ? null : parseFloat(cutInput),
-        }),
-      })
-      if (!res.ok) throw new Error()
-      const data = await res.json()
-      setOffer((prev) => (prev ? { ...prev, publisherCutPercent: data.offer.publisherCutPercent } : prev))
-      toast.success("Margin for this offer saved")
-    } catch {
-      toast.error("Failed to save the margin")
-    } finally {
-      setSavingCut(false)
-    }
-  }
-
-  useEffect(() => {
-    async function loadData() {
-      try {
-        const offerId = parseInt(params.id as string)
-        const [offerData, affiliatesData, conversionsData] = await Promise.all([
-          getOfferById(offerId),
-          getOfferAffiliates(offerId),
-          getOfferConversions(offerId),
-        ])
-        setOffer(offerData)
-        setCutInput(offerData?.publisherCutPercent != null ? String(offerData.publisherCutPercent) : "")
-        setAffiliates(affiliatesData)
-        setConversions(conversionsData)
-      } catch {
-        toast.error("Failed to load offer details")
-      } finally {
-        setLoading(false)
-      }
-    }
-    loadData()
-  }, [params.id])
-
-  if (loading) {
-    return <PageSkeleton compact />
-  }
-
-  if (!offer) {
+export default async function OfferPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params
+  const data = await getOfferAdmin(/^\d+$/.test(id) ? Number(id) : NaN)
+  if (!data) {
     return (
       <EmptyState
+        icon={Gift}
         title="Offer not found"
-        description="It may have been deleted, or the link is wrong."
-        action={<Button onClick={() => router.push("/dashboard/offers")}>All offers</Button>}
+        description="It may have been removed from AdBreak, or the link is wrong."
+        action={
+          <Button asChild>
+            <Link href="/dashboard/offers">All offers</Link>
+          </Button>
+        }
       />
     )
   }
-
-  const conversionRate = offer.totalClicks > 0 
-    ? ((offer.totalConversions / offer.totalClicks) * 100).toFixed(2) 
-    : "0.00"
+  const { offer: o, last30: m } = data
+  const regions = new Intl.DisplayNames(["en"], { type: "region" })
+  const countryNames = o.countries.length
+    ? o.countries.slice(0, 12).map((c) => {
+        try {
+          return regions.of(c.toUpperCase()) ?? c
+        } catch {
+          return c
+        }
+      })
+    : []
 
   return (
     <div className="portal-enter space-y-5">
       <PageHeader
-        breadcrumbs={[{ label: "Offers", href: "/dashboard/offers" }, { label: `#${offer.id}` }]}
-        title={offer.name}
-        description={offer.description || "No description"}
+        breadcrumbs={[{ label: "Offers", href: "/dashboard/offers" }, { label: o.name }]}
+        title={
+          <span className="flex items-center gap-3">
+            <OfferIcon src={o.image} name={o.name} className="h-10 w-10 shrink-0 rounded-xl text-[15px]" />
+            {o.name}
+          </span>
+        }
+        description={`#${o.id} · ${o.category} · ${o.payoutType.toUpperCase()}${o.source ? ` · from ${o.source === "adbreak" ? "AdBreak" : o.source}` : ""} · ${o.status === "active" ? "Live" : "Paused"}`}
         actions={
-          <Badge variant={offer.status === "active" ? "success" : "warning"} className="px-3 py-1 text-[13px] capitalize">
-            {offer.status}
-          </Badge>
+          <>
+            {o.previewUrl && (
+              <Button asChild variant="outline">
+                <a href={o.previewUrl} target="_blank" rel="noopener noreferrer">
+                  <ExternalLink /> Preview
+                </a>
+              </Button>
+            )}
+            <OfferStatusButton id={o.id} status={o.status} />
+          </>
         }
       >
         <HeroStats>
-          <HeroStat label="Clicks" value={offer.totalClicks.toLocaleString("en-US")} />
-          <HeroStat label="Conversions" value={offer.totalConversions.toLocaleString("en-US")} hint={`${conversionRate}% of clicks`} />
-          <HeroStat label="Revenue" value={`$${Number(offer.totalRevenue).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`} tone="good" />
-          <HeroStat label="Payout" value={`$${Number(offer.payoutAmount || 0).toFixed(2)}`} hint={offer.payoutType ? String(offer.payoutType).toUpperCase() : undefined} />
+          <HeroStat label="AdBreak pays" value={formatMoney(o.gross)} hint={`Publishers earn ${formatMoney(o.publisherNet)}`} />
+          <HeroStat label="Revenue · 30 days" value={formatMoney(m.revenue)} hint={`Your margin ${formatMoney(m.margin)}`} tone="good" />
+          <HeroStat
+            label="Approved · 30 days"
+            value={m.approved.toLocaleString("en-US")}
+            hint={[m.pending ? `${m.pending} pending` : null, m.reversed ? `${m.reversed} reversed` : null].filter(Boolean).join(" · ") || `${data.lifetime.approved} all time`}
+          />
+          <HeroStat label="Clicks · 30 days" value={m.clicks.toLocaleString("en-US")} hint={`${pct(m.approved, m.clicks)} convert · EPC ${m.clicks ? formatMoney(m.revenue / m.clicks) : "—"}`} />
         </HeroStats>
       </PageHeader>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Offer details</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid gap-4 md:grid-cols-2">
-            <div className="space-y-1">
-              <p className="text-sm text-muted-foreground">Target URL</p>
-              <div className="flex items-center gap-2">
-                <code className="flex-1 truncate rounded bg-muted px-2 py-1 text-sm">{offer.url}</code>
-                <Button variant="ghost" size="icon" asChild>
-                  <a href={offer.url} target="_blank" rel="noopener noreferrer">
-                    <ExternalLink className="h-4 w-4" />
-                  </a>
-                </Button>
-              </div>
-            </div>
-            <div className="space-y-1">
-              <p className="text-sm text-muted-foreground">Category</p>
-              <p className="font-medium capitalize">{offer.category}</p>
-            </div>
-            <div className="space-y-1">
-              <p className="text-sm text-muted-foreground">Payout Type</p>
-              <p className="font-medium uppercase">{offer.payoutType}</p>
-            </div>
-            <div className="space-y-1">
-              <p className="text-sm text-muted-foreground">Payout Amount</p>
-              <p className="font-medium">${Number(offer.payoutAmount).toFixed(2)}</p>
-            </div>
-          </div>
+      <Panel title="Margin" description="What you keep on each conversion of this offer.">
+        <OfferMarginEditor id={o.id} gross={o.gross} cutPercent={o.cutPercent} defaultCut={o.defaultCut} />
+      </Panel>
 
-          <div className="mt-6 rounded-lg border border-border bg-[#F7F8FA] p-4">
-            <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-              <div className="space-y-2">
-                <Label htmlFor="offerCut">Margin for this offer (%)</Label>
-                <div className="flex items-center gap-2">
-                  <Input
-                    id="offerCut"
-                    type="number"
-                    step="0.01"
-                    min="0"
-                    max="100"
-                    value={cutInput}
-                    onChange={(e) => setCutInput(e.target.value)}
-                    placeholder="Default"
-                    className="w-40"
-                  />
-                  <Button onClick={handleSaveCut} disabled={savingCut} size="sm">
-                    {savingCut ? "Saving..." : "Save"}
-                  </Button>
-                </div>
-                <p className="text-xs text-muted-foreground">
-                  The share you keep on this offer. Leave blank to use your margin from Settings.
-                </p>
-              </div>
-              <div className="space-y-1 md:text-right">
-                <p className="text-sm text-muted-foreground">Publisher sees and earns</p>
-                {cutInput.trim() === "" ? (
-                  <p className="font-medium text-muted-foreground">Your Settings margin applies</p>
-                ) : (
-                  <p className="text-[17px] font-semibold tracking-[-0.015em]">
-                    ${(Number(offer.payoutAmount) * (1 - Math.min(100, Math.max(0, parseFloat(cutInput) || 0)) / 100)).toFixed(2)}
-                  </p>
-                )}
-              </div>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+      <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-2">
+        <Panel title="Publishers on this offer · 30 days" bodyClassName="px-0 pb-1">
+          {data.publishers.length === 0 ? (
+            <p className="mx-5 mb-4 rounded-lg bg-[#F7F8FA] px-4 py-4 text-center text-[13px] text-[#5F6479]">No publisher sent traffic to it in the last 30 days.</p>
+          ) : (
+            <ul className="divide-y divide-[#EEF0F4] border-t border-[#EEF0F4]">
+              {data.publishers.map((p) => (
+                <li key={p.affiliateId}>
+                  <Link href={`/dashboard/affiliates/${p.affiliateId}`} className="flex items-center gap-3 px-5 py-2.5 hover:bg-[#F9FAFB]">
+                    <span className="min-w-0 flex-1 truncate text-[13.5px] font-medium text-[#0F1222]">{p.name}</span>
+                    <span className="text-[12px] text-[#5F6479]">
+                      {p.clicks} clicks · {p.conversions} conv.
+                    </span>
+                    <span className="w-20 text-right text-[13.5px] font-semibold tabular-nums">{formatMoney(p.earnings)}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Panel>
 
-      <Tabs defaultValue="affiliates">
-        <TabsList>
-          <TabsTrigger value="affiliates">Assigned Affiliates ({affiliates.length})</TabsTrigger>
-          <TabsTrigger value="conversions">Recent Conversions ({conversions.length})</TabsTrigger>
-        </TabsList>
-        <TabsContent value="affiliates">
-          <Card>
-            <CardContent className="p-0">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Affiliate</TableHead>
-                    <TableHead>Tracking Link</TableHead>
-                    <TableHead>Commission</TableHead>
-                    <TableHead>Status</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {affiliates.length === 0 ? (
-                    <TableRow>
-                      <TableCell colSpan={4} className="py-8 text-center text-muted-foreground">
-                        No affiliates assigned to this offer
-                      </TableCell>
-                    </TableRow>
-                  ) : (
-                    affiliates.map((aff) => (
-                      <TableRow key={aff.id}>
-                        <TableCell>
-                          <div>
-                            <p className="font-medium">{aff.affiliateName}</p>
-                            <p className="text-sm text-muted-foreground">{aff.affiliateEmail}</p>
-                          </div>
-                        </TableCell>
-                        <TableCell>
-                          <div className="flex items-center gap-2">
-                            <code className="max-w-[200px] truncate rounded bg-muted px-2 py-1 text-xs">
-                              {aff.trackingLink}
-                            </code>
-                            <Button 
-                              variant="ghost" 
-                              size="icon"
-                              onClick={() => {
-                                navigator.clipboard.writeText(aff.trackingLink)
-                                toast.success("Tracking link copied!")
-                              }}
-                            >
-                              <Copy className="h-3 w-3" />
-                            </Button>
-                          </div>
-                        </TableCell>
-                        <TableCell>
-                          {aff.customCommission 
-                            ? `$${Number(aff.customCommission).toFixed(2)}` 
-                            : `$${Number(offer.payoutAmount).toFixed(2)} (default)`}
-                        </TableCell>
-                        <TableCell>
-                          <Badge variant={aff.status === "active" ? "success" : "secondary"}>
-                            {aff.status}
-                          </Badge>
-                        </TableCell>
-                      </TableRow>
-                    ))
-                  )}
-                </TableBody>
-              </Table>
-            </CardContent>
-          </Card>
-        </TabsContent>
-        <TabsContent value="conversions">
-          <Card>
-            <CardContent className="p-0">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Click ID</TableHead>
-                    <TableHead>Transaction ID</TableHead>
-                    <TableHead>Revenue</TableHead>
-                    <TableHead>Payout</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Date</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {conversions.length === 0 ? (
-                    <TableRow>
-                      <TableCell colSpan={6} className="py-8 text-center text-muted-foreground">
-                        No conversions recorded yet
-                      </TableCell>
-                    </TableRow>
-                  ) : (
-                    conversions.map((conv) => (
-                      <TableRow key={conv.id}>
-                        <TableCell>
-                          <code className="text-xs">{conv.clickId}</code>
-                        </TableCell>
-                        <TableCell>{conv.transactionId || "-"}</TableCell>
-                        <TableCell>${Number(conv.revenue).toFixed(2)}</TableCell>
-                        <TableCell>${Number(conv.payout).toFixed(2)}</TableCell>
-                        <TableCell>
-                          <Badge variant={
-                            conv.status === "approved" ? "default" : 
-                            conv.status === "pending" ? "secondary" : "destructive"
-                          }>
-                            {conv.status}
-                          </Badge>
-                        </TableCell>
-                        <TableCell>
-                          {new Date(conv.createdAt).toLocaleDateString()}
-                        </TableCell>
-                      </TableRow>
-                    ))
-                  )}
-                </TableBody>
-              </Table>
-            </CardContent>
-          </Card>
-        </TabsContent>
-      </Tabs>
+        <Panel
+          title="Latest conversions"
+          action={
+            <Button asChild variant="outline" size="sm">
+              <Link href={`/dashboard/conversions?offer=${o.id}`}>
+                All <ArrowRight />
+              </Link>
+            </Button>
+          }
+          bodyClassName="px-0 pb-1"
+        >
+          {data.recent.length === 0 ? (
+            <p className="mx-5 mb-4 rounded-lg bg-[#F7F8FA] px-4 py-4 text-center text-[13px] text-[#5F6479]">No conversions yet.</p>
+          ) : (
+            <ul className="divide-y divide-[#EEF0F4] border-t border-[#EEF0F4]">
+              {data.recent.map((c) => {
+                const st = CONV[c.status] ?? CONV.pending
+                return (
+                  <li key={c.id}>
+                    <Link href={`/dashboard/conversions?open=${c.id}`} className="flex items-center gap-3 px-5 py-2.5 hover:bg-[#F9FAFB]">
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-[13.5px] font-medium text-[#0F1222]">{c.publisher}</span>
+                        <span className="block text-[12px] text-[#8A8FA3]">
+                          #{c.id} · {day(c.createdAt)}
+                        </span>
+                      </span>
+                      <span className={cn("rounded-full px-2 py-0.5 text-[11.5px] font-medium", st.tone)}>{st.label}</span>
+                      <span className="w-20 text-right text-[13.5px] font-semibold tabular-nums">{formatMoney(c.revenue)}</span>
+                    </Link>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+        </Panel>
+      </div>
+
+      <Panel title="Targeting">
+        <dl className="grid grid-cols-1 gap-x-6 gap-y-3 text-[13.5px] sm:grid-cols-3">
+          <div>
+            <dt className="text-[12px] text-[#5F6479]">Countries</dt>
+            <dd className="font-medium text-[#0F1222]">
+              {countryNames.length ? `${countryNames.join(", ")}${o.countries.length > 12 ? ` +${o.countries.length - 12} more` : ""}` : "Worldwide"}
+            </dd>
+          </div>
+          <div>
+            <dt className="text-[12px] text-[#5F6479]">Devices</dt>
+            <dd className={cn("font-medium text-[#0F1222]", o.devices.length > 0 && "capitalize")}>{o.devices.length ? o.devices.join(", ") : "All devices"}</dd>
+          </div>
+          <div className="min-w-0">
+            <dt className="text-[12px] text-[#5F6479]">Offer link</dt>
+            <dd className="truncate font-mono text-[12px] text-[#0F1222]" title={o.url}>
+              {o.url}
+            </dd>
+          </div>
+        </dl>
+      </Panel>
     </div>
   )
 }

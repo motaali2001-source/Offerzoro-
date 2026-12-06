@@ -3,9 +3,7 @@ import { getRequestSession } from '@/lib/session'
 import { isLiveOffer } from "@/lib/live-offers"
 import { db } from "@/lib/db"
 import { offer, user } from "@/lib/db/schema"
-import { eq, like, and, desc, count } from "drizzle-orm"
-import { auth } from "@/lib/auth"
-import { headers } from "next/headers"
+import { eq, ilike, and, desc, count, sql } from "drizzle-orm"
 import { getDefaultPublisherCutPercent } from "@/lib/settings"
 import { money4, publisherPayout } from "@/lib/payout-rules"
 
@@ -41,7 +39,7 @@ export async function GET(req: NextRequest) {
       conditions.push(eq(offer.category, category))
     }
     if (search) {
-      conditions.push(like(offer.name, `%${search}%`))
+      conditions.push(ilike(offer.name, `%${search}%`))
     }
 
     const whereClause = conditions.length > 0 ? and(...conditions) : undefined
@@ -65,13 +63,21 @@ export async function GET(req: NextRequest) {
     const totalPages = Math.ceil(totalOffers / limit)
 
     // Calculate stats (from all offers, not paginated)
-    const allOffers = await db.select().from(offer).where(isLiveOffer)
+    const [allOffers, converting] = await Promise.all([
+      db.select({ status: offer.status, externalSource: offer.externalSource }).from(offer).where(isLiveOffer),
+      db.execute(sql`
+        select count(distinct "offerId")::int as n from conversion
+        where status = 'approved' and "createdAt" >= now() - interval '30 days'
+          and coalesce("externalOfferId", '') <> 'publisher-postback-test'
+      `),
+    ])
     const stats = {
       total: allOffers.length,
       active: allOffers.filter(o => o.status === "active").length,
       paused: allOffers.filter(o => o.status === "paused").length,
       external: allOffers.filter(o => o.externalSource).length,
-      totalPayout: allOffers.reduce((sum, o) => sum + parseFloat(o.payoutAmount || "0"), 0),
+      // Offers that earned at least one approved conversion in the last 30 days
+      converting30: Number(((converting as { rows?: { n?: number }[] }).rows ?? [])[0]?.n ?? 0),
     }
 
     // What each offer pays the publisher after your margin, next to the gross.

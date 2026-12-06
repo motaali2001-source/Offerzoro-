@@ -1,7 +1,5 @@
 import { NextResponse } from "next/server"
-import { getRequestSession } from '@/lib/session'
-import { auth } from "@/lib/auth"
-import { headers } from "next/headers"
+import { adminApiGuard } from "@/lib/admin/guard"
 import { db } from "@/lib/db"
 import { affiliate, payout } from "@/lib/db/schema"
 import { and, asc, desc, eq, gt, inArray, sql } from "drizzle-orm"
@@ -17,10 +15,8 @@ import { and, asc, desc, eq, gt, inArray, sql } from "drizzle-orm"
  */
 export async function GET() {
   try {
-    const session = await getRequestSession()
-    if (!session?.user || session.user.role !== "admin") {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
-    }
+    const denied = await adminApiGuard()
+    if (denied) return denied
 
     const payoutFields = {
       id: payout.id,
@@ -47,7 +43,7 @@ export async function GET() {
         .select(payoutFields)
         .from(payout)
         .innerJoin(affiliate, eq(payout.affiliateId, affiliate.id))
-        .where(inArray(payout.status, ["pending", "approved"]))
+        .where(inArray(payout.status, ["pending", "approved", "processing"]))
         .orderBy(asc(payout.createdAt)),
       db
         .select(payoutFields)
@@ -70,15 +66,17 @@ export async function GET() {
         .limit(50),
       db
         .select({
-          requested: sql<string>`coalesce(sum(case when ${payout.status} in ('pending','approved') then ${payout.amount}::numeric end), 0)`,
+          requested: sql<string>`coalesce(sum(case when ${payout.status} in ('pending','approved','processing') then ${payout.amount}::numeric end), 0)`,
           paidThisMonth: sql<string>`coalesce(sum(case when ${payout.status} = 'completed' and ${payout.processedAt} >= date_trunc('month', now()) then ${payout.amount}::numeric end), 0)`,
           paidAllTime: sql<string>`coalesce(sum(case when ${payout.status} = 'completed' then ${payout.amount}::numeric end), 0)`,
         })
         .from(payout),
     ])
 
+    // What publishers could still request: positive balances only (a reversal
+    // can leave a balance below zero; that isn't money you owe).
     const [{ available }] = await db
-      .select({ available: sql<string>`coalesce(sum(${affiliate.balance}::numeric), 0)` })
+      .select({ available: sql<string>`coalesce(sum(greatest(${affiliate.balance}::numeric, 0)), 0)` })
       .from(affiliate)
 
     // payoutDetails is JSON: older rows hold a plain string, newer ones may hold

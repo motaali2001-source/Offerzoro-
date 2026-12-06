@@ -1,10 +1,11 @@
 'use server'
 
-import { and, desc, eq, gte, ilike, inArray, or, sql } from 'drizzle-orm'
+import { and, desc, eq, ilike, inArray, or, sql } from 'drizzle-orm'
 import { db } from '@/lib/db'
-import { affiliate, click, conversion, offer, offerwall, offerwallClick, offerwallNetwork, payout } from '@/lib/db/schema'
+import { affiliate, click, conversion, offer, offerwall, offerwallClick, payout } from '@/lib/db/schema'
 import { isAdmin } from '@/lib/auth-utils'
-import { COUNTED_CONVERSION_SQL } from '@/lib/metrics'
+import { lastDays, moneyBreakdown, moneyDaily, moneySnapshot, moneyTotals } from '@/lib/admin/money'
+import { balanceMismatches } from '@/lib/admin/ledger'
 
 async function requireAdmin() {
   if (!(await isAdmin())) throw new Error('Unauthorized')
@@ -15,6 +16,8 @@ export type AdminCounts = {
   pendingConversions: number
   openPayouts: number
   networkErrors: number
+  /** Publisher postbacks / offerwall rewards that gave up after every retry. */
+  failedPostbacks: number
 }
 
 /** Badge counts for the admin navigation. */
@@ -25,13 +28,26 @@ export async function getAdminCounts(): Promise<AdminCounts> {
       (select count(*) from "affiliate" where "status" = 'pending')::int as "pendingPublishers",
       (select count(*) from "conversion" where "status" = 'pending')::int as "pendingConversions",
       (select count(*) from "payout" where "status" in ('pending', 'approved'))::int as "openPayouts",
-      (select count(*) from "offerwall_network" where "isActive" = true and "lastSyncStatus" = 'error')::int as "networkErrors"
-  `).then((r) => (r as unknown as { rows: AdminCounts[] }).rows)
+      (select count(*) from "offerwall_network" where "isActive" = true and "lastSyncStatus" = 'error')::int as "networkErrors",
+      (select count(*) from "outbound_postback" where "status" = 'failed' and "updated_at" > now() - interval '7 days')::int as "failedPostbacks"
+  `).then((r) => (r as unknown as { rows: AdminCounts[] }).rows).catch(async () => {
+    // outbound_postback is created on first use; count without it.
+    const fallback = await db.execute(sql`
+      select
+        (select count(*) from "affiliate" where "status" = 'pending')::int as "pendingPublishers",
+        (select count(*) from "conversion" where "status" = 'pending')::int as "pendingConversions",
+        (select count(*) from "payout" where "status" in ('pending', 'approved'))::int as "openPayouts",
+        (select count(*) from "offerwall_network" where "isActive" = true and "lastSyncStatus" = 'error')::int as "networkErrors",
+        0 as "failedPostbacks"
+    `)
+    return (fallback as unknown as { rows: AdminCounts[] }).rows
+  })
   return {
     pendingPublishers: Number(row?.pendingPublishers || 0),
     pendingConversions: Number(row?.pendingConversions || 0),
     openPayouts: Number(row?.openPayouts || 0),
     networkErrors: Number(row?.networkErrors || 0),
+    failedPostbacks: Number(row?.failedPostbacks || 0),
   }
 }
 
@@ -120,28 +136,19 @@ export async function adminSearch(query: string): Promise<AdminSearchResult[]> {
 /** Numbers and queues for the admin command center. */
 export async function getCommandCenter() {
   await requireAdmin()
-  const now = new Date()
-  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate())
-  const sevenDaysAgo = new Date(now.getTime() - 7 * 86400000)
+  const week = lastDays(7)
+  const today = lastDays(1)
+  const fortnight = lastDays(14)
 
-  const [counts, [money], [clicks], recent, topPublishers, topOffers, networks] = await Promise.all([
+  const [counts, weekTotals, prevWeekTotals, todayTotals, snapshot, daily, topPublishers, topOffers, recent, mismatches, reversals] = await Promise.all([
     getAdminCounts(),
-    db
-      .select({
-        revenueToday: sql<string>`coalesce(sum(case when ${conversion.createdAt} >= ${startOfToday} then ${conversion.revenue}::numeric end), 0)`,
-        payoutToday: sql<string>`coalesce(sum(case when ${conversion.createdAt} >= ${startOfToday} then ${conversion.payout}::numeric end), 0)`,
-        conversionsToday: sql<number>`count(*) filter (where ${conversion.createdAt} >= ${startOfToday})`,
-        revenue7d: sql<string>`coalesce(sum(${conversion.revenue}::numeric), 0)`,
-        payout7d: sql<string>`coalesce(sum(${conversion.payout}::numeric), 0)`,
-        conversions7d: sql<number>`count(*)`,
-      })
-      .from(conversion)
-      .where(and(gte(conversion.createdAt, sevenDaysAgo), COUNTED_CONVERSION_SQL)),
-    db.execute(sql`
-      select
-        ((select count(*) from ${click} where ${click.createdAt} >= ${startOfToday}) +
-         (select count(*) from ${offerwallClick} where ${offerwallClick.createdAt} >= ${startOfToday}))::int as "clicksToday"
-    `).then((r) => (r as unknown as { rows: { clicksToday: number }[] }).rows),
+    moneyTotals(week),
+    moneyTotals({ from: new Date(week.from.getTime() - 7 * 86400000), to: week.from }),
+    moneyTotals(today),
+    moneySnapshot(),
+    moneyDaily(fortnight),
+    moneyBreakdown(week, 'publisher', 5),
+    moneyBreakdown(week, 'offer', 5),
     db
       .select({
         id: conversion.id,
@@ -157,83 +164,52 @@ export async function getCommandCenter() {
       .from(conversion)
       .leftJoin(offer, eq(conversion.offerId, offer.id))
       .leftJoin(affiliate, eq(conversion.affiliateId, affiliate.id))
+      .where(sql`coalesce(${conversion.externalOfferId}, '') <> 'publisher-postback-test'`)
       .orderBy(desc(conversion.createdAt))
       .limit(8),
+    balanceMismatches().catch(() => []),
     db
-      .select({
-        affiliateId: conversion.affiliateId,
-        name: sql<string>`max(${affiliate.name})`,
-        conversions: sql<number>`count(*)`,
-        payout: sql<string>`coalesce(sum(${conversion.payout}::numeric), 0)`,
-      })
-      .from(conversion)
-      .leftJoin(affiliate, eq(conversion.affiliateId, affiliate.id))
-      .where(and(gte(conversion.createdAt, sevenDaysAgo), COUNTED_CONVERSION_SQL))
-      .groupBy(conversion.affiliateId)
-      .orderBy(desc(sql`sum(${conversion.payout}::numeric)`))
-      .limit(5),
-    db
-      .select({
-        offerId: conversion.offerId,
-        name: sql<string>`coalesce(max(${offer.name}), max(${conversion.offerName}), 'Unknown')`,
-        image: sql<string | null>`max(${offer.image})`,
-        conversions: sql<number>`count(*)`,
-        revenue: sql<string>`coalesce(sum(${conversion.revenue}::numeric), 0)`,
-      })
-      .from(conversion)
-      .leftJoin(offer, eq(conversion.offerId, offer.id))
-      .where(and(gte(conversion.createdAt, sevenDaysAgo), COUNTED_CONVERSION_SQL))
-      .groupBy(conversion.offerId)
-      .orderBy(desc(sql`count(*)`))
-      .limit(5),
-    db
-      .select({
-        id: offerwallNetwork.id,
-        name: offerwallNetwork.name,
-        isActive: offerwallNetwork.isActive,
-        lastSyncedAt: offerwallNetwork.lastSyncedAt,
-        lastSyncStatus: offerwallNetwork.lastSyncStatus,
-        lastSyncMessage: offerwallNetwork.lastSyncMessage,
-        totalOffersSynced: offerwallNetwork.totalOffersSynced,
-      })
-      .from(offerwallNetwork)
-      .orderBy(desc(offerwallNetwork.isActive), offerwallNetwork.name)
-      .limit(8),
+      .execute(sql`
+        select count(*)::int as n, coalesce(sum(c.payout::numeric), 0) as amount
+        from chargeback b join conversion c on c.id = b."conversionId"
+        where b.status = 'pending' and c.status = 'chargeback'
+      `)
+      .then((r) => (r as unknown as { rows: { n: number; amount: string }[] }).rows[0])
+      .catch(() => null),
   ])
 
   const n = (v: unknown) => Number(v || 0)
   return {
     counts,
-    today: {
-      revenue: n(money?.revenueToday),
-      payout: n(money?.payoutToday),
-      margin: n(money?.revenueToday) - n(money?.payoutToday),
-      conversions: n(money?.conversionsToday),
-      clicks: n(clicks?.clicksToday),
-    },
-    week: {
-      revenue: n(money?.revenue7d),
-      payout: n(money?.payout7d),
-      margin: n(money?.revenue7d) - n(money?.payout7d),
-      conversions: n(money?.conversions7d),
-    },
-    recent: recent.map((r) => ({ ...r, payout: n(r.payout), revenue: n(r.revenue), createdAt: r.createdAt?.toISOString?.() ?? String(r.createdAt) })),
-    topPublishers: topPublishers.map((t) => ({ ...t, conversions: n(t.conversions), payout: n(t.payout) })),
-    topOffers: topOffers.map((t) => ({ ...t, conversions: n(t.conversions), revenue: n(t.revenue) })),
-    networks: networks.map((w) => ({ ...w, lastSyncedAt: w.lastSyncedAt ? w.lastSyncedAt.toISOString() : null })),
+    week: weekTotals,
+    previousWeek: prevWeekTotals,
+    today: todayTotals,
+    snapshot,
+    daily,
+    topPublishers,
+    topOffers,
+    mismatches: mismatches.slice(0, 5),
+    mismatchCount: mismatches.length,
+    heldReversals: { count: n(reversals?.n), amount: n(reversals?.amount) },
+    recent: recent.map((r) => ({ ...r, payout: n(r.payout), revenue: n(r.revenue ?? r.payout), createdAt: r.createdAt?.toISOString?.() ?? String(r.createdAt) })),
   }
 }
 
-/** Suspend or reactivate a publisher account. */
-export async function setPublisherStatus(affiliateId: number, status: 'active' | 'suspended') {
+/** Approve, reject, suspend or reactivate a publisher account. */
+export async function setPublisherStatus(affiliateId: number, status: 'active' | 'suspended' | 'rejected') {
   await requireAdmin()
-  if (!Number.isInteger(affiliateId) || !['active', 'suspended'].includes(status)) {
+  const from: Record<string, string[]> = {
+    active: ['suspended', 'pending', 'rejected'],
+    suspended: ['active', 'pending'],
+    rejected: ['pending'],
+  }
+  if (!Number.isInteger(affiliateId) || !from[status]) {
     return { error: 'Invalid request' as const }
   }
   const [row] = await db
     .update(affiliate)
     .set({ status, updatedAt: new Date() })
-    .where(and(eq(affiliate.id, affiliateId), inArray(affiliate.status, status === 'active' ? ['suspended', 'pending', 'rejected'] : ['active', 'pending'])))
+    .where(and(eq(affiliate.id, affiliateId), inArray(affiliate.status, from[status])))
     .returning({ id: affiliate.id, status: affiliate.status })
   if (!row) return { error: 'Nothing to change' as const }
   return { ok: true as const, status: row.status }

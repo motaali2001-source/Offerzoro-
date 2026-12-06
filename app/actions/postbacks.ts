@@ -2,7 +2,7 @@
 
 import { and as andOp, desc, eq, eq as eqOp, gte, inArray as inArr, sql as sqlOp } from 'drizzle-orm'
 import { db } from '@/lib/db'
-import { affiliate, click, offer, offerwall, offerwallClick, offerwallNetwork, conversion as conversionTable, offer as offerTable, affiliate as affiliateTable } from '@/lib/db/schema'
+import { affiliate, click, offer, offerwall, offerwallClick, conversion as conversionTable, offer as offerTable, affiliate as affiliateTable } from '@/lib/db/schema'
 import { ensureConversionColumns } from '@/lib/db/ensure-schema'
 import { isAdmin } from '@/lib/auth-utils'
 import { getInboundPostbackToken } from '@/lib/settings'

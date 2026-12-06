@@ -64,14 +64,14 @@ function Avatar({ name }: { name: string }) {
   )
 }
 
-export function PublishersManager({ view = "all" }: { view?: "all" | "pending" }) {
+export function PublishersManager({ initialStatus = "" }: { initialStatus?: string }) {
   const [publishers, setPublishers] = useState<Publisher[]>([])
   const [loading, setLoading] = useState(true)
   const [refreshing, setRefreshing] = useState(false)
   const [processing, setProcessing] = useState<number | null>(null)
   const [impersonating, setImpersonating] = useState<number | null>(null)
   const [search, setSearch] = useState("")
-  const [status, setStatus] = useState("")
+  const [status, setStatus] = useState(initialStatus)
 
   async function fetchData(quiet = false) {
     if (quiet) setRefreshing(true)
@@ -197,18 +197,12 @@ export function PublishersManager({ view = "all" }: { view?: "all" | "pending" }
     )
   }
 
-  const approvalQueue = (
-    <Panel
-      title={`Waiting for approval (${pendingList.length})`}
-      description="New publishers can't use the portal until you approve them."
-      icon={UserPlus}
-      bodyClassName="px-2.5 sm:px-3"
-    >
-      {pendingList.length === 0 ? (
-        <EmptyState icon={CheckCircle} title="You're all caught up" description="New applications will show up here." className="py-8" />
-      ) : (
+  const pendingRows = (list: Publisher[]) =>
+    list.length === 0 ? (
+      <EmptyState icon={CheckCircle} title="You're all caught up" description="New applications will show up here." className="py-8" />
+    ) : (
         <ul className="divide-y divide-[#0F1222]/[0.05]">
-          {pendingList.map((pub) => (
+          {list.map((pub) => (
             <li key={pub.id} className="flex flex-col gap-3 rounded-2xl px-2.5 py-3.5 sm:flex-row sm:items-center">
               <div className="flex min-w-0 flex-1 items-center gap-3">
                 <Avatar name={pub.name} />
@@ -238,7 +232,16 @@ export function PublishersManager({ view = "all" }: { view?: "all" | "pending" }
             </li>
           ))}
         </ul>
-      )}
+    )
+
+  const approvalQueue = (
+    <Panel
+      title={`Waiting for approval (${pendingList.length})`}
+      description="New publishers can't use the portal until you approve them."
+      icon={UserPlus}
+      bodyClassName="px-2.5 sm:px-3"
+    >
+      {pendingRows(pendingList)}
     </Panel>
   )
 
@@ -251,17 +254,8 @@ export function PublishersManager({ view = "all" }: { view?: "all" | "pending" }
         <StatTile icon={XCircle} tone="rose" label="Blocked" value={stats.blocked} hint="Rejected or suspended" />
       </StatGrid>
 
-      {(view === "pending" || pendingList.length > 0) && approvalQueue}
+      {pendingList.length > 0 && status !== "pending" && approvalQueue}
 
-      {view === "pending" ? (
-        <div className="flex justify-center">
-          <Button asChild variant="outline">
-            <Link href="/dashboard/affiliates">
-              See all publishers <ChevronRight />
-            </Link>
-          </Button>
-        </div>
-      ) : (
       <section className="overflow-hidden rounded-2xl bg-white ring-1 ring-[#0F1222]/[0.06] shadow-[0_18px_40px_-34px_rgba(28,20,66,0.35)]">
         <div className="flex flex-col gap-3 border-b border-[#0F1222]/[0.06] p-3 sm:p-4 lg:flex-row lg:items-center">
           <div className="-mx-3 flex gap-1.5 overflow-x-auto px-3 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden">
@@ -294,7 +288,9 @@ export function PublishersManager({ view = "all" }: { view?: "all" | "pending" }
           </div>
         </div>
 
-        {filtered.length === 0 ? (
+        {status === "pending" ? (
+          <div className="px-2.5 sm:px-3">{pendingRows(filtered)}</div>
+        ) : filtered.length === 0 ? (
           <EmptyState icon={Users} title="No publishers found" description="Try another search or status." />
         ) : (
           <>
@@ -388,7 +384,6 @@ export function PublishersManager({ view = "all" }: { view?: "all" | "pending" }
           </>
         )}
       </section>
-      )}
     </div>
   )
 }

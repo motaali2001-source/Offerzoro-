@@ -1,19 +1,12 @@
 'use server'
 
-import { auth } from '@/lib/auth'
 import { getRequestSession } from '@/lib/session'
 import { db } from '@/lib/db'
 import { offerwall, affiliate, user } from '@/lib/db/schema'
 import { desc, eq } from 'drizzle-orm'
-import { headers } from 'next/headers'
+
 import { revalidatePath } from 'next/cache'
-import {
-  getDefaultPointsPerDollar,
-  setDefaultPointsPerDollar,
-  getOfferwallApprovalMode,
-  setOfferwallApprovalMode,
-  type OfferwallApprovalMode,
-} from '@/lib/settings'
+import { getDefaultPointsPerDollar, setDefaultPointsPerDollar, getOfferwallApprovalMode, setOfferwallApprovalMode, type OfferwallApprovalMode } from '@/lib/settings'
 
 async function requireAdmin() {
   const session = await getRequestSession()

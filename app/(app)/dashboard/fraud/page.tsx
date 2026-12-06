@@ -3,6 +3,8 @@ import { getRiskDashboard } from "@/app/actions/fraud"
 import { FraudRiskManager } from "@/components/admin/fraud-risk-manager"
 import { PageHeader } from "@/components/layout/page-header"
 
+export const dynamic = "force-dynamic"
+
 export default async function FraudPage() {
   const dashboard = await getRiskDashboard()
 
@@ -12,7 +14,7 @@ export default async function FraudPage() {
         eyebrow="Trust & safety"
         icon={ShieldAlert}
         title="Fraud & risk"
-        description="Risk scores for every publisher, with the signals behind them. Nothing is blocked automatically — you decide."
+        description="Each publisher scored on the last 30 days of their own traffic: how many different IPs click, how fast clicks turn into conversions, conversion rate against the network, and how much AdBreak reverses. Nothing is blocked automatically. You decide."
       />
       <FraudRiskManager initialData={dashboard} />
     </div>
