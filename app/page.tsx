@@ -14,6 +14,7 @@ import {
   UseCases,
 } from "@/components/home/landing"
 import { PartnerStrip } from "@/components/marketing/partner-strip"
+import { SpotlightTracker } from "@/components/home/spotlight"
 import { getLandingData } from "@/lib/landing-data"
 import { MIDNIGHT_VIEWPORT } from "@/lib/midnight"
 
@@ -91,6 +92,7 @@ export default async function HomePage() {
         <ContactBand />
       </main>
       <SiteFooter />
+      <SpotlightTracker />
     </div>
   )
 }

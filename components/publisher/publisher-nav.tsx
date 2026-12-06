@@ -26,6 +26,8 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import { authClient } from "@/lib/auth-client"
+import { NotificationBell } from "@/components/publisher/notification-bell"
+import { QuickSearch } from "@/components/publisher/quick-search"
 import { formatMoney } from "@/lib/money"
 import { cn } from "@/lib/utils"
 
@@ -35,7 +37,7 @@ type Tab = { href: string; label: string; short?: string; icon: typeof House; ma
 
 const TABS: Tab[] = [
   { href: "/publisher", label: "Home", icon: House, match: (p) => p === "/publisher" },
-  { href: "/publisher/offers", label: "Offers", icon: Gift, match: (p) => p.startsWith("/publisher/offers") },
+  { href: "/publisher/offers", label: "Offers", icon: Gift, match: (p) => p.startsWith("/publisher/offers") || p.startsWith("/publisher/smart-link") },
   { href: "/publisher/offerwall", label: "Offerwalls", short: "Walls", icon: LayoutGrid, match: (p) => p.startsWith("/publisher/offerwall") },
   {
     href: "/publisher/statistics",
@@ -156,6 +158,8 @@ export function PublisherNav({ name, email, publisherId, balance: initialBalance
                   className={cn(
                     "flex items-center gap-2 rounded-full px-3.5 py-2 text-[14px] font-medium transition-colors",
                     active ? "bg-white/[0.08] text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]" : "text-white/55 hover:text-white",
+                    // Postbacks is also in the account menu; its tab only shows on wide screens.
+                    tab === POSTBACKS && "hidden xl:flex",
                   )}
                 >
                   <TabIcon icon={tab.icon} className={cn("h-[17px] w-[17px]", active ? "text-[#B2A4FF]" : "text-white/40")} />
@@ -166,9 +170,11 @@ export function PublisherNav({ name, email, publisherId, balance: initialBalance
           </nav>
 
           <div className="ml-auto flex items-center gap-2">
+            <QuickSearch />
+            <NotificationBell />
             <Link
               href="/publisher/payments"
-              className="flex items-center gap-2 rounded-full border border-white/[0.08] bg-white/[0.04] py-1 pl-1 pr-3 text-[13px] text-white/80 transition-colors hover:border-white/[0.16] hover:text-white"
+              className="hidden items-center gap-2 rounded-full border border-white/[0.08] bg-white/[0.04] py-1 pl-1 pr-3 text-[13px] text-white/80 transition-colors hover:border-white/[0.16] hover:text-white sm:flex"
               aria-label={`Wallet: ${formatMoney(balance)} available`}
             >
               <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#7C5CFF]/20 text-[#C2B6FF]">

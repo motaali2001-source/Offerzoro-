@@ -2,7 +2,8 @@
 
 import { formatMoney } from "@/lib/money"
 import { useEffect, useMemo, useRef, useState } from "react"
-import { ArrowUpDown, Check, Globe, ListChecks, Monitor, Search, Smartphone, Sparkles, TrendingUp, X } from "lucide-react"
+import Link from "next/link"
+import { ArrowRight, ArrowUpDown, Check, Globe, ListChecks, Monitor, Search, Smartphone, Sparkles, TrendingUp, X, Zap } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
 import {
@@ -116,11 +117,13 @@ export function OffersList({ offers, myOffers, initialQuery = "", summary }: Off
   const [device, setDevice] = useState<DeviceKey>("all")
   const [selected, setSelected] = useState<Offer | null>(null)
   const [visible, setVisible] = useState(STEP)
+  const catKey = (c: string | null | undefined) => (c || "other").trim().toLowerCase()
   const resultsRef = useRef<HTMLDivElement>(null)
 
   const categories = useMemo(() => {
     const counts = new Map<string, number>()
-    for (const o of offers) counts.set(o.category, (counts.get(o.category) || 0) + 1)
+    // "Gaming" and "gaming" from different feeds are one category.
+    for (const o of offers) counts.set(catKey(o.category), (counts.get(catKey(o.category)) || 0) + 1)
     return Array.from(counts.entries()).sort((a, b) => b[1] - a[1])
   }, [offers])
 
@@ -129,7 +132,7 @@ export function OffersList({ offers, myOffers, initialQuery = "", summary }: Off
     const list = offers.filter((o) => {
       const matchesSearch = !q || o.name.toLowerCase().includes(q) || String(o.id) === q
       const matchesDevice = device === "all" || (device === "mobile" ? isMobile(o.devices) : isDesktop(o.devices))
-      return matchesSearch && matchesDevice && (category === "all" || o.category === category)
+      return matchesSearch && matchesDevice && (category === "all" || catKey(o.category) === category)
     })
     const sorted = [...list]
     if (sort === "payout") sorted.sort((a, b) => num(b.payoutAmount) - num(a.payoutAmount))
@@ -211,6 +214,19 @@ export function OffersList({ offers, myOffers, initialQuery = "", summary }: Off
               </button>
             )}
           </div>
+          <Link
+            href="/publisher/smart-link"
+            className="group mt-3 flex items-center gap-3 rounded-2xl border border-white/[0.07] bg-white/[0.03] px-3.5 py-2.5 transition-colors hover:border-[#8C70FF]/40 hover:bg-[#7C5CFF]/10"
+          >
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(135deg,#8C70FF,#5FD4FF)] text-[#07080C]">
+              <Zap className="h-4 w-4" strokeWidth={2.4} />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[13.5px] font-medium text-white">Not sure which offer? Use your smart link</span>
+              <span className="block truncate text-[12px] text-white/45">One link that sends each visitor to the best offer for their country and device</span>
+            </span>
+            <ArrowRight className="h-4 w-4 shrink-0 text-white/40 transition-transform group-hover:translate-x-0.5 group-hover:text-white" />
+          </Link>
         </div>
       </section>
 

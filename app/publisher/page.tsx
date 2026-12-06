@@ -15,6 +15,8 @@ import { RegisterPublisher } from "@/components/publisher/register-publisher"
 import { AccountStateCard } from "@/components/publisher/account-state"
 import { LiveStatsUpdater } from "@/components/publisher/live-stats-updater"
 import { PerformanceCard, TodayCard } from "@/components/publisher/home-insights"
+import { EarningsCalendar, GoalCard } from "@/components/publisher/goal-card"
+import { goalOverview } from "@/lib/panel/goals"
 import { EmptyNote, Label, MoreLink, Ring, Screen, ScreenHeader, StatusChip, Surface, SurfaceHead } from "@/components/publisher/studio"
 import { OfferIcon } from "@/components/home/offer-icon"
 import { cn } from "@/lib/utils"
@@ -96,11 +98,15 @@ export default async function PublisherPage() {
     )
   }
 
-  const [stats, recent, topOffers, offerwalls] = await Promise.all([
+  const [stats, recent, topOffers, offerwalls, goals] = await Promise.all([
     getPublisherStats(),
     getPublisherConversions(6),
     getPublisherTopOffersWithImages().catch(() => ({ personal: [], network: [] })),
     getOfferwalls().catch(() => []),
+    goalOverview(profile.id).catch((e) => {
+      console.error("[publisher home] goals:", e)
+      return null
+    }),
   ])
 
   // balance = approved money still available to withdraw (payout requests take it out);
@@ -134,9 +140,9 @@ export default async function PublisherPage() {
     {
       done: totalClicks > 0,
       title: "Send your first click",
-      text: "Share a tracking link or open your offerwall",
-      href: "/publisher/offers",
-      cta: "Get a link",
+      text: "Share your smart link, an offer link or your offerwall",
+      href: "/publisher/smart-link",
+      cta: "Get my link",
     },
     {
       done: totalConversions > 0,
@@ -227,6 +233,13 @@ export default async function PublisherPage() {
       </div>
 
       <PerformanceCard initial={stats.metrics} />
+
+      {goals && (
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:gap-5">
+          <GoalCard initial={goals} className="lg:col-span-5" />
+          <EarningsCalendar calendar={goals.calendar} className="lg:col-span-7" />
+        </div>
+      )}
 
       {!allQuestsDone && (
         <Surface className="p-5 sm:p-6">

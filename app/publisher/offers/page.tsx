@@ -10,7 +10,7 @@ export default async function BrowseOffersPage({ searchParams }: { searchParams:
   const [{ q }, offers, myOffers] = await Promise.all([searchParams, getAvailableOffers(), getMyOffers()])
   const payouts = offers.map((o) => Number(o.payoutAmount) || 0)
   const best = payouts.length ? Math.max(...payouts) : 0
-  const categories = new Set(offers.map((o) => o.category)).size
+  const categories = new Set(offers.map((o) => (o.category || "other").trim().toLowerCase())).size
   // Only send what the list needs to the browser: a smaller, faster page, and
   // no advertiser URLs or internal fields leave the server.
   const list = offers.map((o) => ({

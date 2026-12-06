@@ -1,7 +1,7 @@
 'use client'
 
 import { formatMoney } from "@/lib/money"
-import { useEffect, useMemo, useState, useTransition } from 'react'
+import { useEffect, useMemo, useRef, useState, useTransition } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -53,8 +53,14 @@ const EMPTY_FILTERS: PublisherConversionFilters = {
 
 export function PublisherConversionsTable({
   conversions: initialConversions,
+  initialQuery = '',
+  initialOpenId = null,
 }: {
   conversions: PublisherConversion[]
+  /** Transaction ID to search for on arrival (from quick search). */
+  initialQuery?: string
+  /** Conversion to open on arrival (from quick search or a notification). */
+  initialOpenId?: number | null
 }) {
   const [conversions, setConversions] = useState<PublisherConversion[]>(initialConversions)
   const [filters, setFilters] = useState<PublisherConversionFilters>(EMPTY_FILTERS)
@@ -79,6 +85,24 @@ export function PublisherConversionsTable({
       }
     })
   }
+
+  // Arriving from quick search: run that search, then open the conversion.
+  const pendingOpen = useRef<number | null>(initialOpenId)
+  useEffect(() => {
+    if (initialQuery) {
+      setFilters((prev) => ({ ...prev, transactionId: initialQuery }))
+      handleSearch({ transactionId: initialQuery })
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialQuery])
+  useEffect(() => {
+    if (pendingOpen.current === null) return
+    const hit = conversions.find((c) => c.id === pendingOpen.current)
+    if (hit) {
+      setSelected(hit)
+      pendingOpen.current = null
+    }
+  }, [conversions])
 
   const handleReset = () => {
     setFilters(EMPTY_FILTERS)

@@ -604,7 +604,82 @@
 .mn-outline-num {
   color: transparent;
   -webkit-text-stroke: 1px rgba(255, 255, 255, 0.45);
+  transition: -webkit-text-stroke-color 0.4s ease;
 }
+/* Step cards: the outline number fills with the brand gradient on hover */
+@media (hover: hover) and (pointer: fine) {
+  .group:hover .mn-outline-num {
+    -webkit-text-stroke-color: transparent;
+    background-image: linear-gradient(100deg, #C2B6FF 0%, #8C70FF 50%, #5FD4FF 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+}
+
+/* "growth": the gradient drifts slowly through the word */
+.mn-text-shine {
+  background-image: linear-gradient(100deg, #C2B6FF 0%, #8C70FF 22%, #5FD4FF 44%, #8C70FF 66%, #C2B6FF 88%, #8C70FF 100%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: mn-shine 9s ease-in-out infinite alternate;
+}
+@keyframes mn-shine {
+  from { background-position: 0% 50%; }
+  to { background-position: 100% 50%; }
+}
+
+/* Cards: a soft violet light follows the pointer (fine pointers only) */
+.mn-spot {
+  position: relative;
+  isolation: isolate;
+}
+.mn-spot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 0%), rgba(140, 112, 255, 0.16), transparent 46%);
+}
+.mn-lift {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease, background-color 0.35s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .mn-spot:hover::after { opacity: 1; }
+  .mn-lift:hover {
+    transform: translateY(-3px);
+    border-color: rgba(255, 255, 255, 0.16);
+  }
+}
+
+/* Orbit: small lights travelling along the rings */
+@media (prefers-reduced-motion: reduce) {
+  .mn-comet { display: none; }
+  .mn-text-shine { animation: none; }
+}
+
+/* FAQ: answers slide open where the browser can animate to auto height */
+@supports (interpolate-size: allow-keywords) {
+  .mn-faq { interpolate-size: allow-keywords; }
+  .mn-faq::details-content {
+    height: 0;
+    overflow: clip;
+    transition: height 0.32s cubic-bezier(0.22, 1, 0.36, 1), content-visibility 0.32s allow-discrete;
+  }
+  .mn-faq[open]::details-content { height: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mn-faq::details-content { transition: none; }
+}
+
+/* Swipe rows on phones: no visible scrollbar */
+.mn-swipe { scrollbar-width: none; }
+.mn-swipe::-webkit-scrollbar { display: none; }
 
 /* Publisher dashboard: a quiet violet glow at the top of the page */
 .midnight.portal-shell {

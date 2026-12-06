@@ -88,7 +88,7 @@ export function Hero({ data }: { data: LandingData }) {
         </Rise>
         <Rise delay={60}>
           <h1 className="mx-auto mt-6 max-w-[1000px] text-balance text-[40px] leading-[1.02] text-white min-[400px]:text-[44px] sm:mt-7 sm:text-[60px] lg:text-[76px]">
-            Rewards that drive <span className="mn-text-grad">growth</span> and revenue.
+            Rewards that drive <span className="mn-text-shine">growth</span> and revenue.
           </h1>
         </Rise>
         <Rise delay={120}>
@@ -116,7 +116,7 @@ export function Hero({ data }: { data: LandingData }) {
 
       <Container className="relative pt-4 md:pt-0">
         <Rise delay={320}>
-          <ul className="mx-auto grid max-w-[720px] grid-cols-3 rounded-[22px] border border-white/[0.09] bg-white/[0.035] backdrop-blur-md">
+          <ul className="mn-edge mx-auto grid max-w-[720px] grid-cols-3 rounded-[22px] bg-white/[0.035] shadow-[0_24px_60px_-30px_rgba(124,92,255,0.55)] backdrop-blur-md">
             {stats.map((st, i) => (
               <li key={st.label} className={cn("px-2 py-4 text-center sm:py-5", i > 0 && "border-l border-white/[0.09]")}>
                 <p className="font-display text-[22px] font-semibold tracking-[-0.03em] text-white tabular-nums sm:text-[28px]">{st.value}</p>
@@ -152,7 +152,8 @@ const DESKTOP_STAGE: Stage = {
   ],
 }
 
-// Phone: two rings, with icons kept to the sides so none covers the core.
+// Phone: six logos evenly spaced on one ring, clear of the core, with a
+// quiet inner ring for depth.
 const PHONE_STAGE: Stage = {
   w: 390,
   h: 400,
@@ -160,8 +161,8 @@ const PHONE_STAGE: Stage = {
   cy: 206,
   core: 112,
   rings: [
-    { rx: 124, ry: 38, size: 44, angles: [-35, 28, 152, 215] },
-    { rx: 170, ry: 58, size: 50, angles: [-62, -14, 40, 140, 194, 242] },
+    { rx: 118, ry: 44, size: 0, angles: [] },
+    { rx: 163, ry: 98, size: 50, angles: even(6, 0) },
   ],
 }
 
@@ -198,9 +199,26 @@ function OrbitStage({ stage, offers, className, style }: { stage: Stage; offers:
         style={{ left: stage.cx, top: stage.cy, width: stage.core * 4.2, height: stage.core * 3 }}
       />
       <svg aria-hidden="true" className="absolute inset-0" width={stage.w} height={stage.h} viewBox={`0 0 ${stage.w} ${stage.h}`} fill="none">
+        <defs>
+          <radialGradient id={`comet-${stage.w}`}>
+            <stop offset="0%" stopColor="#E4DCFF" stopOpacity="1" />
+            <stop offset="45%" stopColor="#A090FF" stopOpacity="0.55" />
+            <stop offset="100%" stopColor="#A090FF" stopOpacity="0" />
+          </radialGradient>
+        </defs>
         {stage.rings.map((r, i) => (
           <ellipse key={i} cx={stage.cx} cy={stage.cy} rx={r.rx} ry={r.ry} stroke="white" strokeOpacity={[0.13, 0.09, 0.06][i] ?? 0.05} />
         ))}
+        {stage.rings.map((r, i) => {
+          // A small light travelling along each ring, each at its own pace.
+          const path = `M ${stage.cx - r.rx} ${stage.cy} a ${r.rx} ${r.ry} 0 1 0 ${2 * r.rx} 0 a ${r.rx} ${r.ry} 0 1 0 ${-2 * r.rx} 0`
+          const dur = 16 + i * 7
+          return (
+            <circle key={`c${i}`} className="mn-comet" r={i === 0 ? 7 : 9} fill={`url(#comet-${stage.w})`}>
+              <animateMotion dur={`${dur}s`} begin={`${-i * 5}s`} repeatCount="indefinite" path={path} />
+            </circle>
+          )
+        })}
       </svg>
       {list.map((sp, i) => {
         const o = offers[i % offers.length]
@@ -353,7 +371,7 @@ function ProductCard({
   children: ReactNode
 }) {
   return (
-    <Reveal className="mn-edge flex h-full flex-col overflow-hidden rounded-[26px] bg-[#0B0C14] p-6 sm:p-9">
+    <Reveal className="mn-edge mn-spot flex h-full flex-col overflow-hidden rounded-[26px] bg-[#0B0C14] p-6 sm:p-9">
       <span
         className={cn(
           "inline-flex w-fit rounded-full px-2.5 py-1 text-[12px] font-semibold",
@@ -519,7 +537,7 @@ export function FeaturedOffers({ data }: { data: LandingData }) {
           {(offers.length >= 16 ? offers.slice(6, 14) : offers.slice(0, 8)).map((o) => (
             <li
               key={o.id}
-              className="group overflow-hidden rounded-[22px] border border-white/[0.08] bg-white/[0.03] transition-colors hover:border-white/[0.16] hover:bg-white/[0.05]"
+              className="group mn-spot mn-lift overflow-hidden rounded-[22px] border border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.05]"
             >
               <div className="relative h-[124px] overflow-hidden sm:h-[156px]">
                 <OfferIcon src={o.image} name={o.name} className="absolute inset-0 h-full w-full scale-[1.7] opacity-55 blur-2xl" />
@@ -573,15 +591,17 @@ export function HowItWorks() {
         />
         <ol className="mt-12 grid gap-4 md:grid-cols-3 md:gap-5">
           {STEPS.map((s, i) => (
-            <Reveal
-              as="li"
-              key={s.title}
-              delay={i * 80}
-              className="relative overflow-hidden rounded-[22px] border border-white/[0.08] bg-white/[0.025] p-6 sm:p-7"
-            >
-              <span className="mn-outline-num font-display text-[44px] font-semibold leading-none">{String(i + 1).padStart(2, "0")}</span>
-              <p className="mt-6 text-[18px] font-semibold tracking-[-0.02em] text-white">{s.title}</p>
-              <p className="mt-2 text-[15px] leading-relaxed text-white/60">{s.text}</p>
+            <Reveal as="li" key={s.title} delay={i * 80} className="h-full">
+              <div className="group mn-spot mn-lift relative h-full overflow-hidden rounded-[22px] border border-white/[0.08] bg-white/[0.025] p-6 sm:p-7">
+                <div className="flex items-center gap-3">
+                  <span className="mn-outline-num font-display text-[44px] font-semibold leading-none">{String(i + 1).padStart(2, "0")}</span>
+                  {i < STEPS.length - 1 && (
+                    <span aria-hidden="true" className="hidden h-px flex-1 bg-gradient-to-r from-white/20 via-white/[0.08] to-transparent md:block" />
+                  )}
+                </div>
+                <p className="mt-6 text-[18px] font-semibold tracking-[-0.02em] text-white">{s.title}</p>
+                <p className="mt-2 text-[15px] leading-relaxed text-white/60">{s.text}</p>
+              </div>
             </Reveal>
           ))}
         </ol>
@@ -603,12 +623,16 @@ const BUILT_IN: { icon: Icon; title: string; text: string }[] = [
 
 function FeatureTile({ icon: TileIcon, title, text, delay }: { icon: Icon; title: string; text: string; delay: number }) {
   return (
-    <Reveal delay={delay} className="rounded-[24px] border border-white/[0.08] bg-white/[0.025] p-6 sm:p-7">
-      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#7C5CFF]/15 text-[#B2A4FF] ring-1 ring-inset ring-[#7C5CFF]/25">
-        <TileIcon className="h-5 w-5" />
-      </span>
-      <p className="mt-5 text-[17px] font-semibold tracking-[-0.015em] text-white">{title}</p>
-      <p className="mt-2 text-[14.5px] leading-relaxed text-white/60">{text}</p>
+    <Reveal delay={delay} className="h-full">
+      <div className="mn-spot mn-lift flex h-full items-start gap-4 rounded-[22px] border border-white/[0.08] bg-white/[0.025] p-5 sm:block sm:rounded-[24px] sm:p-7">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#7C5CFF]/15 text-[#B2A4FF] ring-1 ring-inset ring-[#7C5CFF]/25">
+          <TileIcon className="h-5 w-5" />
+        </span>
+        <div className="min-w-0">
+          <p className="text-[16.5px] font-semibold tracking-[-0.015em] text-white sm:mt-5 sm:text-[17px]">{title}</p>
+          <p className="mt-1 text-[14.5px] leading-relaxed text-white/60 sm:mt-2">{text}</p>
+        </div>
+      </div>
     </Reveal>
   )
 }
@@ -625,8 +649,8 @@ export function BuiltIn({ data }: { data: LandingData }) {
       <Container>
         <SectionHeading align="left" eyebrow="Built in" title="Everything a reward economy needs." />
         {reach ? (
-          <div className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            <Reveal className="mn-edge relative overflow-hidden rounded-[24px] bg-[#0B0C14] p-6 sm:p-8 md:col-span-2">
+          <div className="mt-10 grid gap-3 sm:mt-12 sm:gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <Reveal className="mn-edge mn-spot relative overflow-hidden rounded-[24px] bg-[#0B0C14] p-6 sm:p-8 md:col-span-2">
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute -right-24 -top-24 h-[340px] w-[340px] rounded-full bg-[radial-gradient(closest-side,rgba(95,212,255,0.16),transparent)]"
@@ -660,7 +684,7 @@ export function BuiltIn({ data }: { data: LandingData }) {
             ))}
           </div>
         ) : (
-          <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-10 grid gap-3 sm:mt-12 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
             {BUILT_IN.map((f, i) => (
               <FeatureTile key={f.title} {...f} delay={i * 70} />
             ))}
@@ -694,10 +718,11 @@ export function UseCases() {
           title="Fits any app with a currency."
           text="If your users collect something, a rewarded offerwall fits. Here's how different products put it to work."
         />
-        <div className="mt-12 grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+        <p className="mt-6 text-[13px] text-white/40 sm:hidden">Swipe to see all six →</p>
+        <div className="mn-swipe -mx-5 mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-5 px-5 pb-1 sm:mx-0 sm:mt-12 sm:grid sm:snap-none sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3">
           {USE_CASES.map((u, i) => (
-            <Reveal key={u.title} delay={(i % 3) * 70} className="h-full">
-              <div className="flex h-full flex-col rounded-[22px] border border-white/[0.08] bg-white/[0.025] p-6 transition-colors hover:border-white/[0.14] hover:bg-white/[0.04]">
+            <Reveal key={u.title} delay={(i % 3) * 70} className="h-full w-[82%] max-w-[340px] shrink-0 snap-start sm:w-auto sm:max-w-none">
+              <div className="mn-spot mn-lift flex h-full flex-col rounded-[22px] border border-white/[0.08] bg-white/[0.025] p-6 hover:bg-white/[0.04]">
                 <div className="flex items-center gap-3">
                   <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/[0.06] text-[#C2B6FF] ring-1 ring-inset ring-white/10">
                     <u.icon className="h-5 w-5" />
@@ -773,7 +798,7 @@ export function Faq({ items = FAQ_ITEMS }: { items?: { q: string; a: string }[] 
         </Reveal>
         <Reveal delay={100} className="border-t border-white/[0.09]">
           {items.map((item) => (
-            <details key={item.q} className="group border-b border-white/[0.09]">
+            <details key={item.q} className="mn-faq group border-b border-white/[0.09]">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-left text-[16.5px] font-medium text-white [&::-webkit-details-marker]:hidden">
                 {item.q}
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-white/60 transition-[transform,background-color] group-open:rotate-45 group-open:bg-[#7C5CFF]/20 group-open:text-[#C2B6FF]">
