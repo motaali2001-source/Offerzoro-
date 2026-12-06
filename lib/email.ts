@@ -1,28 +1,9 @@
 import nodemailer from 'nodemailer'
 
-// Create a fresh transporter each time to ensure env vars are read correctly
-function getTransporter() {
-  const port = parseInt(process.env.SMTP_PORT || '465')
-  const secure = port === 465 // Use SSL for port 465
-  
-  console.log('[v0] Creating SMTP transporter with host:', process.env.SMTP_HOST, 'port:', port, 'secure:', secure)
-  
-  return nodemailer.createTransport({
-    host: process.env.SMTP_HOST,
-    port: port,
-    secure: secure,
-    auth: {
-      user: process.env.SMTP_USER,
-      pass: process.env.SMTP_PASS,
-    },
-    tls: {
-      rejectUnauthorized: false, // Allow self-signed certs
-    },
-    connectionTimeout: 30000,
-    greetingTimeout: 30000,
-    socketTimeout: 60000,
-  })
-}
+// Outgoing mail goes through your own mailbox over SMTP (Hostinger:
+// smtp.hostinger.com, port 465). Set SMTP_HOST, SMTP_PORT, SMTP_USER (the
+// full mailbox address) and SMTP_PASS in Vercel. Mail is sent *from* that same
+// mailbox, because Hostinger rejects a From address the login doesn't own.
 
 const APP_URL = 'https://offerzoro.com'
 
@@ -33,57 +14,109 @@ interface EmailOptions {
   text?: string
 }
 
-export async function sendEmail({ to, subject, html, text }: EmailOptions) {
-  console.log('[v0] sendEmail called with to:', to, 'subject:', subject)
-  
-  const smtpHost = process.env.SMTP_HOST
-  const smtpUser = process.env.SMTP_USER
-  const smtpPass = process.env.SMTP_PASS
-  const fromEmail = process.env.SMTP_FROM_EMAIL || 'support@offerzoro.com'
-  const fromName = process.env.SMTP_FROM_NAME || 'OfferZoro'
-  
-  // Check if SMTP is configured
-  if (!smtpHost || !smtpUser || !smtpPass) {
-    console.error('[v0] Email not configured - missing SMTP environment variables')
-    console.error('[v0] SMTP_HOST:', smtpHost ? 'set' : 'missing')
-    console.error('[v0] SMTP_USER:', smtpUser ? 'set' : 'missing')
-    console.error('[v0] SMTP_PASS:', smtpPass ? 'set' : 'missing')
-    return { success: false, error: 'Email not configured' }
+export interface EmailResult {
+  success: boolean
+  messageId?: string
+  /** Plain-language reason, safe to show an admin. */
+  error?: string
+}
+
+function smtpPort(): number {
+  const port = parseInt(process.env.SMTP_PORT || '465', 10)
+  return Number.isFinite(port) && port > 0 ? port : 465
+}
+
+/** The mailbox OfferZoro sends from. */
+export function senderAddress(): string {
+  return (process.env.SMTP_FROM_EMAIL || process.env.SMTP_USER || 'help@offerzoro.com').trim()
+}
+
+function getTransporter() {
+  const port = smtpPort()
+  return nodemailer.createTransport({
+    host: process.env.SMTP_HOST,
+    port,
+    secure: port === 465, // 465 = SSL from the start; 587 = STARTTLS
+    requireTLS: port === 587,
+    auth: {
+      user: process.env.SMTP_USER,
+      pass: process.env.SMTP_PASS,
+    },
+    connectionTimeout: 20_000,
+    greetingTimeout: 20_000,
+    socketTimeout: 30_000,
+  })
+}
+
+/** Turns an SMTP failure into something an admin can act on. */
+function describeSmtpError(error: unknown): string {
+  const e = error as { code?: string; responseCode?: number; response?: string; message?: string }
+  const response = `${e?.response ?? ''} ${e?.message ?? ''}`
+  if (e?.code === 'EAUTH' || e?.responseCode === 535) {
+    return 'The mail server rejected the login. Check SMTP_USER (the full mailbox address) and SMTP_PASS (that mailbox\'s password).'
   }
-  
-  console.log('[v0] SMTP configured, attempting to send email...')
-  
+  if (e?.code === 'ETIMEDOUT' || e?.code === 'ECONNECTION' || e?.code === 'ESOCKET' || e?.code === 'EDNS') {
+    return `Couldn't reach ${process.env.SMTP_HOST || 'the mail server'} on port ${smtpPort()}. Check SMTP_HOST and SMTP_PORT.`
+  }
+  if (e?.responseCode === 553 || e?.responseCode === 550 || /sender|not owned|relay/i.test(response)) {
+    return 'The mail server refused the sender. The From address must be the same mailbox as SMTP_USER.'
+  }
+  if (e?.responseCode === 421 || e?.responseCode === 451 || e?.responseCode === 452 || /limit|quota|too many/i.test(response)) {
+    return 'The mail server is limiting how much we send right now (daily limit reached?). Try again later.'
+  }
+  return 'The email could not be sent. Check the SMTP settings in Vercel.'
+}
+
+export async function sendEmail({ to, subject, html, text }: EmailOptions): Promise<EmailResult> {
+  if (!process.env.SMTP_HOST || !process.env.SMTP_USER || !process.env.SMTP_PASS) {
+    console.error('[email] not configured: set SMTP_HOST, SMTP_USER and SMTP_PASS')
+    return { success: false, error: 'Email is not set up yet.' }
+  }
+
+  const from = senderAddress()
+  const fromName = (process.env.SMTP_FROM_NAME || 'OfferZoro').replace(/["<>]/g, '')
+
   try {
     const info = await getTransporter().sendMail({
-      from: `${fromName} <${fromEmail}>`,
+      from: `"${fromName}" <${from}>`,
       to,
       subject,
       html,
-      text: text || html.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim(),
-      headers: {
-        'X-Priority': '3',
-        'X-Mailer': 'OfferZoro Mailer',
-        'List-Unsubscribe': `<mailto:${fromEmail}?subject=Unsubscribe>`,
-        'Precedence': 'bulk',
-      },
-      replyTo: fromEmail,
+      text: text || html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim(),
+      replyTo: from,
     })
-    console.log('[v0] Email sent successfully:', info.messageId)
     return { success: true, messageId: info.messageId }
   } catch (error) {
-    console.error('[v0] Email send error:', error)
-    return { success: false, error }
+    const reason = describeSmtpError(error)
+    const e = error as { code?: string; responseCode?: number }
+    console.error('[email] send failed:', e?.code ?? '', e?.responseCode ?? '', reason)
+    return { success: false, error: reason }
   }
 }
 
-// Common email footer for CAN-SPAM compliance
+/** Logs in to the mail server without sending anything. */
+export async function checkEmailConnection(): Promise<EmailResult> {
+  if (!process.env.SMTP_HOST || !process.env.SMTP_USER || !process.env.SMTP_PASS) {
+    return { success: false, error: 'Email is not set up yet.' }
+  }
+  try {
+    await getTransporter().verify()
+    return { success: true }
+  } catch (error) {
+    return { success: false, error: describeSmtpError(error) }
+  }
+}
+
+// Header and footer shared by every email. The mark is a hosted PNG so it
+// shows in Gmail and Outlook (they don't render SVG).
+const BRAND_HEADER = `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse;"><tr><td style="vertical-align: middle; line-height: 0;"><img src="${APP_URL}/email/offerzoro-mark.png" width="29" height="26" alt="" style="display: block; border: 0; outline: none;"></td><td style="padding-left: 8px; vertical-align: middle; color: #ffffff; font-size: 22px; font-weight: 700; letter-spacing: -1px; font-family: -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif;">offerzoro</td></tr></table>`
+
 const emailFooter = `
   <div style="margin: 8px 32px 0; padding: 20px 0 28px; border-top: 1px solid #E7E1FB;">
-    <p style="text-align: center; color: #5B5480; font-size: 11px; line-height: 1.5; margin: 0;">
-      This email was sent by OfferZoro.<br>
-      If you have questions, reply to this email or contact us at support@offerzoro.com<br><br>
-      You received this email because you have an account with OfferZoro.<br>
-      <a href="${APP_URL}/unsubscribe" style="color: #5B5480; text-decoration: underline;">Unsubscribe</a> from these emails.
+    <p style="text-align: center; color: #5B5480; font-size: 11px; line-height: 1.6; margin: 0;">
+      You're getting this email because of activity on your OfferZoro account.<br>
+      Questions? Just reply to this email.<br>
+      <a href="${APP_URL}" style="color: #5B5480; text-decoration: underline;">offerzoro.com</a>
     </p>
   </div>
 `
@@ -118,7 +151,7 @@ This email was sent by OfferZoro. If you have questions, reply to this email.`
         <body style="font-family: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #F5F2FF; color: #1C1442; padding: 40px 16px; margin: 0; -webkit-font-smoothing: antialiased;">
           <div style="max-width: 520px; margin: 0 auto; background-color: #ffffff; border-radius: 24px; overflow: hidden; border: 1px solid #E7E1FB;">
             <div style="background-color: #1C1442; background-image: radial-gradient(120% 140% at 100% 100%, rgba(106,76,255, 0.55), rgba(28,20,66, 0) 60%); padding: 28px 32px; text-align: left;">
-              <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse;"><tr><td style="width: 36px; height: 36px; border-radius: 11px; background-color: #6A4CFF; background-image: linear-gradient(135deg, #8F74FF, #5537EE); text-align: center; vertical-align: middle; color: #ffffff; font-weight: 700; font-size: 17px; font-family: &#39;Geist&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif;">A</td><td style="padding-left: 10px; color: #ffffff; font-size: 20px; font-weight: 700; letter-spacing: -0.4px; font-family: &#39;Geist&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif;">OfferZoro</td></tr></table>
+              ${BRAND_HEADER}
             </div>
             <div style="padding: 32px;">
               <h2 style="font-size: 22px; font-weight: 600; letter-spacing: -0.3px; margin: 0 0 14px; color: #1C1442;">Welcome, ${name}!</h2>
@@ -126,7 +159,7 @@ This email was sent by OfferZoro. If you have questions, reply to this email.`
                 Your publisher account has been created successfully. You can now start promoting offers and earning commissions.
               </p>
               <div style="text-align: center; margin: 32px 0;">
-                <a href="${APP_URL}/publisher" style="display: inline-block; background-color: #6A4CFF; color: #ffffff; text-decoration: none; padding: 14px 30px; border-radius: 999px; font-weight: 600; font-size: 15px;">
+                <a href="${APP_URL}/publisher" style="display: inline-block; background-color: #7C5CFF; color: #ffffff; text-decoration: none; padding: 14px 30px; border-radius: 999px; font-weight: 600; font-size: 15px;">
                   Go to Dashboard
                 </a>
               </div>
@@ -167,7 +200,7 @@ This email was sent by OfferZoro.`
         <body style="font-family: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #F5F2FF; color: #1C1442; padding: 40px 16px; margin: 0;">
           <div style="max-width: 520px; margin: 0 auto; background-color: #ffffff; border-radius: 24px; overflow: hidden; border: 1px solid #E7E1FB;">
             <div style="background-color: #1C1442; background-image: radial-gradient(120% 140% at 100% 100%, rgba(106,76,255, 0.55), rgba(28,20,66, 0) 60%); padding: 28px 32px; text-align: left;">
-              <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse;"><tr><td style="width: 36px; height: 36px; border-radius: 11px; background-color: #6A4CFF; background-image: linear-gradient(135deg, #8F74FF, #5537EE); text-align: center; vertical-align: middle; color: #ffffff; font-weight: 700; font-size: 17px; font-family: &#39;Geist&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif;">A</td><td style="padding-left: 10px; color: #ffffff; font-size: 20px; font-weight: 700; letter-spacing: -0.4px; font-family: &#39;Geist&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif;">OfferZoro</td></tr></table>
+              ${BRAND_HEADER}
             </div>
             <div style="padding: 32px; text-align: center;">
               <div style="display: inline-block; background-color: #dcfce7; color: #166534; padding: 8px 16px; border-radius: 9999px; font-size: 13px; font-weight: 600; margin-bottom: 20px;">
@@ -177,7 +210,7 @@ This email was sent by OfferZoro.`
               <p style="color: #5B5480; line-height: 1.6; margin: 0 0 24px; font-size: 15px;">
                 Your publisher account has been approved. You can now browse offers, get your tracking links, and start earning commissions.
               </p>
-              <a href="${APP_URL}/publisher/offers" style="display: inline-block; background-color: #6A4CFF; color: #ffffff; text-decoration: none; padding: 14px 30px; border-radius: 999px; font-weight: 600; font-size: 15px;">
+              <a href="${APP_URL}/publisher/offers" style="display: inline-block; background-color: #7C5CFF; color: #ffffff; text-decoration: none; padding: 14px 30px; border-radius: 999px; font-weight: 600; font-size: 15px;">
                 Browse Offers
               </a>
             </div>
@@ -216,7 +249,7 @@ This email was sent by OfferZoro.`
         <body style="font-family: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #F5F2FF; color: #1C1442; padding: 40px 16px; margin: 0;">
           <div style="max-width: 520px; margin: 0 auto; background-color: #ffffff; border-radius: 24px; overflow: hidden; border: 1px solid #E7E1FB;">
             <div style="background-color: #1C1442; background-image: radial-gradient(120% 140% at 100% 100%, rgba(106,76,255, 0.55), rgba(28,20,66, 0) 60%); padding: 28px 32px; text-align: left;">
-              <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse;"><tr><td style="width: 36px; height: 36px; border-radius: 11px; background-color: #6A4CFF; background-image: linear-gradient(135deg, #8F74FF, #5537EE); text-align: center; vertical-align: middle; color: #ffffff; font-weight: 700; font-size: 17px; font-family: &#39;Geist&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif;">A</td><td style="padding-left: 10px; color: #ffffff; font-size: 20px; font-weight: 700; letter-spacing: -0.4px; font-family: &#39;Geist&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif;">OfferZoro</td></tr></table>
+              ${BRAND_HEADER}
             </div>
             <div style="padding: 32px;">
               <div style="text-align: center; margin-bottom: 20px;">
@@ -231,7 +264,7 @@ This email was sent by OfferZoro.`
                 <code style="color: #166534; font-size: 12px; word-break: break-all;">${trackingLink}</code>
               </div>
               <div style="text-align: center;">
-                <a href="${APP_URL}/publisher" style="display: inline-block; background-color: #6A4CFF; color: #ffffff; text-decoration: none; padding: 14px 30px; border-radius: 999px; font-weight: 600; font-size: 15px;">
+                <a href="${APP_URL}/publisher" style="display: inline-block; background-color: #7C5CFF; color: #ffffff; text-decoration: none; padding: 14px 30px; border-radius: 999px; font-weight: 600; font-size: 15px;">
                   View Dashboard
                 </a>
               </div>
@@ -271,7 +304,7 @@ This email was sent by OfferZoro.`
         <body style="font-family: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #F5F2FF; color: #1C1442; padding: 40px 16px; margin: 0;">
           <div style="max-width: 520px; margin: 0 auto; background-color: #ffffff; border-radius: 24px; overflow: hidden; border: 1px solid #E7E1FB;">
             <div style="background-color: #1C1442; background-image: radial-gradient(120% 140% at 100% 100%, rgba(106,76,255, 0.55), rgba(28,20,66, 0) 60%); padding: 28px 32px; text-align: left;">
-              <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse;"><tr><td style="width: 36px; height: 36px; border-radius: 11px; background-color: #6A4CFF; background-image: linear-gradient(135deg, #8F74FF, #5537EE); text-align: center; vertical-align: middle; color: #ffffff; font-weight: 700; font-size: 17px; font-family: &#39;Geist&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif;">A</td><td style="padding-left: 10px; color: #ffffff; font-size: 20px; font-weight: 700; letter-spacing: -0.4px; font-family: &#39;Geist&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif;">OfferZoro</td></tr></table>
+              ${BRAND_HEADER}
             </div>
             <div style="padding: 32px;">
               <h2 style="font-size: 22px; font-weight: 600; letter-spacing: -0.3px; margin: 0 0 14px; color: #1C1442;">Hi ${name},</h2>
@@ -288,7 +321,7 @@ This email was sent by OfferZoro.`
                 You can browse other offers that might be a better fit.
               </p>
               <div style="text-align: center;">
-                <a href="${APP_URL}/publisher/offers" style="display: inline-block; background-color: #6A4CFF; color: #ffffff; text-decoration: none; padding: 14px 30px; border-radius: 999px; font-weight: 600; font-size: 15px;">
+                <a href="${APP_URL}/publisher/offers" style="display: inline-block; background-color: #7C5CFF; color: #ffffff; text-decoration: none; padding: 14px 30px; border-radius: 999px; font-weight: 600; font-size: 15px;">
                   Browse Offers
                 </a>
               </div>
@@ -328,7 +361,7 @@ This email was sent by OfferZoro.`
         <body style="font-family: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #F5F2FF; color: #1C1442; padding: 40px 16px; margin: 0;">
           <div style="max-width: 520px; margin: 0 auto; background-color: #ffffff; border-radius: 24px; overflow: hidden; border: 1px solid #E7E1FB;">
             <div style="background-color: #1C1442; background-image: radial-gradient(120% 140% at 100% 100%, rgba(106,76,255, 0.55), rgba(28,20,66, 0) 60%); padding: 28px 32px; text-align: left;">
-              <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse;"><tr><td style="width: 36px; height: 36px; border-radius: 11px; background-color: #6A4CFF; background-image: linear-gradient(135deg, #8F74FF, #5537EE); text-align: center; vertical-align: middle; color: #ffffff; font-weight: 700; font-size: 17px; font-family: &#39;Geist&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif;">A</td><td style="padding-left: 10px; color: #ffffff; font-size: 20px; font-weight: 700; letter-spacing: -0.4px; font-family: &#39;Geist&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif;">OfferZoro</td></tr></table>
+              ${BRAND_HEADER}
             </div>
             <div style="padding: 32px;">
               <h2 style="font-size: 22px; font-weight: 600; letter-spacing: -0.3px; margin: 0 0 14px; color: #1C1442;">Hi ${name},</h2>
@@ -343,7 +376,7 @@ This email was sent by OfferZoro.`
                 <strong>Payment terms: Net 45.</strong> You will receive payment within 45 days of the request date.
               </p>
               <div style="text-align: center;">
-                <a href="${APP_URL}/publisher" style="display: inline-block; background-color: #6A4CFF; color: #ffffff; text-decoration: none; padding: 14px 30px; border-radius: 999px; font-weight: 600; font-size: 15px;">
+                <a href="${APP_URL}/publisher" style="display: inline-block; background-color: #7C5CFF; color: #ffffff; text-decoration: none; padding: 14px 30px; border-radius: 999px; font-weight: 600; font-size: 15px;">
                   View Publisher Dashboard
                 </a>
               </div>
@@ -385,7 +418,7 @@ This email was sent by OfferZoro.`
         <body style="font-family: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #F5F2FF; color: #1C1442; padding: 40px 16px; margin: 0;">
           <div style="max-width: 520px; margin: 0 auto; background-color: #ffffff; border-radius: 24px; overflow: hidden; border: 1px solid #E7E1FB;">
             <div style="background-color: #1C1442; background-image: radial-gradient(120% 140% at 100% 100%, rgba(106,76,255, 0.55), rgba(28,20,66, 0) 60%); padding: 28px 32px; text-align: left;">
-              <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse;"><tr><td style="width: 36px; height: 36px; border-radius: 11px; background-color: #6A4CFF; background-image: linear-gradient(135deg, #8F74FF, #5537EE); text-align: center; vertical-align: middle; color: #ffffff; font-weight: 700; font-size: 17px; font-family: &#39;Geist&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif;">A</td><td style="padding-left: 10px; color: #ffffff; font-size: 20px; font-weight: 700; letter-spacing: -0.4px; font-family: &#39;Geist&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif;">OfferZoro</td></tr></table>
+              ${BRAND_HEADER}
             </div>
             <div style="padding: 32px; text-align: center;">
               <div style="display: inline-block; background-color: #dcfce7; color: #166534; padding: 8px 16px; border-radius: 9999px; font-size: 13px; font-weight: 600; margin-bottom: 20px;">
@@ -411,7 +444,7 @@ This email was sent by OfferZoro.`
                 </div>
                 ` : ''}
               </div>
-              <a href="${APP_URL}/publisher" style="display: inline-block; background-color: #6A4CFF; color: #ffffff; text-decoration: none; padding: 14px 30px; border-radius: 999px; font-weight: 600; font-size: 15px;">
+              <a href="${APP_URL}/publisher" style="display: inline-block; background-color: #7C5CFF; color: #ffffff; text-decoration: none; padding: 14px 30px; border-radius: 999px; font-weight: 600; font-size: 15px;">
                 View Details
               </a>
             </div>
@@ -451,7 +484,7 @@ This email was sent by OfferZoro.`
         <body style="font-family: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #F5F2FF; color: #1C1442; padding: 40px 16px; margin: 0;">
           <div style="max-width: 520px; margin: 0 auto; background-color: #ffffff; border-radius: 24px; overflow: hidden; border: 1px solid #E7E1FB;">
             <div style="background-color: #1C1442; background-image: radial-gradient(120% 140% at 100% 100%, rgba(106,76,255, 0.55), rgba(28,20,66, 0) 60%); padding: 28px 32px; text-align: left;">
-              <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse;"><tr><td style="width: 36px; height: 36px; border-radius: 11px; background-color: #6A4CFF; background-image: linear-gradient(135deg, #8F74FF, #5537EE); text-align: center; vertical-align: middle; color: #ffffff; font-weight: 700; font-size: 17px; font-family: &#39;Geist&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif;">A</td><td style="padding-left: 10px; color: #ffffff; font-size: 20px; font-weight: 700; letter-spacing: -0.4px; font-family: &#39;Geist&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif;">OfferZoro</td></tr></table>
+              ${BRAND_HEADER}
             </div>
             <div style="padding: 32px; text-align: center;">
               <h2 style="font-size: 22px; font-weight: 600; letter-spacing: -0.3px; margin: 0 0 14px; color: #1C1442;">New Conversion!</h2>
@@ -464,7 +497,7 @@ This email was sent by OfferZoro.`
                 <p style="color: #8C86A8; font-size: 12px; margin: 0 0 4px;">Commission Earned</p>
                 <p style="color: #166534; font-size: 28px; font-weight: 700; margin: 0;">${payout}</p>
               </div>
-              <a href="${APP_URL}/publisher" style="display: inline-block; background-color: #6A4CFF; color: #ffffff; text-decoration: none; padding: 14px 30px; border-radius: 999px; font-weight: 600; font-size: 15px;">
+              <a href="${APP_URL}/publisher" style="display: inline-block; background-color: #7C5CFF; color: #ffffff; text-decoration: none; padding: 14px 30px; border-radius: 999px; font-weight: 600; font-size: 15px;">
                 View Dashboard
               </a>
             </div>
@@ -508,7 +541,7 @@ export async function sendOtpEmail(email: string, otp: string, purpose: OtpPurpo
           <div style="max-width: 520px; margin: 0 auto; padding: 40px 16px;">
             <div style="background-color: #ffffff; border-radius: 24px; overflow: hidden; border: 1px solid #E7E1FB;">
               <div style="background-color: #1C1442; background-image: radial-gradient(120% 140% at 100% 100%, rgba(106,76,255, 0.55), rgba(28,20,66, 0) 60%); padding: 28px 32px; text-align: left;">
-                <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse;"><tr><td style="width: 36px; height: 36px; border-radius: 11px; background-color: #6A4CFF; background-image: linear-gradient(135deg, #8F74FF, #5537EE); text-align: center; vertical-align: middle; color: #ffffff; font-weight: 700; font-size: 17px; font-family: &#39;Geist&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif;">A</td><td style="padding-left: 10px; color: #ffffff; font-size: 20px; font-weight: 700; letter-spacing: -0.4px; font-family: &#39;Geist&#39;, -apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif;">OfferZoro</td></tr></table>
+                ${BRAND_HEADER}
               </div>
               <div style="padding: 32px; text-align: center;">
                 <h2 style="font-size: 22px; font-weight: 600; letter-spacing: -0.3px; margin: 0 0 12px; color: #1C1442;">${config.heading}</h2>
@@ -521,6 +554,38 @@ export async function sendOtpEmail(email: string, otp: string, purpose: OtpPurpo
                 <p style="color: #ABA5C6; font-size: 13px; margin: 0;">
                   This code expires in 5 minutes. Do not share it with anyone.
                 </p>
+              </div>
+              ${emailFooter}
+            </div>
+          </div>
+        </body>
+      </html>
+    `,
+  })
+}
+
+/** A short branded email so an admin can confirm sending works end to end. */
+export async function sendTestEmail(to: string) {
+  const when = new Date().toUTCString()
+  return sendEmail({
+    to,
+    subject: 'OfferZoro email is working',
+    text: `This is a test email from OfferZoro.\n\nIf you can read this, verification codes and account emails will reach your publishers.\n\nSent ${when} from ${senderAddress()}.`,
+    html: `
+      <!DOCTYPE html>
+      <html>
+        <body style="margin: 0; padding: 0; background-color: #F5F2FF; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+          <div style="max-width: 520px; margin: 0 auto; padding: 40px 16px;">
+            <div style="background-color: #ffffff; border-radius: 24px; overflow: hidden; border: 1px solid #E7E1FB;">
+              <div style="background-color: #1C1442; background-image: radial-gradient(120% 140% at 100% 100%, rgba(124,92,255, 0.55), rgba(28,20,66, 0) 60%); padding: 28px 32px; text-align: left;">
+                ${BRAND_HEADER}
+              </div>
+              <div style="padding: 32px;">
+                <h2 style="font-size: 22px; font-weight: 600; letter-spacing: -0.3px; margin: 0 0 12px; color: #1C1442;">Email is working</h2>
+                <p style="color: #5B5480; line-height: 1.6; margin: 0 0 16px; font-size: 15px;">
+                  If you can read this, verification codes and account emails will reach your publishers.
+                </p>
+                <p style="color: #ABA5C6; font-size: 13px; margin: 0;">Sent ${when} from ${senderAddress()}.</p>
               </div>
               ${emailFooter}
             </div>

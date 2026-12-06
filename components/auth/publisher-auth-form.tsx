@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/components/ui/input-otp'
 import { AuthShell } from '@/components/auth/auth-shell'
+import { GoogleButton } from '@/components/auth/google-button'
 import { ShieldAlert, ArrowLeft, MailCheck } from 'lucide-react'
 
 type Step = 'credentials' | 'verify-email' | 'login-otp' | 'forgot-email' | 'reset-otp'
@@ -15,10 +16,13 @@ type Step = 'credentials' | 'verify-email' | 'login-otp' | 'forgot-email' | 'res
 export function PublisherAuthForm({
   mode,
   emailCodes = true,
+  googleClientId = null,
 }: {
   mode: 'sign-in' | 'sign-up'
   /** False until SMTP is set up: then email + password alone signs people in. */
   emailCodes?: boolean
+  /** Set when GOOGLE_CLIENT_ID is configured: shows "Continue with Google". */
+  googleClientId?: string | null
 }) {
   const [step, setStep] = useState<Step>('credentials')
   const [name, setName] = useState('')
@@ -32,6 +36,7 @@ export function PublisherAuthForm({
   const [proxyBlocked, setProxyBlocked] = useState(false)
   const [checkingProxy, setCheckingProxy] = useState(false)
   const [resendIn, setResendIn] = useState(0)
+  const [googleNoAccount, setGoogleNoAccount] = useState(false)
 
   const isSignUp = mode === 'sign-up'
 
@@ -181,7 +186,9 @@ export function PublisherAuthForm({
       // Password correct - send the 2FA login OTP
       const otpResult = await authClient.emailOtp.sendVerificationOtp({ email, type: 'sign-in' })
       if (otpResult.error) {
-        setError(otpResult.error.message ?? 'We could not send the login code. Please try again.')
+        setError(
+          `We couldn't email your login code. Please try again in a minute${googleClientId ? ', or continue with Google' : ''}.`,
+        )
         setLoading(false)
         return
       }
@@ -511,6 +518,29 @@ export function PublisherAuthForm({
             {isSignUp ? 'Start earning commissions as a publisher' : 'Sign in to your publisher account'}
           </p>
         </div>
+
+        {googleClientId && (
+          <GoogleButton
+            clientId={googleClientId}
+            allowSignUp={isSignUp}
+            disabled={isSignUp && (checkingProxy || proxyBlocked)}
+            onError={(message, kind) => {
+              setInfo(null)
+              setError(message)
+              setGoogleNoAccount(kind === 'no-account')
+            }}
+            footer={
+              googleNoAccount ? (
+                <p className="text-center text-[13.5px] text-oz-muted">
+                  <Link href="/sign-up" className="font-semibold text-oz-brand-ink underline-offset-4 hover:underline">
+                    Create your account
+                  </Link>{' '}
+                  with that Google account in a few seconds.
+                </p>
+              ) : null
+            }
+          />
+        )}
 
         <form onSubmit={isSignUp ? handleSignUp : handleSignIn} className="space-y-4">
           {checkingProxy && isSignUp && (

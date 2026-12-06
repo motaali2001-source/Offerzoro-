@@ -5,6 +5,7 @@ import { auth } from '@/lib/auth'
 import { getUserRole } from '@/lib/auth-utils'
 import { PublisherAuthForm } from '@/components/auth/publisher-auth-form'
 import { emailDeliveryConfigured } from '@/lib/email-config'
+import { googleClientId } from '@/lib/google-config'
 import { MIDNIGHT_VIEWPORT } from "@/lib/midnight"
 
 export const viewport = MIDNIGHT_VIEWPORT
@@ -21,5 +22,5 @@ export default async function SignInPage() {
     }
   }
   
-  return <PublisherAuthForm mode="sign-in" emailCodes={emailDeliveryConfigured()} />
+  return <PublisherAuthForm mode="sign-in" emailCodes={emailDeliveryConfigured()} googleClientId={googleClientId()} />
 }

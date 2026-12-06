@@ -1,13 +1,18 @@
 import { betterAuth } from 'better-auth'
+import { APIError, createAuthMiddleware } from 'better-auth/api'
 import { emailOTP, admin } from 'better-auth/plugins'
 import { pool } from '@/lib/db'
 import { sendOtpEmail } from '@/lib/email'
 import { emailDeliveryConfigured } from '@/lib/email-config'
+import { googleClientId } from '@/lib/google-config'
 import { shouldStartAsAdmin } from '@/lib/admin-bootstrap'
+import { isValidAdminInviteCode } from '@/lib/admin-invite'
 
-// With SMTP set up, new accounts verify their email and every sign-in gets an
-// emailed code. Without it, email + password is enough (see lib/email-config.ts).
+// With SMTP set up, new accounts verify their email and every publisher
+// sign-in needs an emailed code. Without it, email + password is enough (see
+// lib/email-config.ts). Google sign-in is on once GOOGLE_CLIENT_ID is set.
 const EMAIL_CODES = emailDeliveryConfigured()
+const GOOGLE_CLIENT_ID = googleClientId()
 
 export const auth = betterAuth({
   database: pool,
@@ -22,6 +27,46 @@ export const auth = betterAuth({
     enabled: true,
     autoSignIn: !EMAIL_CODES,
     requireEmailVerification: EMAIL_CODES,
+  },
+  // Entering the emailed code signs a new account straight in.
+  emailVerification: {
+    autoSignInAfterVerification: true,
+  },
+  ...(GOOGLE_CLIENT_ID
+    ? {
+        socialProviders: {
+          google: {
+            clientId: GOOGLE_CLIENT_ID,
+            // Only needed for the redirect flow; the Google button sends an ID token.
+            clientSecret: process.env.GOOGLE_CLIENT_SECRET ?? '',
+            prompt: 'select_account' as const,
+          },
+        },
+      }
+    : {}),
+  account: {
+    // Google proves the person owns the address, so "Continue with Google"
+    // opens the existing account with that email instead of making a second one.
+    accountLinking: { enabled: true, trustedProviders: ['google'] },
+  },
+  hooks: {
+    before: createAuthMiddleware(async (ctx) => {
+      // With email codes on, a publisher signs in with password + emailed code
+      // (the sign-in page) or with Google. The bare password endpoint stays
+      // open for admins only, so a leaked password alone can't open an account.
+      if (!EMAIL_CODES || ctx.path !== '/sign-in/email') return
+      const email = typeof ctx.body?.email === 'string' ? ctx.body.email.trim().toLowerCase() : ''
+      if (!email) return
+      const found = await ctx.context.internalAdapter.findUserByEmail(email)
+      // A publisher becoming an admin brings the invite code (see /admin/login).
+      if (isValidAdminInviteCode(ctx.headers?.get('x-admin-invite'))) return
+      if (found && (found.user as { role?: string | null }).role !== 'admin') {
+        throw new APIError('FORBIDDEN', {
+          message: 'Sign in at offerzoro.com/sign-in to get your login code.',
+          code: 'LOGIN_CODE_REQUIRED',
+        })
+      }
+    }),
   },
   databaseHooks: {
     user: {
@@ -42,6 +87,8 @@ export const auth = betterAuth({
       otpLength: 6,
       expiresIn: 300,
       allowedAttempts: 5,
+      // Codes sign people in or verify them; new accounts come from the sign-up form or Google.
+      disableSignUp: true,
       async sendVerificationOTP({ email, otp, type }) {
         const purpose =
           type === 'sign-in'
@@ -51,7 +98,11 @@ export const auth = betterAuth({
               : 'verify'
         const result = await sendOtpEmail(email, otp, purpose)
         if (!result.success) {
-          throw new Error(typeof result.error === 'string' ? result.error : 'Unable to send verification email')
+          // The real reason is in the logs; visitors get a plain message.
+          console.error('[auth] code email failed:', purpose, result.error)
+          throw new APIError('SERVICE_UNAVAILABLE', {
+            message: "We couldn't send the email right now. Please try again in a minute.",
+          })
         }
       },
     }),
