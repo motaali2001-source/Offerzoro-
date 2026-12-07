@@ -305,14 +305,14 @@ fetch('${origin}/api/offerwall/rewards?api_key=${offerwall.apiKey}&user_id=YOUR_
           <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/[0.07]">
             <div className="h-full rounded-full bg-[linear-gradient(90deg,#8C70FF,#5FD4FF)] transition-all" style={{ width: `${(stepsDone / steps.length) * 100}%` }} />
           </div>
-          <ol className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          <ol className="mt-4 grid grid-cols-2 gap-2 lg:grid-cols-3">
             {steps.map((st) => (
               <li key={st.label}>
                 <button
                   type="button"
                   onClick={() => setSection(st.go)}
                   className={cn(
-                    "flex w-full items-center gap-2.5 rounded-xl border px-3 py-2.5 text-left text-[13.5px] transition-colors",
+                    "flex h-full w-full items-center gap-2.5 rounded-xl border px-3 py-2.5 text-left text-[13px] leading-snug transition-colors sm:text-[13.5px]",
                     st.done ? "border-transparent bg-white/[0.02] text-white/45" : "border-white/[0.08] bg-white/[0.03] text-white hover:border-white/20",
                   )}
                 >

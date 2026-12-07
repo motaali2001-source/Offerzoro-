@@ -107,7 +107,7 @@ export default async function PublisherProfilePage({ searchParams }: { searchPar
             </div>
           </Surface>
 
-          <Surface className="p-2">
+          <Surface className="hidden p-2 lg:block">
             <Label className="px-3 pb-1 pt-3">Shortcuts</Label>
             {[
               { href: "/publisher/payments", icon: Wallet, title: "Payments", text: "Payout method, schedule and history" },
