@@ -8,6 +8,7 @@ import { isAdmin } from '@/lib/auth-utils'
 import { ensureOfferwallAdminTables, getActiveBoost } from '@/lib/offerwall-admin/store'
 import { getCachedIpRisks } from '@/lib/ip-quality'
 import { intelVerdict } from '@/lib/ip-assessment'
+import { wallReviews } from "@/lib/ops/wall-rules"
 
 async function requireAdmin() {
   if (!(await isAdmin())) throw new Error('Unauthorized')
@@ -50,11 +51,13 @@ export interface WallSummary {
   points30: number
   lastActivity: string | null
   failedPostbacks7d: number
+  review: "pending" | "approved" | "rejected" | "suspended" | null
+  reviewNote: string | null
 }
 
 export interface WallsOverview {
   walls: WallSummary[]
-  totals: { live: number; total: number; clicks30: number; conversions30: number; revenue30: number; points30: number; users30: number; failedPostbacks7d: number }
+  totals: { live: number; total: number; clicks30: number; conversions30: number; revenue30: number; points30: number; users30: number; failedPostbacks7d: number; pendingReview: number }
   boostsRunning: number
   blocks: number
   rules: number
@@ -103,6 +106,7 @@ export async function getOfferwallsOverview(): Promise<WallsOverview> {
   const clickBy = new Map(rowsOf(clicks).map((r) => [num(r.wid), r]))
   const convBy = new Map(rowsOf(convs).map((r) => [num(r.wid), r]))
   const failBy = new Map(rowsOf(failed).map((r) => [num(r.wid), num(r.n)]))
+  const reviewBy = await wallReviews(walls.map((w) => w.id))
 
   const list: WallSummary[] = walls.map((w) => {
     const c = clickBy.get(w.id) ?? {}
@@ -131,9 +135,12 @@ export async function getOfferwallsOverview(): Promise<WallsOverview> {
       points30: num(v.pts),
       lastActivity: [lastClick, lastConv].filter(Boolean).sort().pop() ?? null,
       failedPostbacks7d: failBy.get(w.id) ?? 0,
+      review: reviewBy.get(w.id)?.status ?? null,
+      reviewNote: reviewBy.get(w.id)?.note ?? null,
     }
   })
-  list.sort((a, b) => b.conversions30 - a.conversions30 || b.clicks30 - a.clicks30 || b.createdAt.localeCompare(a.createdAt))
+  // Walls waiting for review first, then the busiest.
+  list.sort((a, b) => Number(b.review === "pending") - Number(a.review === "pending") || b.conversions30 - a.conversions30 || b.clicks30 - a.clicks30 || b.createdAt.localeCompare(a.createdAt))
 
   const k = rowsOf(counts)[0] ?? {}
   return {
@@ -147,6 +154,7 @@ export async function getOfferwallsOverview(): Promise<WallsOverview> {
       points30: list.reduce((s, w) => s + w.points30, 0),
       users30: list.reduce((s, w) => s + w.users30, 0),
       failedPostbacks7d: list.reduce((s, w) => s + w.failedPostbacks7d, 0),
+      pendingReview: list.filter((w) => w.review === "pending").length,
     },
     boostsRunning: num(k.boosts),
     blocks: num(k.blocks),

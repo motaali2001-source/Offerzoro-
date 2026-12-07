@@ -14,7 +14,8 @@ import { Switch } from "@/components/ui/switch"
 import { EmptyNote, Label as CardLabel, MetricStrip, StatusChip, Surface } from "@/components/publisher/studio"
 import { ColorField, ThemeField, WallPreview } from "@/components/publisher/wall-preview"
 import { cn } from "@/lib/utils"
-import { Copy, RefreshCw, MousePointerClick, CheckCircle2, ExternalLink, ArrowLeft, Webhook, AlertCircle } from "lucide-react"
+import { Copy, RefreshCw, MousePointerClick, CheckCircle2, ExternalLink, ArrowLeft, Webhook, AlertCircle, Check, Clock, Globe, Lock, MessageCircle, MonitorSmartphone, ShieldAlert, Smartphone } from "lucide-react"
+import type { WallReview, WallRules } from "@/lib/ops/wall-rules"
 
 interface OfferwallDashboardProps {
   offerwall: Offerwall
@@ -30,11 +31,26 @@ interface OfferwallDashboardProps {
       createdAt: Date
     }>
   } | null
+  review?: WallReview
+  rules?: WallRules
+  /** Platform picked in the setup studio (?setup=…). */
+  setup?: string
 }
 
-export function OfferwallDashboard({ offerwall, stats }: OfferwallDashboardProps) {
+const PLATFORMS = [
+  { id: "web", label: "Website", icon: Globe },
+  { id: "android", label: "Android", icon: Smartphone },
+  { id: "ios", label: "iOS", icon: MonitorSmartphone },
+  { id: "bot", label: "Bot", icon: MessageCircle },
+] as const
+
+export function OfferwallDashboard({ offerwall, stats, review = null, rules, setup }: OfferwallDashboardProps) {
+  const locked = !!review && review.status !== "approved"
+  // Fresh from the setup studio: open the integration for the chosen platform.
+  const fromSetup = PLATFORMS.find((p) => p.id === setup)?.id
+  const [platform, setPlatform] = useState<(typeof PLATFORMS)[number]["id"]>(fromSetup ?? "web")
   const router = useRouter()
-  const [section, setSection] = useState<"look" | "embed" | "postback" | "activity">("look")
+  const [section, setSection] = useState<"look" | "embed" | "postback" | "activity">(setup ? "embed" : "look")
   const [loading, setLoading] = useState(false)
   const [testingPostback, setTestingPostback] = useState(false)
   const [testResult, setTestResult] = useState<{
@@ -68,10 +84,10 @@ export function OfferwallDashboard({ offerwall, stats }: OfferwallDashboardProps
     setLoading(true)
     try {
       await updateOfferwall(offerwall.id, settings)
-      toast.success("Settings saved!")
+      toast.success("Settings saved")
       router.refresh()
     } catch (error) {
-      toast.error("Failed to save settings")
+      toast.error(error instanceof Error ? error.message : "Failed to save settings")
     } finally {
       setLoading(false)
     }
@@ -143,6 +159,61 @@ fetch('${origin}/api/offerwall/rewards?api_key=${offerwall.apiKey}&user_id=YOUR_
     console.log('Completed offers:', data.completedOffers);
   });`
 
+  const snippets: Record<(typeof PLATFORMS)[number]["id"], { title: string; hint: string; code: string }> = {
+    web: { title: "Embed code", hint: "Paste it where the wall should appear and replace YOUR_USER_ID with your signed-in user's ID.", code: integrationCode },
+    android: {
+      title: "Android (Kotlin)",
+      hint: "Open the wall in a WebView with your user's ID.",
+      code: [
+        "// Open the offerwall for the signed-in user",
+        'val url = "' + offerwallBase + '/" + Uri.encode(userId)',
+        "val webView = WebView(this).apply {",
+        "    settings.javaScriptEnabled = true",
+        "    settings.domStorageEnabled = true",
+        "    webViewClient = WebViewClient()",
+        "    loadUrl(url)",
+        "}",
+        "setContentView(webView)",
+      ].join("\n"),
+    },
+    ios: {
+      title: "iOS (Swift)",
+      hint: "Open the wall in a WKWebView with your user's ID.",
+      code: [
+        "import WebKit",
+        "",
+        'let id = userId.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? ""',
+        'let url = URL(string: "' + offerwallBase + '/\\(id)")!',
+        "let webView = WKWebView(frame: view.bounds)",
+        "webView.autoresizingMask = [.flexibleWidth, .flexibleHeight]",
+        "view.addSubview(webView)",
+        "webView.load(URLRequest(url: url))",
+      ].join("\n"),
+    },
+    bot: {
+      title: "Telegram / Discord bot",
+      hint: "Send each user a button with their own wall link (Telegram example with Telegraf).",
+      code: [
+        "bot.command('earn', (ctx) => {",
+        "  const url = '" + offerwallBase + "/' + encodeURIComponent(ctx.from.id)",
+        "  return ctx.reply('Complete offers and earn " + (settings.currencyName || "Points").toLowerCase() + " 👇', {",
+        "    reply_markup: { inline_keyboard: [[{ text: 'Open offerwall', url }]] },",
+        "  })",
+        "})",
+      ].join("\n"),
+    },
+  }
+  const snippet = snippets[platform]
+
+  const steps = [
+    ...(review ? [{ label: "Approved by our team", done: review.status === "approved", go: "look" as const }] : []),
+    { label: "Reward URL saved", done: !!(offerwall as { postbackUrl?: string | null }).postbackUrl, go: "postback" as const },
+    { label: "Added to your app or site", done: (stats?.totalImpressions || 0) > 0, go: "embed" as const },
+    { label: "First click", done: (stats?.totalClicks || 0) > 0, go: "embed" as const },
+    { label: "First conversion", done: (stats?.totalConversions || 0) > 0, go: "activity" as const },
+  ]
+  const stepsDone = steps.filter((x) => x.done).length
+
   const exampleEarned = 10 * (1 - settings.publisherCutPercent / 100)
   const exampleReward = Math.round(exampleEarned * (settings.userPayoutPercent / 100) * settings.pointsPerDollar)
   const ctr = (stats?.totalImpressions || 0) > 0 ? ((stats?.totalClicks || 0) / (stats?.totalImpressions || 1)) * 100 : 0
@@ -166,11 +237,17 @@ fetch('${origin}/api/offerwall/rewards?api_key=${offerwall.apiKey}&user_id=YOUR_
               <span
                 className={cn(
                   "inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-medium",
-                  offerwall.isActive ? "bg-[#10B981]/15 text-[#3DDC97]" : "bg-white/[0.06] text-white/55",
+                  offerwall.isActive
+                    ? "bg-[#10B981]/15 text-[#3DDC97]"
+                    : review?.status === "pending"
+                      ? "bg-[#F59E0B]/15 text-[#F6C454]"
+                      : locked
+                        ? "bg-[#EF4444]/15 text-[#FF8080]"
+                        : "bg-white/[0.06] text-white/55",
                 )}
               >
-                <span className={cn("h-1.5 w-1.5 rounded-full", offerwall.isActive ? "bg-[#3DDC97]" : "bg-white/40")} />
-                {offerwall.isActive ? "Live" : "Paused"}
+                <span className={cn("h-1.5 w-1.5 rounded-full", offerwall.isActive ? "bg-[#3DDC97]" : review?.status === "pending" ? "bg-[#F6C454]" : locked ? "bg-[#FF8080]" : "bg-white/40")} />
+                {offerwall.isActive ? "Live" : review?.status === "pending" ? "In review" : review?.status === "rejected" ? "Needs changes" : review?.status === "suspended" ? "Paused by our team" : "Paused"}
               </span>
             </div>
             <p className="mt-2 text-[14.5px] text-white/55">
@@ -184,6 +261,71 @@ fetch('${origin}/api/offerwall/rewards?api_key=${offerwall.apiKey}&user_id=YOUR_
           </Button>
         </div>
       </div>
+
+      {locked && review && (
+        <div
+          className={cn(
+            "flex gap-3 rounded-2xl border p-4 sm:p-5",
+            review.status === "pending" ? "border-[#F6C454]/25 bg-[#F59E0B]/[0.07]" : "border-[#FF8080]/25 bg-[#EF4444]/[0.07]",
+          )}
+        >
+          {review.status === "pending" ? <Clock className="mt-0.5 h-5 w-5 shrink-0 text-[#F6C454]" /> : <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-[#FF8080]" />}
+          <div className="min-w-0 text-[13.5px] leading-relaxed text-white/75">
+            <p className="font-semibold text-white">
+              {review.status === "pending" ? "Waiting for approval" : review.status === "rejected" ? "This wall needs changes" : "Paused by our team"}
+            </p>
+            <p className="mt-0.5">
+              {review.status === "pending"
+                ? "Our team checks new walls before they go live, usually within a day. You can add the integration meanwhile; we'll email you when it's approved."
+                : review.status === "rejected"
+                  ? "Make the changes below, then ask Support to review it again."
+                  : "Your users see no offers on this wall right now. Contact Support if you have questions."}
+            </p>
+            {review.note && <p className="mt-2 rounded-xl bg-black/25 px-3 py-2 text-white/80">“{review.note}”</p>}
+            {review.status !== "pending" && (
+              <Link href="/publisher/support" className="mt-2 inline-flex items-center gap-1 font-medium text-[#C2B6FF] hover:text-white">
+                <MessageCircle className="h-3.5 w-3.5" /> Message Support
+              </Link>
+            )}
+          </div>
+        </div>
+      )}
+
+      {stepsDone < steps.length && (
+        <Surface className="p-5 sm:p-6">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <CardLabel>Launch checklist</CardLabel>
+              <p className="mt-1 text-[13px] text-white/50">
+                {stepsDone} of {steps.length} done. Finish these and your wall starts earning.
+              </p>
+            </div>
+            <span className="font-display text-[22px] font-semibold tabular-nums text-white">{Math.round((stepsDone / steps.length) * 100)}%</span>
+          </div>
+          <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/[0.07]">
+            <div className="h-full rounded-full bg-[linear-gradient(90deg,#8C70FF,#5FD4FF)] transition-all" style={{ width: `${(stepsDone / steps.length) * 100}%` }} />
+          </div>
+          <ol className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            {steps.map((st) => (
+              <li key={st.label}>
+                <button
+                  type="button"
+                  onClick={() => setSection(st.go)}
+                  className={cn(
+                    "flex w-full items-center gap-2.5 rounded-xl border px-3 py-2.5 text-left text-[13.5px] transition-colors",
+                    st.done ? "border-transparent bg-white/[0.02] text-white/45" : "border-white/[0.08] bg-white/[0.03] text-white hover:border-white/20",
+                  )}
+                >
+                  <span className={cn("flex h-5 w-5 shrink-0 items-center justify-center rounded-full", st.done ? "bg-[#10B981]/20 text-[#3DDC97]" : "border border-white/25")}>
+                    {st.done && <Check className="h-3 w-3" />}
+                  </span>
+                  <span className={cn(st.done && "line-through decoration-white/25")}>{st.label}</span>
+                </button>
+              </li>
+            ))}
+          </ol>
+        </Surface>
+      )}
 
       <MetricStrip
         items={[
@@ -221,10 +363,13 @@ fetch('${origin}/api/offerwall/rewards?api_key=${offerwall.apiKey}&user_id=YOUR_
             <Surface className="space-y-5 p-5 sm:p-6">
               <div className="flex items-center justify-between gap-4 rounded-2xl border border-white/[0.07] bg-white/[0.02] p-4">
                 <div>
-                  <p className="text-[14.5px] font-medium text-white">Wall is {settings.isActive ? "live" : "paused"}</p>
-                  <p className="text-[12.5px] text-white/45">Paused walls show your users no offers.</p>
+                  <p className="flex items-center gap-1.5 text-[14.5px] font-medium text-white">
+                    {locked && <Lock className="h-3.5 w-3.5 text-white/50" />}
+                    Wall is {settings.isActive ? "live" : review?.status === "pending" ? "in review" : "paused"}
+                  </p>
+                  <p className="text-[12.5px] text-white/45">{locked ? "Our team turns it on once it's approved." : "Paused walls show your users no offers."}</p>
                 </div>
-                <Switch checked={settings.isActive} onCheckedChange={(checked) => setSettings({ ...settings, isActive: checked })} />
+                <Switch checked={settings.isActive} disabled={locked} onCheckedChange={(checked) => setSettings({ ...settings, isActive: checked })} aria-label="Wall live" />
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-2 sm:col-span-2">
@@ -247,10 +392,15 @@ fetch('${origin}/api/offerwall/rewards?api_key=${offerwall.apiKey}&user_id=YOUR_
                     id="ow-rate"
                     type="number"
                     value={settings.pointsPerDollar}
-                    onChange={(e) => setSettings({ ...settings, pointsPerDollar: parseInt(e.target.value) || 100 })}
-                    min={1}
-                    max={1000000}
+                    onChange={(e) => setSettings({ ...settings, pointsPerDollar: parseInt(e.target.value) || 0 })}
+                    min={rules?.minRate ?? 1}
+                    max={rules?.maxRate ?? 1000000}
                   />
+                  {rules && (rules.minRate > 1 || rules.maxRate < 1000000) && (
+                    <p className="text-[12px] text-white/40">
+                      Allowed: {rules.minRate.toLocaleString("en-US")}–{rules.maxRate.toLocaleString("en-US")}
+                    </p>
+                  )}
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="ow-cut">Wall fee (%)</Label>
@@ -337,17 +487,36 @@ fetch('${origin}/api/offerwall/rewards?api_key=${offerwall.apiKey}&user_id=YOUR_
               </Surface>
 
               <Surface className="p-5 sm:p-6">
-                <div className="flex items-center justify-between gap-3">
-                  <CardLabel>Embed code</CardLabel>
-                  <button type="button" onClick={() => copyToClipboard(integrationCode, "Embed code")} className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12.5px] font-medium text-[#C2B6FF] hover:bg-white/[0.05]">
+                <CardLabel>Add it to your app</CardLabel>
+                <div role="tablist" aria-label="Platform" className="mt-3 grid grid-cols-4 gap-1.5">
+                  {PLATFORMS.map((p) => (
+                    <button
+                      key={p.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={platform === p.id}
+                      onClick={() => setPlatform(p.id)}
+                      className={cn(
+                        "flex flex-col items-center gap-1 rounded-xl border px-2 py-2.5 text-[12.5px] font-medium transition-colors",
+                        platform === p.id ? "border-[#8C70FF] bg-[#8C70FF]/[0.12] text-white" : "border-white/[0.08] text-white/55 hover:text-white",
+                      )}
+                    >
+                      <p.icon className="h-4 w-4" />
+                      {p.label}
+                    </button>
+                  ))}
+                </div>
+                <div className="mt-4 flex items-center justify-between gap-3">
+                  <p className="text-[14px] font-medium text-white">{snippet.title}</p>
+                  <button type="button" onClick={() => copyToClipboard(snippet.code, snippet.title)} className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12.5px] font-medium text-[#C2B6FF] hover:bg-white/[0.05]">
                     <Copy className="h-3.5 w-3.5" /> Copy
                   </button>
                 </div>
-                <p className="mt-1.5 text-[13px] leading-relaxed text-white/50">
-                  Replace YOUR_USER_ID with your user&apos;s ID. Add <code className="font-mono text-white/75">?sub1=…</code> (to sub5) and those values come back in your postback.
+                <p className="mt-1 text-[13px] leading-relaxed text-white/50">
+                  {snippet.hint} Add <code className="font-mono text-white/75">?sub1=…</code> (to sub5) and those values come back in your postback.
                 </p>
                 <pre className="mt-3 max-h-72 overflow-auto rounded-2xl border border-white/[0.06] bg-[#05060A] p-4 font-mono text-[12px] leading-relaxed text-white/75">
-                  <code>{integrationCode}</code>
+                  <code>{snippet.code}</code>
                 </pre>
               </Surface>
 

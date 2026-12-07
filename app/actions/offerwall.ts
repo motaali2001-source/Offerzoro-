@@ -16,8 +16,9 @@ import { buildOfferTrackingUrl } from "@/lib/offerwall-url"
 import { newOfferwallClickId, parseUserAgent } from "@/lib/tracking"
 import { findBlock, getActiveBoost, getOfferRules } from "@/lib/offerwall-admin/store"
 import { deliverOfferwallPostback } from "@/lib/offerwall-postback"
+import { getWallRules, wallReview, publisherCanGoLive } from '@/lib/ops/wall-rules'
+import { ensureOpsSchema } from '@/lib/ops/schema'
 
-const MAX_OFFERWALLS_PER_PUBLISHER = 3
 
 async function getPublisherAffiliateId() {
   const session = await getRequestSession()
@@ -69,13 +70,18 @@ export async function createOfferwall(data: {
   const affiliateId = await getPublisherAffiliateId()
   if (!affiliateId) throw new Error("Publisher profile not found")
   
-  // Enforce a maximum of 3 offerwalls per publisher
+  // Limits and reward range come from the admin's offerwall rules.
+  const rules = await getWallRules()
   const existing = await db
     .select({ id: offerwall.id })
     .from(offerwall)
     .where(eq(offerwall.affiliateId, affiliateId))
-  if (existing.length >= MAX_OFFERWALLS_PER_PUBLISHER) {
-    throw new Error(`You can create up to ${MAX_OFFERWALLS_PER_PUBLISHER} offerwalls`)
+  if (existing.length >= rules.maxWalls) {
+    throw new Error(`You can create up to ${rules.maxWalls} offerwall${rules.maxWalls === 1 ? "" : "s"}`)
+  }
+  const rate = Math.round(Number(data.pointsPerDollar) || 0)
+  if (rate < rules.minRate || rate > rules.maxRate) {
+    throw new Error(`Reward rate must be between ${rules.minRate.toLocaleString("en-US")} and ${rules.maxRate.toLocaleString("en-US")} per $1`)
   }
   
   // Generate unique API key
@@ -92,8 +98,14 @@ export async function createOfferwall(data: {
       publisherCutPercent: Math.min(100, Math.max(0, data.publisherCutPercent ?? 0)).toString(),
       primaryColor: data.primaryColor || '#10b981',
       theme: data.theme || 'dark',
+      // Waits for an admin when walls need approval.
+      ...(rules.requireApproval ? { isActive: false } : {}),
     })
     .returning()
+  if (rules.requireApproval && result?.id) {
+    await ensureOpsSchema()
+    await db.execute(sql`insert into "offerwall_review" ("offerwall_id", "status") values (${result.id}, 'pending') on conflict do nothing`)
+  }
   
   revalidatePath('/publisher/offerwall')
   return result
@@ -111,6 +123,22 @@ export async function updateOfferwall(id: number, data: {
 }) {
   const affiliateId = await getPublisherAffiliateId()
   if (!affiliateId) throw new Error("Publisher profile not found")
+
+  // Admin controls: walls in review or paused by the team stay off, and the
+  // reward rate stays inside the admin's range.
+  if (data.isActive === true) {
+    const review = await wallReview(id)
+    if (!publisherCanGoLive(review)) {
+      throw new Error(review?.status === "pending" ? "This wall is waiting for approval" : review?.status === "rejected" ? "This wall wasn't approved yet. Make the changes and ask Support to review it again." : "Our team paused this wall. Contact Support to turn it back on.")
+    }
+  }
+  if (data.pointsPerDollar !== undefined) {
+    const rules = await getWallRules()
+    const rate = Math.round(Number(data.pointsPerDollar) || 0)
+    if (rate < rules.minRate || rate > rules.maxRate) {
+      throw new Error(`Reward rate must be between ${rules.minRate.toLocaleString("en-US")} and ${rules.maxRate.toLocaleString("en-US")} per $1`)
+    }
+  }
   
   const { publisherCutPercent, currencyName, postbackUrl, ...rest } = data
   const [result] = await db

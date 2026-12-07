@@ -5,6 +5,8 @@ import { ArrowLeft } from "lucide-react"
 import { getPublisherProfile } from "@/app/actions/publisher"
 import { getOfferwalls } from "@/app/actions/offerwall"
 import { OfferwallSetup } from "@/components/publisher/offerwall-setup"
+import { getWallRules } from "@/lib/ops/wall-rules"
+import { getOfferwallDefaults } from "@/lib/ops/wall-defaults"
 
 export default async function NewOfferwallPage() {
   const profile = await getPublisherProfile()
@@ -13,9 +15,9 @@ export default async function NewOfferwallPage() {
     redirect("/publisher")
   }
 
-  // Enforce the 3-offerwall limit at the page level too
-  const offerwalls = await getOfferwalls()
-  if (offerwalls.length >= 3) {
+  // The admin's wall limit, enforced here and when creating.
+  const [offerwalls, rules, defaults] = await Promise.all([getOfferwalls(), getWallRules(), getOfferwallDefaults()])
+  if (offerwalls.length >= rules.maxWalls) {
     redirect("/publisher/offerwall")
   }
 
@@ -25,9 +27,9 @@ export default async function NewOfferwallPage() {
         <Link href="/publisher/offerwall" className="inline-flex items-center gap-1.5 rounded-full py-1 pr-2 text-[13px] font-medium text-white/50 hover:text-white">
           <ArrowLeft className="h-4 w-4" /> Offerwalls
         </Link>
-        <ScreenHeader className="mt-2" title="New offerwall" subtitle="Name it, choose your currency and colours, and you'll get an embed link right away." />
+        <ScreenHeader className="mt-2" title="Create your offerwall" subtitle="Four quick steps: name it, set the rewards, pick a look, and you get an embed link." />
       </div>
-      <OfferwallSetup />
+      <OfferwallSetup rules={rules} defaultRate={defaults.defaultPointsPerDollar} />
     </Screen>
   )
 }

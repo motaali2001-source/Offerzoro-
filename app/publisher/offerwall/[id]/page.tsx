@@ -2,11 +2,14 @@ import { redirect, notFound } from "next/navigation"
 import { getPublisherProfile } from "@/app/actions/publisher"
 import { getOfferwallById, getOfferwallStats } from "@/app/actions/offerwall"
 import { OfferwallDashboard } from "@/components/publisher/offerwall-dashboard"
+import { getWallRules, wallReview } from "@/lib/ops/wall-rules"
 
 export default async function OfferwallDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>
+  searchParams: Promise<{ setup?: string }>
 }) {
   const profile = await getPublisherProfile()
 
@@ -21,11 +24,11 @@ export default async function OfferwallDetailPage({
   const offerwall = await getOfferwallById(offerwallId)
   if (!offerwall) notFound()
 
-  const stats = await getOfferwallStats(offerwallId)
+  const [stats, review, rules] = await Promise.all([getOfferwallStats(offerwallId), wallReview(offerwallId), getWallRules()])
 
   return (
     <div className="portal-enter">
-      <OfferwallDashboard offerwall={offerwall} stats={stats} />
+      <OfferwallDashboard offerwall={offerwall} stats={stats} review={review} rules={rules} setup={(await searchParams).setup} />
     </div>
   )
 }

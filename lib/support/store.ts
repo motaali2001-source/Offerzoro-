@@ -5,6 +5,7 @@ import { logAudit } from "@/lib/ops/audit"
 import { ensureOpsSchema } from "@/lib/ops/schema"
 import { TEAM_INFO, topicInfo, type Team } from "@/lib/ops/teams"
 import { siteUrl } from "@/lib/panel/current"
+import { background } from "@/lib/ops/background"
 
 /*
  * Support chat between publishers and the admin team.
@@ -147,13 +148,13 @@ async function notifyAdmin(conversationId: number, kind: "new" | "reply") {
   if (!c || c.online) return
   if (c.admin_notified_at && Date.now() - new Date(String(c.admin_notified_at)).getTime() < 15 * 60000) return
   await db.execute(sql`update "support_conversation" set "admin_notified_at" = now() where "id" = ${conversationId}`)
-  sendBrandedEmail({
+  background(() => sendBrandedEmail({
     to: String(c.email),
     subject: kind === "new" ? `New support chat: ${c.subject}` : `${c.pub_name} replied: ${c.subject}`,
     heading: kind === "new" ? "A publisher needs help" : "New reply in your chat",
     paragraphs: [`${c.pub_name} ${kind === "new" ? "started a chat that was assigned to you" : "replied in a chat assigned to you"}: “${c.subject}”.`],
     cta: { label: "Open the chat", url: `${siteUrl()}/dashboard/support?c=${conversationId}` },
-  }).catch(() => null)
+  }))
 }
 
 async function notifyPublisher(conversationId: number, body: string) {
@@ -167,14 +168,14 @@ async function notifyPublisher(conversationId: number, body: string) {
   if (Date.now() - seen < 3 * 60000) return // they're looking at it
   if (c.publisher_notified_at && Date.now() - new Date(String(c.publisher_notified_at)).getTime() < 15 * 60000) return
   await db.execute(sql`update "support_conversation" set "publisher_notified_at" = now() where "id" = ${conversationId}`)
-  sendBrandedEmail({
+  background(() => sendBrandedEmail({
     to: String(c.email),
     subject: `OfferZoro support replied: ${c.subject}`,
     heading: "You have a reply",
     paragraphs: [`Hi ${c.name}, our team answered your chat “${c.subject}”.`],
     quote: body.slice(0, 600),
     cta: { label: "Open the chat", url: `${siteUrl()}/publisher/support?c=${conversationId}` },
-  }).catch(() => null)
+  }))
 }
 
 /** Gives a chat to the best admin of a team and notes it in the thread. */

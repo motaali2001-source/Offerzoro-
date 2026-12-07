@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useTransition } from "react"
+import { useCallback, useEffect, useState, useTransition } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
@@ -15,6 +15,7 @@ import {
   MessageSquare,
   MoreHorizontal,
   PauseCircle,
+  Pencil,
   PlayCircle,
   Tag,
 } from "lucide-react"
@@ -23,7 +24,7 @@ import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
-import { adjustBalance, setPublisherTags, signOutEverywhere } from "@/app/actions/publisher-ops"
+import { adjustBalance, getPublisherDetailsForEdit, setPublisherTags, signOutEverywhere, updatePublisherDetails } from "@/app/actions/publisher-ops"
 import { setPayoutHoldAction } from "@/app/actions/payouts-admin"
 import { setPublisherStatus } from "@/app/actions/admin-console"
 import { admin } from "@/lib/auth-client"
@@ -237,9 +238,83 @@ function TagsDialog({ pub, open, onOpenChange }: { pub: OpsPublisher; open: bool
 }
 
 /** Everything an admin can do to one publisher, in one menu (list rows and the publisher page). */
+type Details = { name: string; company: string; website: string; country: string; telegram: string; skype: string; whatsapp: string }
+
+function EditDetailsDialog({ pub, open, onOpenChange }: { pub: OpsPublisher; open: boolean; onOpenChange: (v: boolean) => void }) {
+  const router = useRouter()
+  const [form, setForm] = useState<Details | null>(null)
+  const [busy, start] = useTransition()
+  useEffect(() => {
+    let live = true
+    getPublisherDetailsForEdit(pub.id).then((r) => {
+      if (!live) return
+      if ("error" in r) {
+        toast.error(r.error)
+        onOpenChange(false)
+      } else setForm(r)
+    })
+    return () => {
+      live = false
+    }
+  }, [pub.id, onOpenChange])
+
+  const field = (key: keyof Details, label: string, placeholder = "") => (
+    <label className="space-y-1.5">
+      <span className="block text-[12.5px] font-medium text-[#5F6479]">{label}</span>
+      <Input value={form?.[key] ?? ""} onChange={(e) => form && setForm({ ...form, [key]: e.target.value })} placeholder={placeholder} disabled={!form} />
+    </label>
+  )
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle>Edit {pub.name}</DialogTitle>
+          <DialogDescription>Fix their details. They see the change on their profile; it&apos;s noted in the activity log.</DialogDescription>
+        </DialogHeader>
+        {!form ? (
+          <div className="flex justify-center py-10">
+            <Loader2 className="h-5 w-5 animate-spin text-[#5F6479]" />
+          </div>
+        ) : (
+          <div className="grid gap-3 sm:grid-cols-2">
+            {field("name", "Name")}
+            {field("company", "Company")}
+            {field("website", "Website", "https://")}
+            {field("country", "Country")}
+            {field("telegram", "Telegram", "@username")}
+            {field("whatsapp", "WhatsApp", "+91…")}
+            {field("skype", "Skype")}
+          </div>
+        )}
+        <DialogFooter>
+          <Button variant="outline" onClick={() => onOpenChange(false)}>
+            Cancel
+          </Button>
+          <Button
+            disabled={!form || busy}
+            onClick={() =>
+              form &&
+              start(async () => {
+                const r = await updatePublisherDetails(pub.id, form)
+                if ("error" in r) return void toast.error(r.error)
+                toast.success("Details saved")
+                onOpenChange(false)
+                router.refresh()
+              })
+            }
+          >
+            {busy && <Loader2 className="animate-spin" />} Save
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
 export function PublisherOpsMenu({ pub, perms, trigger = "icon", onChanged }: { pub: OpsPublisher; perms: OpsPerms; trigger?: "icon" | "button"; onChanged?: () => void }) {
   const router = useRouter()
-  const [dialog, setDialog] = useState<"adjust" | "hold" | "tags" | null>(null)
+  const [dialog, setDialog] = useState<"adjust" | "hold" | "tags" | "edit" | null>(null)
   const [busy, start] = useTransition()
 
   const done = (msg: string) => {
@@ -247,6 +322,10 @@ export function PublisherOpsMenu({ pub, perms, trigger = "icon", onChanged }: { 
     onChanged?.()
     router.refresh()
   }
+
+  const closeDialog = useCallback((v: boolean) => {
+    if (!v) setDialog(null)
+  }, [])
 
   const status = (next: "active" | "suspended") =>
     start(async () => {
@@ -331,6 +410,9 @@ export function PublisherOpsMenu({ pub, perms, trigger = "icon", onChanged }: { 
           {perms.manage && (
             <>
               <DropdownMenuSeparator />
+              <DropdownMenuItem onSelect={() => setDialog("edit")}>
+                <Pencil className="h-4 w-4" /> Edit details…
+              </DropdownMenuItem>
               <DropdownMenuItem onSelect={() => setDialog("tags")}>
                 <Tag className="h-4 w-4" /> Tags…
               </DropdownMenuItem>
@@ -368,6 +450,7 @@ export function PublisherOpsMenu({ pub, perms, trigger = "icon", onChanged }: { 
       {dialog === "adjust" && <AdjustDialog pub={pub} open onOpenChange={(v) => !v && setDialog(null)} />}
       {dialog === "hold" && <HoldDialog pub={pub} open onOpenChange={(v) => !v && setDialog(null)} />}
       {dialog === "tags" && <TagsDialog pub={pub} open onOpenChange={(v) => !v && setDialog(null)} />}
+      {dialog === "edit" && <EditDetailsDialog pub={pub} open onOpenChange={closeDialog} />}
     </>
   )
 }

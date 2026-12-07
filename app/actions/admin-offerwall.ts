@@ -6,7 +6,12 @@ import { offerwall, affiliate, user } from '@/lib/db/schema'
 import { desc, eq } from 'drizzle-orm'
 
 import { revalidatePath } from 'next/cache'
+import { requirePermission } from '@/lib/ops/access'
+import { logAudit } from '@/lib/ops/audit'
+import { getWallRules, saveWallRules, setWallReview, type WallRules } from '@/lib/ops/wall-rules'
+import { emailWallDecision } from '@/lib/ops/wall-notify'
 import { getDefaultPointsPerDollar, setDefaultPointsPerDollar, getOfferwallApprovalMode, setOfferwallApprovalMode, type OfferwallApprovalMode } from '@/lib/settings'
+import { background } from '@/lib/ops/background'
 
 async function requireAdmin() {
   const session = await getRequestSession()
@@ -89,14 +94,53 @@ export async function adminUpdateOfferwall(
 
 // Toggle active state quickly.
 export async function toggleOfferwallActive(id: number, isActive: boolean) {
-  await requireAdmin()
-  await db
+  const me = await requirePermission('offers.manage')
+  const [wall] = await db
     .update(offerwall)
     .set({ isActive, updatedAt: new Date() })
     .where(eq(offerwall.id, id))
+    .returning({ name: offerwall.name })
+  if (!wall) throw new Error('Offerwall not found')
+  // Paused by an admin = locked: the publisher can't switch it back on.
+  const status = isActive ? 'approved' : 'suspended'
+  await setWallReview(id, status, me, null)
+  await logAudit(me, isActive ? 'wall.live' : 'wall.pause', `${isActive ? 'Turned on' : 'Paused'} offerwall “${wall.name}”`, { type: 'offerwall', id })
+  background(() => emailWallDecision(id, status))
   revalidatePath('/dashboard/offerwalls')
   revalidatePath('/publisher/offerwall')
   return { success: true }
+}
+
+/** Approve or turn down a new wall waiting for review. */
+export async function reviewOfferwall(id: number, decision: 'approve' | 'reject', note?: string) {
+  const me = await requirePermission('offers.manage')
+  const reason = (note ?? '').trim().slice(0, 600)
+  if (decision === 'reject' && reason.length < 4) throw new Error('Tell the publisher what to change')
+  const [wall] = await db
+    .update(offerwall)
+    .set({ isActive: decision === 'approve', updatedAt: new Date() })
+    .where(eq(offerwall.id, id))
+    .returning({ name: offerwall.name })
+  if (!wall) throw new Error('Offerwall not found')
+  const status = decision === 'approve' ? 'approved' : 'rejected'
+  await setWallReview(id, status, me, reason || null)
+  await logAudit(me, decision === 'approve' ? 'wall.approve' : 'wall.reject', `${decision === 'approve' ? 'Approved' : 'Turned down'} offerwall “${wall.name}”`, { type: 'offerwall', id }, reason ? { note: reason } : undefined)
+  background(() => emailWallDecision(id, status, reason))
+  revalidatePath('/dashboard/offerwalls')
+  revalidatePath('/publisher/offerwall')
+  return { success: true }
+}
+
+/** Limits every publisher's walls follow: how many, the reward range and whether new walls need approval. */
+export async function saveOfferwallRules(input: Partial<WallRules>) {
+  const me = await requirePermission('offers.manage')
+  const before = await getWallRules()
+  const rules = await saveWallRules(input)
+  const changes = (Object.keys(rules) as (keyof WallRules)[]).filter((k) => rules[k] !== before[k]).map((k) => `${k}: ${before[k]} → ${rules[k]}`)
+  if (changes.length) await logAudit(me, 'wall.rules', `Changed offerwall rules (${changes.join(', ')})`, undefined, { before, after: rules })
+  revalidatePath('/dashboard/offerwalls')
+  revalidatePath('/publisher/offerwall')
+  return rules
 }
 
 // ==================== OFFERWALL GLOBAL SETTINGS ====================
@@ -114,13 +158,14 @@ export async function updateOfferwallGlobalSettings(data: {
   defaultPointsPerDollar?: number
   approvalMode?: OfferwallApprovalMode
 }) {
-  await requireAdmin()
+  const me = await requirePermission(data.approvalMode !== undefined ? 'settings.manage' : 'offers.manage')
 
   if (data.defaultPointsPerDollar !== undefined) {
     if (Number.isNaN(data.defaultPointsPerDollar) || data.defaultPointsPerDollar < 1) {
       throw new Error('Default points per dollar must be at least 1')
     }
     await setDefaultPointsPerDollar(data.defaultPointsPerDollar)
+    await logAudit(me, 'wall.default_rate', `Set the default reward rate to ${data.defaultPointsPerDollar} per $1`)
   }
 
   if (data.approvalMode !== undefined) {

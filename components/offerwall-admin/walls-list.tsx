@@ -3,32 +3,69 @@
 import { useMemo, useState } from "react"
 import Link from "next/link"
 import { toast } from "sonner"
-import { AlertTriangle, ChevronRight, LayoutGrid, Search } from "lucide-react"
+import { AlertTriangle, Check, ChevronRight, Clock, LayoutGrid, Loader2, Lock, Search, X } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Textarea } from "@/components/ui/textarea"
 import { Input } from "@/components/ui/input"
 import { Switch } from "@/components/ui/switch"
 import { EmptyState } from "@/components/shared/ui-kit"
 import { LocalTime } from "@/components/shared/local-time"
-import { toggleOfferwallActive } from "@/app/actions/admin-offerwall"
+import { reviewOfferwall, toggleOfferwallActive } from "@/app/actions/admin-offerwall"
 import type { WallSummary } from "@/app/actions/offerwall-console"
 
 const money = (n: number) => `$${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 
-export function WallsList({ walls: initial }: { walls: WallSummary[] }) {
+type Filter = "all" | "review" | "live" | "paused"
+
+export function WallsList({ walls: initial, canManage = true }: { walls: WallSummary[]; canManage?: boolean }) {
   const [walls, setWalls] = useState(initial)
   const [query, setQuery] = useState("")
   const [busy, setBusy] = useState<number | null>(null)
+  const pending = walls.filter((w) => w.review === "pending").length
+  const [filter, setFilter] = useState<Filter>(pending ? "review" : "all")
+  const [rejecting, setRejecting] = useState<WallSummary | null>(null)
+  const [note, setNote] = useState("")
 
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase()
-    if (!q) return walls
-    return walls.filter((w) => `${w.name} ${w.publisherName ?? ""} ${w.publisherAffId ?? ""} ${w.id}`.toLowerCase().includes(q))
-  }, [walls, query])
+    return walls.filter((w) => {
+      if (filter === "review" && w.review !== "pending") return false
+      if (filter === "live" && !w.isActive) return false
+      if (filter === "paused" && w.isActive) return false
+      return !q || `${w.name} ${w.publisherName ?? ""} ${w.publisherAffId ?? ""} ${w.id}`.toLowerCase().includes(q)
+    })
+  }, [walls, query, filter])
+
+  async function decide(w: WallSummary, decision: "approve" | "reject", reason?: string) {
+    setBusy(w.id)
+    try {
+      await reviewOfferwall(w.id, decision, reason)
+      setWalls((list) =>
+        list.map((x) => (x.id === w.id ? { ...x, isActive: decision === "approve", review: decision === "approve" ? "approved" : "rejected", reviewNote: reason ?? null } : x)),
+      )
+      toast.success(decision === "approve" ? `${w.name} approved and live` : `${w.name} turned down. The publisher was emailed.`)
+      setRejecting(null)
+      setNote("")
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Couldn't save")
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  const filters: { id: Filter; label: string; n: number }[] = [
+    { id: "all", label: "All", n: walls.length },
+    { id: "review", label: "Waiting for review", n: pending },
+    { id: "live", label: "Live", n: walls.filter((w) => w.isActive).length },
+    { id: "paused", label: "Paused", n: walls.filter((w) => !w.isActive).length },
+  ]
 
   async function toggle(w: WallSummary, next: boolean) {
     setBusy(w.id)
     try {
       await toggleOfferwallActive(w.id, next)
-      setWalls((list) => list.map((x) => (x.id === w.id ? { ...x, isActive: next } : x)))
+      setWalls((list) => list.map((x) => (x.id === w.id ? { ...x, isActive: next, review: next ? "approved" : "suspended" } : x)))
       toast.success(`${w.name} is ${next ? "live" : "paused"}`)
     } catch {
       toast.error("Couldn't change that wall")
@@ -49,9 +86,36 @@ export function WallsList({ walls: initial }: { walls: WallSummary[] }) {
           <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search wall or publisher" className="pl-10" />
         </div>
       </div>
+      <div className="flex gap-1.5 overflow-x-auto border-b border-[#0F1222]/[0.06] px-4 py-2.5 sm:px-6" role="tablist" aria-label="Filter walls">
+        {filters.map((f) => (
+          <button
+            key={f.id}
+            type="button"
+            role="tab"
+            aria-selected={filter === f.id}
+            onClick={() => setFilter(f.id)}
+            className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-semibold transition-colors ${
+              filter === f.id ? "bg-[#0F1222] text-white" : "text-[#5F6479] hover:bg-[#F5F2FF] hover:text-[#0F1222]"
+            }`}
+          >
+            {f.label}
+            <span
+              className={`rounded-full px-1.5 text-[11.5px] tabular-nums ${
+                filter === f.id ? "bg-white/20" : f.id === "review" && f.n > 0 ? "bg-amber-100 text-amber-800" : "bg-[#0F1222]/[0.06]"
+              }`}
+            >
+              {f.n}
+            </span>
+          </button>
+        ))}
+      </div>
 
       {shown.length === 0 ? (
-        <EmptyState icon={LayoutGrid} title={walls.length ? "No wall matches" : "No offerwalls yet"} description={walls.length ? "Try another name." : "Publishers create walls from their dashboard."} />
+        <EmptyState
+          icon={filter === "review" ? Check : LayoutGrid}
+          title={filter === "review" && !query ? "Nothing waiting for review" : walls.length ? "No wall matches" : "No offerwalls yet"}
+          description={filter === "review" && !query ? "New walls show up here when approval is on." : walls.length ? "Try another name or filter." : "Publishers create walls from their dashboard."}
+        />
       ) : (
         <ul className="divide-y divide-[#0F1222]/[0.06]">
           {shown.map((w) => {
@@ -62,9 +126,16 @@ export function WallsList({ walls: initial }: { walls: WallSummary[] }) {
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <p className="truncate text-[15px] font-semibold text-[#0F1222]">{w.name}</p>
-                    <span className={`rounded-full px-2 py-0.5 text-[11.5px] font-semibold ${w.isActive ? "bg-emerald-50 text-emerald-700" : "bg-[#F5F2FF] text-[#5F6479]"}`}>
-                      {w.isActive ? "Live" : "Paused"}
-                    </span>
+                    {w.review === "pending" ? (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11.5px] font-semibold text-amber-800">
+                        <Clock className="h-3 w-3" /> Waiting for review
+                      </span>
+                    ) : (
+                      <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11.5px] font-semibold ${w.isActive ? "bg-emerald-50 text-emerald-700" : w.review === "rejected" || w.review === "suspended" ? "bg-rose-50 text-rose-700" : "bg-[#F5F2FF] text-[#5F6479]"}`}>
+                        {!w.isActive && w.review === "suspended" && <Lock className="h-3 w-3" />}
+                        {w.isActive ? "Live" : w.review === "rejected" ? "Turned down" : w.review === "suspended" ? "Paused by team" : "Paused"}
+                      </span>
+                    )}
                     {!w.hasPostback && w.isActive && (
                       <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11.5px] font-semibold text-amber-800">
                         <AlertTriangle className="h-3 w-3" /> No reward URL
@@ -90,7 +161,18 @@ export function WallsList({ walls: initial }: { walls: WallSummary[] }) {
                   </div>
                 </div>
                 <div className="relative z-10 flex shrink-0 items-center gap-2">
-                  <Switch checked={w.isActive} disabled={busy === w.id} onCheckedChange={(v) => toggle(w, v)} aria-label={`${w.isActive ? "Pause" : "Turn on"} ${w.name}`} />
+                  {w.review === "pending" && canManage ? (
+                    <div className="flex flex-col gap-1.5 sm:flex-row">
+                      <Button size="sm" disabled={busy === w.id} onClick={() => decide(w, "approve")} className="bg-emerald-600 hover:bg-emerald-700">
+                        {busy === w.id ? <Loader2 className="animate-spin" /> : <Check />} Approve
+                      </Button>
+                      <Button size="sm" variant="outline" disabled={busy === w.id} onClick={() => setRejecting(w)}>
+                        <X /> Turn down
+                      </Button>
+                    </div>
+                  ) : canManage ? (
+                    <Switch checked={w.isActive} disabled={busy === w.id} onCheckedChange={(v) => toggle(w, v)} aria-label={`${w.isActive ? "Pause" : "Turn on"} ${w.name}`} />
+                  ) : null}
                 </div>
                 <ChevronRight className="hidden h-4 w-4 shrink-0 text-[#5F6479] sm:block" />
               </li>
@@ -98,6 +180,24 @@ export function WallsList({ walls: initial }: { walls: WallSummary[] }) {
           })}
         </ul>
       )}
+
+      <Dialog open={!!rejecting} onOpenChange={(o) => !o && setRejecting(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Turn down {rejecting?.name}?</DialogTitle>
+            <DialogDescription>The wall stays off. The publisher gets your note by email and on their wall page.</DialogDescription>
+          </DialogHeader>
+          <Textarea value={note} onChange={(e) => setNote(e.target.value)} rows={4} maxLength={600} placeholder="What should they change? e.g. The reward rate looks too high for your audience." autoFocus />
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setRejecting(null)}>
+              Cancel
+            </Button>
+            <Button variant="destructive" disabled={!rejecting || busy === rejecting.id || note.trim().length < 4} onClick={() => rejecting && decide(rejecting, "reject", note)}>
+              {rejecting && busy === rejecting.id && <Loader2 className="animate-spin" />} Turn down
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </section>
   )
 }

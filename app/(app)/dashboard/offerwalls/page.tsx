@@ -1,5 +1,7 @@
 import Link from "next/link"
-import { AlertTriangle, Ban, Coins, LayoutGrid, MousePointerClick, Sparkles, Target, Zap } from "lucide-react"
+import { AlertTriangle, Ban, Clock, Coins, LayoutGrid, MousePointerClick, Sparkles, Target, Zap } from "lucide-react"
+import { getWallRules } from "@/lib/ops/wall-rules"
+import { can, getAdminIdentity } from "@/lib/ops/access"
 import { PageHeader } from "@/components/layout/page-header"
 import { StatTile } from "@/components/shared/ui-kit"
 import { OfferwallGlobalSettings } from "@/components/offerwall-admin/offerwall-global-settings"
@@ -11,11 +13,15 @@ import { getOfferwallsOverview } from "@/app/actions/offerwall-console"
 export const dynamic = "force-dynamic"
 
 export default async function OfferwallsPage() {
-  const [overview, globalSettings] = await Promise.all([getOfferwallsOverview(), getOfferwallGlobalSettings()])
+  const [overview, globalSettings, rules, me] = await Promise.all([getOfferwallsOverview(), getOfferwallGlobalSettings(), getWallRules(), getAdminIdentity()])
+  const canManage = !!me && can(me.team, "offers.manage")
   const t = overview.totals
   const cr = t.clicks30 ? (t.conversions30 / t.clicks30) * 100 : 0
 
   const chips = [
+    ...(t.pendingReview > 0
+      ? [{ href: "/dashboard/offerwalls", icon: Clock, label: `${t.pendingReview} wall${t.pendingReview === 1 ? "" : "s"} waiting for review`, warn: true }]
+      : []),
     { href: "/dashboard/offerwalls/offers", icon: Zap, label: `${overview.boostsRunning} boost${overview.boostsRunning === 1 ? "" : "s"} running`, warn: false },
     { href: "/dashboard/offerwalls/offers", icon: Sparkles, label: `${overview.rules} offer rule${overview.rules === 1 ? "" : "s"}`, warn: false },
     { href: "/dashboard/offerwalls/users", icon: Ban, label: `${overview.blocks} blocked user${overview.blocks === 1 ? "" : "s"} or IP${overview.blocks === 1 ? "" : "s"}`, warn: false },
@@ -59,9 +65,9 @@ export default async function OfferwallsPage() {
         ))}
       </div>
 
-      <WallsList walls={overview.walls} />
+      <WallsList walls={overview.walls} canManage={canManage} />
 
-      <OfferwallGlobalSettings initialDefaultPoints={globalSettings.defaultPointsPerDollar} />
+      <OfferwallGlobalSettings initialDefaultPoints={globalSettings.defaultPointsPerDollar} initialRules={rules} canEdit={canManage} />
     </div>
   )
 }

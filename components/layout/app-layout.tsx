@@ -68,7 +68,7 @@ const GROUPS: { title: string; items: Item[] }[] = [
     items: [
       { href: "/dashboard/affiliates", label: "Publishers", icon: Users, badge: "pendingPublishers", area: "publishers" },
       { href: "/dashboard/support", label: "Support chats", icon: MessagesSquare, badge: "supportWaiting", area: "support", feature: "support" },
-      { href: "/dashboard/offerwalls", label: "Offerwalls", icon: LayoutGrid, area: "offerwalls" },
+      { href: "/dashboard/offerwalls", label: "Offerwalls", icon: LayoutGrid, badge: "wallsWaiting", area: "offerwalls" },
       { href: "/dashboard/announcements", label: "Announcements", icon: Megaphone, area: "announcements", feature: "announcements" },
     ],
   },

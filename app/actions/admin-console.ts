@@ -7,6 +7,7 @@ import { affiliate, click, conversion, offer, offerwall, offerwallClick, payout 
 import { isAdmin } from '@/lib/auth-utils'
 import { lastDays, moneyBreakdown, moneyDaily, moneySnapshot, moneyTotals } from '@/lib/admin/money'
 import { balanceMismatches } from '@/lib/admin/ledger'
+import { pendingWallCount } from '@/lib/ops/wall-rules'
 
 async function requireAdmin() {
   if (!(await isAdmin())) throw new Error('Unauthorized')
@@ -19,6 +20,8 @@ export type AdminCounts = {
   networkErrors: number
   /** Publisher postbacks / offerwall rewards that gave up after every retry. */
   failedPostbacks: number
+  /** New offerwalls waiting for an admin's approval. */
+  wallsWaiting: number
 }
 
 /** Badge counts for the admin navigation. */
@@ -49,6 +52,7 @@ export async function getAdminCounts(): Promise<AdminCounts> {
     openPayouts: Number(row?.openPayouts || 0),
     networkErrors: Number(row?.networkErrors || 0),
     failedPostbacks: Number(row?.failedPostbacks || 0),
+    wallsWaiting: await pendingWallCount(),
   }
 }
 

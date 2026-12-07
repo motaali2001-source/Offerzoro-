@@ -21,13 +21,19 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
 
-const MAX_OFFERWALLS = 3
 
-export function OfferwallList({ offerwalls }: { offerwalls: Offerwall[] }) {
+const REVIEW_LABEL: Record<string, { text: string; cls: string; dot: string }> = {
+  pending: { text: "In review", cls: "bg-[#F59E0B]/15 text-[#F6C454]", dot: "bg-[#F6C454]" },
+  rejected: { text: "Needs changes", cls: "bg-[#EF4444]/15 text-[#FF8080]", dot: "bg-[#FF8080]" },
+  suspended: { text: "Paused by our team", cls: "bg-[#EF4444]/15 text-[#FF8080]", dot: "bg-[#FF8080]" },
+}
+
+export function OfferwallList({ offerwalls, reviews = {}, maxWalls }: { offerwalls: Offerwall[]; reviews?: Record<number, string>; maxWalls?: number }) {
   const router = useRouter()
   const [deletingId, setDeletingId] = useState<number | null>(null)
   const [confirm, setConfirm] = useState<Offerwall | null>(null)
-  const canCreate = offerwalls.length < MAX_OFFERWALLS
+  const limit = maxWalls ?? 3
+  const canCreate = offerwalls.length < limit
 
   async function handleDelete(wall: Offerwall) {
     setDeletingId(wall.id)
@@ -69,15 +75,20 @@ export function OfferwallList({ offerwalls }: { offerwalls: Offerwall[] }) {
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
                     <h3 className="truncate text-[17px] font-semibold tracking-[-0.02em] text-white">{wall.name}</h3>
-                    <span
-                      className={cn(
-                        "inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 py-0.5 text-[11.5px] font-medium",
-                        wall.isActive ? "bg-[#10B981]/15 text-[#3DDC97]" : "bg-white/[0.06] text-white/50",
-                      )}
-                    >
-                      <span className={cn("h-1.5 w-1.5 rounded-full", wall.isActive ? "bg-[#3DDC97]" : "bg-white/40")} />
-                      {wall.isActive ? "Live" : "Paused"}
-                    </span>
+                    {(() => {
+                      const rv = !wall.isActive ? REVIEW_LABEL[reviews[wall.id] ?? ""] : undefined
+                      return (
+                        <span
+                          className={cn(
+                            "inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 py-0.5 text-[11.5px] font-medium",
+                            wall.isActive ? "bg-[#10B981]/15 text-[#3DDC97]" : rv ? rv.cls : "bg-white/[0.06] text-white/50",
+                          )}
+                        >
+                          <span className={cn("h-1.5 w-1.5 rounded-full", wall.isActive ? "bg-[#3DDC97]" : rv ? rv.dot : "bg-white/40")} />
+                          {wall.isActive ? "Live" : rv ? rv.text : "Paused"}
+                        </span>
+                      )
+                    })()}
                   </div>
                   <p className="mt-0.5 truncate text-[13px] text-white/50">
                     $1 = {wall.pointsPerDollar.toLocaleString("en-US")} {wall.currencyName} · {wall.theme === "light" ? "Light" : "Dark"} theme
@@ -129,7 +140,7 @@ export function OfferwallList({ offerwalls }: { offerwalls: Offerwall[] }) {
       })}
 
       {!canCreate && (
-        <p className="px-1 pt-1 text-[13px] text-white/45">You&apos;re using all {MAX_OFFERWALLS} offerwalls. Delete one to create another.</p>
+        <p className="px-1 pt-1 text-[13px] text-white/45">You&apos;re using all {limit} offerwall{limit === 1 ? "" : "s"}. Delete one to create another.</p>
       )}
 
       <AlertDialog open={!!confirm} onOpenChange={(o) => !o && setConfirm(null)}>

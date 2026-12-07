@@ -1,8 +1,11 @@
 import Link from "next/link"
 import { redirect } from "next/navigation"
-import { ArrowUpRight, BadgeCheck, Calendar, Check, Wallet, Webhook } from "lucide-react"
+import { ArrowUpRight, BadgeCheck, Bell, Calendar, Check, LayoutGrid, LifeBuoy, Send, ShieldCheck, UserRound, Wallet, Webhook } from "lucide-react"
 import { getPublisherProfile } from "@/app/actions/publisher"
 import { EditProfileForm } from "@/components/publisher/edit-profile-form"
+import { ContactsForm, NotificationSettings, SecurityPanel } from "@/components/publisher/account-settings"
+import { loadAccountExtras } from "@/lib/publisher/account"
+import { getRequestSession } from "@/lib/session"
 import { Label, Ring, Screen, ScreenHeader, Surface } from "@/components/publisher/studio"
 import { cn } from "@/lib/utils"
 
@@ -11,11 +14,23 @@ export const metadata = {
   description: "View and manage your publisher profile details.",
 }
 
-export default async function PublisherProfilePage() {
+const TABS = [
+  { id: "details", label: "Details", icon: UserRound },
+  { id: "contacts", label: "Contacts", icon: Send },
+  { id: "emails", label: "Emails", icon: Bell },
+  { id: "security", label: "Security", icon: ShieldCheck },
+] as const
+type Tab = (typeof TABS)[number]["id"]
+
+export default async function PublisherProfilePage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
   const profile = await getPublisherProfile()
   if (!profile || profile.status !== "active") {
     redirect("/publisher")
   }
+  const { tab: tabParam } = await searchParams
+  const tab: Tab = TABS.some((t) => t.id === tabParam) ? (tabParam as Tab) : "details"
+  const session = await getRequestSession()
+  const extras = await loadAccountExtras(session!.user.id, profile.id, session?.session.id ?? null)
 
   const publisherId = String(profile.visibleAffId || profile.id)
   const hasAddress = Boolean(profile.addressLine1 || profile.city || profile.postalCode || profile.country)
@@ -25,12 +40,14 @@ export default async function PublisherProfilePage() {
     { label: "Phone", done: !!profile.phone },
     { label: "Address", done: hasAddress },
     { label: "Tax ID / VAT", done: !!profile.taxId },
+    { label: "Messenger", done: !!(extras.contacts.telegram || extras.contacts.whatsapp || extras.contacts.skype) },
+    { label: "Traffic", done: extras.trafficSources.length > 0 },
   ]
   const completed = checks.filter((c) => c.done).length
 
   return (
     <Screen>
-      <ScreenHeader title="Profile" subtitle="Your contact, billing and tax details. Keeping them current avoids payout delays." />
+      <ScreenHeader title="Profile" subtitle="Your details, how we reach you, which emails you get and where you're signed in." />
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         <div className="space-y-4 lg:col-span-4">
@@ -93,8 +110,10 @@ export default async function PublisherProfilePage() {
           <Surface className="p-2">
             <Label className="px-3 pb-1 pt-3">Shortcuts</Label>
             {[
-              { href: "/publisher/payments", icon: Wallet, title: "Wallet", text: "Payout method and history" },
+              { href: "/publisher/payments", icon: Wallet, title: "Payments", text: "Payout method, schedule and history" },
+              { href: "/publisher/offerwall", icon: LayoutGrid, title: "Offerwalls", text: "Your walls, look and integration" },
               { href: "/publisher/postbacks", icon: Webhook, title: "Postbacks", text: "Your URL, tests and delivery log" },
+              { href: "/publisher/support", icon: LifeBuoy, title: "Support", text: "Chat with our team" },
             ].map((l) => (
               <Link key={l.href} href={l.href} className="group flex items-center gap-3 rounded-2xl px-3 py-3 transition-colors hover:bg-white/[0.04]">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#7C5CFF]/15 text-[#C2B6FF]">
@@ -110,22 +129,45 @@ export default async function PublisherProfilePage() {
           </Surface>
         </div>
 
-        <div className="lg:col-span-8">
-          <EditProfileForm
-            profile={{
-              name: profile.name,
-              company: profile.company,
-              website: profile.website,
-              phone: profile.phone,
-              addressLine1: profile.addressLine1,
-              addressLine2: profile.addressLine2,
-              city: profile.city,
-              state: profile.state,
-              postalCode: profile.postalCode,
-              country: profile.country,
-              taxId: profile.taxId,
-            }}
-          />
+        <div className="min-w-0 space-y-4 lg:col-span-8">
+          <nav aria-label="Profile sections" className="grid grid-cols-4 gap-1 rounded-full border border-white/[0.08] bg-white/[0.03] p-1 sm:inline-grid sm:w-auto">
+            {TABS.map((t) => (
+              <Link
+                key={t.id}
+                href={t.id === "details" ? "/publisher/profile" : `/publisher/profile?tab=${t.id}`}
+                scroll={false}
+                aria-current={tab === t.id ? "page" : undefined}
+                className={cn(
+                  "flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-2 py-2 text-[13.5px] font-medium transition-colors sm:px-4",
+                  tab === t.id ? "bg-white text-[#07080C]" : "text-white/60 hover:text-white",
+                )}
+              >
+                <t.icon className="hidden h-4 w-4 sm:block" />
+                {t.label}
+              </Link>
+            ))}
+          </nav>
+
+          {tab === "details" && (
+            <EditProfileForm
+              profile={{
+                name: profile.name,
+                company: profile.company,
+                website: profile.website,
+                phone: profile.phone,
+                addressLine1: profile.addressLine1,
+                addressLine2: profile.addressLine2,
+                city: profile.city,
+                state: profile.state,
+                postalCode: profile.postalCode,
+                country: profile.country,
+                taxId: profile.taxId,
+              }}
+            />
+          )}
+          {tab === "contacts" && <ContactsForm initial={{ ...extras.contacts, trafficSources: extras.trafficSources }} />}
+          {tab === "emails" && <NotificationSettings initial={extras.notify} email={profile.email} />}
+          {tab === "security" && <SecurityPanel hasPassword={extras.hasPassword} google={extras.google} sessions={extras.sessions} />}
         </div>
       </div>
     </Screen>

@@ -13,6 +13,7 @@ import { AdminNoteEditor, PublisherOpsMenu, TagPills } from "@/components/admin/
 import { getPublisherExtras } from "@/app/actions/publisher-ops"
 import { can, getAdminIdentity } from "@/lib/ops/access"
 import { formatRunDate } from "@/lib/payouts/config"
+import { trafficLabel } from "@/lib/publisher/account-options"
 
 export const dynamic = "force-dynamic"
 
@@ -157,6 +158,28 @@ export default async function PublisherPage({ params }: { params: Promise<{ id: 
           </Panel>
           <Panel icon={StickyNote} title="Notes & tags" description="Only admins see these.">
             <div className="space-y-3">
+              {(extras.contacts.telegram || extras.contacts.whatsapp || extras.contacts.skype || extras.trafficSources.length > 0) && (
+                <div className="space-y-2 rounded-xl bg-[#F7F5FF] p-3 text-[13px]">
+                  <div className="flex flex-wrap gap-x-4 gap-y-1">
+                    {extras.contacts.telegram && (
+                      <a href={`https://t.me/${extras.contacts.telegram.replace(/^@/, "")}`} target="_blank" rel="noopener noreferrer" className="font-medium text-[#4C2EE6] hover:underline">
+                        Telegram {extras.contacts.telegram}
+                      </a>
+                    )}
+                    {extras.contacts.whatsapp && (
+                      <a href={`https://wa.me/${extras.contacts.whatsapp.replace(/[^0-9]/g, "")}`} target="_blank" rel="noopener noreferrer" className="font-medium text-[#4C2EE6] hover:underline">
+                        WhatsApp {extras.contacts.whatsapp}
+                      </a>
+                    )}
+                    {extras.contacts.skype && <span className="text-[#0F1222]">Skype {extras.contacts.skype}</span>}
+                  </div>
+                  {extras.trafficSources.length > 0 && (
+                    <p className="text-[#5F6479]">
+                      Traffic: <span className="text-[#0F1222]">{extras.trafficSources.map(trafficLabel).join(", ")}</span>
+                    </p>
+                  )}
+                </div>
+              )}
               {extras.tags.length > 0 ? <TagPills tags={extras.tags} /> : <p className="text-[12.5px] text-[#8A8FA3]">No tags. Add them from More → Tags.</p>}
               <AdminNoteEditor affiliateId={p.id} initial={extras.note} canEdit={perms.manage} />
             </div>

@@ -151,6 +151,15 @@ async function create() {
       "created_by" text,
       "created_at" timestamptz not null default now()
     );
+    create table if not exists "offerwall_review" (
+      "offerwall_id" integer primary key,
+      "status" text not null default 'pending',
+      "note" text,
+      "decided_by" text,
+      "decided_by_name" text,
+      "decided_at" timestamptz,
+      "created_at" timestamptz not null default now()
+    );
     create table if not exists "announcement" (
       "id" serial primary key,
       "title" text not null,

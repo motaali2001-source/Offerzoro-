@@ -5,6 +5,7 @@ import { sendBrandedEmail, sendPayoutProcessedEmail } from "@/lib/email"
 import { logAudit, type AuditActor } from "@/lib/ops/audit"
 import { ensureOpsSchema } from "@/lib/ops/schema"
 import { siteUrl } from "@/lib/panel/current"
+import { background } from "@/lib/ops/background"
 import {
   feeFor,
   isRunDay,
@@ -234,7 +235,7 @@ export async function markPaid(ids: number[], reference: string, actor: AuditAct
     const method = normalizeMethod(p.method as string)
     const net = Math.max(0, num(p.amount) - num(p.fee))
     if (await notifyAllowed(Number(p.affiliateId), "payouts")) {
-      sendPayoutProcessedEmail(String(p.email), String(p.name), `$${net.toFixed(2)}`, method ? METHOD_INFO[method].label : String(p.method), ref || undefined).catch(() => null)
+      background(() => sendPayoutProcessedEmail(String(p.email), String(p.name), `$${net.toFixed(2)}`, method ? METHOD_INFO[method].label : String(p.method), ref || undefined))
     }
     await logAudit(actor, "payout.paid", `Paid $${num(p.amount).toFixed(2)} to ${p.name}${ref ? ` (ref ${ref})` : ""}`, { type: "publisher", id: Number(p.affiliateId) })
   }
@@ -260,13 +261,13 @@ export async function rejectPayout(id: number, reason: string, actor: AuditActor
   if (!out) return { error: "That payout was already paid or rejected." }
   await logAudit(actor, "payout.rejected", `Rejected a $${out.amount.toFixed(2)} payout to ${out.name}: ${why}`, { type: "publisher", id: out.affiliateId })
   if (out.email && (await notifyAllowed(out.affiliateId, "payouts"))) {
-    sendBrandedEmail({
+    background(() => sendBrandedEmail({
       to: out.email,
       subject: "Your OfferZoro payout couldn't be sent",
       heading: "We couldn't send your payout",
       paragraphs: [`Hi ${out.name}, your $${out.amount.toFixed(2)} payout wasn't sent. The money is back in your balance.`, `Reason: ${why}`, "Check your payout details, or reply in support chat and we'll help."],
       cta: { label: "Open Payments", url: `${siteUrl()}/publisher/payments` },
-    }).catch(() => null)
+    }))
   }
   return { ok: true }
 }

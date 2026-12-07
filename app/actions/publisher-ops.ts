@@ -78,7 +78,7 @@ export async function setPublisherTags(affiliateId: number, tagsInput: string[])
   const pub = await publisher(affiliateId)
   if (!pub) return { error: "Publisher not found." }
   await db.execute(sql`
-    insert into "publisher_meta" ("affiliate_id", "tags", "updated_at") values (${Number(affiliateId)}, ${tags}::text[], now())
+    insert into "publisher_meta" ("affiliate_id", "tags", "updated_at") values (${Number(affiliateId)}, ${sql.param(tags)}::text[], now())
     on conflict ("affiliate_id") do update set "tags" = excluded."tags", "updated_at" = now()
   `)
   await logAudit(me, "publisher.tags", `Tags for ${pub.name}: ${tags.length ? tags.join(", ") : "none"}`, { type: "publisher", id: affiliateId })
@@ -110,9 +110,32 @@ export async function signOutEverywhere(affiliateId: number): Promise<Result> {
   return { ok: true }
 }
 
+/** Current details for the admin's edit dialog. */
+export async function getPublisherDetailsForEdit(affiliateId: number): Promise<
+  { name: string; company: string; website: string; country: string; telegram: string; skype: string; whatsapp: string } | { error: string }
+> {
+  await requirePermission("publishers.manage")
+  await ensureOpsSchema()
+  const r = rows(await db.execute(sql`
+    select a."name", a."company", a."website", a."country", pm."contact_telegram", pm."contact_skype", pm."contact_whatsapp"
+    from "affiliate" a left join "publisher_meta" pm on pm."affiliate_id" = a."id" where a."id" = ${Number(affiliateId)}
+  `))[0]
+  if (!r) return { error: "Publisher not found." }
+  const str = (v: unknown) => (v == null ? "" : String(v))
+  return {
+    name: str(r.name),
+    company: str(r.company),
+    website: str(r.website),
+    country: str(r.country),
+    telegram: str(r.contact_telegram),
+    skype: str(r.contact_skype),
+    whatsapp: str(r.contact_whatsapp),
+  }
+}
+
 export async function updatePublisherDetails(
   affiliateId: number,
-  input: { name?: string; company?: string; website?: string; country?: string },
+  input: { name?: string; company?: string; website?: string; country?: string; telegram?: string; skype?: string; whatsapp?: string },
 ): Promise<Result> {
   const me = await requirePermission("publishers.manage")
   const pub = await publisher(affiliateId)
@@ -126,12 +149,25 @@ export async function updatePublisherDetails(
       "website" = ${website || null}, "country" = ${String(input.country ?? "").trim().slice(0, 60) || null}, "updatedAt" = now()
     where "id" = ${Number(affiliateId)}
   `)
+  if (input.telegram !== undefined || input.skype !== undefined || input.whatsapp !== undefined) {
+    const clean = (v: unknown, max: number) => String(v ?? "").trim().slice(0, max) || null
+    const tg = clean(input.telegram, 40)
+    await ensureOpsSchema()
+    await db.execute(sql`
+      insert into "publisher_meta" ("affiliate_id", "contact_telegram", "contact_skype", "contact_whatsapp", "updated_at")
+      values (${Number(affiliateId)}, ${tg ? (tg.startsWith("@") ? tg : `@${tg}`) : null}, ${clean(input.skype, 64)}, ${clean(input.whatsapp, 24)}, now())
+      on conflict ("affiliate_id") do update set "contact_telegram" = excluded."contact_telegram", "contact_skype" = excluded."contact_skype",
+        "contact_whatsapp" = excluded."contact_whatsapp", "updated_at" = now()
+    `)
+  }
   await logAudit(me, "publisher.edit", `Edited ${pub.name}'s details`, { type: "publisher", id: affiliateId })
   refresh(affiliateId)
   return { ok: true }
 }
 
 export interface PublisherExtras {
+  contacts: { telegram: string | null; skype: string | null; whatsapp: string | null }
+  trafficSources: string[]
   tags: string[]
   note: string | null
   hold: boolean
@@ -157,7 +193,7 @@ export async function getPublisherExtras(affiliateId: number, userId: string): P
   await ensureOpsSchema()
   const { loadPublisherWallet } = await import("@/lib/payouts/publisher")
   const [meta, adj, wallet] = await Promise.all([
-    db.execute(sql`select "tags", "admin_note", "payout_hold", "hold_reason" from "publisher_meta" where "affiliate_id" = ${Number(affiliateId)}`),
+    db.execute(sql`select "tags", "admin_note", "payout_hold", "hold_reason", "contact_telegram", "contact_skype", "contact_whatsapp", "traffic_sources" from "publisher_meta" where "affiliate_id" = ${Number(affiliateId)}`),
     db.execute(sql`
       select "id", "amount", "reason", "created_by_name", "created_at" from "balance_adjustment"
       where "affiliate_id" = ${Number(affiliateId)} order by "created_at" desc limit 20
@@ -166,6 +202,12 @@ export async function getPublisherExtras(affiliateId: number, userId: string): P
   ])
   const m = rows(meta)[0] ?? {}
   return {
+    contacts: {
+      telegram: (m.contact_telegram as string | null) ?? null,
+      skype: (m.contact_skype as string | null) ?? null,
+      whatsapp: (m.contact_whatsapp as string | null) ?? null,
+    },
+    trafficSources: Array.isArray(m.traffic_sources) ? (m.traffic_sources as string[]) : [],
     tags: Array.isArray(m.tags) ? (m.tags as string[]) : [],
     note: (m.admin_note as string | null) ?? null,
     hold: Boolean(m.payout_hold),
