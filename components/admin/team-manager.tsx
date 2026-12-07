@@ -3,13 +3,13 @@
 import { useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
-import { Check, Copy, Loader2, Mail, MoreHorizontal, RefreshCw, Trash2, UserPlus, X } from "lucide-react"
+import { Check, Copy, Loader2, Mail, MoreHorizontal, Pencil, RefreshCw, Trash2, UserPlus, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Panel } from "@/components/shared/ui-kit"
-import { changeMemberTeam, inviteAdmin, removeMember, renewInvite, revokeInvite, type PendingInvite, type TeamMember } from "@/app/actions/team"
+import { changeMemberTeam, inviteAdmin, removeMember, renewInvite, revokeInvite, setSupportName, type PendingInvite, type TeamMember } from "@/app/actions/team"
 import { TEAM_INFO, TEAMS, type Team } from "@/lib/ops/teams"
 import { cn } from "@/lib/utils"
 
@@ -145,6 +145,8 @@ export function TeamManager({ initial }: { initial: { members: TeamMember[]; inv
   const [inviteOpen, setInviteOpen] = useState(false)
   const [busy, start] = useTransition()
   const [newLink, setNewLink] = useState<{ id: number; link: string } | null>(null)
+  const [renaming, setRenaming] = useState<TeamMember | null>(null)
+  const [aliasDraft, setAliasDraft] = useState("")
   const { members, invites } = initial
   const counts = Object.fromEntries(TEAMS.map((t) => [t, members.filter((m) => m.team === t).length])) as Record<Team, number>
   const online = members.filter((m) => m.online && m.available).length
@@ -201,7 +203,7 @@ export function TeamManager({ initial }: { initial: { members: TeamMember[]; inv
                   {m.isMe && <span className="text-[12px] font-medium text-[#8A8FA3]">(you)</span>}
                 </span>
                 <span className="block truncate text-[12.5px] text-[#5F6479]">
-                  {m.email} · {m.online && !m.available ? "Away" : seen(m.lastSeenAt)}
+                  {m.email} · {m.online && !m.available ? "Away" : seen(m.lastSeenAt)} · publishers see <b className="font-medium text-[#0F1222]">{m.supportName}</b>
                 </span>
               </span>
               <span className="hidden text-right text-[12.5px] text-[#5F6479] sm:block">
@@ -215,6 +217,15 @@ export function TeamManager({ initial }: { initial: { members: TeamMember[]; inv
                   </button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-56">
+                  <DropdownMenuItem
+                    onSelect={() => {
+                      setAliasDraft(m.supportName)
+                      setRenaming(m)
+                    }}
+                  >
+                    <Pencil className="h-4 w-4" /> Change support name…
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
                   <DropdownMenuLabel>Change role</DropdownMenuLabel>
                   {TEAMS.map((t) => (
                     <DropdownMenuItem key={t} disabled={t === m.team} onSelect={() => act(() => changeMemberTeam(m.userId, t), `${m.name} is now ${TEAM_INFO[t].label}`)}>
@@ -295,6 +306,39 @@ export function TeamManager({ initial }: { initial: { members: TeamMember[]; inv
       </Panel>
 
       <InviteDialog open={inviteOpen} onOpenChange={setInviteOpen} />
+
+      <Dialog
+        open={!!renaming}
+        onOpenChange={(o) => {
+          if (!o) setRenaming(null)
+        }}
+      >
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Support name for {renaming?.name}</DialogTitle>
+            <DialogDescription>Publishers see this first name in support chat instead of the real name or email. Messages already sent keep the old name.</DialogDescription>
+          </DialogHeader>
+          <form
+            className="space-y-3"
+            onSubmit={(e) => {
+              e.preventDefault()
+              if (!renaming) return
+              const who = renaming
+              act(async () => {
+                const r = await setSupportName(who.userId, aliasDraft)
+                if ("error" in r) return r
+                setRenaming(null)
+                return { ok: true as const }
+              }, `Publishers now see ${aliasDraft.trim()}`)
+            }}
+          >
+            <Input value={aliasDraft} onChange={(e) => setAliasDraft(e.target.value)} placeholder="e.g. Luka" maxLength={24} autoFocus aria-label="Support name" />
+            <Button type="submit" disabled={busy} className="w-full">
+              {busy && <Loader2 className="animate-spin" />} Save
+            </Button>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

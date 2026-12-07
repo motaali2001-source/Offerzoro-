@@ -6,6 +6,7 @@ import { ensureOpsSchema } from "@/lib/ops/schema"
 import { TEAM_INFO, topicInfo, type Team } from "@/lib/ops/teams"
 import { siteUrl } from "@/lib/panel/current"
 import { background } from "@/lib/ops/background"
+import { SUPPORT_TEAM_LABEL } from "@/lib/ops/support-names"
 
 /*
  * Support chat between publishers and the admin team.
@@ -27,7 +28,12 @@ export interface Agent {
   email: string
   team: Team
   online: boolean
+  /** What publishers see instead of the real name. */
+  publicName: string
 }
+
+/** The line publishers see when someone from the team picks up their chat. */
+const joined = (alias: string) => `${alias} from ${SUPPORT_TEAM_LABEL} joined the chat`
 
 export interface ConversationSummary {
   id: number
@@ -41,6 +47,7 @@ export interface ConversationSummary {
   team: Team
   assignedTo: string | null
   assigneeName: string | null
+  assigneePublicName: string | null
   lastMessageAt: string
   lastMessageBy: string
   preview: string
@@ -55,9 +62,53 @@ export interface MessageRow {
   id: number
   sender: "publisher" | "admin" | "system"
   senderName: string | null
+  /** For admin messages: the support name the publisher saw. */
+  publicName: string | null
   body: string
   internal: boolean
   createdAt: string
+}
+
+/** A message as the publisher sees it: support names only, no internal routing. */
+export interface PublicMessage {
+  id: number
+  sender: "publisher" | "admin" | "system"
+  senderName: string | null
+  body: string
+  createdAt: string
+}
+
+/** A chat summary as the publisher sees it. */
+export interface PublicConversation {
+  id: number
+  topic: string
+  topicLabel: string
+  subject: string
+  status: ConversationSummary["status"]
+  assigneeName: string | null
+  lastMessageAt: string
+  lastMessageBy: string
+  preview: string
+  publisherUnread: number
+  createdAt: string
+  rating: number | null
+}
+
+export function forPublisher(c: ConversationSummary): PublicConversation {
+  return {
+    id: c.id,
+    topic: c.topic,
+    topicLabel: c.topicLabel,
+    subject: c.subject,
+    status: c.status,
+    assigneeName: c.assignedTo ? c.assigneePublicName || "Support" : null,
+    lastMessageAt: c.lastMessageAt,
+    lastMessageBy: c.lastMessageBy,
+    preview: c.preview,
+    publisherUnread: c.publisherUnread,
+    createdAt: c.createdAt,
+    rating: c.rating,
+  }
 }
 
 function toSummary(r: Record<string, unknown>): ConversationSummary {
@@ -73,6 +124,7 @@ function toSummary(r: Record<string, unknown>): ConversationSummary {
     team: String(r.team) as Team,
     assignedTo: (r.assigned_to as string | null) ?? null,
     assigneeName: (r.assignee_name as string | null) ?? null,
+    assigneePublicName: (r.assignee_public as string | null) ?? null,
     lastMessageAt: iso(r.last_message_at)!,
     lastMessageBy: String(r.last_message_by),
     preview: String(r.preview ?? "").slice(0, 140),
@@ -85,11 +137,12 @@ function toSummary(r: Record<string, unknown>): ConversationSummary {
 }
 
 const SUMMARY_SELECT = sql`
-  select c.*, a."name" as pub_name, a."email" as pub_email, u."name" as assignee_name,
+  select c.*, a."name" as pub_name, a."email" as pub_email, u."name" as assignee_name, am."support_name" as assignee_public,
     (select m."body" from "support_message" m where m."conversation_id" = c."id" and m."internal" = false and m."sender" <> 'system' order by m."id" desc limit 1) as preview
   from "support_conversation" c
   join "affiliate" a on a."id" = c."affiliate_id"
   left join "user" u on u."id" = c."assigned_to"
+  left join "admin_member" am on am."user_id" = c."assigned_to"
 `
 
 // ----------------------------------------------------------------- agents --
@@ -97,10 +150,17 @@ const SUMMARY_SELECT = sql`
 export async function listAgents(): Promise<Agent[]> {
   await ensureOpsSchema()
   const res = await db.execute(sql`
-    select u."id", u."name", u."email", m."team", (m."available" and m."last_seen_at" > now() - ${sql.raw(ONLINE)}) as online
+    select u."id", u."name", u."email", m."team", m."support_name", (m."available" and m."last_seen_at" > now() - ${sql.raw(ONLINE)}) as online
     from "admin_member" m join "user" u on u."id" = m."user_id" where u."role" = 'admin' order by u."name"
   `)
-  return rows(res).map((r) => ({ userId: String(r.id), name: String(r.name || r.email), email: String(r.email), team: String(r.team) as Team, online: Boolean(r.online) }))
+  return rows(res).map((r) => ({
+    userId: String(r.id),
+    name: String(r.name || r.email),
+    email: String(r.email),
+    team: String(r.team) as Team,
+    online: Boolean(r.online),
+    publicName: String(r.support_name || "Support"),
+  }))
 }
 
 /** The best admin for a team right now (see the routing note at the top). */
@@ -108,7 +168,7 @@ export async function pickAssignee(team: Team, exclude?: string): Promise<Agent 
   await ensureOpsSchema()
   for (const t of [team, "support", "owner"] as Team[]) {
     const res = await db.execute(sql`
-      select u."id", u."name", u."email", m."team",
+      select u."id", u."name", u."email", m."team", m."support_name",
         (m."available" and m."last_seen_at" > now() - ${sql.raw(ONLINE)}) as online,
         m."available",
         (select count(*) from "support_conversation" c where c."assigned_to" = u."id" and c."status" <> 'resolved') as open_chats,
@@ -121,15 +181,35 @@ export async function pickAssignee(team: Team, exclude?: string): Promise<Agent 
       limit 1
     `)
     const r = rows(res)[0]
-    if (r) return { userId: String(r.id), name: String(r.name || r.email), email: String(r.email), team: String(r.team) as Team, online: Boolean(r.online) }
+    if (r)
+      return {
+        userId: String(r.id),
+        name: String(r.name || r.email),
+        email: String(r.email),
+        team: String(r.team) as Team,
+        online: Boolean(r.online),
+        publicName: String(r.support_name || "Support"),
+      }
   }
   return null
 }
 
-async function addMessage(conversationId: number, sender: MessageRow["sender"], body: string, who?: { id?: string | null; name?: string | null }, internal = false) {
+/**
+ * Adds a message. System lines carry two texts: `body` for admins (real
+ * names, teams) and `publicBody` for the publisher (support names only;
+ * null hides the line from them). Admin messages carry the support name.
+ */
+async function addMessage(
+  conversationId: number,
+  sender: MessageRow["sender"],
+  body: string,
+  who?: { id?: string | null; name?: string | null; publicName?: string | null },
+  internal = false,
+  publicBody: string | null = null,
+) {
   const res = await db.execute(sql`
-    insert into "support_message" ("conversation_id", "sender", "sender_id", "sender_name", "body", "internal")
-    values (${conversationId}, ${sender}, ${who?.id ?? null}, ${who?.name ?? null}, ${body}, ${internal})
+    insert into "support_message" ("conversation_id", "sender", "sender_id", "sender_name", "public_name", "body", "public_body", "internal")
+    values (${conversationId}, ${sender}, ${who?.id ?? null}, ${who?.name ?? null}, ${who?.publicName ?? null}, ${body}, ${publicBody}, ${internal})
     returning "id"
   `)
   return Number(rows(res)[0]?.id ?? 0)
@@ -185,7 +265,14 @@ export async function assignToTeam(conversationId: number, team: Team, note?: st
     update "support_conversation" set "team" = ${team}, "assigned_to" = ${agent?.userId ?? null}, "assigned_at" = now(), "admin_unread" = greatest("admin_unread", 1)
     where "id" = ${conversationId}
   `)
-  await addMessage(conversationId, "system", note ?? (agent ? `Assigned to ${agent.name} (${TEAM_INFO[agent.team].label})` : `Waiting for the ${TEAM_INFO[team].label} team`))
+  await addMessage(
+    conversationId,
+    "system",
+    note ?? (agent ? `Assigned to ${agent.name} (${TEAM_INFO[agent.team].label}), shown as ${agent.publicName}` : `Waiting for the ${TEAM_INFO[team].label} team`),
+    undefined,
+    false,
+    agent ? joined(agent.publicName) : null,
+  )
   if (agent) await notifyAdmin(conversationId, "new")
   return agent
 }
@@ -226,18 +313,45 @@ export async function ownsConversation(affiliateId: number, conversationId: numb
 
 export async function threadMessages(conversationId: number, afterId = 0, includeInternal = false): Promise<MessageRow[]> {
   const res = await db.execute(sql`
-    select "id", "sender", "sender_name", "body", "internal", "created_at" from "support_message"
-    where "conversation_id" = ${conversationId} and "id" > ${afterId} ${includeInternal ? sql`` : sql`and "internal" = false`}
-    order by "id" asc limit 300
+    select m."id", m."sender", m."sender_name", coalesce(m."public_name", am."support_name") as public_name, m."body", m."internal", m."created_at"
+    from "support_message" m left join "admin_member" am on am."user_id" = m."sender_id"
+    where m."conversation_id" = ${conversationId} and m."id" > ${afterId} ${includeInternal ? sql`` : sql`and m."internal" = false`}
+    order by m."id" asc limit 300
   `)
   return rows(res).map((r) => ({
     id: Number(r.id),
     sender: String(r.sender) as MessageRow["sender"],
     senderName: (r.sender_name as string | null) ?? null,
+    publicName: r.sender === "admin" ? ((r.public_name as string | null) ?? null) : null,
     body: String(r.body),
     internal: Boolean(r.internal),
     createdAt: iso(r.created_at)!,
   }))
+}
+
+/**
+ * The thread as the publisher sees it: admins appear under their support
+ * name, system lines in their publisher wording (older lines, written before
+ * support names, are left out because they may name an admin).
+ */
+export async function publisherThread(conversationId: number, afterId = 0): Promise<PublicMessage[]> {
+  const res = await db.execute(sql`
+    select m."id", m."sender", m."sender_name", coalesce(m."public_name", am."support_name") as public_name, m."body", m."public_body", m."created_at"
+    from "support_message" m left join "admin_member" am on am."user_id" = m."sender_id"
+    where m."conversation_id" = ${conversationId} and m."id" > ${afterId} and m."internal" = false
+      and (m."sender" <> 'system' or m."public_body" is not null)
+    order by m."id" asc limit 300
+  `)
+  return rows(res).map((r) => {
+    const sender = String(r.sender) as PublicMessage["sender"]
+    return {
+      id: Number(r.id),
+      sender,
+      senderName: sender === "admin" ? String(r.public_name || "Support") : sender === "publisher" ? ((r.sender_name as string | null) ?? null) : null,
+      body: String(sender === "system" ? r.public_body : r.body),
+      createdAt: iso(r.created_at)!,
+    }
+  })
 }
 
 export async function markSeenByPublisher(conversationId: number) {
@@ -264,7 +378,14 @@ export async function publisherResolve(conversationId: number, rating: number | 
       "rating" = ${rating === null ? null : Math.max(1, Math.min(5, Math.round(rating)))}
     where "id" = ${conversationId}
   `)
-  await addMessage(conversationId, "system", rating ? `Publisher closed the chat and rated it ${rating}/5` : "Publisher closed the chat")
+  await addMessage(
+    conversationId,
+    "system",
+    rating ? `Publisher closed the chat and rated it ${rating}/5` : "Publisher closed the chat",
+    undefined,
+    false,
+    rating ? `You closed the chat and rated it ${rating}/5` : "You closed the chat",
+  )
 }
 
 export async function publisherUnread(affiliateId: number): Promise<number> {
@@ -318,10 +439,10 @@ export async function markSeenByAdmin(me: { userId: string }, conversationId: nu
   await db.execute(sql`update "support_conversation" set "admin_unread" = 0 where "id" = ${conversationId} and ("assigned_to" = ${me.userId} or "assigned_to" is null)`)
 }
 
-export async function adminReply(me: { userId: string; name: string; team: Team }, conversationId: number, bodyInput: string, internal: boolean) {
+export async function adminReply(me: { userId: string; name: string; team: Team; supportName?: string }, conversationId: number, bodyInput: string, internal: boolean) {
   const body = bodyInput.trim().slice(0, 5000)
   if (!body) throw new Error("Write a message first.")
-  await addMessage(conversationId, "admin", body, { id: me.userId, name: me.name }, internal)
+  await addMessage(conversationId, "admin", body, { id: me.userId, name: me.name, publicName: me.supportName ?? "Support" }, internal)
   if (internal) return
   const r = rows(await db.execute(sql`
     update "support_conversation" set "last_message_at" = now(), "last_message_by" = 'admin', "publisher_unread" = "publisher_unread" + 1,
@@ -336,7 +457,14 @@ export async function setStatus(me: { userId: string; name: string }, conversati
   await db.execute(sql`
     update "support_conversation" set "status" = ${status}, "resolved_at" = ${status === "resolved" ? sql`now()` : sql`null`} where "id" = ${conversationId}
   `)
-  await addMessage(conversationId, "system", status === "resolved" ? `${me.name} marked this resolved` : `${me.name} reopened the chat`)
+  await addMessage(
+    conversationId,
+    "system",
+    status === "resolved" ? `${me.name} marked this resolved` : `${me.name} reopened the chat`,
+    undefined,
+    false,
+    status === "resolved" ? "Our team marked this chat as solved. Reply anytime to reopen it." : "The chat was reopened",
+  )
   await logAudit(me, "support.status", `${status === "resolved" ? "Resolved" : "Reopened"} support chat #${conversationId}`, { type: "conversation", id: conversationId })
 }
 
@@ -347,20 +475,27 @@ export async function assignTo(me: { userId: string; name: string }, conversatio
     return
   }
   const u = rows(await db.execute(sql`
-    select u."name", m."team" from "user" u join "admin_member" m on m."user_id" = u."id" where u."id" = ${target.userId} and u."role" = 'admin'
+    select u."name", m."team", m."support_name" from "user" u join "admin_member" m on m."user_id" = u."id" where u."id" = ${target.userId} and u."role" = 'admin'
   `))[0]
   if (!u) throw new Error("That admin isn't on the team.")
   await db.execute(sql`
     update "support_conversation" set "assigned_to" = ${target.userId}, "assigned_at" = now(), "team" = ${String(u.team)}, "admin_unread" = greatest("admin_unread", 1)
     where "id" = ${conversationId}
   `)
-  await addMessage(conversationId, "system", target.userId === me.userId ? `${me.name} took this chat` : `${me.name} assigned this to ${u.name}`)
+  await addMessage(
+    conversationId,
+    "system",
+    target.userId === me.userId ? `${me.name} took this chat` : `${me.name} assigned this to ${u.name}`,
+    undefined,
+    false,
+    joined(String(u.support_name || "Support")),
+  )
   if (target.userId !== me.userId) await notifyAdmin(conversationId, "new")
   await logAudit(me, "support.assign", `Assigned support chat #${conversationId} to ${u.name}`, { type: "conversation", id: conversationId })
 }
 
 /** Admin starts a chat with a publisher (e.g. from the publisher page). */
-export async function adminStart(me: { userId: string; name: string; team: Team }, affiliateId: number, subjectInput: string, bodyInput: string): Promise<number> {
+export async function adminStart(me: { userId: string; name: string; team: Team; supportName?: string }, affiliateId: number, subjectInput: string, bodyInput: string): Promise<number> {
   await ensureOpsSchema()
   const subject = subjectInput.trim().slice(0, 140) || "Message from OfferZoro"
   const body = bodyInput.trim().slice(0, 5000)
@@ -373,7 +508,7 @@ export async function adminStart(me: { userId: string; name: string; team: Team 
     returning "id"
   `)
   const id = Number(rows(res)[0].id)
-  await addMessage(id, "admin", body, { id: me.userId, name: me.name })
+  await addMessage(id, "admin", body, { id: me.userId, name: me.name, publicName: me.supportName ?? "Support" })
   await notifyPublisher(id, body)
   await logAudit(me, "support.start", `Messaged a publisher: ${subject}`, { type: "conversation", id })
   return id
@@ -397,7 +532,7 @@ export async function rebalanceStale(): Promise<number> {
     const agent = await pickAssignee(String(s.team) as Team, String(s.assigned_to ?? ""))
     if (agent?.online && agent.userId !== s.assigned_to) {
       await db.execute(sql`update "support_conversation" set "assigned_to" = ${agent.userId}, "assigned_at" = now() where "id" = ${Number(s.id)}`)
-      await addMessage(Number(s.id), "system", `Reassigned to ${agent.name}: the chat was waiting`)
+      await addMessage(Number(s.id), "system", `Reassigned to ${agent.name}: the chat was waiting`, undefined, false, joined(agent.publicName))
       moved++
     }
   }

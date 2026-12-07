@@ -50,7 +50,7 @@ function Bubble({ m }: { m: Message }) {
   const mine = m.sender === "publisher"
   return (
     <div className={cn("flex flex-col", mine ? "items-end" : "items-start")}>
-      {!mine && <span className="mb-1 ml-1 text-[11.5px] font-medium text-white/45">{m.senderName ?? "OfferZoro"}</span>}
+      {!mine && <span className="mb-1 ml-1 text-[11.5px] font-medium text-white/45">{m.senderName ?? "Support"} · OfferZoro Support</span>}
       <div
         className={cn(
           "max-w-[85%] whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2.5 text-[14px] leading-relaxed",

@@ -4,6 +4,7 @@ import { sql } from "drizzle-orm"
 import { db } from "@/lib/db"
 import { getRequestSession } from "@/lib/session"
 import { ensureOpsSchema } from "@/lib/ops/schema"
+import { assignMissingSupportNames } from "@/lib/ops/support-names"
 import { AREA_ACCESS, PERMISSIONS, type Area, type Permission, type Team, TEAMS } from "@/lib/ops/teams"
 
 export * from "@/lib/ops/teams"
@@ -14,6 +15,8 @@ export interface AdminIdentity {
   email: string
   team: Team
   available: boolean
+  /** The name publishers see in support chat (never the real name or email). */
+  supportName: string
 }
 
 const isTeam = (v: unknown): v is Team => typeof v === "string" && (TEAMS as readonly string[]).includes(v)
@@ -28,16 +31,23 @@ export const getAdminIdentity = cache(async (): Promise<AdminIdentity | null> =>
   if (!session?.user) return null
   await ensureOpsSchema()
   const res = await db.execute(sql`
-    select u."role", u."name", u."email", m."team", m."available"
+    select u."role", u."name", u."email", m."team", m."available", m."support_name"
     from "user" u left join "admin_member" m on m."user_id" = u."id"
     where u."id" = ${session.user.id}
   `)
-  const row = res.rows[0] as { role?: string; name?: string; email?: string; team?: string | null; available?: boolean | null } | undefined
+  const row = res.rows[0] as { role?: string; name?: string; email?: string; team?: string | null; available?: boolean | null; support_name?: string | null } | undefined
   if (!row || row.role !== "admin") return null
   let team: Team = isTeam(row.team) ? row.team : "owner"
   if (!row.team) {
     await db.execute(sql`insert into "admin_member" ("user_id", "team") values (${session.user.id}, 'owner') on conflict do nothing`)
     team = "owner"
+  }
+  let supportName = row.support_name ?? null
+  if (!supportName) {
+    // New since this server started (e.g. just accepted an invite).
+    await assignMissingSupportNames()
+    const r = await db.execute(sql`select "support_name" from "admin_member" where "user_id" = ${session.user.id}`)
+    supportName = ((r.rows[0] as { support_name?: string | null } | undefined)?.support_name ?? null) || "Support"
   }
   return {
     userId: session.user.id,
@@ -45,6 +55,7 @@ export const getAdminIdentity = cache(async (): Promise<AdminIdentity | null> =>
     email: row.email || "",
     team,
     available: row.available ?? true,
+    supportName,
   }
 })
 

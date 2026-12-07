@@ -49,7 +49,7 @@ type Conv = {
   firstResponseAt: string | null
   rating: number | null
 }
-type Msg = { id: number; sender: "publisher" | "admin" | "system"; senderName: string | null; body: string; internal: boolean; createdAt: string }
+type Msg = { id: number; sender: "publisher" | "admin" | "system"; senderName: string | null; publicName?: string | null; body: string; internal: boolean; createdAt: string }
 type Agent = { userId: string; name: string; team: Team; online: boolean }
 type Saved = { id: number; title: string; body: string }
 type Ctx = {
@@ -501,7 +501,7 @@ export function SupportInbox({ me }: { me: { userId: string; team: Team; name: s
                   <div key={m.id} className={cn("flex flex-col", m.sender === "admin" ? "items-end" : "items-start")}>
                     <span className="mb-1 px-1 text-[11.5px] text-[#8A8FA3]">
                       {m.sender === "admin" ? m.senderName ?? "Admin" : conv.publisherName}
-                      {m.internal && " · internal note"} · {ago(m.createdAt)}
+                      {m.internal ? " · internal note" : m.sender === "admin" && m.publicName ? ` · seen as ${m.publicName}` : ""} · {ago(m.createdAt)}
                     </span>
                     <div
                       className={cn(

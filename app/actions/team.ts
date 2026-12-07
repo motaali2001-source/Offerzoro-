@@ -9,6 +9,7 @@ import { ensureOpsSchema } from "@/lib/ops/schema"
 import { getAdminIdentity, requirePermission, TEAM_INFO, TEAMS, type Team } from "@/lib/ops/access"
 import { siteUrl } from "@/lib/panel/current"
 import { hashToken, newToken } from "@/lib/ops/tokens"
+import { cleanSupportName } from "@/lib/ops/support-names"
 
 const rows = (r: unknown) => ((r as { rows?: Record<string, unknown>[] }).rows ?? []) as Record<string, unknown>[]
 const iso = (v: unknown) => (v ? new Date(String(v)).toISOString() : null)
@@ -26,6 +27,8 @@ export interface TeamMember {
   openChats: number
   joinedAt: string | null
   isMe: boolean
+  /** The name publishers see in support chat. */
+  supportName: string
 }
 
 export interface PendingInvite {
@@ -46,7 +49,7 @@ export async function listAdmins(): Promise<TeamMember[]> {
   if (!me) throw new Error("Unauthorized")
   await ensureOpsSchema()
   const res = await db.execute(sql`
-    select u."id", u."name", u."email", m."team", m."available", m."last_seen_at", m."created_at",
+    select u."id", u."name", u."email", m."team", m."available", m."last_seen_at", m."created_at", m."support_name",
       (select count(*)::int from "support_conversation" c where c."assigned_to" = u."id" and c."status" <> 'resolved') as open_chats
     from "user" u join "admin_member" m on m."user_id" = u."id"
     where u."role" = 'admin'
@@ -66,6 +69,7 @@ export async function listAdmins(): Promise<TeamMember[]> {
       openChats: Number(r.open_chats ?? 0),
       joinedAt: iso(r.created_at),
       isMe: String(r.id) === me.userId,
+      supportName: String(r.support_name || "Support"),
     }
   })
 }
@@ -211,4 +215,31 @@ export async function setMyAvailability(available: boolean): Promise<{ ok: true 
   if (!me) throw new Error("Unauthorized")
   await db.execute(sql`update "admin_member" set "available" = ${available}, "last_seen_at" = now() where "user_id" = ${me.userId}`)
   return { ok: true }
+}
+
+/**
+ * Sets the name publishers see in support chat. Anyone can change their own;
+ * owners can change anyone's. Messages already sent keep the name they had.
+ */
+export async function setSupportName(userId: string, input: string): Promise<{ ok: true; name: string } | { error: string }> {
+  const me = await getAdminIdentity()
+  if (!me) return { error: "Unauthorized" }
+  if (userId !== me.userId) {
+    try {
+      await requirePermission("team.manage")
+    } catch {
+      return { error: "Only owners can change someone else's support name." }
+    }
+  }
+  const name = cleanSupportName(input)
+  if (!name) return { error: "Use 2–24 letters, like Luka or Allen. No emails or numbers." }
+  await ensureOpsSchema()
+  const taken = (await db.execute(sql`select 1 from "admin_member" where lower("support_name") = lower(${name}) and "user_id" <> ${userId} limit 1`)) as { rows?: unknown[] }
+  if (taken.rows?.length) return { error: `A teammate already goes by ${name}. Pick another name so publishers can tell you apart.` }
+  const res = (await db.execute(sql`update "admin_member" set "support_name" = ${name} where "user_id" = ${userId} returning "user_id"`)) as { rows?: unknown[] }
+  if (!res.rows?.length) return { error: "That admin isn't on the team." }
+  await logAudit(me, "team.support_name", userId === me.userId ? `Set their support name to ${name}` : `Set a teammate's support name to ${name}`, { type: "admin", id: userId })
+  revalidatePath("/dashboard/team")
+  revalidatePath("/dashboard/support")
+  return { ok: true, name }
 }

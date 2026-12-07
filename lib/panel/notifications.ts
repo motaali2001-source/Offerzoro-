@@ -37,8 +37,8 @@ export async function noticesFor(affiliateId: number): Promise<{ items: Notice[]
   const since14 = new Date(Date.now() - 14 * 86_400_000)
   const [support, announcements] = await Promise.all([
     db.execute(sql`
-      select c."id", c."subject", c."last_message_at", c."publisher_unread", u."name" as agent
-      from "support_conversation" c left join "user" u on u."id" = c."assigned_to"
+      select c."id", c."subject", c."last_message_at", c."publisher_unread", am."support_name" as agent
+      from "support_conversation" c left join "admin_member" am on am."user_id" = c."assigned_to"
       where c."affiliate_id" = ${affiliateId} and c."last_message_by" = 'admin' and c."last_message_at" > ${since14}
       order by c."last_message_at" desc limit 5
     `),

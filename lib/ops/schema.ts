@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm"
 import { db } from "@/lib/db"
+import { assignMissingSupportNames } from "@/lib/ops/support-names"
 
 /**
  * Tables for the admin team, payouts on a schedule, support chat, publisher
@@ -179,4 +180,11 @@ async function create() {
     select "id", 'owner' from "user" where "role" = 'admin'
     on conflict ("user_id") do nothing
   `)
+  // Publishers see a support name, never an admin's real name or email.
+  await db.execute(sql`
+    alter table "admin_member" add column if not exists "support_name" text;
+    alter table "support_message" add column if not exists "public_name" text;
+    alter table "support_message" add column if not exists "public_body" text;
+  `)
+  await assignMissingSupportNames()
 }
