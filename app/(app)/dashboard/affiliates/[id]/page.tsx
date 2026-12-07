@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { ArrowRight, Gift, LayoutGrid, ShieldAlert, Users, Wallet } from "lucide-react"
+import { ArrowRight, CalendarClock, Gift, LayoutGrid, PauseCircle, ShieldAlert, StickyNote, Users, Wallet } from "lucide-react"
 import { getPublisherAdmin } from "@/app/actions/publisher-admin"
 import { getPublisherRisk } from "@/app/actions/fraud"
 import { AdminAffiliatePostback } from "@/components/affiliates/admin-affiliate-postback"
@@ -9,6 +9,10 @@ import { EmptyState, HeroStat, HeroStats, Panel } from "@/components/shared/ui-k
 import { Button } from "@/components/ui/button"
 import { formatMoney } from "@/lib/money"
 import { cn } from "@/lib/utils"
+import { AdminNoteEditor, PublisherOpsMenu, TagPills } from "@/components/admin/publisher-ops"
+import { getPublisherExtras } from "@/app/actions/publisher-ops"
+import { can, getAdminIdentity } from "@/lib/ops/access"
+import { formatRunDate } from "@/lib/payouts/config"
 
 export const dynamic = "force-dynamic"
 
@@ -38,7 +42,7 @@ const pct = (a: number, b: number) => (b > 0 ? `${((a / b) * 100).toFixed(a / b 
 export default async function PublisherPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
   const affiliateId = /^\d+$/.test(id) ? Number(id) : NaN
-  const [data, risk] = await Promise.all([getPublisherAdmin(affiliateId), getPublisherRisk(affiliateId).catch(() => null)])
+  const [data, risk, me] = await Promise.all([getPublisherAdmin(affiliateId), getPublisherRisk(affiliateId).catch(() => null), getAdminIdentity()])
 
   if (!data) {
     return (
@@ -56,6 +60,15 @@ export default async function PublisherPage({ params }: { params: Promise<{ id: 
   }
 
   const { profile: p, last30: m, lifetime: life } = data
+  const extras = p.userId ? await getPublisherExtras(p.id, p.userId).catch(() => null) : null
+  const team = me?.team ?? "support"
+  const perms = {
+    manage: can(team, "publishers.manage"),
+    hold: can(team, "publishers.hold"),
+    adjust: can(team, "balance.adjust"),
+    impersonate: can(team, "publishers.impersonate"),
+    message: true,
+  }
 
   return (
     <div className="portal-enter space-y-5">
@@ -71,7 +84,16 @@ export default async function PublisherPage({ params }: { params: Promise<{ id: 
           </span>
         }
         description={`${p.email} · Publisher #${p.visibleAffId ?? p.id} · joined ${day(p.createdAt)}`}
-        actions={<PublisherActions id={p.id} userId={p.userId} status={p.status} />}
+        actions={
+          <>
+            <PublisherActions id={p.id} userId={p.userId} status={p.status} />
+            <PublisherOpsMenu
+              trigger="button"
+              perms={perms}
+              pub={{ id: p.id, userId: p.userId ?? "", name: p.name, email: p.email, status: p.status, balance: data.balance?.stored.available, hold: extras?.hold, tags: extras?.tags }}
+            />
+          </>
+        }
       >
         <HeroStats>
           <HeroStat label="Earned · 30 days" value={formatMoney(m.earnings)} tone="good" hint={`${formatMoney(life.earnings)} all time`} />
@@ -85,9 +107,62 @@ export default async function PublisherPage({ params }: { params: Promise<{ id: 
         </HeroStats>
       </PageHeader>
 
+      {extras?.hold && (
+        <div className="flex items-start gap-3 rounded-xl bg-[#FEF5E2] px-4 py-3 text-[13.5px] text-[#7A4A00]">
+          <PauseCircle className="mt-0.5 h-4 w-4 shrink-0" />
+          <p>
+            <b className="font-semibold">Payouts on hold.</b> {extras.holdReason || "No reason given."} Payout runs skip this publisher until someone releases the hold.
+          </p>
+        </div>
+      )}
+
       <Panel icon={Wallet} title="Balance" description="What this publisher can withdraw, checked against their approved conversions and payouts.">
         <BalanceCheck id={p.id} initial={data.balance} paidOut={data.paidOut} open={data.openRequests} />
       </Panel>
+
+      {extras && (
+        <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-2">
+          <Panel icon={CalendarClock} title="Next payout" description={extras.wallet ? `Created automatically on ${formatRunDate(extras.wallet.nextRun)}` : undefined}>
+            {extras.wallet ? (
+              <div className="space-y-3">
+                <div className="flex items-end justify-between gap-3">
+                  <p className="text-[28px] font-semibold tabular-nums tracking-[-0.02em] text-[#0F1222]">{formatMoney(extras.wallet.estimate)}</p>
+                  <span className={cn("rounded-full px-2.5 py-1 text-[12px] font-medium", extras.wallet.ready ? "bg-[#E7F8F1] text-[#047857]" : "bg-[#FEF5E2] text-[#9A5B00]")}>
+                    {extras.wallet.ready ? "Will be paid" : "Not yet"}
+                  </span>
+                </div>
+                {!extras.wallet.ready && extras.wallet.reason && <p className="text-[13px] text-[#5F6479]">{extras.wallet.reason}</p>}
+                <dl className="grid grid-cols-2 gap-x-6 gap-y-2 border-t border-[#EEF0F4] pt-3 text-[13px]">
+                  <div>
+                    <dt className="text-[12px] text-[#8A8FA3]">Method</dt>
+                    <dd className="font-medium text-[#0F1222]">{extras.wallet.method ?? "Not set"}</dd>
+                  </div>
+                  <div className="min-w-0">
+                    <dt className="text-[12px] text-[#8A8FA3]">Sends to</dt>
+                    <dd className="truncate font-mono text-[12.5px] text-[#0F1222]">{extras.wallet.destination ?? "—"}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-[12px] text-[#8A8FA3]">Still in hold period</dt>
+                    <dd className="font-medium tabular-nums text-[#0F1222]">{formatMoney(extras.wallet.maturing)}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-[12px] text-[#8A8FA3]">Details changed</dt>
+                    <dd className="font-medium text-[#0F1222]">{extras.wallet.methodChangedAt ? day(extras.wallet.methodChangedAt) : "—"}</dd>
+                  </div>
+                </dl>
+              </div>
+            ) : (
+              <p className="text-[13.5px] text-[#5F6479]">No payout information.</p>
+            )}
+          </Panel>
+          <Panel icon={StickyNote} title="Notes & tags" description="Only admins see these.">
+            <div className="space-y-3">
+              {extras.tags.length > 0 ? <TagPills tags={extras.tags} /> : <p className="text-[12.5px] text-[#8A8FA3]">No tags. Add them from More → Tags.</p>}
+              <AdminNoteEditor affiliateId={p.id} initial={extras.note} canEdit={perms.manage} />
+            </div>
+          </Panel>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
         <Panel
@@ -223,6 +298,27 @@ export default async function PublisherPage({ params }: { params: Promise<{ id: 
           </dl>
         </Panel>
       </div>
+
+      {extras && extras.adjustments.length > 0 && (
+        <Panel title="Balance adjustments" description="Manual credits and debits, with who made them." bodyClassName="px-0 pb-1">
+          <ul className="divide-y divide-[#EEF0F4] border-t border-[#EEF0F4]">
+            {extras.adjustments.map((a) => (
+              <li key={a.id} className="flex items-center gap-3 px-5 py-2.5 text-[13.5px]">
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[#0F1222]">{a.reason}</span>
+                  <span className="block text-[12px] text-[#8A8FA3]">
+                    {a.by ?? "Admin"} · {day(a.createdAt)}
+                  </span>
+                </span>
+                <span className={cn("font-semibold tabular-nums", a.amount >= 0 ? "text-[#047857]" : "text-[#C2272D]")}>
+                  {a.amount >= 0 ? "+" : "−"}
+                  {formatMoney(Math.abs(a.amount))}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Panel>
+      )}
 
       <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-2">
         <Panel title="Details">

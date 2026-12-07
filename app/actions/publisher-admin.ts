@@ -7,6 +7,12 @@ import { db } from "@/lib/db"
 import { affiliate, offerwall, payout } from "@/lib/db/schema"
 import { requireAdminRole } from "@/lib/admin/guard"
 import { balanceFor, type BalanceRow } from "@/lib/admin/ledger"
+import { METHOD_INFO, normalizeMethod } from "@/lib/payouts/config"
+
+const methodLabel = (m: string) => {
+  const k = normalizeMethod(m)
+  return k ? METHOD_INFO[k].label : m
+}
 
 // Everything an admin needs about one publisher, from conversions and payouts
 // (not the running totals stored on the account, which can drift).
@@ -145,7 +151,7 @@ export async function getPublisherAdmin(affiliateId: number): Promise<PublisherA
       country: pub.country ?? null,
       status: pub.status,
       postbackUrl: pub.postbackUrl ?? null,
-      payoutMethod: pub.payoutMethod ?? null,
+      payoutMethod: pub.payoutMethod ? methodLabel(pub.payoutMethod) : null,
       createdAt: new Date(pub.createdAt).toISOString(),
     },
     last30,
@@ -156,7 +162,7 @@ export async function getPublisherAdmin(affiliateId: number): Promise<PublisherA
     payouts: payoutRows.map((r) => ({
       id: r.id,
       amount: n(r.amount),
-      method: r.method,
+      method: methodLabel(r.method),
       status: r.status,
       createdAt: new Date(r.createdAt).toISOString(),
       processedAt: r.processedAt ? new Date(r.processedAt).toISOString() : null,

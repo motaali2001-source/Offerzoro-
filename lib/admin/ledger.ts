@@ -1,6 +1,7 @@
 import { eq, sql } from "drizzle-orm"
 import { db } from "@/lib/db"
 import { affiliate } from "@/lib/db/schema"
+import { ensureOpsSchema } from "@/lib/ops/schema"
 
 // Balance check: what each publisher's balance SHOULD be, worked out from
 // their conversions and payouts, next to what is stored.
@@ -46,16 +47,20 @@ function ledgerSql(affiliateId?: number) {
       select "affiliateId" as id, coalesce(sum(amount::numeric), 0) as out
       from payout where status not in ('rejected', 'cancelled', 'failed')
       group by 1
+    ), adj as (
+      select "affiliate_id" as id, coalesce(sum("amount"::numeric), 0) as amount
+      from "balance_adjustment" group by 1
     )
     select a.id, a.name, a.email,
       coalesce(a.balance::numeric, 0) as stored_available,
       coalesce(a."pendingBalance"::numeric, 0) as stored_pending,
-      coalesce(conv.approved, 0) + coalesce(held.held, 0) - coalesce(paid.out, 0) as expected_available,
+      coalesce(conv.approved, 0) + coalesce(held.held, 0) + coalesce(adj.amount, 0) - coalesce(paid.out, 0) as expected_available,
       coalesce(conv.pending, 0) as expected_pending
     from affiliate a
     left join conv on conv.id = a.id
     left join held on held.id = a.id
     left join paid on paid.id = a.id
+    left join adj on adj.id = a.id
     ${affiliateId ? sql`where a.id = ${affiliateId}` : sql``}
   `
 }
@@ -76,6 +81,7 @@ function toRow(r: Record<string, unknown>): BalanceRow {
 
 /** Publishers whose stored balance doesn't match their conversions and payouts. */
 export async function balanceMismatches(): Promise<BalanceRow[]> {
+  await ensureOpsSchema()
   const res = await db.execute(ledgerSql())
   return ((res as unknown as { rows: Record<string, unknown>[] }).rows ?? [])
     .map(toRow)
@@ -84,6 +90,7 @@ export async function balanceMismatches(): Promise<BalanceRow[]> {
 }
 
 export async function balanceFor(affiliateId: number): Promise<BalanceRow | null> {
+  await ensureOpsSchema()
   const res = await db.execute(ledgerSql(affiliateId))
   const row = (res as unknown as { rows: Record<string, unknown>[] }).rows?.[0]
   return row ? toRow(row) : null
@@ -91,6 +98,7 @@ export async function balanceFor(affiliateId: number): Promise<BalanceRow | null
 
 /** Sets the stored balances to what the conversions and payouts say. */
 export async function fixBalance(affiliateId: number): Promise<BalanceRow | null> {
+  await ensureOpsSchema()
   return db.transaction(async (tx) => {
     // Lock the publisher so a payout request can't slip in between.
     await tx.execute(sql`select id from affiliate where id = ${affiliateId} for update`)

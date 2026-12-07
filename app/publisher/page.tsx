@@ -20,6 +20,8 @@ import { goalOverview } from "@/lib/panel/goals"
 import { EmptyNote, Label, MoreLink, Ring, Screen, ScreenHeader, StatusChip, Surface, SurfaceHead } from "@/components/publisher/studio"
 import { OfferIcon } from "@/components/home/offer-icon"
 import { cn } from "@/lib/utils"
+import { loadPublisherWallet } from "@/lib/payouts/publisher"
+import { formatRunDate } from "@/lib/payouts/config"
 
 const PAYOUT_MINIMUM = 50
 
@@ -108,6 +110,7 @@ export default async function PublisherPage() {
       return null
     }),
   ])
+  const wallet = await loadPublisherWallet(session.user.id).catch(() => null)
 
   // balance = approved money still available to withdraw (payout requests take it out);
   // pendingBalance = earnings still in review.
@@ -119,7 +122,10 @@ export default async function PublisherPage() {
   const totalClicks = stats.totalClicks || 0
   const totalConversions = stats.totalConversions || 0
   const lifetime = stats.totalEarnings || 0
-  const canWithdraw = approvedBalance >= PAYOUT_MINIMUM
+  // Payouts are automatic on schedule days; the card shows the next one.
+  const minimum = wallet?.minimum ?? PAYOUT_MINIMUM
+  const nextAmount = wallet?.estimate.amount ?? 0
+  const onTrack = Boolean(wallet?.estimate.ready)
   const offers = (topOffers.network.length ? topOffers.network : topOffers.personal).slice(0, 5)
 
   const quests = [
@@ -162,9 +168,8 @@ export default async function PublisherPage() {
   const questsDone = quests.filter((q) => q.done).length
   const allQuestsDone = questsDone === quests.length
   const nextQuest = quests.find((q) => !q.done)
-  const hasMethod = Boolean(profile.payoutDetails?.trim())
-  const toMinimum = Math.max(0, PAYOUT_MINIMUM - approvedBalance)
-  const progress = Math.min(100, (approvedBalance / PAYOUT_MINIMUM) * 100)
+  const hasMethod = Boolean(wallet?.method)
+  const progress = Math.min(100, minimum > 0 ? (nextAmount / minimum) * 100 : 100)
 
   return (
     <Screen>
@@ -186,9 +191,9 @@ export default async function PublisherPage() {
           <div aria-hidden="true" className="mn-grain" />
           <div className="relative">
             <div className="flex items-center justify-between gap-3">
-              <Label>Available to withdraw</Label>
+              <Label>Balance</Label>
               <span className="shrink-0 whitespace-nowrap rounded-full border border-white/10 bg-white/[0.05] px-2.5 py-1 text-[11.5px] text-white/60">
-                Min. ${PAYOUT_MINIMUM}
+                {wallet ? `Next payout ${formatRunDate(wallet.schedule.nextRun)}` : `Min. $${minimum}`}
               </span>
             </div>
             <p className="mt-3 font-display text-[42px] font-semibold leading-none tracking-[-0.045em] tabular-nums text-white sm:text-[52px]">
@@ -199,14 +204,16 @@ export default async function PublisherPage() {
                 <div className="h-full rounded-full bg-[linear-gradient(90deg,#8C70FF,#5FD4FF)]" style={{ width: `${Math.max(progress, 2)}%` }} />
               </div>
               <p className="mt-2 text-[13px] text-white/55">
-                {canWithdraw ? "You can request a payout now." : `${money(toMinimum)} more to reach the ${money(PAYOUT_MINIMUM)} payout minimum`}
+                {onTrack
+                  ? `${money(wallet!.estimate.net)} is on its way on ${formatRunDate(wallet!.schedule.nextRun)}. Nothing to request.`
+                  : wallet?.estimate.reason ?? `Payouts go out automatically once you reach ${money(minimum)}.`}
               </p>
             </div>
             <div className="mt-6 flex flex-wrap gap-2">
               <Button asChild variant="bright" className="h-11 rounded-full px-5 font-semibold">
                 <Link href="/publisher/payments">
                   <Wallet />
-                  {canWithdraw ? "Request payout" : hasMethod ? "Open wallet" : "Add payout method"}
+                  {hasMethod ? "Payments" : "Add payout method"}
                 </Link>
               </Button>
               <Button asChild variant="frost" className="h-11 rounded-full px-5">

@@ -1,15 +1,14 @@
 'use server'
 
-import { auth } from '@/lib/auth'
 import { getRequestSession } from '@/lib/session'
 import { isLiveOffer } from '@/lib/live-offers'
 import { db } from '@/lib/db'
-import { affiliate, offer, offerRequest, affiliateOffer, click, conversion, payout, offerwall, offerwallClick } from '@/lib/db/schema'
+import { affiliate, offer, offerRequest, affiliateOffer, click, conversion, payout } from '@/lib/db/schema'
 import { and, desc, eq, sql, ilike, gte, lte } from 'drizzle-orm'
-import { headers } from 'next/headers'
+
 import { cache } from 'react'
 import { revalidatePath } from 'next/cache'
-import { sendWelcomeEmail, sendPayoutRequestedEmail } from '@/lib/email'
+import { sendWelcomeEmail } from '@/lib/email'
 import { getDefaultPublisherCutPercent } from '@/lib/settings'
 import { money4, publisherPayout } from '@/lib/payout-rules'
 import { sendTestPublisherPostback } from '@/lib/publisher-postback'
@@ -527,88 +526,6 @@ export async function getPublisherPayouts() {
     .from(payout)
     .where(eq(payout.affiliateId, profile.id))
     .orderBy(desc(payout.createdAt))
-}
-
-export async function requestPayout(amount: number): Promise<{ success: true; payoutId: number } | { success: false; error: string }> {
-  const profile = await getPublisherProfileInternal()
-  if (!profile) return { success: false, error: 'Publisher profile not found' }
-  if (profile.status !== 'active') return { success: false, error: 'Your account is not active' }
-
-  const value = Math.round(Number(amount) * 100) / 100
-  if (!Number.isFinite(value) || value < 50) return { success: false, error: 'The minimum payout is $50' }
-  if (!profile.payoutMethod || !profile.payoutDetails) {
-    return { success: false, error: 'Add a payout method before requesting a payout' }
-  }
-
-  try {
-    // Take the money out of the withdrawable balance only if it is still there,
-    // so two quick taps can never request the same money twice.
-    const created = await db.transaction(async (tx) => {
-      const [updated] = await tx
-        .update(affiliate)
-        .set({ balance: sql`${affiliate.balance} - ${value}`, updatedAt: new Date() })
-        .where(and(eq(affiliate.id, profile.id), sql`${affiliate.balance} >= ${value}`))
-        .returning({ id: affiliate.id })
-      if (!updated) return null
-      const [row] = await tx
-        .insert(payout)
-        .values({
-          userId: profile.userId,
-          affiliateId: profile.id,
-          amount: value.toFixed(2),
-          method: profile.payoutMethod || 'paypal',
-          status: 'pending',
-          // where the money should go, captured at request time (plain text, like older rows)
-          payoutDetails: profile.payoutDetails,
-        })
-        .returning({ id: payout.id })
-      return row
-    })
-    if (!created) return { success: false, error: "You don't have that much available to withdraw" }
-
-    try {
-      await sendPayoutRequestedEmail(profile.email, profile.name, `$${value.toFixed(2)}`)
-    } catch (emailError) {
-      console.error('Failed to send payout request email:', emailError)
-    }
-
-    revalidatePath('/publisher/payments')
-    revalidatePath('/publisher')
-    return { success: true, payoutId: created.id }
-  } catch (error) {
-    console.error('Payout request failed:', error)
-    return { success: false, error: 'Something went wrong. Please try again.' }
-  }
-}
-
-const PAYOUT_METHOD_TYPES = ['paypal', 'bank', 'crypto'] as const
-
-export async function updatePaymentMethod(data: {
-  payoutMethod: string
-  payoutDetails: string
-}): Promise<{ success: true } | { success: false; error: string }> {
-  const profile = await getPublisherProfileInternal()
-  if (!profile) return { success: false, error: 'Publisher profile not found' }
-
-  const method = String(data.payoutMethod || '').toLowerCase()
-  const details = String(data.payoutDetails || '').trim()
-  if (!PAYOUT_METHOD_TYPES.includes(method as (typeof PAYOUT_METHOD_TYPES)[number])) {
-    return { success: false, error: 'Choose PayPal, bank account or crypto' }
-  }
-  if (details.length < 4 || details.length > 300) {
-    return { success: false, error: 'Enter your payout details' }
-  }
-  if (method === 'paypal' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(details)) {
-    return { success: false, error: 'Enter a valid PayPal email address' }
-  }
-
-  await db
-    .update(affiliate)
-    .set({ payoutMethod: method, payoutDetails: details, updatedAt: new Date() })
-    .where(eq(affiliate.id, profile.id))
-
-  revalidatePath('/publisher/payments')
-  return { success: true }
 }
 
 export async function updatePublisherProfile(data: {

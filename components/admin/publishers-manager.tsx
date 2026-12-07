@@ -3,28 +3,18 @@
 import { useEffect, useMemo, useState } from "react"
 import Link from "next/link"
 import { toast } from "sonner"
-import {
-  CheckCircle,
-  ChevronRight,
-  Clock,
-  Download,
-  Globe,
-  Loader2,
-  LogIn,
-  RefreshCw,
-  Search,
-  UserPlus,
-  Users,
-  XCircle,
-} from "lucide-react"
+import { CheckCircle, ChevronRight, Clock, Download, Globe, Loader2, RefreshCw, Search, UserPlus, Users, XCircle } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { EmptyState, Panel, Shimmer, StatGrid, StatTile } from "@/components/shared/ui-kit"
 import { LocalTime, formatLocal } from "@/components/shared/local-time"
-import { admin } from "@/lib/auth-client"
 import { cn } from "@/lib/utils"
+import { Checkbox } from "@/components/ui/checkbox"
+import { PublisherOpsMenu, TagPills, type OpsPerms } from "@/components/admin/publisher-ops"
+import { setPayoutHoldAction } from "@/app/actions/payouts-admin"
+import { setPublisherStatus as setStatusAction } from "@/app/actions/admin-console"
 
 interface Publisher {
   id: number
@@ -39,6 +29,9 @@ interface Publisher {
   totalEarnings: string
   totalConversions: number
   createdAt: string
+  balance?: string
+  hold?: boolean
+  tags?: string[]
 }
 
 const STATUS_TABS = [
@@ -64,12 +57,14 @@ function Avatar({ name }: { name: string }) {
   )
 }
 
-export function PublishersManager({ initialStatus = "" }: { initialStatus?: string }) {
+export function PublishersManager({ initialStatus = "", perms }: { initialStatus?: string; perms: OpsPerms }) {
   const [publishers, setPublishers] = useState<Publisher[]>([])
+  const [selected, setSelected] = useState<Set<number>>(new Set())
+  const [tagFilter, setTagFilter] = useState("")
+  const [bulkBusy, setBulkBusy] = useState(false)
   const [loading, setLoading] = useState(true)
   const [refreshing, setRefreshing] = useState(false)
   const [processing, setProcessing] = useState<number | null>(null)
-  const [impersonating, setImpersonating] = useState<number | null>(null)
   const [search, setSearch] = useState("")
   const [status, setStatus] = useState(initialStatus)
 
@@ -105,9 +100,37 @@ export function PublishersManager({ initialStatus = "" }: { initialStatus?: stri
         p.email.toLowerCase().includes(q) ||
         String(p.visibleAffId || "").toLowerCase().includes(q) ||
         (p.company || "").toLowerCase().includes(q)
-      return matchesSearch && (!status || p.status === status)
+      const matchesTag = !tagFilter || (tagFilter === "__hold" ? p.hold : (p.tags ?? []).includes(tagFilter))
+      return matchesSearch && matchesTag && (!status || p.status === status)
     })
-  }, [publishers, search, status])
+  }, [publishers, search, status, tagFilter])
+
+  const allTags = useMemo(() => [...new Set(publishers.flatMap((p) => p.tags ?? []))].sort(), [publishers])
+  const picked = filtered.filter((p) => selected.has(p.id))
+
+  async function bulk(kind: "approve" | "suspend" | "hold") {
+    if (!picked.length) return
+    const reason = kind === "hold" ? prompt(`Reason for holding payouts of ${picked.length} publisher(s)? They see it.`) ?? null : ""
+    if (kind === "hold" && reason === null) return
+    if (kind === "suspend" && !confirm(`Suspend ${picked.length} publisher(s)?`)) return
+    setBulkBusy(true)
+    let ok = 0
+    for (const p of picked) {
+      try {
+        const res =
+          kind === "hold"
+            ? await setPayoutHoldAction(p.id, true, reason || "")
+            : await setStatusAction(p.id, kind === "approve" ? "active" : "suspended")
+        if (!("error" in res)) ok++
+      } catch {
+        /* keep going */
+      }
+    }
+    setBulkBusy(false)
+    toast.success(`${ok} of ${picked.length} updated`)
+    setSelected(new Set())
+    fetchData(true)
+  }
 
   const pendingList = publishers.filter((p) => p.status === "pending")
 
@@ -128,26 +151,6 @@ export function PublishersManager({ initialStatus = "" }: { initialStatus?: stri
       toast.error("That didn't work. Please try again.")
     } finally {
       setProcessing(null)
-    }
-  }
-
-  async function handleImpersonate(pub: Publisher) {
-    if (!pub.userId) {
-      toast.error("This publisher has no login account to sign in as.")
-      return
-    }
-    setImpersonating(pub.id)
-    try {
-      const { error } = await admin.impersonateUser({ userId: pub.userId })
-      if (error) {
-        toast.error(error.message || "Couldn't sign in as this publisher.")
-        setImpersonating(null)
-        return
-      }
-      window.location.href = "/publisher"
-    } catch {
-      toast.error("Couldn't sign in as this publisher.")
-      setImpersonating(null)
     }
   }
 
@@ -274,6 +277,22 @@ export function PublishersManager({ initialStatus = "" }: { initialStatus?: stri
               </button>
             ))}
           </div>
+          {(allTags.length > 0 || publishers.some((p) => p.hold)) && (
+            <select
+              value={tagFilter}
+              onChange={(e) => setTagFilter(e.target.value)}
+              className="h-10 rounded-full border border-[#E4E7EE] bg-white px-3 text-[13px] font-medium text-[#3D4152]"
+              aria-label="Filter by tag"
+            >
+              <option value="">All tags</option>
+              {publishers.some((p) => p.hold) && <option value="__hold">Payouts on hold</option>}
+              {allTags.map((t) => (
+                <option key={t} value={t}>
+                  {t}
+                </option>
+              ))}
+            </select>
+          )}
           <div className="flex flex-1 gap-2">
             <div className="relative flex-1">
               <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#0F1222]/40" />
@@ -287,6 +306,31 @@ export function PublishersManager({ initialStatus = "" }: { initialStatus?: stri
             </Button>
           </div>
         </div>
+
+        {picked.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2 border-b border-[#0F1222]/[0.06] bg-[#FAF9FF] px-4 py-2.5">
+            <span className="text-[13px] font-semibold text-[#3B22C9]">{picked.length} selected</span>
+            {perms.manage && picked.some((p) => p.status === "pending") && (
+              <Button size="sm" variant="outline" disabled={bulkBusy} onClick={() => bulk("approve")}>
+                Approve
+              </Button>
+            )}
+            {perms.manage && (
+              <Button size="sm" variant="outline" disabled={bulkBusy} onClick={() => bulk("suspend")}>
+                Suspend
+              </Button>
+            )}
+            {perms.hold && (
+              <Button size="sm" variant="outline" disabled={bulkBusy} onClick={() => bulk("hold")}>
+                Hold payouts
+              </Button>
+            )}
+            <Button size="sm" variant="ghost" onClick={() => setSelected(new Set())}>
+              Clear
+            </Button>
+            {bulkBusy && <Loader2 className="h-4 w-4 animate-spin text-[#5B3DF5]" />}
+          </div>
+        )}
 
         {status === "pending" ? (
           <div className="px-2.5 sm:px-3">{pendingRows(filtered)}</div>
@@ -317,6 +361,13 @@ export function PublishersManager({ initialStatus = "" }: { initialStatus?: stri
               <Table>
                 <TableHeader>
                   <TableRow>
+                    <TableHead className="w-8">
+                      <Checkbox
+                        checked={filtered.length > 0 && filtered.every((p) => selected.has(p.id))}
+                        onCheckedChange={(v) => setSelected(v ? new Set(filtered.map((p) => p.id)) : new Set())}
+                        aria-label="Select all"
+                      />
+                    </TableHead>
                     <TableHead>Publisher</TableHead>
                     <TableHead>Company</TableHead>
                     <TableHead>Earnings</TableHead>
@@ -328,7 +379,21 @@ export function PublishersManager({ initialStatus = "" }: { initialStatus?: stri
                 </TableHeader>
                 <TableBody>
                   {filtered.map((pub) => (
-                    <TableRow key={pub.id}>
+                    <TableRow key={pub.id} className={cn(selected.has(pub.id) && "bg-[#FAF9FF]")}>
+                      <TableCell>
+                        <Checkbox
+                          checked={selected.has(pub.id)}
+                          onCheckedChange={() =>
+                            setSelected((s) => {
+                              const n = new Set(s)
+                              if (n.has(pub.id)) n.delete(pub.id)
+                              else n.add(pub.id)
+                              return n
+                            })
+                          }
+                          aria-label={`Select ${pub.name}`}
+                        />
+                      </TableCell>
                       <TableCell>
                         <Link href={`/dashboard/affiliates/${pub.id}`} className="group flex items-center gap-3">
                           <Avatar name={pub.name} />
@@ -337,6 +402,12 @@ export function PublishersManager({ initialStatus = "" }: { initialStatus?: stri
                             <span className="block max-w-[220px] truncate text-[12.5px] text-[#5F6479]">
                               #{pub.visibleAffId || pub.id} · {pub.email}
                             </span>
+                            {(pub.tags?.length || pub.hold) && (
+                              <span className="mt-1 flex flex-wrap gap-1">
+                                {pub.hold && <span className="rounded-md bg-[#FEF5E2] px-1.5 py-0.5 text-[11px] font-semibold text-[#9A5B00]">payouts held</span>}
+                                <TagPills tags={pub.tags} />
+                              </span>
+                            )}
                           </span>
                         </Link>
                       </TableCell>
@@ -370,10 +441,11 @@ export function PublishersManager({ initialStatus = "" }: { initialStatus?: stri
                               </Button>
                             </>
                           )}
-                          <Button size="sm" variant="outline" onClick={() => handleImpersonate(pub)} disabled={impersonating === pub.id || !pub.userId} title="Sign in as this publisher">
-                            {impersonating === pub.id ? <Loader2 className="animate-spin" /> : <LogIn />}
-                            Login as
-                          </Button>
+                          <PublisherOpsMenu
+                            pub={{ id: pub.id, userId: pub.userId, name: pub.name, email: pub.email, status: pub.status, balance: Number(pub.balance ?? 0), hold: pub.hold, tags: pub.tags }}
+                            perms={perms}
+                            onChanged={() => fetchData(true)}
+                          />
                         </div>
                       </TableCell>
                     </TableRow>

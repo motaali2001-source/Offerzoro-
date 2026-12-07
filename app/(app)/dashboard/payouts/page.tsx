@@ -1,375 +1,144 @@
-"use client"
-
-import { useMemo, useState } from "react"
 import Link from "next/link"
-import useSWR from "swr"
-import { toast } from "sonner"
-import { ArrowUpRight, Check, Clock3, Loader2, RefreshCw, Undo2, Wallet, X } from "lucide-react"
+import { Search, Wallet } from "lucide-react"
 import { PageHeader } from "@/components/layout/page-header"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
+import { HeroStat, HeroStats, Panel, EmptyState } from "@/components/shared/ui-kit"
+import { HoldsPanel, PayoutQueue, RunButtons, RunsPanel } from "@/components/admin/payouts-console"
+import { PayoutSettingsForm } from "@/components/admin/payout-settings-form"
+import { getPayoutHistory, getPayoutsBoard } from "@/app/actions/payouts-admin"
+import { can, requireArea } from "@/lib/ops/access"
+import { formatRunDate } from "@/lib/payouts/config"
 import { cn } from "@/lib/utils"
 
-type PayoutRow = {
-  id: number
-  affiliateId: number
-  amount: string
-  currency: string | null
-  method: string | null
-  status: string
-  transactionId: string | null
-  payoutDetails: string | null
-  notes: string | null
-  processedAt: string | null
-  createdAt: string
-  affiliateName: string | null
-  email: string | null
-  visibleAffId: string | null
-  accountPayoutMethod: string | null
-  accountPayoutDetails: string | null
-  balance: string | null
+export const dynamic = "force-dynamic"
+
+const money = (v: number) => `$${v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+const day = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "—")
+
+const STATUS: Record<string, string> = {
+  completed: "bg-[#E7F8F1] text-[#047857]",
+  rejected: "bg-[#FDECEC] text-[#C2272D]",
+  cancelled: "bg-[#F2F3F7] text-[#5F6479]",
+  failed: "bg-[#FDECEC] text-[#C2272D]",
 }
 
-type QueueResponse = {
-  requests: PayoutRow[]
-  history: PayoutRow[]
-  awaiting: { affiliateId: number; affiliateName: string; email: string; pendingBalance: string; balance: string }[]
-  totals: { requested: number; paidThisMonth: number; paidAllTime: number; availableToWithdraw: number }
-}
-
-const fetcher = (url: string) =>
-  fetch(url).then(async (r) => {
-    const body = await r.json()
-    if (!r.ok) throw new Error(body?.error || "Failed to load")
-    return body
-  })
-
-const money = (v: number | string | null | undefined) => `$${(Number(v) || 0).toFixed(2)}`
-const methodLabel = (m?: string | null) => (m ? m.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()) : "—")
-const daysAgo = (iso: string) => {
-  const d = Math.floor((Date.now() - new Date(iso).getTime()) / 86400000)
-  return d <= 0 ? "today" : d === 1 ? "1 day ago" : `${d} days ago`
-}
-
-export default function AdminPayoutsPage() {
-  const { data, error, isLoading, mutate } = useSWR<QueueResponse>("/api/admin/payment-requests", fetcher)
-  const [tab, setTab] = useState<"requests" | "history" | "awaiting">("requests")
-  const [openId, setOpenId] = useState<number | null>(null)
-  const [mode, setMode] = useState<"pay" | "reject">("pay")
-  const [txId, setTxId] = useState("")
-  const [reason, setReason] = useState("")
-  const [busyId, setBusyId] = useState<number | null>(null)
-
-  const totals = data?.totals
-  const requests = data?.requests ?? []
-  const history = data?.history ?? []
-  const awaiting = data?.awaiting ?? []
-  const oldest = useMemo(() => (requests[0] ? daysAgo(requests[0].createdAt) : null), [requests])
-
-  const open = (id: number, m: "pay" | "reject") => {
-    setOpenId(id)
-    setMode(m)
-    setTxId("")
-    setReason("")
-  }
-
-  async function settle(row: PayoutRow) {
-    setBusyId(row.id)
-    try {
-      const res = await fetch(`/api/admin/payouts/${row.id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(
-          mode === "pay"
-            ? { action: "complete", transactionId: txId.trim() || undefined }
-            : { action: "reject", reason: reason.trim() || undefined },
-        ),
-      })
-      const body = await res.json().catch(() => ({}))
-      if (!res.ok) throw new Error(body.error || "Something went wrong")
-      toast.success(
-        mode === "pay"
-          ? `Marked ${money(row.amount)} as paid${body.emailSent ? " and emailed the publisher" : ""}.`
-          : `Rejected and refunded ${money(row.amount)} to the publisher's balance.`,
-      )
-      setOpenId(null)
-      await mutate()
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Something went wrong")
-    } finally {
-      setBusyId(null)
-    }
-  }
-
-  const kpis = [
-    { label: "Open requests", value: money(totals?.requested), sub: `${requests.length} waiting${oldest ? ` · oldest ${oldest}` : ""}` },
-    { label: "Paid this month", value: money(totals?.paidThisMonth), sub: "Completed payouts" },
-    { label: "Paid all time", value: money(totals?.paidAllTime), sub: "Across all publishers" },
-    { label: "In publisher balances", value: money(totals?.availableToWithdraw), sub: "Approved, not yet requested" },
-  ]
+export default async function PayoutsPage({ searchParams }: { searchParams: Promise<{ tab?: string; q?: string; status?: string; run?: string }> }) {
+  const me = await requireArea("payouts")
+  const { tab = "queue", q, status, run } = await searchParams
+  const board = await getPayoutsBoard()
+  const history = tab === "history" ? await getPayoutHistory(q, status) : []
+  const s = board.settings
+  const tabs = [
+    ["queue", `To pay${board.queue.length ? ` (${board.queue.length})` : ""}`],
+    ["history", "History"],
+    ["settings", "Schedule & methods"],
+    ["holds", `Holds${board.holds.length ? ` (${board.holds.length})` : ""}`],
+  ] as const
 
   return (
     <div className="portal-enter space-y-5">
       <PageHeader
-        eyebrow="Money & risk"
+        eyebrow="Money"
         icon={Wallet}
         title="Payouts"
-        description="Pay or reject publisher payout requests. Requested amounts were already taken from the publisher's balance."
-        actions={
-          <Button variant="outline" onClick={() => mutate()}>
-            <RefreshCw /> Refresh
-          </Button>
-        }
-      />
+        description={`${board.scheduleLabel} (India time), for earnings older than ${s.holdDays} days. ${s.autoCreate ? `Next payouts are created automatically on ${formatRunDate(board.nextRun)}.` : "Automatic payouts are off: create them with Run."}`}
+        actions={<RunButtons board={board} autoOpen={run === "1"} />}
+      >
+        <HeroStats>
+          <HeroStat label="To pay now" value={money(board.stats.toPay.net)} hint={`${board.stats.toPay.count} payout${board.stats.toPay.count === 1 ? "" : "s"} waiting`} tone={board.stats.toPay.count ? "warn" : undefined} />
+          <HeroStat label={`Next run · ${formatRunDate(board.nextRun)}`} value={money(board.stats.estimate.total)} hint={`About ${board.stats.estimate.count} publisher${board.stats.estimate.count === 1 ? "" : "s"} if it ran now`} />
+          <HeroStat label="Paid this month" value={money(board.stats.paidThisMonth.amount)} hint={`${board.stats.paidThisMonth.count} payout${board.stats.paidThisMonth.count === 1 ? "" : "s"}`} tone="good" />
+          <HeroStat label="Owed to publishers" value={money(board.stats.owed)} hint="Balances not paid out yet" />
+        </HeroStats>
+      </PageHeader>
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {kpis.map((k, i) => (
-          <div
-            key={k.label}
+      <nav className="flex gap-1 overflow-x-auto rounded-xl border border-[#E6E8EF] bg-white p-1" aria-label="Payout sections">
+        {tabs.map(([key, label]) => (
+          <Link
+            key={key}
+            href={`/dashboard/payouts${key === "queue" ? "" : `?tab=${key}`}`}
             className={cn(
-              "rounded-xl p-4 ring-1 sm:p-5",
-              i === 0 ? "portal-glow bg-ink text-white ring-white/10" : "bg-white text-ink ring-ink/[0.06] shadow-[0_14px_34px_-30px_rgba(28,20,66,0.35)]",
-            )}
-          >
-            <p className={cn("text-[13px]", i === 0 ? "text-[#D3CBFF]" : "text-muted-foreground")}>{k.label}</p>
-            <p className="mt-2 text-[26px] font-semibold tracking-[-0.03em] tabular-nums sm:text-[30px]">
-              {isLoading ? <span className={cn("inline-block h-7 w-24 rounded-lg", i === 0 ? "portal-shimmer-dark" : "portal-shimmer")} /> : k.value}
-            </p>
-            <p className={cn("mt-1 text-[12px]", i === 0 ? "text-white/55" : "text-muted-foreground")}>{k.sub}</p>
-          </div>
-        ))}
-      </div>
-
-      <div className="flex w-fit max-w-full gap-1 overflow-x-auto rounded-full bg-[#0F1222]/[0.055] p-1 [scrollbar-width:none]">
-        {(
-          [
-            ["requests", `Requests (${requests.length})`],
-            ["history", "History"],
-            ["awaiting", `Awaiting approval (${awaiting.length})`],
-          ] as const
-        ).map(([id, label]) => (
-          <button
-            key={id}
-            type="button"
-            onClick={() => setTab(id)}
-            className={cn(
-              "shrink-0 rounded-full px-4 py-2 text-[13.5px] font-semibold transition-colors",
-              tab === id ? "bg-white text-ink shadow-[0_1px_2px_rgba(28,20,66,0.08),0_4px_12px_-6px_rgba(28,20,66,0.18)]" : "text-ink/55 hover:text-ink",
+              "whitespace-nowrap rounded-lg px-3.5 py-2 text-[13.5px] font-medium transition-colors",
+              tab === key ? "bg-[#0F1222] text-white" : "text-[#3D4152] hover:bg-[#F4F5F8]",
             )}
           >
             {label}
-          </button>
+          </Link>
         ))}
-      </div>
+      </nav>
 
-      {error && (
-        <div className="rounded-2xl bg-rose-50 p-4 text-sm text-rose-700 ring-1 ring-rose-200">{String(error.message || error)}</div>
-      )}
-
-      {tab === "requests" && (
-        <div className="space-y-3">
-          {!isLoading && requests.length === 0 && (
-            <div className="rounded-2xl bg-white p-10 text-center ring-1 ring-ink/[0.06]">
-              <Check className="mx-auto h-8 w-8 text-emerald-600" />
-              <p className="mt-3 font-semibold text-ink">No open payout requests</p>
-              <p className="mt-1 text-sm text-muted-foreground">New requests from publishers will show up here.</p>
-            </div>
-          )}
-          {requests.map((row) => {
-            const destination = row.payoutDetails || row.accountPayoutDetails || "No payout details on file"
-            const isOpen = openId === row.id
-            return (
-              <div key={row.id} className="rounded-2xl bg-white p-5 ring-1 ring-ink/[0.06]">
-                <div className="flex flex-col gap-4 lg:flex-row lg:items-center">
-                  <div className="flex min-w-0 flex-1 items-center gap-3">
-                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-brand-50 font-semibold text-brand-700">
-                      {(row.affiliateName || "?").charAt(0).toUpperCase()}
-                    </span>
-                    <div className="min-w-0">
-                      <p className="truncate font-semibold text-ink">
-                        {row.affiliateName || "Unknown publisher"}{" "}
-                        <span className="font-normal text-muted-foreground">· ID {row.visibleAffId ?? row.affiliateId}</span>
-                      </p>
-                      <p className="truncate text-[13px] text-muted-foreground">{row.email}</p>
-                    </div>
-                  </div>
-                  <div className="grid grid-cols-3 gap-3 text-[13px] lg:w-[460px]">
-                    <div>
-                      <p className="text-muted-foreground">Amount</p>
-                      <p className="text-[18px] font-semibold tabular-nums text-ink">{money(row.amount)}</p>
-                    </div>
-                    <div className="min-w-0">
-                      <p className="text-muted-foreground">Method</p>
-                      <p className="truncate font-medium text-ink">{methodLabel(row.method || row.accountPayoutMethod)}</p>
-                      <p className="truncate text-[12px] text-muted-foreground" title={destination}>{destination}</p>
-                    </div>
-                    <div>
-                      <p className="text-muted-foreground">Requested</p>
-                      <p className="flex items-center gap-1 font-medium text-ink">
-                        <Clock3 className="h-3.5 w-3.5 text-muted-foreground" />
-                        {daysAgo(row.createdAt)}
-                      </p>
-                      {row.status === "approved" && <p className="text-[11px] text-amber-700">Approved earlier, not paid</p>}
-                    </div>
-                  </div>
-                  <div className="flex gap-2">
-                    <Button size="sm" onClick={() => open(row.id, "pay")} className="bg-brand-600 hover:bg-brand-500">
-                      <Check className="mr-1 h-4 w-4" />
-                      Mark paid
-                    </Button>
-                    <Button size="sm" variant="outline" onClick={() => open(row.id, "reject")}>
-                      <Undo2 className="mr-1 h-4 w-4" />
-                      Reject
-                    </Button>
-                  </div>
-                </div>
-
-                {isOpen && (
-                  <div className="mt-4 rounded-2xl bg-canvas p-4 ring-1 ring-ink/[0.06]">
-                    {mode === "pay" ? (
-                      <>
-                        <p className="text-sm font-semibold text-ink">
-                          Confirm you sent {money(row.amount)} to {destination}
-                        </p>
-                        <p className="mt-1 text-[13px] text-muted-foreground">
-                          The request is marked paid and the publisher gets a confirmation email.
-                        </p>
-                        <Input
-                          value={txId}
-                          onChange={(e) => setTxId(e.target.value)}
-                          placeholder="Transaction ID (optional)"
-                          className="mt-3 h-11 rounded-xl bg-white"
-                        />
-                      </>
-                    ) : (
-                      <>
-                        <p className="text-sm font-semibold text-ink">Reject and refund {money(row.amount)}</p>
-                        <p className="mt-1 text-[13px] text-muted-foreground">
-                          The amount goes back to the publisher&apos;s withdrawable balance.
-                        </p>
-                        <Input
-                          value={reason}
-                          onChange={(e) => setReason(e.target.value)}
-                          placeholder="Reason (optional, saved with the request)"
-                          className="mt-3 h-11 rounded-xl bg-white"
-                        />
-                      </>
-                    )}
-                    <div className="mt-3 flex gap-2">
-                      <Button
-                        size="sm"
-                        disabled={busyId === row.id}
-                        onClick={() => settle(row)}
-                        className={mode === "pay" ? "bg-brand-600 hover:bg-brand-500" : "bg-rose-600 hover:bg-rose-500"}
-                      >
-                        {busyId === row.id && <Loader2 className="mr-1 h-4 w-4 animate-spin" />}
-                        {mode === "pay" ? "Confirm paid" : "Reject & refund"}
-                      </Button>
-                      <Button size="sm" variant="ghost" onClick={() => setOpenId(null)}>
-                        <X className="mr-1 h-4 w-4" />
-                        Cancel
-                      </Button>
-                    </div>
-                  </div>
-                )}
-              </div>
-            )
-          })}
+      {tab === "queue" && (
+        <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+          <PayoutQueue board={board} />
+          <RunsPanel board={board} />
         </div>
       )}
 
+      {tab === "settings" && <PayoutSettingsForm initial={s} canEdit={board.canManage} />}
+
+      {tab === "holds" && <HoldsPanel board={board} canHold={can(me.team, "publishers.hold")} />}
+
       {tab === "history" && (
-        <div className="overflow-hidden rounded-2xl bg-white ring-1 ring-ink/[0.06]">
+        <Panel
+          title="Payout history"
+          action={
+            <form className="flex flex-wrap gap-2" action="/dashboard/payouts">
+              <input type="hidden" name="tab" value="history" />
+              <select name="status" defaultValue={status ?? ""} className="h-9 rounded-lg border border-[#E4E7EE] bg-white px-2.5 text-[13px]">
+                <option value="">All</option>
+                <option value="completed">Paid</option>
+                <option value="rejected">Rejected</option>
+              </select>
+              <div className="relative">
+                <Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-[#8A8FA3]" />
+                <input name="q" defaultValue={q} placeholder="Publisher, email, reference" className="h-9 w-56 rounded-lg border border-[#E4E7EE] bg-white pl-8 pr-3 text-[13px] outline-none focus:border-[#5B3DF5]" />
+              </div>
+            </form>
+          }
+          bodyClassName="px-0 pb-1"
+        >
           {history.length === 0 ? (
-            <p className="p-10 text-center text-sm text-muted-foreground">No settled payouts yet.</p>
+            <EmptyState icon={Wallet} title="No payouts found" description={q || status ? "Try another search." : "Paid and rejected payouts show up here."} />
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
-                <thead className="bg-[#F7F8FA] text-[12px] text-muted-foreground">
-                  <tr>
-                    <th className="px-5 py-3 font-medium">Publisher</th>
-                    <th className="px-5 py-3 font-medium">Amount</th>
-                    <th className="px-5 py-3 font-medium">Method</th>
-                    <th className="px-5 py-3 font-medium">Status</th>
-                    <th className="px-5 py-3 font-medium">Transaction / note</th>
-                    <th className="px-5 py-3 font-medium">Date</th>
+            <div className="overflow-x-auto border-t border-[#EEF0F4]">
+              <table className="w-full min-w-[720px] text-[13.5px]">
+                <thead>
+                  <tr className="text-left text-[12px] text-[#8A8FA3]">
+                    <th className="px-5 py-2 font-medium">Publisher</th>
+                    <th className="px-3 py-2 font-medium">Method</th>
+                    <th className="px-3 py-2 text-right font-medium">Amount</th>
+                    <th className="px-3 py-2 font-medium">Status</th>
+                    <th className="px-3 py-2 font-medium">Reference / reason</th>
+                    <th className="px-5 py-2 text-right font-medium">Settled</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-ink/[0.06]">
-                  {history.map((row) => (
-                    <tr key={row.id}>
-                      <td className="px-5 py-3">
-                        <p className="font-medium text-ink">{row.affiliateName}</p>
-                        <p className="text-[12px] text-muted-foreground">{row.email}</p>
+                <tbody className="divide-y divide-[#EEF0F4]">
+                  {history.map((h) => (
+                    <tr key={h.id} className="hover:bg-[#F9FAFB]">
+                      <td className="px-5 py-2.5">
+                        <Link href={`/dashboard/affiliates/${h.affiliateId}`} className="font-medium text-[#0F1222] hover:text-[#4C2EE6]">
+                          {h.publisher}
+                        </Link>
+                        <span className="block text-[11.5px] text-[#8A8FA3]">#{h.id} · created {day(h.createdAt)}</span>
                       </td>
-                      <td className="px-5 py-3 font-semibold tabular-nums text-ink">{money(row.amount)}</td>
-                      <td className="px-5 py-3">{methodLabel(row.method)}</td>
-                      <td className="px-5 py-3">
-                        <span
-                          className={cn(
-                            "rounded-full px-2.5 py-1 text-[12px] font-semibold ring-1 ring-inset",
-                            row.status === "completed"
-                              ? "bg-emerald-50 text-emerald-700 ring-emerald-200"
-                              : "bg-rose-50 text-rose-700 ring-rose-200",
-                          )}
-                        >
-                          {row.status === "completed" ? "Paid" : "Rejected"}
-                        </span>
+                      <td className="px-3 py-2.5 text-[#3D4152]">{h.method}</td>
+                      <td className="px-3 py-2.5 text-right font-semibold tabular-nums">
+                        {money(h.amount - h.fee)}
+                        {h.fee > 0 && <span className="block text-[11.5px] font-normal text-[#8A8FA3]">fee {money(h.fee)}</span>}
                       </td>
-                      <td className="max-w-[220px] truncate px-5 py-3 font-mono text-[12px] text-muted-foreground">
-                        {row.transactionId || row.notes || "—"}
+                      <td className="px-3 py-2.5">
+                        <span className={cn("rounded-full px-2 py-0.5 text-[11.5px] font-medium capitalize", STATUS[h.status] ?? STATUS.cancelled)}>{h.status === "completed" ? "Paid" : h.status}</span>
                       </td>
-                      <td className="whitespace-nowrap px-5 py-3 text-muted-foreground">
-                        {new Date(row.processedAt || row.createdAt).toLocaleDateString()}
+                      <td className="max-w-[260px] truncate px-3 py-2.5 font-mono text-[12px] text-[#5F6479]" title={h.reason ?? h.reference ?? ""}>
+                        {h.status === "rejected" ? h.reason ?? "—" : h.reference ?? "—"}
                       </td>
+                      <td className="px-5 py-2.5 text-right text-[#5F6479]">{day(h.processedAt)}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
           )}
-        </div>
-      )}
-
-      {tab === "awaiting" && (
-        <div className="space-y-3">
-          <div className="flex flex-col gap-3 rounded-2xl bg-brand-50 p-5 ring-1 ring-brand-200 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-sm text-brand-900">
-              These publishers have earnings from conversions that still need your approval. Approving a conversion moves it into their withdrawable balance.
-            </p>
-            <Button asChild size="sm" className="w-fit bg-brand-600 hover:bg-brand-500">
-              <Link href="/dashboard/conversions">
-                Review conversions
-                <ArrowUpRight className="ml-1 h-4 w-4" />
-              </Link>
-            </Button>
-          </div>
-          <div className="overflow-hidden rounded-2xl bg-white ring-1 ring-ink/[0.06]">
-            {awaiting.length === 0 ? (
-              <p className="p-10 text-center text-sm text-muted-foreground">Nothing waiting for approval.</p>
-            ) : (
-              <ul className="divide-y divide-ink/[0.06]">
-                {awaiting.map((a) => (
-                  <li key={a.affiliateId} className="flex items-center justify-between gap-3 px-5 py-3">
-                    <div className="flex min-w-0 items-center gap-3">
-                      <Wallet className="h-4 w-4 shrink-0 text-brand-600" />
-                      <div className="min-w-0">
-                        <Link href={`/dashboard/affiliates/${a.affiliateId}`} className="truncate font-medium text-ink hover:underline">
-                          {a.affiliateName}
-                        </Link>
-                        <p className="truncate text-[12px] text-muted-foreground">{a.email}</p>
-                      </div>
-                    </div>
-                    <div className="text-right text-[13px]">
-                      <p className="font-semibold tabular-nums text-ink">{money(a.pendingBalance)} pending</p>
-                      <p className="text-muted-foreground">{money(a.balance)} withdrawable</p>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        </div>
+        </Panel>
       )}
     </div>
   )

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server"
 import { sql } from "drizzle-orm"
 import { adminApiGuard } from "@/lib/admin/guard"
 import { db } from "@/lib/db"
+import { ensureOpsSchema } from "@/lib/ops/schema"
 
 export const dynamic = "force-dynamic"
 
@@ -15,12 +16,15 @@ export async function GET() {
   if (denied) return denied
 
   try {
+    await ensureOpsSchema()
     const result = await db.execute(sql`
       select a.id, a."userId", a."visibleAffId", a.name, a.email, a.company, a.website, a.country, a.status, a."createdAt",
         a.balance, a."pendingBalance", a."approvedBalance", a."payoutMethod", a."payoutDetails",
         coalesce(c.earnings, 0) as earnings, coalesce(c.conversions, 0)::int as conversions,
-        coalesce(c.earnings30, 0) as earnings30
+        coalesce(c.earnings30, 0) as earnings30,
+        coalesce(pm."payout_hold", false) as hold, coalesce(pm."tags", '{}') as tags
       from affiliate a
+      left join "publisher_meta" pm on pm."affiliate_id" = a.id
       left join (
         select "affiliateId",
           sum(payout::numeric) filter (where status = 'approved') as earnings,
@@ -55,6 +59,8 @@ export async function GET() {
       totalConversions: Number(r.conversions ?? 0),
       paymentMethod: (r.payoutMethod as string | null) ?? null,
       paymentDetails: (r.payoutDetails as string | null) ?? null,
+      hold: Boolean(r.hold),
+      tags: Array.isArray(r.tags) ? (r.tags as string[]) : [],
     }))
 
     return NextResponse.json({ affiliates })
