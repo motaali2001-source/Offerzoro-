@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { AlertTriangle, ArrowDownRight, ArrowRight, ArrowUpRight, CheckCircle, CheckCircle2, ClipboardList, Gift, LayoutDashboard, RefreshCw, Scale, Settings, ShieldAlert, Undo2, Wallet, Webhook } from "lucide-react"
+import { AlertTriangle, ArrowDownRight, ArrowRight, ArrowUpRight, CheckCircle, CheckCircle2, ClipboardList, Gift, LayoutDashboard, RefreshCw, Scale, MessagesSquare, Settings, ShieldAlert, Undo2, Wallet, Webhook } from "lucide-react"
 import { getCommandCenter } from "@/app/actions/admin-console"
 import { getNetworkHub } from "@/app/actions/network-hub"
 import { OfferIcon } from "@/components/home/offer-icon"
@@ -10,6 +10,7 @@ import { EmptyState, HeroStat, HeroStats, PageHero, Panel, StatGrid, StatTile } 
 import { formatMoney } from "@/lib/money"
 import { cn } from "@/lib/utils"
 import { areaForPath, canArea, getAdminIdentity, TEAM_INFO } from "@/lib/ops/access"
+import { SupportSnapshot, supportSnapshot } from "@/components/admin/support-snapshot"
 
 export const dynamic = "force-dynamic"
 
@@ -49,11 +50,15 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
   const [{ denied, welcome }, me] = await Promise.all([searchParams, getAdminIdentity()])
   const [data, hub] = await Promise.all([getCommandCenter(), getNetworkHub().catch(() => null)])
   const team = me?.team ?? "owner"
+  // Support doesn't work with money; their home is chats and approvals.
+  const showMoney = team !== "support"
+  const support = await supportSnapshot(me?.userId ?? "", team)
   const adbreak = hub?.entries.find((e) => e.key === "adbreak") ?? null
   const { counts, week, previousWeek, today, snapshot } = data
   const marginPct = week.approved.revenue > 0 ? Math.round((week.approved.margin / week.approved.revenue) * 100) : 0
 
   const queues: { label: string; detail: string; count: number; href: string; icon: typeof Wallet; cta: string; danger?: boolean }[] = [
+    { label: "Support chats", detail: "Waiting for a reply from you or your team", count: support.mine + support.unassigned, href: "/dashboard/support", icon: MessagesSquare, cta: "Reply" },
     { label: "Publisher approvals", detail: "New publishers waiting for review", count: counts.pendingPublishers, href: "/dashboard/affiliates?status=pending", icon: ClipboardList, cta: "Review" },
     { label: "Conversions to review", detail: "Pending conversions to approve or reject", count: counts.pendingConversions, href: "/dashboard/conversions", icon: CheckCircle, cta: "Review" },
     { label: "Payout requests", detail: `${money(snapshot.openRequests.amount)} requested`, count: counts.openPayouts, href: "/dashboard/payouts", icon: Wallet, cta: "Pay" },
@@ -116,6 +121,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
           </>
         }
       >
+        {showMoney ? (
         <HeroStats>
           <HeroStat label="Revenue" value={money(week.approved.revenue)} hint={change(week.approved.revenue, previousWeek.approved.revenue)} />
           <HeroStat label="Publisher earnings" value={money(week.approved.earnings)} hint="What publishers made after your margin" />
@@ -126,8 +132,17 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
             hint={week.pending.conversions ? `+${week.pending.conversions} pending (${money(week.pending.revenue)} revenue)` : "None pending"}
           />
         </HeroStats>
+        ) : (
+          <HeroStats>
+            <HeroStat label="Chats waiting on you" value={String(support.mine)} hint={support.mine ? "Reply from Support chats" : "All answered"} tone={support.mine ? "warn" : undefined} />
+            <HeroStat label="Unassigned in your queue" value={String(support.unassigned)} hint="Nobody online was free" />
+            <HeroStat label="Resolved today" value={String(support.resolvedToday)} tone="good" />
+            <HeroStat label="Pending approvals" value={String(counts.pendingPublishers)} hint="New publishers to review" />
+          </HeroStats>
+        )}
       </PageHero>
 
+      {showMoney && (
       <StatGrid>
         <StatTile icon={Wallet} tone="violet" label="Owed to publishers" value={money(snapshot.owed)} hint="Balances they can withdraw now" />
         <StatTile icon={ClipboardList} tone="amber" label="Payout requests" value={money(snapshot.openRequests.amount)} hint={`${snapshot.openRequests.count} waiting to be paid`} />
@@ -140,8 +155,10 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
           hint={week.reversed.conversions ? `${week.reversed.conversions} conversions, ${money(week.reversed.earnings)} taken back` : "No reversals"}
         />
       </StatGrid>
+      )}
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+        {showMoney ? (
         <Panel
           title="Revenue, last 14 days"
           description={`Today so far: ${money(today.approved.revenue)} revenue, ${today.approved.conversions} approved, ${today.clicks.toLocaleString("en-US")} clicks`}
@@ -155,6 +172,9 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
         >
           <MoneyChart days={data.daily} />
         </Panel>
+        ) : (
+          <SupportSnapshot data={support} />
+        )}
 
         <Panel
           title="Needs attention"
@@ -196,6 +216,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
         </Panel>
       </div>
 
+      {showMoney && (
       <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <Panel
           title="Latest conversions"
@@ -324,8 +345,9 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
           </Panel>
         </div>
       </div>
+      )}
 
-      {data.mismatchCount > 0 && (
+      {showMoney && data.mismatchCount > 0 && (
         <Panel
           id="balances"
           icon={Scale}

@@ -7,13 +7,14 @@ import { publisherPayout } from "@/lib/payout-rules"
 import { isLiveOffer } from "@/lib/live-offers"
 import { and, desc, eq, gte } from "drizzle-orm"
 import { offer } from "@/lib/db/schema"
+import { ensureOpsSchema } from "@/lib/ops/schema"
 
 // The publisher's bell: what happened on their account, newest first. Built
 // from the data itself (conversions, payouts, new offers, postbacks), so
 // nothing extra is written when those things happen.
 
 export type NoticeTone = "good" | "warn" | "bad" | "brand"
-export type NoticeKind = "conversion" | "rejected" | "reversed" | "payout" | "offer" | "postback"
+export type NoticeKind = "conversion" | "rejected" | "reversed" | "payout" | "offer" | "postback" | "support" | "announcement"
 
 export interface Notice {
   id: string
@@ -32,8 +33,22 @@ const money = (n: number) =>
 const seenKey = (affiliateId: number) => `notif_seen:${affiliateId}`
 
 export async function noticesFor(affiliateId: number): Promise<{ items: Notice[]; unread: number; seenAt: string }> {
-  await ensureOutboundTable()
+  await Promise.all([ensureOutboundTable(), ensureOpsSchema()])
   const since14 = new Date(Date.now() - 14 * 86_400_000)
+  const [support, announcements] = await Promise.all([
+    db.execute(sql`
+      select c."id", c."subject", c."last_message_at", c."publisher_unread", u."name" as agent
+      from "support_conversation" c left join "user" u on u."id" = c."assigned_to"
+      where c."affiliate_id" = ${affiliateId} and c."last_message_by" = 'admin' and c."last_message_at" > ${since14}
+      order by c."last_message_at" desc limit 5
+    `),
+    db.execute(sql`
+      select "id", "title", "body", "tone", "created_at" from "announcement"
+      where "active" = true and ("expires_at" is null or "expires_at" > now())
+        and ("audience" = 'all' or ("audience" = 'active' and exists (select 1 from "affiliate" a where a."id" = ${affiliateId} and a."status" = 'active')))
+      order by "created_at" desc limit 3
+    `),
+  ])
   const [conversions, payouts, newOffers, postbacks, seenRaw, defaultCut] = await Promise.all([
     db.execute(sql`
       select c."id", c."status", c."payout", c."createdAt", c."updatedAt",
@@ -99,8 +114,8 @@ export async function noticesFor(affiliateId: number): Promise<{ items: Notice[]
       id: `po${p.id}${p.status}`,
       kind: "payout",
       tone: done ? "good" : declined ? "bad" : "brand",
-      title: done ? `Payout of ${amount} sent` : declined ? `Payout of ${amount} declined` : `Payout of ${amount} requested`,
-      text: done ? "Check your payout method for the funds." : declined ? "The amount is back in your wallet. See the note in your wallet." : "We'll review it and send it to your payout method.",
+      title: done ? `Payout of ${amount} sent` : declined ? `Payout of ${amount} returned` : `Payout of ${amount} on its way`,
+      text: done ? "Check your payout method for the funds." : declined ? "The amount is back in your balance. See the reason on Payments." : "It was created on schedule and is being sent to your payout method.",
       at: new Date(done || declined ? p.processedAt ?? p.updatedAt : p.createdAt).toISOString(),
       href: "/publisher/payments",
     })
@@ -132,6 +147,28 @@ export async function noticesFor(affiliateId: number): Promise<{ items: Notice[]
     })
   }
 
+  for (const c of support.rows as Array<{ id: number; subject: string; last_message_at: Date; publisher_unread: number; agent: string | null }>) {
+    items.push({
+      id: `su${c.id}-${new Date(c.last_message_at).getTime()}`,
+      kind: "support",
+      tone: "brand",
+      title: `${c.agent ?? "Support"} replied`,
+      text: c.subject,
+      at: new Date(c.last_message_at).toISOString(),
+      href: `/publisher/support?c=${c.id}`,
+    })
+  }
+  for (const a of announcements.rows as Array<{ id: number; title: string; body: string; tone: string; created_at: Date }>) {
+    items.push({
+      id: `an${a.id}`,
+      kind: "announcement",
+      tone: a.tone === "warning" ? "warn" : a.tone === "success" ? "good" : "brand",
+      title: a.title,
+      text: a.body.slice(0, 160),
+      at: new Date(a.created_at).toISOString(),
+      href: "/publisher",
+    })
+  }
   items.sort((a, b) => b.at.localeCompare(a.at))
   const list = items.slice(0, 25)
   // First time: only the last day counts as new, so the bell doesn't start at 25.

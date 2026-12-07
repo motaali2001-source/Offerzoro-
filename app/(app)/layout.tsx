@@ -41,7 +41,7 @@ export default async function DashboardLayout({
   if (!canArea(me.team, area)) redirect(`/dashboard?denied=${area}`)
 
   return (
-    <AppLayout user={session.user} counts={counts} me={{ team: me.team, available: me.available }} features={{ support: false, announcements: false }}>
+    <AppLayout user={session.user} counts={counts} me={{ team: me.team, available: me.available }} features={{ support: true, announcements: true }}>
       {children}
     </AppLayout>
   )

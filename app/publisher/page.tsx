@@ -2,7 +2,7 @@ import { formatMoney } from "@/lib/money"
 import { getRequestSession } from "@/lib/session"
 import { redirect } from "next/navigation"
 import Link from "next/link"
-import { ArrowRight, BarChart3, Check, Gift, MousePointerClick, Target, Wallet } from "lucide-react"
+import { ArrowRight, BarChart3, Check, Gift, MousePointerClick, Target, Wallet, Megaphone } from "lucide-react"
 import {
   getPublisherConversions,
   getPublisherProfile,
@@ -22,6 +22,7 @@ import { OfferIcon } from "@/components/home/offer-icon"
 import { cn } from "@/lib/utils"
 import { loadPublisherWallet } from "@/lib/payouts/publisher"
 import { formatRunDate } from "@/lib/payouts/config"
+import { liveAnnouncements } from "@/lib/ops/announcements"
 
 const PAYOUT_MINIMUM = 50
 
@@ -110,7 +111,10 @@ export default async function PublisherPage() {
       return null
     }),
   ])
-  const wallet = await loadPublisherWallet(session.user.id).catch(() => null)
+  const [wallet, news] = await Promise.all([
+    loadPublisherWallet(session.user.id).catch(() => null),
+    liveAnnouncements(true).catch(() => []),
+  ])
 
   // balance = approved money still available to withdraw (payout requests take it out);
   // pendingBalance = earnings still in review.
@@ -176,6 +180,22 @@ export default async function PublisherPage() {
       <LiveStatsUpdater />
 
       <ScreenHeader note={`Publisher #${affiliateId}`} title={`Hi, ${firstName}`} subtitle="Your traffic, earnings and payouts at a glance. Numbers refresh on their own." />
+
+      {news.map((n) => (
+        <div
+          key={n.id}
+          className={cn(
+            "flex items-start gap-3 rounded-2xl border px-4 py-3.5",
+            n.tone === "warning" ? "border-[#F6C454]/25 bg-[#F6C454]/[0.08]" : n.tone === "success" ? "border-[#3DDC97]/25 bg-[#3DDC97]/[0.07]" : "border-[#8C70FF]/25 bg-[#8C70FF]/[0.08]",
+          )}
+        >
+          <Megaphone className={cn("mt-0.5 h-5 w-5 shrink-0", n.tone === "warning" ? "text-[#F6C454]" : n.tone === "success" ? "text-[#3DDC97]" : "text-[#C2B6FF]")} />
+          <div className="min-w-0">
+            <p className="text-[14.5px] font-semibold text-white">{n.title}</p>
+            <p className="mt-0.5 whitespace-pre-wrap text-[13.5px] leading-relaxed text-white/65">{n.body}</p>
+          </div>
+        </div>
+      ))}
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:gap-5">
         {/* Wallet */}

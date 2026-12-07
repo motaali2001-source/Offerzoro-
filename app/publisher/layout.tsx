@@ -8,6 +8,7 @@ import { getPublisherProfile } from "@/app/actions/publisher"
 import { ensureAdbreakOnly, ensureNumericPublisherIds } from "@/lib/db/ensure-schema"
 import { MIDNIGHT_VIEWPORT } from "@/lib/midnight"
 import { kickOutboundQueue } from "@/lib/postback/outbound"
+import { SupportWidget } from "@/components/publisher/support-chat"
 
 export const viewport = MIDNIGHT_VIEWPORT
 
@@ -52,6 +53,7 @@ export default async function PublisherRootLayout({
         <main className="mx-auto flex min-h-[calc(100dvh-64px)] w-full max-w-5xl items-start justify-center px-4 py-10 sm:items-center sm:py-16">
           {children}
         </main>
+        {profile && <SupportWidget />}
       </div>
     )
   }
@@ -68,6 +70,7 @@ export default async function PublisherRootLayout({
         balance={parseFloat(profile.balance?.toString() || "0")}
       />
       <main className="mx-auto w-full max-w-[1180px] px-4 pb-36 pt-6 sm:px-6 sm:pt-8 lg:pb-20">{children}</main>
+      <SupportWidget />
     </div>
   )
 }
