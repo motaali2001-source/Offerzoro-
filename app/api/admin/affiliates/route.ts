@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic"
  * running counters on the publisher row, which drift after reversals.
  */
 export async function GET() {
-  const denied = await adminApiGuard()
+  const denied = await adminApiGuard("publishers")
   if (denied) return denied
 
   try {

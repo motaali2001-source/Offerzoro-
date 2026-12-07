@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server"
-import { isAdminRequest } from "@/lib/cron-auth"
+import { adminApiGuard } from "@/lib/admin/guard"
 import { db } from "@/lib/db"
 import { offer } from "@/lib/db/schema"
 import { eq } from "drizzle-orm"
@@ -9,9 +9,8 @@ import { eq } from "drizzle-orm"
  */
 export async function POST() {
   // Admin only.
-  if (!(await isAdminRequest())) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
-  }
+  const denied = await adminApiGuard("offers.manage")
+  if (denied) return denied
   try {
     // Update all AdBreak offers to paused status
     await db

@@ -8,7 +8,7 @@ import { eq, desc } from "drizzle-orm"
 export const dynamic = "force-dynamic"
 
 export async function GET(request: NextRequest) {
-  const denied = await adminApiGuard()
+  const denied = await adminApiGuard("conversions")
   if (denied) return denied
 
   try {

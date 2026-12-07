@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server"
-import { getRequestSession } from '@/lib/session'
+import { adminApiGuard } from "@/lib/admin/guard"
 import { isLiveOffer } from "@/lib/live-offers"
 import { db } from "@/lib/db"
-import { offer, user } from "@/lib/db/schema"
+import { offer } from "@/lib/db/schema"
 import { eq, ilike, and, desc, count, sql } from "drizzle-orm"
 import { getDefaultPublisherCutPercent } from "@/lib/settings"
 import { money4, publisherPayout } from "@/lib/payout-rules"
@@ -11,16 +11,8 @@ export const dynamic = 'force-dynamic'
 
 export async function GET(req: NextRequest) {
   try {
-    const session = await getRequestSession()
-    if (!session?.user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
-    }
-    
-    // Check role from database
-    const [userData] = await db.select({ role: user.role }).from(user).where(eq(user.id, session.user.id))
-    if (userData?.role !== "admin") {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
-    }
+    const denied = await adminApiGuard("offers")
+    if (denied) return denied
 
     const { searchParams } = new URL(req.url)
     const status = searchParams.get("status")

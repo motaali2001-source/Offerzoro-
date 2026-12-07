@@ -1,5 +1,6 @@
 'use server'
 
+import { requirePermission } from "@/lib/ops/access"
 import { and, desc, eq, ilike, inArray, or, sql } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import { affiliate, click, conversion, offer, offerwall, offerwallClick, payout } from '@/lib/db/schema'
@@ -197,6 +198,7 @@ export async function getCommandCenter() {
 
 /** Approve, reject, suspend or reactivate a publisher account. */
 export async function setPublisherStatus(affiliateId: number, status: 'active' | 'suspended' | 'rejected') {
+  await requirePermission("publishers.manage")
   await requireAdmin()
   const from: Record<string, string[]> = {
     active: ['suspended', 'pending', 'rejected'],

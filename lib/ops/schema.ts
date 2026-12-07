@@ -1,0 +1,173 @@
+import { sql } from "drizzle-orm"
+import { db } from "@/lib/db"
+
+/**
+ * Tables for the admin team, payouts on a schedule, support chat, publisher
+ * extras, announcements and the activity log. Created on first use (the same
+ * way as the rest of the app), so a deploy never needs a manual migration.
+ * New payout columns are only read through SQL, never through the Drizzle
+ * `payout` model, so older code keeps working before this has run.
+ */
+
+let ready: Promise<void> | null = null
+
+export function ensureOpsSchema(): Promise<void> {
+  if (!ready) {
+    ready = create().catch((error) => {
+      ready = null
+      throw error
+    })
+  }
+  return ready
+}
+
+async function create() {
+  await db.execute(sql`
+    create table if not exists "admin_member" (
+      "user_id" text primary key,
+      "team" text not null default 'owner',
+      "available" boolean not null default true,
+      "last_seen_at" timestamptz,
+      "max_open_chats" integer not null default 30,
+      "invited_by" text,
+      "created_at" timestamptz not null default now()
+    );
+    create table if not exists "admin_invite" (
+      "id" serial primary key,
+      "email" text not null,
+      "team" text not null,
+      "token_hash" text not null unique,
+      "invited_by" text,
+      "created_at" timestamptz not null default now(),
+      "expires_at" timestamptz not null,
+      "accepted_at" timestamptz,
+      "accepted_user_id" text,
+      "revoked_at" timestamptz
+    );
+    create table if not exists "audit_log" (
+      "id" bigserial primary key,
+      "actor_id" text,
+      "actor_name" text,
+      "action" text not null,
+      "target_type" text,
+      "target_id" text,
+      "summary" text not null,
+      "meta" jsonb,
+      "created_at" timestamptz not null default now()
+    );
+    create index if not exists "audit_log_created_idx" on "audit_log" ("created_at" desc);
+    create table if not exists "balance_adjustment" (
+      "id" serial primary key,
+      "affiliate_id" integer not null,
+      "amount" numeric(14, 4) not null,
+      "reason" text not null,
+      "created_by" text,
+      "created_by_name" text,
+      "created_at" timestamptz not null default now()
+    );
+    create index if not exists "balance_adjustment_aff_idx" on "balance_adjustment" ("affiliate_id");
+    create table if not exists "publisher_meta" (
+      "affiliate_id" integer primary key,
+      "payout_hold" boolean not null default false,
+      "hold_reason" text,
+      "tags" text[] not null default '{}',
+      "admin_note" text,
+      "method_changed_at" timestamptz,
+      "contact_telegram" text,
+      "contact_skype" text,
+      "contact_whatsapp" text,
+      "traffic_sources" text[] not null default '{}',
+      "notify" jsonb not null default '{}'::jsonb,
+      "updated_at" timestamptz not null default now()
+    );
+    create table if not exists "payout_run" (
+      "id" serial primary key,
+      "run_date" date not null,
+      "kind" text not null default 'scheduled',
+      "created_by" text,
+      "created_by_name" text,
+      "created_at" timestamptz not null default now(),
+      "count" integer not null default 0,
+      "total" numeric(14, 4) not null default 0,
+      "skipped" jsonb
+    );
+    create unique index if not exists "payout_run_scheduled_uniq" on "payout_run" ("run_date") where "kind" = 'scheduled';
+    alter table "payout" add column if not exists "fee" numeric(14, 4) not null default 0;
+    alter table "payout" add column if not exists "reference" text;
+    alter table "payout" add column if not exists "run_id" integer;
+    alter table "payout" add column if not exists "paid_by" text;
+    alter table "payout" add column if not exists "reject_reason" text;
+    create table if not exists "payout_method_change" (
+      "id" serial primary key,
+      "affiliate_id" integer not null,
+      "method" text not null,
+      "details" text not null,
+      "code_hash" text not null,
+      "attempts" integer not null default 0,
+      "created_at" timestamptz not null default now(),
+      "expires_at" timestamptz not null,
+      "confirmed_at" timestamptz
+    );
+    create table if not exists "support_conversation" (
+      "id" serial primary key,
+      "affiliate_id" integer not null,
+      "topic" text not null default 'other',
+      "subject" text not null,
+      "status" text not null default 'open',
+      "team" text not null default 'support',
+      "assigned_to" text,
+      "assigned_at" timestamptz,
+      "created_by" text not null default 'publisher',
+      "created_at" timestamptz not null default now(),
+      "last_message_at" timestamptz not null default now(),
+      "last_message_by" text not null default 'publisher',
+      "first_response_at" timestamptz,
+      "resolved_at" timestamptz,
+      "admin_unread" integer not null default 0,
+      "publisher_unread" integer not null default 0,
+      "publisher_seen_at" timestamptz,
+      "admin_notified_at" timestamptz,
+      "publisher_notified_at" timestamptz,
+      "rating" integer
+    );
+    create index if not exists "support_conv_aff_idx" on "support_conversation" ("affiliate_id", "last_message_at" desc);
+    create index if not exists "support_conv_assignee_idx" on "support_conversation" ("assigned_to", "status");
+    create table if not exists "support_message" (
+      "id" bigserial primary key,
+      "conversation_id" integer not null,
+      "sender" text not null,
+      "sender_id" text,
+      "sender_name" text,
+      "body" text not null,
+      "internal" boolean not null default false,
+      "created_at" timestamptz not null default now()
+    );
+    create index if not exists "support_message_conv_idx" on "support_message" ("conversation_id", "id");
+    create table if not exists "support_saved_reply" (
+      "id" serial primary key,
+      "title" text not null,
+      "body" text not null,
+      "topic" text,
+      "created_by" text,
+      "created_at" timestamptz not null default now()
+    );
+    create table if not exists "announcement" (
+      "id" serial primary key,
+      "title" text not null,
+      "body" text not null,
+      "tone" text not null default 'info',
+      "audience" text not null default 'all',
+      "active" boolean not null default true,
+      "created_by" text,
+      "created_by_name" text,
+      "created_at" timestamptz not null default now(),
+      "expires_at" timestamptz
+    );
+  `)
+  // Everyone who was an admin before teams existed keeps full access.
+  await db.execute(sql`
+    insert into "admin_member" ("user_id", "team")
+    select "id", 'owner' from "user" where "role" = 'admin'
+    on conflict ("user_id") do nothing
+  `)
+}

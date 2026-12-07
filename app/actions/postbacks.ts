@@ -1,5 +1,6 @@
 'use server'
 
+import { requirePermission } from "@/lib/ops/access"
 import { and as andOp, desc, eq, eq as eqOp, gte, inArray as inArr, sql as sqlOp } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import { affiliate, click, offer, offerwall, offerwallClick, conversion as conversionTable, offer as offerTable, affiliate as affiliateTable } from '@/lib/db/schema'
@@ -349,6 +350,7 @@ export interface RepairResult {
  * only changed when asked, since that money may already be withdrawable.
  */
 export async function applyPostbackRepair(input: { days: number; includeApproved: boolean }): Promise<RepairResult> {
+  await requirePermission("offers.manage")
   await requireAdmin()
   const d = Math.min(Math.max(Math.round(input.days), 1), 60)
   const plan = await buildRepair(d)
@@ -451,6 +453,7 @@ export async function getOutboundPostbacks(): Promise<OutboundSummary> {
 
 /** Send failed or waiting postbacks again now (all, or the given jobs). */
 export async function retryOutboundPostbacks(jobIds?: number[]): Promise<{ sent: number; retrying: number; failed: number; skipped: number; summary: OutboundSummary }> {
+  await requirePermission("offers.manage")
   await requireAdmin()
   const outcomes = await retryOutbound(jobIds?.filter((id) => Number.isInteger(id) && id > 0))
   const count = (status: string) => outcomes.filter((o) => o.status === status).length

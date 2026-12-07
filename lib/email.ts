@@ -509,7 +509,7 @@ This email was sent by OfferZoro.`
   })
 }
 
-type OtpPurpose = 'login' | 'reset' | 'verify'
+type OtpPurpose = 'login' | 'reset' | 'verify' | 'payout'
 
 export async function sendOtpEmail(email: string, otp: string, purpose: OtpPurpose) {
   const config = {
@@ -522,6 +522,11 @@ export async function sendOtpEmail(email: string, otp: string, purpose: OtpPurpo
       subject: 'Reset your OfferZoro password',
       heading: 'Password reset code',
       message: 'Use the verification code below to reset your password. If you did not request this, you can safely ignore this email.',
+    },
+    payout: {
+      subject: 'Confirm your new payout details',
+      heading: 'Confirm your payout details',
+      message: 'Someone (hopefully you) asked to change where your OfferZoro payouts are sent. Enter this code to confirm. If it was not you, ignore this email and contact support.',
     },
     verify: {
       subject: 'Verify your OfferZoro email',
@@ -595,3 +600,59 @@ export async function sendTestEmail(to: string) {
     `,
   })
 }
+
+/** Escape text for use inside email HTML. */
+export function escapeHtml(text: string): string {
+  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;")
+}
+
+/**
+ * A simple branded email: heading, a few paragraphs, an optional quote box
+ * (e.g. a chat message) and an optional button. All text is escaped here.
+ */
+export async function sendBrandedEmail(opts: {
+  to: string
+  subject: string
+  heading: string
+  paragraphs: string[]
+  quote?: string
+  cta?: { label: string; url: string }
+}) {
+  const paras = opts.paragraphs
+    .map((p) => `<p style="color: #5B5480; line-height: 1.6; margin: 0 0 14px; font-size: 15px;">${escapeHtml(p)}</p>`)
+    .join("")
+  const quote = opts.quote
+    ? `<div style="background-color: #F5F2FF; border: 1px solid #E7E1FB; border-radius: 14px; padding: 16px 18px; margin: 6px 0 20px; color: #1C1442; font-size: 15px; line-height: 1.6; white-space: pre-wrap;">${escapeHtml(opts.quote)}</div>`
+    : ""
+  const cta = opts.cta
+    ? `<div style="text-align: center; margin: 26px 0 8px;"><a href="${escapeHtml(opts.cta.url)}" style="display: inline-block; background-color: #7C5CFF; color: #ffffff; text-decoration: none; padding: 14px 30px; border-radius: 999px; font-weight: 600; font-size: 15px;">${escapeHtml(opts.cta.label)}</a></div>`
+    : ""
+  const text = [opts.heading, "", ...opts.paragraphs, ...(opts.quote ? ["", opts.quote] : []), ...(opts.cta ? ["", `${opts.cta.label}: ${opts.cta.url}`] : [])].join("\n")
+  return sendEmail({
+    to: opts.to,
+    subject: opts.subject,
+    text,
+    html: `
+      <!DOCTYPE html>
+      <html>
+        <body style="margin: 0; padding: 0; background-color: #F5F2FF; font-family: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+          <div style="max-width: 520px; margin: 0 auto; padding: 40px 16px;">
+            <div style="background-color: #ffffff; border-radius: 24px; overflow: hidden; border: 1px solid #E7E1FB;">
+              <div style="background-color: #1C1442; background-image: radial-gradient(120% 140% at 100% 100%, rgba(106,76,255, 0.55), rgba(28,20,66, 0) 60%); padding: 28px 32px; text-align: left;">
+                ${BRAND_HEADER}
+              </div>
+              <div style="padding: 32px;">
+                <h2 style="font-size: 22px; font-weight: 600; letter-spacing: -0.3px; margin: 0 0 14px; color: #1C1442;">${escapeHtml(opts.heading)}</h2>
+                ${paras}
+                ${quote}
+                ${cta}
+              </div>
+              ${emailFooter}
+            </div>
+          </div>
+        </body>
+      </html>
+    `,
+  })
+}
+

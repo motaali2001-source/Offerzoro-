@@ -1,16 +1,13 @@
+import { adminApiGuard } from "@/lib/admin/guard"
 import { NextRequest, NextResponse } from "next/server"
-import { getRequestSession } from '@/lib/session'
+
 import { db } from "@/lib/db"
-import { offer, user } from "@/lib/db/schema"
-import { inArray, eq } from "drizzle-orm"
-import { auth } from "@/lib/auth"
-import { headers } from "next/headers"
+import { offer } from "@/lib/db/schema"
+import { inArray } from "drizzle-orm"
 
 async function checkAdmin() {
-  const session = await getRequestSession()
-  if (!session?.user) return false
-  const [userData] = await db.select({ role: user.role }).from(user).where(eq(user.id, session.user.id))
-  return userData?.role === "admin"
+  // Offers & tracking team and owners only (see lib/ops/teams.ts)
+  return (await adminApiGuard("offers.manage")) === null
 }
 
 export async function POST(req: NextRequest) {

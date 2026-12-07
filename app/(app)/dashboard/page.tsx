@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { AlertTriangle, ArrowDownRight, ArrowRight, ArrowUpRight, CheckCircle, CheckCircle2, ClipboardList, Gift, LayoutDashboard, RefreshCw, Scale, Settings, Undo2, Wallet, Webhook } from "lucide-react"
+import { AlertTriangle, ArrowDownRight, ArrowRight, ArrowUpRight, CheckCircle, CheckCircle2, ClipboardList, Gift, LayoutDashboard, RefreshCw, Scale, Settings, ShieldAlert, Undo2, Wallet, Webhook } from "lucide-react"
 import { getCommandCenter } from "@/app/actions/admin-console"
 import { getNetworkHub } from "@/app/actions/network-hub"
 import { OfferIcon } from "@/components/home/offer-icon"
@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button"
 import { EmptyState, HeroStat, HeroStats, PageHero, Panel, StatGrid, StatTile } from "@/components/shared/ui-kit"
 import { formatMoney } from "@/lib/money"
 import { cn } from "@/lib/utils"
+import { areaForPath, canArea, getAdminIdentity, TEAM_INFO } from "@/lib/ops/access"
 
 export const dynamic = "force-dynamic"
 
@@ -44,8 +45,10 @@ function change(now: number, before: number) {
   )
 }
 
-export default async function OverviewPage() {
+export default async function OverviewPage({ searchParams }: { searchParams: Promise<{ denied?: string; welcome?: string }> }) {
+  const [{ denied, welcome }, me] = await Promise.all([searchParams, getAdminIdentity()])
   const [data, hub] = await Promise.all([getCommandCenter(), getNetworkHub().catch(() => null)])
+  const team = me?.team ?? "owner"
   const adbreak = hub?.entries.find((e) => e.key === "adbreak") ?? null
   const { counts, week, previousWeek, today, snapshot } = data
   const marginPct = week.approved.revenue > 0 ? Math.round((week.approved.margin / week.approved.revenue) * 100) : 0
@@ -66,7 +69,7 @@ export default async function OverviewPage() {
       cta: "Take back",
       danger: true,
     },
-  ]
+  ].filter((q) => (q.href.startsWith("#") ? canArea(team, "payouts") || canArea(team, "publishers") : canArea(team, areaForPath(q.href.split("?")[0]))))
   const waiting = queues.reduce((sum, q) => sum + q.count, 0)
   const open = queues.filter((q) => q.count > 0)
   // Always show the everyday queues; problem queues only when they have work.
@@ -74,6 +77,16 @@ export default async function OverviewPage() {
 
   return (
     <div className="portal-enter space-y-6">
+      {(denied || welcome) && (
+        <div className={cn("flex items-start gap-3 rounded-xl px-4 py-3 text-[13.5px]", denied ? "bg-[#FEF5E2] text-[#7A4A00]" : "bg-[#E7F8F1] text-[#065F46]")}>
+          {denied ? <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" /> : <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />}
+          <p>
+            {denied
+              ? `Your role (${TEAM_INFO[team].label}) can't open that page. Ask an owner if you need it.`
+              : `Welcome to the team! You're signed in as ${TEAM_INFO[team].label}. The menu shows everything your role can use.`}
+          </p>
+        </div>
+      )}
       <PageHero
         eyebrow="Admin"
         icon={LayoutDashboard}
@@ -85,16 +98,20 @@ export default async function OverviewPage() {
         }
         actions={
           <>
-            <Button asChild variant="outline" size="icon" aria-label="Settings">
-              <Link href="/dashboard/settings">
-                <Settings />
-              </Link>
-            </Button>
-            <Button asChild variant="outline">
-              <Link href="/dashboard/networks">
-                <RefreshCw /> Sync AdBreak
-              </Link>
-            </Button>
+            {team === "owner" && (
+              <Button asChild variant="outline" size="icon" aria-label="Settings">
+                <Link href="/dashboard/settings">
+                  <Settings />
+                </Link>
+              </Button>
+            )}
+            {(team === "owner" || team === "offers") && (
+              <Button asChild variant="outline">
+                <Link href="/dashboard/networks">
+                  <RefreshCw /> Sync AdBreak
+                </Link>
+              </Button>
+            )}
             <CopySignUpLink />
           </>
         }

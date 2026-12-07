@@ -1,5 +1,6 @@
 'use server'
 
+import { requirePermission } from "@/lib/ops/access"
 import { getRequestSession } from '@/lib/session'
 import { db } from '@/lib/db'
 import { affiliate, offer, conversion, user } from '@/lib/db/schema'
@@ -25,6 +26,7 @@ export async function getPlatformDefaultCut() {
 }
 
 export async function updatePlatformDefaultCut(percent: number) {
+  await requirePermission("settings.manage")
   await requireAdmin()
   if (Number.isNaN(percent) || percent < 0 || percent > 100) {
     throw new Error('Default cut must be between 0 and 100')
@@ -46,6 +48,7 @@ export async function getConversionApproval(): Promise<ConversionApprovalMode> {
 }
 
 export async function updateConversionApproval(mode: ConversionApprovalMode) {
+  await requirePermission("settings.manage")
   await requireAdmin()
   if (mode !== 'auto' && mode !== 'manual') throw new Error('Unknown approval mode')
   await setConversionApprovalMode(mode)
@@ -70,6 +73,7 @@ function getAppBaseUrl(): string {
 
 // Rotate the global token (invalidates the previous URL).
 export async function rotateGlobalPostbackToken() {
+  await requirePermission("offers.manage")
   await requireAdmin()
   const token = await regenerateInboundPostbackToken()
   revalidatePath('/dashboard/postbacks')
@@ -231,6 +235,7 @@ export async function searchAdminConversions(
 // It now delegates to the single safe implementation and keeps this module's
 // contract (throws on failure) for the admin conversion table.
 export async function approveConversion(conversionId: number) {
+  await requirePermission("conversions.review")
   const result = await approveConversionSafely(conversionId)
   if ('error' in result) throw new Error(result.error)
   revalidatePath('/dashboard/conversions')
@@ -238,6 +243,7 @@ export async function approveConversion(conversionId: number) {
 }
 
 export async function rejectConversion(conversionId: number, reason?: string) {
+  await requirePermission("conversions.review")
   const result = await rejectConversionSafely(conversionId, reason)
   if ('error' in result) throw new Error(result.error)
   revalidatePath('/dashboard/conversions')
@@ -245,6 +251,7 @@ export async function rejectConversion(conversionId: number, reason?: string) {
 }
 
 export async function bulkApproveConversions(conversionIds: number[]) {
+  await requirePermission("conversions.review")
   await requireAdmin()
   let count = 0
   for (const id of conversionIds) {

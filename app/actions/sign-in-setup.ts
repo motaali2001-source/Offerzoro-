@@ -1,5 +1,6 @@
 "use server"
 
+import { requirePermission } from "@/lib/ops/access"
 import { getRequestRole, getRequestSession } from "@/lib/session"
 import { checkEmailConnection, senderAddress, sendTestEmail } from "@/lib/email"
 import { emailDeliveryConfigured } from "@/lib/email-config"
@@ -40,6 +41,7 @@ export async function getSignInSetup(): Promise<SignInSetup> {
 
 /** Logs in to the mail server without sending anything. */
 export async function checkEmailServer(): Promise<{ ok: boolean; error?: string }> {
+  await requirePermission("settings.manage")
   await requireAdmin()
   const result = await checkEmailConnection()
   return { ok: result.success, error: result.error }
@@ -47,6 +49,7 @@ export async function checkEmailServer(): Promise<{ ok: boolean; error?: string 
 
 /** Sends a short test email to the signed-in admin. */
 export async function sendMeATestEmail(): Promise<{ ok: boolean; to?: string; error?: string }> {
+  await requirePermission("settings.manage")
   await requireAdmin()
   const session = await getRequestSession()
   const to = session?.user?.email

@@ -8,7 +8,7 @@ import { eq, desc, sql } from "drizzle-orm"
 export const dynamic = "force-dynamic"
 
 export async function GET() {
-  const denied = await adminApiGuard()
+  const denied = await adminApiGuard("payouts")
   if (denied) return denied
 
   try {
@@ -44,7 +44,7 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  const denied = await adminApiGuard()
+  const denied = await adminApiGuard("payouts.manage")
   if (denied) return denied
 
   try {

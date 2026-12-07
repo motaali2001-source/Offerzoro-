@@ -4,6 +4,8 @@ import { AppLayout } from '@/components/layout/app-layout'
 import { getAdminCounts } from '@/app/actions/admin-console'
 import { ensureAdbreakOnly, ensureNumericPublisherIds } from '@/lib/db/ensure-schema'
 import { kickOutboundQueue } from '@/lib/postback/outbound'
+import { areaForPath, canArea, getAdminIdentity } from '@/lib/ops/access'
+import { headers } from 'next/headers'
 
 export default async function DashboardLayout({
   children,
@@ -30,8 +32,16 @@ export default async function DashboardLayout({
     redirect('/publisher')
   }
 
+  const me = await getAdminIdentity()
+  if (!me) redirect('/admin/login')
+  // Full page loads: check the role before anything streams (section layouts
+  // repeat this for in-app navigation).
+  const path = (await headers()).get('x-oz-path') || ''
+  const area = path ? areaForPath(path) : 'overview'
+  if (!canArea(me.team, area)) redirect(`/dashboard?denied=${area}`)
+
   return (
-    <AppLayout user={session.user} counts={counts}>
+    <AppLayout user={session.user} counts={counts} me={{ team: me.team, available: me.available }} features={{ support: false, announcements: false }}>
       {children}
     </AppLayout>
   )

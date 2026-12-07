@@ -7,6 +7,7 @@ import { emailDeliveryConfigured } from '@/lib/email-config'
 import { googleClientId } from '@/lib/google-config'
 import { shouldStartAsAdmin } from '@/lib/admin-bootstrap'
 import { isValidAdminInviteCode } from '@/lib/admin-invite'
+import { isPendingTeamInvite } from '@/lib/ops/invites'
 
 // With SMTP set up, new accounts verify their email and every publisher
 // sign-in needs an emailed code. Without it, email + password is enough (see
@@ -60,6 +61,8 @@ export const auth = betterAuth({
       const found = await ctx.context.internalAdapter.findUserByEmail(email)
       // A publisher becoming an admin brings the invite code (see /admin/login).
       if (isValidAdminInviteCode(ctx.headers?.get('x-admin-invite'))) return
+      // Someone accepting an admin team invite signs in with their password.
+      if (await isPendingTeamInvite(ctx.headers?.get('x-team-invite'), email)) return
       if (found && (found.user as { role?: string | null }).role !== 'admin') {
         throw new APIError('FORBIDDEN', {
           message: 'Sign in at offerzoro.com/sign-in to get your login code.',

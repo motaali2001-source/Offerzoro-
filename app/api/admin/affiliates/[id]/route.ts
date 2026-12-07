@@ -4,7 +4,7 @@ import { setPublisherStatus } from "@/app/actions/admin-console"
 
 /** Approve or reject a publisher application (used by the Publishers list). */
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const denied = await adminApiGuard()
+  const denied = await adminApiGuard("publishers.manage")
   if (denied) return denied
 
   try {

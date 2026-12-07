@@ -1,5 +1,6 @@
 "use server"
 
+import { requirePermission } from "@/lib/ops/access"
 import { revalidatePath } from "next/cache"
 import { sql } from "drizzle-orm"
 import { db } from "@/lib/db"
@@ -62,6 +63,7 @@ export async function getReversals(limit = 200): Promise<{ rows: ReversalRow[]; 
 
 /** Takes back the money of older reversals that still sit on publisher balances. */
 export async function takeBackReversals(chargebackIds?: number[]) {
+  await requirePermission("balance.adjust")
   await requireAdminRole()
   const result = await takeBackHeld(chargebackIds?.filter((i) => Number.isInteger(i)))
   revalidatePath("/dashboard/conversions")
@@ -71,6 +73,7 @@ export async function takeBackReversals(chargebackIds?: number[]) {
 
 /** Reverse an approved conversion yourself (fraud, duplicate): its payout comes off the publisher's balance. */
 export async function reverseConversion(conversionId: number, reason: string) {
+  await requirePermission("conversions.review")
   await requireAdminRole()
   if (!Number.isInteger(conversionId)) return { error: "Invalid conversion" as const }
   const why = (reason || "").trim().slice(0, 300)
@@ -88,6 +91,7 @@ export async function getBalanceMismatches(): Promise<BalanceRow[]> {
 }
 
 export async function fixPublisherBalance(affiliateId: number) {
+  await requirePermission("balance.adjust")
   await requireAdminRole()
   if (!Number.isInteger(affiliateId)) return { error: "Invalid publisher" as const }
   const row = await fixBalance(affiliateId)

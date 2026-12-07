@@ -15,7 +15,7 @@ import { and, asc, desc, eq, gt, inArray, sql } from "drizzle-orm"
  */
 export async function GET() {
   try {
-    const denied = await adminApiGuard()
+    const denied = await adminApiGuard("payouts")
     if (denied) return denied
 
     const payoutFields = {

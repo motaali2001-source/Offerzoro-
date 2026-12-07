@@ -1,5 +1,6 @@
 "use server"
 
+import { requirePermission } from "@/lib/ops/access"
 import { revalidatePath } from "next/cache"
 import { desc, eq, sql } from "drizzle-orm"
 import { db } from "@/lib/db"
@@ -175,6 +176,7 @@ export async function getPublisherAdmin(affiliateId: number): Promise<PublisherA
 
 /** Override (or clear) where this publisher's postbacks are sent. */
 export async function setPublisherPostbackUrl(affiliateId: number, url: string) {
+  await requirePermission("publishers.manage")
   await requireAdminRole()
   const trimmed = (url || "").trim()
   if (trimmed && !/^https?:\/\/\S+$/i.test(trimmed)) return { error: "Use a full http:// or https:// address" as const }

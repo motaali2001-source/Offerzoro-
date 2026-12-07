@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server"
-import { getRequestSession } from '@/lib/session'
-import { auth } from "@/lib/auth"
-import { headers } from "next/headers"
+import { adminApiGuard } from "@/lib/admin/guard"
+
 import { db } from "@/lib/db"
 import { payout, affiliate } from "@/lib/db/schema"
 import { and, eq, inArray, sql } from "drizzle-orm"
@@ -12,10 +11,8 @@ export async function PATCH(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const session = await getRequestSession()
-    if (!session?.user || session.user.role !== "admin") {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
-    }
+    const denied = await adminApiGuard("payouts.manage")
+    if (denied) return denied
 
     const { id } = await params
     const payoutId = parseInt(id)

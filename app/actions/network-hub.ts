@@ -1,5 +1,6 @@
 'use server'
 
+import { requirePermission } from "@/lib/ops/access"
 import { revalidatePath } from 'next/cache'
 import { and, eq, inArray, sql } from 'drizzle-orm'
 import { db } from '@/lib/db'
@@ -172,6 +173,7 @@ export async function getNetworkHub() {
 
 /** Pull fresh offers from one network now. */
 export async function syncNetworkNow(key: string) {
+  await requirePermission("offers.manage")
   await requireAdmin()
   const paused = await getPausedSources()
   if (paused.has(key.toLowerCase())) return { ok: false, message: 'This network is paused. Resume it first.' }
@@ -201,6 +203,7 @@ function summarize(result: unknown): string {
 
 /** Pause or resume every offer from a network; the scheduled sync respects it. */
 export async function setNetworkPaused(key: string, pause: boolean) {
+  await requirePermission("offers.manage")
   await requireAdmin()
   const source = key.toLowerCase()
   await setSourcePaused(source, pause)
