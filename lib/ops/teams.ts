@@ -48,6 +48,7 @@ export type Area =
   | "team"
   | "activity"
   | "settings"
+  | "programs"
 
 const ALL: Team[] = ["owner", "finance", "support", "offers"]
 
@@ -68,6 +69,7 @@ export const AREA_ACCESS: Record<Area, Team[]> = {
   team: ["owner"],
   activity: ["owner"],
   settings: ["owner"],
+  programs: ["owner", "finance", "support"],
 }
 
 export type Permission =
@@ -82,6 +84,7 @@ export type Permission =
   | "team.manage"
   | "announcements.manage"
   | "support.manage"
+  | "programs.manage"
 
 export const PERMISSIONS: Record<Permission, Team[]> = {
   "payouts.manage": ["owner", "finance"],
@@ -95,6 +98,7 @@ export const PERMISSIONS: Record<Permission, Team[]> = {
   "team.manage": ["owner"],
   "announcements.manage": ["owner", "support"],
   "support.manage": ["owner", "support"],
+  "programs.manage": ["owner", "finance"],
 }
 
 /** Which page each admin path belongs to (longest prefix wins). */
@@ -114,6 +118,7 @@ export const PATH_AREAS: [string, Area][] = [
   ["/dashboard/team", "team"],
   ["/dashboard/activity", "activity"],
   ["/dashboard/settings", "settings"],
+  ["/dashboard/programs", "programs"],
 ]
 
 export function areaForPath(path: string): Area {
@@ -148,4 +153,7 @@ export const ACTIVITY_GROUPS = {
   support: "Support",
   settings: "Settings",
   announcement: "Announcements",
+  program: "Levels & referrals",
+  wall: "Offerwalls",
+  network: "Networks",
 } as const

@@ -13,6 +13,8 @@ import { getDefaultPublisherCutPercent } from '@/lib/settings'
 import { money4, publisherPayout } from '@/lib/payout-rules'
 import { sendTestPublisherPostback } from '@/lib/publisher-postback'
 import { getPublisherMetrics } from '@/lib/metrics'
+import { cookies } from 'next/headers'
+import { attachReferral, REF_COOKIE } from '@/lib/programs/referrals'
 
 // Resolve the public-facing base URL for building absolute tracking links.
 // Falls back through several env vars so links are never left as bare paths.
@@ -115,6 +117,18 @@ export async function registerAsPublisher(data: {
     .where(eq(affiliate.id, result[0].id))
     .returning()
   console.log('[v0] Affiliate created successfully:', newAffiliate.visibleAffId)
+
+  // Signed up through a publisher's invite link: link them (best effort).
+  try {
+    const jar = await cookies()
+    const code = jar.get(REF_COOKIE)?.value
+    if (code) {
+      await attachReferral(newAffiliate.id, session.user.id, code)
+      jar.delete(REF_COOKIE)
+    }
+  } catch (error) {
+    console.error('[referrals] could not attach referral:', error)
+  }
   
   // Send welcome email
   console.log('[v0] Attempting to send welcome email to:', session.user.email, 'name:', data.name)

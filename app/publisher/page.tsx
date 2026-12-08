@@ -23,6 +23,11 @@ import { cn } from "@/lib/utils"
 import { loadPublisherWallet } from "@/lib/payouts/publisher"
 import { formatRunDate } from "@/lib/payouts/config"
 import { liveAnnouncements } from "@/lib/ops/announcements"
+import { levelStatus } from "@/lib/programs/levels"
+import { referralCode, referralSnapshot } from "@/lib/programs/referrals"
+import { qualityReport } from "@/lib/programs/quality"
+import { siteUrl } from "@/lib/panel/current"
+import { ProgramCards } from "@/components/publisher/program-cards"
 
 const PAYOUT_MINIMUM = 50
 
@@ -111,9 +116,21 @@ export default async function PublisherPage() {
       return null
     }),
   ])
-  const [wallet, news] = await Promise.all([
+  const [wallet, news, level, invite, quality] = await Promise.all([
     loadPublisherWallet(session.user.id).catch(() => null),
     liveAnnouncements(true).catch(() => []),
+    levelStatus(profile.id).catch((e) => {
+      console.error("[publisher home] level:", e)
+      return null
+    }),
+    referralSnapshot(profile.id).catch((e) => {
+      console.error("[publisher home] referrals:", e)
+      return null
+    }),
+    qualityReport(profile.id).catch((e) => {
+      console.error("[publisher home] quality:", e)
+      return null
+    }),
   ])
 
   // balance = approved money still available to withdraw (payout requests take it out);
@@ -258,6 +275,24 @@ export default async function PublisherPage() {
 
         <TodayCard initial={stats.metrics} className="lg:col-span-5" />
       </div>
+
+      <ProgramCards
+        level={level}
+        quality={quality}
+        invite={
+          invite
+            ? {
+                link: `${siteUrl()}/r/${referralCode(profile)}`,
+                rate: invite.config.rate,
+                months: invite.config.months,
+                enabled: invite.config.enabled,
+                blocked: invite.blocked,
+                earnedThisMonth: invite.earnedThisMonth,
+                signups: invite.signups,
+              }
+            : null
+        }
+      />
 
       <PerformanceCard initial={stats.metrics} />
 

@@ -32,6 +32,7 @@ import { findEvent, offerEvents, publisherPayout, wallPoints } from "@/lib/payou
 import { looksLikeClickId } from "@/lib/tracking"
 import { writePostbackLog } from "@/lib/postback/log"
 import { findBlock, getActiveBoost } from "@/lib/offerwall-admin/store"
+import { levelBonusFor, withLevelBonus } from "@/lib/programs/levels"
 
 export type PostbackSource = "global" | "track" | "offerwall" | "network" | "test" | "replay"
 
@@ -79,6 +80,8 @@ export interface PostbackPlan {
   existingConversion: { id: number; status: string } | null
   publisherPostbackUrl: string | null
   networkValues: Record<string, string>
+  /** The publisher's level bonus included in publisherPayout. */
+  levelBonus: { key: string; name: string; pct: number; amount: number } | null
 }
 
 export interface PostbackResult {
@@ -505,6 +508,18 @@ async function makePlan(p: Params, m: Match): Promise<PostbackPlan> {
     net = publisherPayout(a.basis, offerData, { defaultCut, customCommission: await customCommissionFor(aff?.id, offerData?.id) })
   }
 
+  // The publisher's level adds its bonus % on top (never above gross).
+  // End-user wall points above were worked out before it, from the base.
+  let levelBonus: PostbackPlan["levelBonus"] = null
+  if (aff && status !== "rejected" && p.intent !== "reverse") {
+    const b = await levelBonusFor(aff.id)
+    const r = withLevelBonus(net, gross, b)
+    if (b && r.amount > 0) {
+      net = r.net
+      levelBonus = { ...b, amount: r.amount }
+    }
+  }
+
   const existing = await existingConversion(db, m, p.txid, p.offerId, isMilestone(p, matchedOffer(m)))
 
   let publisherPostbackUrl: string | null = null
@@ -560,6 +575,7 @@ async function makePlan(p: Params, m: Match): Promise<PostbackPlan> {
     existingConversion: existing ? { id: existing.id, status: existing.status } : null,
     publisherPostbackUrl,
     networkValues: Object.fromEntries(p.entries),
+    levelBonus,
   }
 }
 
@@ -659,6 +675,14 @@ async function record(p: Params, m: Match, plan: PostbackPlan): Promise<{ id: nu
         ...(plan.blocked ? { postbackResponse: plan.blocked } : {}),
       })
       .returning({ id: conversion.id })
+
+    if (plan.levelBonus && plan.status !== "rejected") {
+      await tx.execute(sql`
+        insert into "conversion_bonus" ("conversion_id", "affiliate_id", "level_key", "level_name", "pct", "amount")
+        values (${conv.id}, ${affId}, ${plan.levelBonus.key}, ${plan.levelBonus.name}, ${plan.levelBonus.pct}, ${plan.levelBonus.amount})
+        on conflict do nothing
+      `)
+    }
 
     if (plan.status === "rejected") {
       // Blocked user or IP: kept for the record, nothing is credited.

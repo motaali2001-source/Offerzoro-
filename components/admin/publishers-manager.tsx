@@ -32,7 +32,12 @@ interface Publisher {
   balance?: string
   hold?: boolean
   tags?: string[]
+  level?: { key: string; name: string; index: number; pinned: boolean }
+  referrals?: number
+  referredBy?: string | null
 }
+
+const LEVEL_DOT = ["#8A94A8", "#C77B3E", "#9AA5B8", "#D9A21B", "#6F52FF", "#0EA5A0", "#D6336C", "#7C5CFF"]
 
 const STATUS_TABS = [
   { value: "", label: "All" },
@@ -61,6 +66,7 @@ export function PublishersManager({ initialStatus = "", perms }: { initialStatus
   const [publishers, setPublishers] = useState<Publisher[]>([])
   const [selected, setSelected] = useState<Set<number>>(new Set())
   const [tagFilter, setTagFilter] = useState("")
+  const [levelFilter, setLevelFilter] = useState("")
   const [bulkBusy, setBulkBusy] = useState(false)
   const [loading, setLoading] = useState(true)
   const [refreshing, setRefreshing] = useState(false)
@@ -101,9 +107,17 @@ export function PublishersManager({ initialStatus = "", perms }: { initialStatus
         String(p.visibleAffId || "").toLowerCase().includes(q) ||
         (p.company || "").toLowerCase().includes(q)
       const matchesTag = !tagFilter || (tagFilter === "__hold" ? p.hold : (p.tags ?? []).includes(tagFilter))
-      return matchesSearch && matchesTag && (!status || p.status === status)
+      const matchesLevel =
+        !levelFilter || (levelFilter === "__referred" ? !!p.referredBy : levelFilter === "__referrers" ? (p.referrals ?? 0) > 0 : p.level?.key === levelFilter)
+      return matchesSearch && matchesTag && matchesLevel && (!status || p.status === status)
     })
-  }, [publishers, search, status, tagFilter])
+  }, [publishers, search, status, tagFilter, levelFilter])
+
+  const levelOptions = useMemo(() => {
+    const seen = new Map<string, { key: string; name: string; index: number }>()
+    for (const p of publishers) if (p.level && !seen.has(p.level.key)) seen.set(p.level.key, p.level)
+    return [...seen.values()].sort((a, b) => a.index - b.index)
+  }, [publishers])
 
   const allTags = useMemo(() => [...new Set(publishers.flatMap((p) => p.tags ?? []))].sort(), [publishers])
   const picked = filtered.filter((p) => selected.has(p.id))
@@ -260,7 +274,7 @@ export function PublishersManager({ initialStatus = "", perms }: { initialStatus
       {pendingList.length > 0 && status !== "pending" && approvalQueue}
 
       <section className="overflow-hidden rounded-2xl bg-white ring-1 ring-[#0F1222]/[0.06] shadow-[0_18px_40px_-34px_rgba(28,20,66,0.35)]">
-        <div className="flex flex-col gap-3 border-b border-[#0F1222]/[0.06] p-3 sm:p-4 lg:flex-row lg:items-center">
+        <div className="flex flex-col gap-3 border-b border-[#0F1222]/[0.06] p-3 sm:p-4 lg:flex-row lg:flex-wrap lg:items-center">
           <div className="-mx-3 flex gap-1.5 overflow-x-auto px-3 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden">
             {STATUS_TABS.map((t) => (
               <button
@@ -277,11 +291,29 @@ export function PublishersManager({ initialStatus = "", perms }: { initialStatus
               </button>
             ))}
           </div>
+          <div className="flex gap-2 empty:hidden">
+            {levelOptions.length > 0 && (
+              <select
+                value={levelFilter}
+                onChange={(e) => setLevelFilter(e.target.value)}
+                className="h-10 min-w-0 flex-1 rounded-full border border-[#E4E7EE] bg-white px-3 text-[13px] font-medium text-[#3D4152] lg:flex-none"
+                aria-label="Filter by level or referrals"
+              >
+                <option value="">All levels</option>
+                {levelOptions.map((l) => (
+                  <option key={l.key} value={l.key}>
+                    {l.name}
+                  </option>
+                ))}
+                {publishers.some((p) => p.referredBy) && <option value="__referred">Joined by invite</option>}
+                {publishers.some((p) => (p.referrals ?? 0) > 0) && <option value="__referrers">Invited others</option>}
+              </select>
+            )}
           {(allTags.length > 0 || publishers.some((p) => p.hold)) && (
             <select
               value={tagFilter}
               onChange={(e) => setTagFilter(e.target.value)}
-              className="h-10 rounded-full border border-[#E4E7EE] bg-white px-3 text-[13px] font-medium text-[#3D4152]"
+              className="h-10 min-w-0 flex-1 rounded-full border border-[#E4E7EE] bg-white px-3 text-[13px] font-medium text-[#3D4152] lg:flex-none"
               aria-label="Filter by tag"
             >
               <option value="">All tags</option>
@@ -293,7 +325,8 @@ export function PublishersManager({ initialStatus = "", perms }: { initialStatus
               ))}
             </select>
           )}
-          <div className="flex flex-1 gap-2">
+          </div>
+          <div className="flex flex-1 gap-2 lg:min-w-[400px]">
             <div className="relative flex-1">
               <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#0F1222]/40" />
               <Input placeholder="Search name, email, company or ID" value={search} onChange={(e) => setSearch(e.target.value)} className="pl-10" aria-label="Search publishers" />
@@ -398,13 +431,28 @@ export function PublishersManager({ initialStatus = "", perms }: { initialStatus
                         <Link href={`/dashboard/affiliates/${pub.id}`} className="group flex items-center gap-3">
                           <Avatar name={pub.name} />
                           <span className="min-w-0">
-                            <span className="block max-w-[220px] truncate font-semibold text-[#0F1222] group-hover:underline">{pub.name}</span>
+                            <span className="flex max-w-[260px] items-center gap-1.5">
+                              <span className="truncate font-semibold text-[#0F1222] group-hover:underline">{pub.name}</span>
+                              {pub.level && pub.level.index > 0 && (
+                                <span
+                                  className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#F5F2FF] px-1.5 py-0.5 text-[11px] font-semibold text-[#3D4152]"
+                                  title={pub.level.pinned ? "Level pinned by an admin" : "Level from monthly earnings"}
+                                >
+                                  <span className="h-1.5 w-1.5 rounded-full" style={{ background: LEVEL_DOT[Math.min(pub.level.index, LEVEL_DOT.length - 1)] }} />
+                                  {pub.level.name}
+                                </span>
+                              )}
+                            </span>
                             <span className="block max-w-[220px] truncate text-[12.5px] text-[#5F6479]">
                               #{pub.visibleAffId || pub.id} · {pub.email}
                             </span>
-                            {(pub.tags?.length || pub.hold) && (
+                            {(pub.tags?.length || pub.hold || pub.referredBy || (pub.referrals ?? 0) > 0) && (
                               <span className="mt-1 flex flex-wrap gap-1">
                                 {pub.hold && <span className="rounded-md bg-[#FEF5E2] px-1.5 py-0.5 text-[11px] font-semibold text-[#9A5B00]">payouts held</span>}
+                                {pub.referredBy && <span className="rounded-md bg-[#E9F8F1] px-1.5 py-0.5 text-[11px] font-semibold text-[#0F7A4A]">invited by {pub.referredBy}</span>}
+                                {(pub.referrals ?? 0) > 0 && (
+                                  <span className="rounded-md bg-[#EEF4FF] px-1.5 py-0.5 text-[11px] font-semibold text-[#2B59C3]">invited {pub.referrals}</span>
+                                )}
                                 <TagPills tags={pub.tags} />
                               </span>
                             )}

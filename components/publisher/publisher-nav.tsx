@@ -12,7 +12,9 @@ import {
   LayoutGrid,
   LifeBuoy,
   LogOut,
+  Trophy,
   UserRound,
+  Users,
   Wallet,
   Webhook,
 } from "lucide-react"
@@ -43,7 +45,7 @@ const TABS: Tab[] = [
     href: "/publisher/statistics",
     label: "Reports",
     icon: BarChart3,
-    match: (p) => p.startsWith("/publisher/statistics") || p.startsWith("/publisher/conversions"),
+    match: (p) => p.startsWith("/publisher/statistics") || p.startsWith("/publisher/conversions") || p.startsWith("/publisher/quality"),
   },
   {
     href: "/publisher/payments",
@@ -53,9 +55,12 @@ const TABS: Tab[] = [
   },
 ]
 
-const POSTBACKS: Tab = { href: "/publisher/postbacks", label: "Postbacks", icon: Webhook, match: (p) => p.startsWith("/publisher/postbacks") }
+/** On wide screens only; also in the account menu and on Home. */
+const REWARDS: Tab = { href: "/publisher/rewards", label: "Rewards", icon: Trophy, match: (p) => p.startsWith("/publisher/rewards") }
 
 const ACCOUNT_LINKS = [
+  { href: "/publisher/rewards", label: "Rewards", icon: Trophy },
+  { href: "/publisher/rewards/invite", label: "Invite & earn", icon: Users },
   { href: "/publisher/profile", label: "Profile", icon: UserRound },
   { href: "/publisher/postbacks", label: "Postbacks", icon: Webhook },
   { href: "/docs", label: "Integration docs", icon: BookOpen },
@@ -137,7 +142,7 @@ export function PublisherNav({ name, email, publisherId, balance: initialBalance
 
   useEffect(() => setSheetOpen(false), [pathname])
 
-  const desktopTabs = [...TABS, POSTBACKS]
+  const desktopTabs = [...TABS, REWARDS]
 
   return (
     <>
@@ -158,8 +163,8 @@ export function PublisherNav({ name, email, publisherId, balance: initialBalance
                   className={cn(
                     "flex items-center gap-2 rounded-full px-3.5 py-2 text-[14px] font-medium transition-colors",
                     active ? "bg-white/[0.08] text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]" : "text-white/55 hover:text-white",
-                    // Postbacks is also in the account menu; its tab only shows on wide screens.
-                    tab === POSTBACKS && "hidden xl:flex",
+                    // Rewards is also in the account menu; its tab only shows on wide screens.
+                    tab === REWARDS && "hidden xl:flex",
                   )}
                 >
                   <TabIcon icon={tab.icon} className={cn("h-[17px] w-[17px]", active ? "text-[#B2A4FF]" : "text-white/40")} />

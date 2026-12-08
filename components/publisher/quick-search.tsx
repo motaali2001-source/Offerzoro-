@@ -20,6 +20,9 @@ import {
   Target,
   UserRound,
   Wallet,
+  ShieldCheck,
+  Trophy,
+  Users,
   Webhook,
   Zap,
 } from "lucide-react"
@@ -112,6 +115,9 @@ export function QuickSearch({ compact = false }: { compact?: boolean }) {
         { id: "conversions", label: "Conversions", icon: ListChecks, keywords: "leads transactions", run: () => go("/publisher/conversions") },
         { id: "wallet", label: "Wallet", icon: Wallet, keywords: "payments payouts balance money", run: () => go("/publisher/payments") },
         { id: "postbacks", label: "Postbacks", icon: Webhook, keywords: "s2s callback url", run: () => go("/publisher/postbacks") },
+        { id: "rewards", label: "Rewards & levels", icon: Trophy, keywords: "level bonus tier gold silver", run: () => go("/publisher/rewards") },
+        { id: "invite", label: "Invite & earn", icon: Users, keywords: "referral refer friends link", run: () => go("/publisher/rewards/invite") },
+        { id: "quality", label: "Traffic quality", icon: ShieldCheck, keywords: "fraud score reversals chargebacks approval", run: () => go("/publisher/quality") },
         { id: "profile", label: "Profile", icon: UserRound, keywords: "account details tax address", run: () => go("/publisher/profile") },
       ],
       actions: [

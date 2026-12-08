@@ -11,6 +11,7 @@ import { formatMoney } from "@/lib/money"
 import { cn } from "@/lib/utils"
 import { areaForPath, canArea, getAdminIdentity, TEAM_INFO } from "@/lib/ops/access"
 import { SupportSnapshot, supportSnapshot } from "@/components/admin/support-snapshot"
+import { programsSnapshot } from "@/lib/programs/snapshot"
 
 export const dynamic = "force-dynamic"
 
@@ -52,7 +53,10 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
   const team = me?.team ?? "owner"
   // Support doesn't work with money; their home is chats and approvals.
   const showMoney = team !== "support"
-  const support = await supportSnapshot(me?.userId ?? "", team)
+  const [support, programs] = await Promise.all([
+    supportSnapshot(me?.userId ?? "", team),
+    canArea(team, "programs") ? programsSnapshot().catch(() => null) : Promise.resolve(null),
+  ])
   const adbreak = hub?.entries.find((e) => e.key === "adbreak") ?? null
   const { counts, week, previousWeek, today, snapshot } = data
   const marginPct = week.approved.revenue > 0 ? Math.round((week.approved.margin / week.approved.revenue) * 100) : 0
@@ -268,6 +272,32 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
         </Panel>
 
         <div className="space-y-6">
+          {programs && (
+            <Panel
+              title="Levels & referrals"
+              description="This month"
+              action={
+                <Link href="/dashboard/programs" className="text-[13px] font-semibold text-[#4C2EE6] hover:underline">
+                  Open
+                </Link>
+              }
+            >
+              <dl className="grid grid-cols-2 gap-3 text-[13px]">
+                <div>
+                  <dt className="text-[#5F6479]">Level bonuses</dt>
+                  <dd className="text-[18px] font-semibold tabular-nums text-[#0F1222]">{formatMoney(programs.bonus)}</dd>
+                  <dd className="text-[12px] text-[#5F6479]">
+                    {programs.levelsOn ? `${programs.earningBonus} publisher${programs.earningBonus === 1 ? "" : "s"} earning one` : "Levels are off"}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-[#5F6479]">Joined by invite</dt>
+                  <dd className="text-[18px] font-semibold tabular-nums text-[#0F1222]">{programs.signups}</dd>
+                  <dd className="text-[12px] text-[#5F6479]">{programs.referralsOn ? `${formatMoney(programs.referralPaid)} paid to referrers` : "Referrals are off"}</dd>
+                </div>
+              </dl>
+            </Panel>
+          )}
           <Panel title="Top publishers" description="By earnings, last 7 days" bodyClassName="px-0 pb-1">
             {data.topPublishers.length === 0 ? (
               <p className="mx-5 mb-4 rounded-lg bg-[#F7F8FA] px-4 py-5 text-center text-[13.5px] text-[#5F6479]">No approved earnings this week yet.</p>

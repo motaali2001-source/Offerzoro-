@@ -187,4 +187,49 @@ async function create() {
     alter table "support_message" add column if not exists "public_body" text;
   `)
   await assignMissingSupportNames()
+  // Publisher programs: level bonuses, referrals.
+  await db.execute(sql`
+    create table if not exists "conversion_bonus" (
+      "conversion_id" integer primary key,
+      "affiliate_id" integer not null,
+      "level_key" text not null,
+      "level_name" text not null,
+      "pct" numeric(5, 2) not null,
+      "amount" numeric(16, 4) not null,
+      "created_at" timestamptz not null default now()
+    );
+    create index if not exists "conversion_bonus_aff_idx" on "conversion_bonus" ("affiliate_id", "created_at");
+    create table if not exists "referral" (
+      "referred_id" integer primary key,
+      "referrer_id" integer not null,
+      "rate" numeric(5, 2) not null,
+      "status" text not null default 'active',
+      "source" text not null default 'link',
+      "ends_at" timestamptz,
+      "created_at" timestamptz not null default now(),
+      "revoked_at" timestamptz,
+      "revoked_by_name" text,
+      "revoke_reason" text
+    );
+    create index if not exists "referral_referrer_idx" on "referral" ("referrer_id");
+    create table if not exists "referral_earning" (
+      "conversion_id" integer primary key,
+      "referrer_id" integer not null,
+      "referred_id" integer not null,
+      "amount" numeric(16, 4) not null,
+      "status" text not null default 'credited',
+      "credited_at" timestamptz not null default now(),
+      "reversed_at" timestamptz
+    );
+    create index if not exists "referral_earning_ref_idx" on "referral_earning" ("referrer_id", "credited_at");
+    create table if not exists "referral_visit" (
+      "id" serial primary key,
+      "referrer_id" integer not null,
+      "visitor" text not null,
+      "created_at" timestamptz not null default now(),
+      unique ("referrer_id", "visitor")
+    );
+    alter table "publisher_meta" add column if not exists "level_override" text;
+    alter table "publisher_meta" add column if not exists "referral_blocked" boolean not null default false;
+  `)
 }

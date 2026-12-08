@@ -14,6 +14,8 @@ import { getPublisherExtras } from "@/app/actions/publisher-ops"
 import { can, getAdminIdentity } from "@/lib/ops/access"
 import { formatRunDate } from "@/lib/payouts/config"
 import { trafficLabel } from "@/lib/publisher/account-options"
+import { getPublisherPrograms } from "@/app/actions/programs-admin"
+import { PublisherProgramsPanel } from "@/components/admin/publisher-programs"
 
 export const dynamic = "force-dynamic"
 
@@ -61,7 +63,13 @@ export default async function PublisherPage({ params }: { params: Promise<{ id: 
   }
 
   const { profile: p, last30: m, lifetime: life } = data
-  const extras = p.userId ? await getPublisherExtras(p.id, p.userId).catch(() => null) : null
+  const [extras, programs] = await Promise.all([
+    p.userId ? getPublisherExtras(p.id, p.userId).catch(() => null) : Promise.resolve(null),
+    getPublisherPrograms(p.id).catch((e) => {
+      console.error("[publisher page] programs:", e)
+      return null
+    }),
+  ])
   const team = me?.team ?? "support"
   const perms = {
     manage: can(team, "publishers.manage"),
@@ -156,6 +164,7 @@ export default async function PublisherPage({ params }: { params: Promise<{ id: 
               <p className="text-[13.5px] text-[#5F6479]">No payout information.</p>
             )}
           </Panel>
+          {programs && <PublisherProgramsPanel affiliateId={p.id} data={programs} />}
           <Panel icon={StickyNote} title="Notes & tags" description="Only admins see these.">
             <div className="space-y-3">
               {(extras.contacts.telegram || extras.contacts.whatsapp || extras.contacts.skype || extras.trafficSources.length > 0) && (

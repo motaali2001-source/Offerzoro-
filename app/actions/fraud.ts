@@ -2,10 +2,11 @@
 
 import { getRequestSession } from '@/lib/session'
 import { db } from '@/lib/db'
-import { affiliate, conversion, click, publisherRiskReview, user } from '@/lib/db/schema'
-import { and, eq, sql } from 'drizzle-orm'
+import { affiliate, publisherRiskReview, user } from '@/lib/db/schema'
+import { eq } from 'drizzle-orm'
 import { revalidatePath } from 'next/cache'
-import { computeRisk, FAST_SECONDS, levelForScore, type RiskInput, type RiskResult } from '@/lib/fraud-risk'
+import { computeRisk, levelForScore, type RiskInput, type RiskResult } from '@/lib/fraud-risk'
+import { loadRiskInputs } from '@/lib/risk-inputs'
 
 async function requireAdmin() {
   const session = await getRequestSession()
@@ -62,78 +63,13 @@ const num = (v: unknown) => {
 }
 
 async function buildProfiles(onlyAffiliateId?: number): Promise<{ profiles: PublisherRiskProfile[]; networkCr: number }> {
-  const since = new Date(Date.now() - RISK_WINDOW_DAYS * 86400000)
-  const only = onlyAffiliateId ? sql`and "affiliateId" = ${onlyAffiliateId}` : sql``
-
   const affiliates = await db
     .select({ id: affiliate.id, visibleAffId: affiliate.visibleAffId, name: affiliate.name, email: affiliate.email, status: affiliate.status, createdAt: affiliate.createdAt })
     .from(affiliate)
     .where(onlyAffiliateId ? eq(affiliate.id, onlyAffiliateId) : undefined)
   if (affiliates.length === 0) return { profiles: [], networkCr: 0 }
 
-  const [clickAgg, convAgg, speedAgg, network] = await Promise.all([
-    // The publisher's clicks (tracking links + offerwalls): IP spread and bursts.
-    db.execute(sql`
-      with clicks as (
-        select "affiliateId" as aff, "ipAddress" as ip, "createdAt" as at from click where "createdAt" >= ${since} ${only}
-        union all
-        select w."affiliateId" as aff, k."ipAddress" as ip, k."createdAt" as at
-        from offerwall_click k join offerwall w on w.id = k."offerwallId"
-        where k."createdAt" >= ${since} ${onlyAffiliateId ? sql`and w."affiliateId" = ${onlyAffiliateId}` : sql``}
-      ), per_ip as (
-        select aff, ip, count(*) as n from clicks where ip is not null and ip <> '' group by 1, 2
-      ), per_hour as (
-        select aff, date_trunc('hour', at) as h, count(*) as n from clicks group by 1, 2
-      )
-      select c.aff,
-        count(*)::int as clicks,
-        (select count(*) from per_ip p where p.aff = c.aff)::int as unique_ips,
-        coalesce((select max(n) from per_ip p where p.aff = c.aff), 0)::int as top_ip,
-        coalesce((select max(n) from per_hour h where h.aff = c.aff), 0)::int as peak_hour
-      from clicks c group by c.aff
-    `),
-    db.execute(sql`
-      select "affiliateId" as aff,
-        count(*) filter (where status in ('approved', 'pending', 'chargeback'))::int as conversions,
-        count(*) filter (where status = 'approved')::int as approved,
-        count(*) filter (where status = 'chargeback')::int as reversed,
-        count(*) filter (where status = 'rejected')::int as rejected,
-        coalesce(sum(payout::numeric) filter (where status = 'approved'), 0) as earnings
-      from conversion
-      where "createdAt" >= ${since} and coalesce("externalOfferId", '') <> 'publisher-postback-test' ${only}
-      group by 1
-    `),
-    // Seconds from the click to the conversion.
-    db.execute(sql`
-      with timed as (
-        select c."affiliateId" as aff, extract(epoch from (c."createdAt" - coalesce(k."createdAt", w."createdAt"))) as secs
-        from conversion c
-        left join click k on k."clickId" = c."clickId"
-        left join offerwall_click w on w."clickId" = c."clickId"
-        where c."createdAt" >= ${since}
-          and c.status in ('approved', 'pending', 'chargeback')
-          and coalesce(c."externalOfferId", '') <> 'publisher-postback-test'
-          and coalesce(k."createdAt", w."createdAt") is not null
-          ${onlyAffiliateId ? sql`and c."affiliateId" = ${onlyAffiliateId}` : sql``}
-      )
-      select aff, count(*)::int as timed,
-        count(*) filter (where secs < ${FAST_SECONDS})::int as fast,
-        percentile_cont(0.5) within group (order by secs) as median
-      from timed where secs >= 0 group by aff
-    `),
-    db.execute(sql`
-      select
-        (select count(*) from conversion where "createdAt" >= ${since} and status in ('approved', 'pending', 'chargeback')
-           and coalesce("externalOfferId", '') <> 'publisher-postback-test')::float as conversions,
-        ((select count(*) from click where "createdAt" >= ${since}) + (select count(*) from offerwall_click where "createdAt" >= ${since}))::float as clicks
-    `),
-  ])
-
-  const clickMap = new Map(rowsOf(clickAgg).map((r) => [num(r.aff), r]))
-  const convMap = new Map(rowsOf(convAgg).map((r) => [num(r.aff), r]))
-  const speedMap = new Map(rowsOf(speedAgg).map((r) => [num(r.aff), r]))
-  const net = rowsOf(network)[0] ?? {}
-  const networkCr = num(net.clicks) > 0 ? num(net.conversions) / num(net.clicks) : 0
+  const { clickMap, convMap, speedMap, networkCr } = await loadRiskInputs(onlyAffiliateId, RISK_WINDOW_DAYS)
 
   const reviews = await db
     .select()
