@@ -102,7 +102,7 @@ function Chip({ children, tone }: { children: React.ReactNode; tone?: "good" }) 
     <span
       className={cn(
         "inline-flex max-w-full items-center gap-1 truncate rounded-full px-2 py-1 text-[11.5px]",
-        tone === "good" ? "bg-[#10B981]/[0.12] font-medium text-[#3DDC97]" : "bg-white/[0.05] text-white/60",
+        tone === "good" ? "bg-[#3FB68B]/[0.12] font-medium text-[#5ED3A6]" : "bg-white/[0.05] text-white/60",
       )}
     >
       {children}
@@ -157,12 +157,12 @@ export function OffersList({ offers, myOffers, initialQuery = "", summary }: Off
   return (
     <div className="space-y-5">
       {/* Search hero */}
-      <section className="mn-edge relative overflow-hidden rounded-[26px] bg-[#0C0D15] px-5 pb-5 pt-6 sm:px-7 sm:pb-7 sm:pt-8">
+      <section className="border border-white/[0.08] relative overflow-hidden rounded-[26px] bg-[#15181E] px-5 pb-5 pt-6 sm:px-7 sm:pb-7 sm:pt-8">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-24 -top-36 h-[380px] w-[560px] rounded-full bg-[radial-gradient(closest-side,rgba(124,92,255,0.36),transparent)]"
+          className="pointer-events-none absolute -right-24 -top-36 h-[380px] w-[560px] rounded-full hidden"
         />
-        <div aria-hidden="true" className="mn-grain" />
+        <div aria-hidden="true" className="hidden" />
         <div className="relative">
           <h1 className="font-display text-[26px] font-semibold leading-[1.08] tracking-[-0.035em] text-white sm:text-[32px]">Find an offer to promote</h1>
           <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[13.5px] text-white/55">
@@ -179,7 +179,7 @@ export function OffersList({ offers, myOffers, initialQuery = "", summary }: Off
               /
             </span>
             <span>
-              top payout <b className="font-semibold text-[#3DDC97]">{formatMoney(summary.best)}</b>
+              top payout <b className="font-semibold text-[#5ED3A6]">{formatMoney(summary.best)}</b>
             </span>
             {summary.linked > 0 && (
               <>
@@ -201,7 +201,7 @@ export function OffersList({ offers, myOffers, initialQuery = "", summary }: Off
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               aria-label="Search offers"
-              className="h-14 w-full rounded-full border border-white/10 bg-white/[0.05] pl-12 pr-12 text-[16px] text-white outline-none transition-[border-color,box-shadow,background-color] placeholder:text-white/35 focus:border-[#8C70FF] focus:bg-white/[0.07] focus:shadow-[0_0_0_4px_rgba(124,92,255,0.18)] [&::-webkit-search-cancel-button]:hidden"
+              className="h-14 w-full rounded-full border border-white/10 bg-white/[0.05] pl-12 pr-12 text-[16px] text-white outline-none transition-[border-color,box-shadow,background-color] placeholder:text-white/35 focus:border-[#8B7BFF] focus:bg-white/[0.07] focus:shadow-none [&::-webkit-search-cancel-button]:hidden"
             />
             {search && (
               <button
@@ -216,9 +216,9 @@ export function OffersList({ offers, myOffers, initialQuery = "", summary }: Off
           </div>
           <Link
             href="/publisher/smart-link"
-            className="group mt-3 flex items-center gap-3 rounded-2xl border border-white/[0.07] bg-white/[0.03] px-3.5 py-2.5 transition-colors hover:border-[#8C70FF]/40 hover:bg-[#7C5CFF]/10"
+            className="group mt-3 flex items-center gap-3 rounded-2xl border border-white/[0.07] bg-white/[0.03] px-3.5 py-2.5 transition-colors hover:border-[#8B7BFF]/40 hover:bg-[#8B7BFF]/10"
           >
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(135deg,#8C70FF,#5FD4FF)] text-[#07080C]">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#8B7BFF] text-[#0E1014]">
               <Zap className="h-4 w-4" strokeWidth={2.4} />
             </span>
             <span className="min-w-0 flex-1">
@@ -250,7 +250,7 @@ export function OffersList({ offers, myOffers, initialQuery = "", summary }: Off
                     )}
                   >
                     {cat === "all" ? "All offers" : titleCase(cat)}
-                    {on && <span className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-[linear-gradient(90deg,#8C70FF,#5FD4FF)]" />}
+                    {on && <span className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-[#8B7BFF]" />}
                   </button>
                 )
               })}
@@ -285,7 +285,7 @@ export function OffersList({ offers, myOffers, initialQuery = "", summary }: Off
                   {SORTS[sort]}
                 </button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-48 rounded-2xl border-white/10 bg-[#11121A] p-1.5">
+              <DropdownMenuContent align="end" className="w-48 rounded-2xl border-white/10 bg-[#1A1D24] p-1.5">
                 {(Object.keys(SORTS) as SortKey[]).map((k) => (
                   <DropdownMenuItem
                     key={k}
@@ -293,7 +293,7 @@ export function OffersList({ offers, myOffers, initialQuery = "", summary }: Off
                     className="justify-between rounded-xl px-2.5 py-2 text-[13.5px] text-white/80 focus:bg-white/[0.06] focus:text-white"
                   >
                     {SORTS[k]}
-                    {sort === k && <Check className="h-4 w-4 text-[#B2A4FF]" />}
+                    {sort === k && <Check className="h-4 w-4 text-[#B5ABFF]" />}
                   </DropdownMenuItem>
                 ))}
               </DropdownMenuContent>
@@ -306,7 +306,7 @@ export function OffersList({ offers, myOffers, initialQuery = "", summary }: Off
             {filtered.length === 0 ? "Nothing matches yet" : `Showing ${shown.length.toLocaleString("en-US")} of ${filtered.length.toLocaleString("en-US")}`}
           </span>
           {filtersOn && (
-            <button type="button" onClick={reset} className="rounded-full px-2.5 py-1 text-[13px] font-medium text-[#C2B6FF] hover:bg-white/[0.05]">
+            <button type="button" onClick={reset} className="rounded-full px-2.5 py-1 text-[13px] font-medium text-[#B5ABFF] hover:bg-white/[0.05]">
               Clear filters
             </button>
           )}
@@ -331,7 +331,7 @@ export function OffersList({ offers, myOffers, initialQuery = "", summary }: Off
           {shown.map((offer) => {
             const linked = linkFor.has(offer.id)
             return (
-              <li key={offer.id} className="group flex flex-col overflow-hidden rounded-[22px] border border-white/[0.07] bg-[linear-gradient(180deg,rgba(255,255,255,0.04),rgba(255,255,255,0.015))] transition-colors hover:border-white/[0.15]">
+              <li key={offer.id} className="group flex flex-col overflow-hidden rounded-[22px] border border-white/[0.07] bg-[#15181E] transition-colors hover:border-white/[0.15]">
                 <button type="button" onClick={() => setSelected(offer)} className="flex-1 p-4 text-left outline-none focus-visible:bg-white/[0.04]">
                   <div className="flex items-start gap-3.5">
                     <OfferIcon src={offer.image} name={offer.name} className="h-14 w-14 shrink-0 rounded-2xl text-[18px] ring-1 ring-white/10" />
@@ -343,7 +343,7 @@ export function OffersList({ offers, myOffers, initialQuery = "", summary }: Off
                     </div>
                     <div className="shrink-0 text-right">
                       <p className="font-display text-[18px] font-semibold tracking-[-0.03em] tabular-nums text-white">{formatMoney(num(offer.payoutAmount))}</p>
-                      <p className="text-[11px] uppercase tracking-[0.08em] text-white/35">{offer.payoutType || "CPA"}</p>
+                      <p className="text-[11px] text-white/35">{offer.payoutType || "CPA"}</p>
                     </div>
                   </div>
                   <div className="mt-4 flex flex-wrap gap-1.5">
@@ -361,7 +361,7 @@ export function OffersList({ offers, myOffers, initialQuery = "", summary }: Off
                   </div>
                 </button>
                 <div className="flex items-center justify-between gap-3 border-t border-white/[0.06] px-4 py-3">
-                  <span className={cn("inline-flex items-center gap-1.5 text-[12px]", linked ? "text-[#3DDC97]" : "text-white/35")}>
+                  <span className={cn("inline-flex items-center gap-1.5 text-[12px]", linked ? "text-[#5ED3A6]" : "text-white/35")}>
                     {linked ? <Check className="h-3.5 w-3.5" /> : <Sparkles className="h-3.5 w-3.5" />}
                     {linked ? "Link ready" : offer.conversionEvents?.length ? `${offer.conversionEvents.length} steps` : "Single step"}
                   </span>
@@ -391,12 +391,12 @@ export function OffersList({ offers, myOffers, initialQuery = "", summary }: Off
 
       {/* Offer details */}
       <Dialog open={!!selected} onOpenChange={(open) => !open && setSelected(null)}>
-        <DialogContent className="max-h-[92dvh] gap-0 overflow-hidden rounded-[26px] border border-white/10 bg-[#0E0F17] p-0 sm:max-w-lg">
+        <DialogContent className="max-h-[92dvh] gap-0 overflow-hidden rounded-[26px] border border-white/10 bg-[#15181E] p-0 sm:max-w-lg">
           {selected && (
             <>
               <div className="relative overflow-hidden px-6 pb-6 pt-8">
                 <OfferIcon src={selected.image} name={selected.name} className="pointer-events-none absolute inset-0 h-full w-full scale-150 opacity-35 blur-3xl" />
-                <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-[#0E0F17]/30 to-[#0E0F17]" />
+                <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-[#15181E]/30 to-[#15181E]" />
                 <div className="relative flex flex-col items-center text-center">
                   <OfferIcon src={selected.image} name={selected.name} className="h-20 w-20 rounded-[22px] text-[26px] shadow-[0_18px_40px_-14px_rgba(0,0,0,0.9)] ring-1 ring-white/20" />
                   <DialogTitle className="mt-4 text-[20px] font-semibold tracking-[-0.02em] text-white">{selected.name}</DialogTitle>
@@ -410,7 +410,7 @@ export function OffersList({ offers, myOffers, initialQuery = "", summary }: Off
                     </div>
                     <div className="px-2 py-3">
                       <p className="text-[11.5px] text-white/45">EPC</p>
-                      <p className="mt-0.5 font-display text-[17px] font-semibold tabular-nums text-[#3DDC97]">${num(selected.epc).toFixed(2)}</p>
+                      <p className="mt-0.5 font-display text-[17px] font-semibold tabular-nums text-[#5ED3A6]">${num(selected.epc).toFixed(2)}</p>
                     </div>
                     <div className="px-2 py-3">
                       <p className="text-[11.5px] text-white/45">Type</p>
@@ -438,23 +438,23 @@ export function OffersList({ offers, myOffers, initialQuery = "", summary }: Off
 
                 {selected.description && (
                   <div>
-                    <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-white/40">How to complete it</p>
+                    <p className="text-[12px] font-semibold text-white/40">How to complete it</p>
                     <p className="mt-2 text-[14px] leading-relaxed text-white/75">{selected.description}</p>
                   </div>
                 )}
 
                 {selected.conversionEvents && selected.conversionEvents.length > 0 && (
                   <div>
-                    <p className="flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.12em] text-white/40">
+                    <p className="flex items-center gap-1.5 text-[12px] font-semibold text-white/40">
                       <ListChecks className="h-3.5 w-3.5" /> Steps ({selected.conversionEvents.length})
                     </p>
                     <ol className="relative mt-3 space-y-3 border-l border-white/10 pl-5">
                       {selected.conversionEvents.map((event, idx) => (
                         <li key={event.id || idx} className="relative flex items-center gap-3">
-                          <span className="absolute -left-[26px] flex h-3 w-3 items-center justify-center rounded-full bg-[#7C5CFF] ring-4 ring-[#0E0F17]" />
+                          <span className="absolute -left-[26px] flex h-3 w-3 items-center justify-center rounded-full bg-[#8B7BFF] ring-4 ring-[#15181E]" />
                           <span className="flex-1 text-[13.5px] text-white/80">{event.action || `Step ${idx + 1}`}</span>
                           {typeof event.payout === "number" && event.payout > 0 && (
-                            <span className="text-[13.5px] font-semibold tabular-nums text-[#3DDC97]">{formatMoney(event.payout)}</span>
+                            <span className="text-[13.5px] font-semibold tabular-nums text-[#5ED3A6]">{formatMoney(event.payout)}</span>
                           )}
                         </li>
                       ))}

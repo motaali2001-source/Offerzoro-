@@ -782,8 +782,7 @@ export function Faq({ items = FAQ_ITEMS }: { items?: { q: string; a: string }[] 
     <section id="faq" className="scroll-mt-24 py-20 sm:py-28">
       <Container className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
         <Reveal>
-          <Eyebrow>FAQ</Eyebrow>
-          <h2 className="mt-4 text-[34px] font-semibold leading-[1.06] text-white sm:text-[46px]">Questions, answered.</h2>
+          <h2 className="text-[34px] font-semibold leading-[1.06] text-white sm:text-[46px]">Questions, answered.</h2>
           <p className="mt-4 text-[16px] leading-relaxed text-white/60">
             Can&apos;t find what you need? Read the{" "}
             <a href="/docs" className="font-medium text-[#C2B6FF] hover:underline">
@@ -801,7 +800,7 @@ export function Faq({ items = FAQ_ITEMS }: { items?: { q: string; a: string }[] 
             <details key={item.q} className="mn-faq group border-b border-white/[0.09]">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-left text-[16.5px] font-medium text-white [&::-webkit-details-marker]:hidden">
                 {item.q}
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-white/60 transition-[transform,background-color] group-open:rotate-45 group-open:bg-[#7C5CFF]/20 group-open:text-[#C2B6FF]">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-white/60 transition-[transform,background-color] group-open:rotate-45 group-open:bg-white/[0.08] group-open:text-white">
                   <Plus className="h-4 w-4" />
                 </span>
               </summary>

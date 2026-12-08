@@ -31,9 +31,9 @@ const buttonVariants = cva(
         white: 'bg-white text-[#0F1222] shadow-[0_1px_2px_rgba(16,24,40,0.1)] hover:bg-white/90',
         // Midnight calls to action: a white pill with a violet glow, and a frosted one beside it.
         bright:
-          'bg-white text-[#07080C] shadow-[0_0_0_1px_rgba(255,255,255,0.2),0_10px_30px_-10px_rgba(124,92,255,0.85)] hover:bg-white/90 hover:shadow-[0_0_0_1px_rgba(255,255,255,0.3),0_14px_40px_-10px_rgba(124,92,255,1)]',
+          'bg-[#ECEDF0] text-[#0E1014] hover:bg-white',
         frost:
-          'border border-white/[0.1] bg-white/[0.06] text-white backdrop-blur-md hover:border-white/[0.16] hover:bg-white/[0.1]',
+          'border border-white/[0.12] bg-transparent text-white hover:border-white/[0.24] hover:bg-white/[0.04]',
       },
       size: {
         default: 'h-10 px-4 has-[>svg]:px-3.5',

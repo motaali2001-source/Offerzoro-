@@ -136,7 +136,7 @@ export function GetLinkButton({ offerId, offerName, offerImage, payout, category
     <>
       <Button
         size={compact ? "sm" : "default"}
-        variant={existingLink ? "frost" : "default"}
+        variant={existingLink || compact ? "frost" : "bright"}
         className={compact ? "h-9 min-w-[96px] rounded-full px-4 font-semibold" : "h-12 w-full rounded-full text-[15px] font-semibold"}
         onClick={handleGetLink}
         disabled={loading}
@@ -153,10 +153,10 @@ export function GetLinkButton({ offerId, offerName, offerImage, payout, category
       </Button>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="gap-0 overflow-hidden rounded-[26px] border border-white/10 bg-[#0E0F17] p-0 sm:max-w-lg">
+        <DialogContent className="gap-0 overflow-hidden rounded-[26px] border border-white/10 bg-[#15181E] p-0 sm:max-w-lg">
           <div className="relative overflow-hidden px-6 pb-5 pt-7">
             <OfferIcon src={offerImage} name={offerName} className="pointer-events-none absolute inset-0 h-full w-full scale-150 opacity-30 blur-3xl" />
-            <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-[#0E0F17]/20 to-[#0E0F17]" />
+            <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-[#15181E]/20 to-[#15181E]" />
             <DialogHeader className="relative text-left">
               <div className="flex items-center gap-4 pr-8">
                 <OfferIcon src={offerImage} name={offerName} className="h-14 w-14 shrink-0 rounded-2xl text-lg shadow-[0_14px_30px_-12px_rgba(0,0,0,0.9)] ring-1 ring-white/20" />
@@ -172,8 +172,8 @@ export function GetLinkButton({ offerId, offerName, offerImage, payout, category
           </div>
 
           <div className="space-y-4 px-6 pb-6">
-            <div className="rounded-2xl border border-[#7C5CFF]/30 bg-[#7C5CFF]/[0.07] p-4">
-              <Label className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.12em] text-[#C2B6FF]">
+            <div className="rounded-2xl border border-[#8B7BFF]/30 bg-[#8B7BFF]/[0.07] p-4">
+              <Label className="flex items-center gap-2 text-[12px] font-semibold text-[#B5ABFF]">
                 <Link2 className="h-3.5 w-3.5" />
                 Tracking link
               </Label>
@@ -190,7 +190,7 @@ export function GetLinkButton({ offerId, offerName, offerImage, payout, category
                 <span>
                   <span className="block text-[14px] font-semibold text-white">
                     Click ID & Sub IDs{" "}
-                    {filledSubIds > 0 && <span className="ml-1 rounded-full bg-[#7C5CFF]/20 px-2 py-0.5 text-[11px] text-[#C2B6FF]">{filledSubIds} added</span>}
+                    {filledSubIds > 0 && <span className="ml-1 rounded-full bg-[#8B7BFF]/20 px-2 py-0.5 text-[11px] text-[#B5ABFF]">{filledSubIds} added</span>}
                   </span>
                   <span className="block text-[12px] text-white/45">Track sources, campaigns or placements</span>
                 </span>

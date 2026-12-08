@@ -26,9 +26,9 @@ const PLACES = [
 const CURRENCIES = ["Coins", "Points", "Gems", "Diamonds", "Credits", "Tokens"]
 
 const LOOKS = [
-  { name: "Midnight", color: "#6F52FF", theme: "dark" },
+  { name: "Midnight", color: "#8B7BFF", theme: "dark" },
   { name: "Ocean", color: "#0EA5E9", theme: "dark" },
-  { name: "Emerald", color: "#10B981", theme: "dark" },
+  { name: "Emerald", color: "#3FB68B", theme: "dark" },
   { name: "Ember", color: "#F97316", theme: "dark" },
   { name: "Daylight", color: "#4F46E5", theme: "light" },
   { name: "Rose", color: "#E11D48", theme: "light" },
@@ -54,7 +54,7 @@ function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; chi
       aria-pressed={on}
       className={cn(
         "rounded-full border px-3.5 py-1.5 text-[13px] font-medium transition-colors",
-        on ? "border-[#8C70FF] bg-[#8C70FF]/15 text-white" : "border-white/[0.1] bg-white/[0.03] text-white/65 hover:border-white/25 hover:text-white",
+        on ? "border-[#8B7BFF] bg-[#8B7BFF]/15 text-white" : "border-white/[0.1] bg-white/[0.03] text-white/65 hover:border-white/25 hover:text-white",
       )}
     >
       {children}
@@ -74,7 +74,7 @@ export function OfferwallSetup({ rules, defaultRate = 100 }: { rules: WallRules;
     pointsPerDollar: start,
     currencyName: "Coins",
     publisherCutPercent: 0,
-    primaryColor: "#6F52FF",
+    primaryColor: "#8B7BFF",
     theme: "dark",
   })
   const set = (patch: Partial<typeof form>) => setForm((f) => ({ ...f, ...patch }))
@@ -113,9 +113,9 @@ export function OfferwallSetup({ rules, defaultRate = 100 }: { rules: WallRules;
                 disabled={i > step}
                 className="group w-full text-left disabled:cursor-default"
               >
-                <span className={cn("block h-1.5 rounded-full transition-colors", i <= step ? "bg-[linear-gradient(90deg,#8C70FF,#5FD4FF)]" : "bg-white/[0.08]")} />
+                <span className={cn("block h-1.5 rounded-full transition-colors", i <= step ? "bg-[#8B7BFF]" : "bg-white/[0.08]")} />
                 <span className={cn("mt-2 flex items-center gap-1.5 text-[12.5px] font-medium", i === step ? "text-white" : i < step ? "text-white/60 group-hover:text-white" : "text-white/30")}>
-                  {i < step ? <Check className="h-3.5 w-3.5 text-[#3DDC97]" /> : <span className="tabular-nums">{i + 1}</span>}
+                  {i < step ? <Check className="h-3.5 w-3.5 text-[#5ED3A6]" /> : <span className="tabular-nums">{i + 1}</span>}
                   {label}
                 </span>
               </button>
@@ -143,10 +143,10 @@ export function OfferwallSetup({ rules, defaultRate = 100 }: { rules: WallRules;
                       aria-pressed={place === p.key}
                       className={cn(
                         "flex flex-col items-start gap-2 rounded-2xl border p-3 text-left transition-colors",
-                        place === p.key ? "border-[#8C70FF] bg-[#8C70FF]/[0.12]" : "border-white/[0.08] bg-white/[0.03] hover:border-white/20",
+                        place === p.key ? "border-[#8B7BFF] bg-[#8B7BFF]/[0.12]" : "border-white/[0.08] bg-white/[0.03] hover:border-white/20",
                       )}
                     >
-                      <p.icon className={cn("h-5 w-5", place === p.key ? "text-[#C2B6FF]" : "text-white/45")} />
+                      <p.icon className={cn("h-5 w-5", place === p.key ? "text-[#B5ABFF]" : "text-white/45")} />
                       <span className="text-[13px] font-medium text-white">{p.label}</span>
                     </button>
                   ))}
@@ -181,7 +181,7 @@ export function OfferwallSetup({ rules, defaultRate = 100 }: { rules: WallRules;
                       go to them; you can change that later).
                     </>
                   ) : (
-                    <span className="text-[#FF8080]">
+                    <span className="text-[#EF7E7E]">
                       Use between {rules.minRate.toLocaleString("en-US")} and {rules.maxRate.toLocaleString("en-US")}.
                     </span>
                   )
@@ -237,9 +237,9 @@ export function OfferwallSetup({ rules, defaultRate = 100 }: { rules: WallRules;
                       key={l.name}
                       type="button"
                       onClick={() => set({ primaryColor: l.color, theme: l.theme })}
-                      className={cn("overflow-hidden rounded-2xl border text-left transition-all", on ? "border-[#8C70FF] shadow-[0_0_0_1px_#8C70FF]" : "border-white/[0.08] hover:border-white/25")}
+                      className={cn("overflow-hidden rounded-2xl border text-left transition-all", on ? "border-[#8B7BFF] shadow-[0_0_0_1px_#8B7BFF]" : "border-white/[0.08] hover:border-white/25")}
                     >
-                      <span className={cn("block h-16 p-2.5", l.theme === "dark" ? "bg-[#0E0F17]" : "bg-[#F4F5F8]")}>
+                      <span className={cn("block h-16 p-2.5", l.theme === "dark" ? "bg-[#15181E]" : "bg-[#F4F5F8]")}>
                         <span className="block h-2 w-14 rounded-full" style={{ background: l.color }} />
                         <span className={cn("mt-2 block h-1.5 w-20 rounded-full", l.theme === "dark" ? "bg-white/15" : "bg-black/10")} />
                         <span className="mt-1.5 inline-block rounded-md px-2 py-0.5 text-[9px] font-bold text-white" style={{ background: l.color }}>
@@ -248,7 +248,7 @@ export function OfferwallSetup({ rules, defaultRate = 100 }: { rules: WallRules;
                       </span>
                       <span className="flex items-center justify-between px-3 py-2 text-[13px] font-medium text-white">
                         {l.name}
-                        {on && <Check className="h-4 w-4 text-[#C2B6FF]" />}
+                        {on && <Check className="h-4 w-4 text-[#B5ABFF]" />}
                       </span>
                     </button>
                   )
@@ -285,8 +285,8 @@ export function OfferwallSetup({ rules, defaultRate = 100 }: { rules: WallRules;
                   </div>
                 ))}
               </dl>
-              <div className="flex items-start gap-3 rounded-2xl border border-[#8C70FF]/20 bg-[#8C70FF]/[0.07] p-4 text-[13.5px] text-white/70">
-                {rules.requireApproval ? <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#C2B6FF]" /> : <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-[#C2B6FF]" />}
+              <div className="flex items-start gap-3 rounded-2xl border border-[#8B7BFF]/20 bg-[#8B7BFF]/[0.07] p-4 text-[13.5px] text-white/70">
+                {rules.requireApproval ? <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#B5ABFF]" /> : <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-[#B5ABFF]" />}
                 <p>
                   {rules.requireApproval
                     ? "Our team reviews new walls before they go live, usually within a day. You can set up the integration meanwhile."
@@ -314,7 +314,7 @@ export function OfferwallSetup({ rules, defaultRate = 100 }: { rules: WallRules;
                 type="button"
                 onClick={() => setStep((s) => s + 1)}
                 disabled={!canNext}
-                className="flex h-11 items-center gap-1.5 rounded-full bg-white px-6 text-[14px] font-semibold text-[#07080C] transition hover:bg-white/90 disabled:opacity-40"
+                className="flex h-11 items-center gap-1.5 rounded-full bg-white px-6 text-[14px] font-semibold text-[#0E1014] transition hover:bg-white/90 disabled:opacity-40"
               >
                 Continue <ArrowRight className="h-4 w-4" />
               </button>
@@ -323,7 +323,7 @@ export function OfferwallSetup({ rules, defaultRate = 100 }: { rules: WallRules;
                 type="button"
                 onClick={create}
                 disabled={loading}
-                className="flex h-11 items-center gap-2 rounded-full bg-[linear-gradient(135deg,#8C70FF,#5B3DF5)] px-6 text-[14px] font-semibold text-white shadow-[0_12px_30px_-12px_rgba(124,92,255,0.9)] disabled:opacity-50"
+                className="flex h-11 items-center gap-2 rounded-full bg-[#8B7BFF] px-6 text-[14px] font-semibold text-white shadow-none disabled:opacity-50"
               >
                 {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />} Create offerwall
               </button>

@@ -30,11 +30,11 @@ export default async function PublisherPostbacksPage() {
           <span
             className={
               configured
-                ? "inline-flex items-center gap-1.5 rounded-full bg-[#10B981]/15 px-3 py-1.5 text-[13px] font-medium text-[#3DDC97]"
-                : "inline-flex items-center gap-1.5 rounded-full bg-[#F59E0B]/15 px-3 py-1.5 text-[13px] font-medium text-[#F6C454]"
+                ? "inline-flex items-center gap-1.5 rounded-full bg-[#3FB68B]/15 px-3 py-1.5 text-[13px] font-medium text-[#5ED3A6]"
+                : "inline-flex items-center gap-1.5 rounded-full bg-[#D99A3E]/15 px-3 py-1.5 text-[13px] font-medium text-[#E6B25E]"
             }
           >
-            <span className={configured ? "h-2 w-2 rounded-full bg-[#3DDC97]" : "h-2 w-2 rounded-full bg-[#F6C454]"} />
+            <span className={configured ? "h-2 w-2 rounded-full bg-[#5ED3A6]" : "h-2 w-2 rounded-full bg-[#E6B25E]"} />
             {configured ? "Live" : "Not set up yet"}
           </span>
         }
@@ -44,7 +44,7 @@ export default async function PublisherPostbacksPage() {
         {STEPS.map(({ icon: Icon, title, text }, i) => (
           <li key={title} className="flex flex-1 items-stretch gap-2">
             <div className="flex flex-1 items-start gap-3 rounded-2xl border border-white/[0.07] bg-white/[0.025] p-3.5">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#7C5CFF]/15 text-[#C2B6FF]">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#8B7BFF]/15 text-[#B5ABFF]">
                 <Icon className="h-4 w-4" />
               </span>
               <span className="min-w-0">

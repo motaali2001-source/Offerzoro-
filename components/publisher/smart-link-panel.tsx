@@ -20,7 +20,7 @@ const DEVICES = [
 type DeviceId = (typeof DEVICES)[number]["id"]
 
 // Three series hues checked for colour-blind separation on the dark surface.
-const SHARE_COLORS = ["#8C70FF", "#1FA9D6", "#E25AA6"]
+const SHARE_COLORS = ["#8B7BFF", "#1FA9D6", "#E25AA6"]
 
 export function SmartLinkPanel({ url, stats, initialPreview }: { url: string; stats: SmartStats; initialPreview: SmartPreviewRow[] }) {
   const [copied, setCopied] = useState(false)
@@ -82,17 +82,17 @@ export function SmartLinkPanel({ url, stats, initialPreview }: { url: string; st
   return (
     <div className="space-y-6 sm:space-y-7">
       {/* The link */}
-      <section className="mn-edge relative overflow-hidden rounded-[26px] bg-[linear-gradient(160deg,rgba(124,92,255,0.18),rgba(14,15,23,0.9)_55%)] p-5 sm:p-7">
-        <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-28 h-72 w-72 rounded-full bg-[radial-gradient(closest-side,rgba(140,112,255,0.4),transparent)]" />
+      <section className="border border-white/[0.08] relative overflow-hidden rounded-[26px] bg-[#15181E] p-5 sm:p-7">
+        <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-28 h-72 w-72 rounded-full hidden" />
         <div className="relative">
           <div className="flex items-center gap-2">
             <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-white">
               <Sparkles className="h-4 w-4" />
             </span>
-            <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-white/60">Your smart link</p>
+            <p className="text-[12px] font-semibold text-white/60">Your smart link</p>
           </div>
           <div className="mt-4 flex flex-col gap-2 sm:flex-row">
-            <div className="flex min-w-0 flex-1 items-center rounded-2xl border border-white/10 bg-[#05060A]/70 px-4 py-3.5">
+            <div className="flex min-w-0 flex-1 items-center rounded-2xl border border-white/10 bg-[#0E1014]/70 px-4 py-3.5">
               <code className="min-w-0 flex-1 break-all font-mono text-[13px] leading-relaxed text-white sm:truncate sm:break-normal">{finalUrl}</code>
             </div>
             <div className="flex gap-2">
@@ -114,14 +114,14 @@ export function SmartLinkPanel({ url, stats, initialPreview }: { url: string; st
           <button
             type="button"
             onClick={() => setShowOptions((v) => !v)}
-            className="mt-4 inline-flex items-center gap-1.5 text-[13.5px] font-medium text-[#C2B6FF] hover:text-white"
+            className="mt-4 inline-flex items-center gap-1.5 text-[13.5px] font-medium text-[#B5ABFF] hover:text-white"
             aria-expanded={showOptions}
           >
             Sub IDs, click ID and fallback
             <ChevronDown className={cn("h-4 w-4 transition-transform", showOptions && "rotate-180")} />
           </button>
           {showOptions && (
-            <div className="mt-4 grid gap-3 rounded-2xl border border-white/[0.07] bg-[#05060A]/50 p-4 sm:grid-cols-2">
+            <div className="mt-4 grid gap-3 rounded-2xl border border-white/[0.07] bg-[#0E1014]/50 p-4 sm:grid-cols-2">
               <Field label="Your click ID" hint="Comes back as {click_id} in your postback" value={clickParam} onChange={setClickParam} placeholder="{clickid}" />
               {subs.map((v, i) => (
                 <Field
@@ -183,10 +183,10 @@ export function SmartLinkPanel({ url, stats, initialPreview }: { url: string; st
               <select
                 value={country}
                 onChange={(e) => setCountry(e.target.value)}
-                className="h-10 appearance-none rounded-full border border-white/10 bg-white/[0.04] py-0 pl-4 pr-9 text-[14px] text-white outline-none focus:border-[#8C70FF]"
+                className="h-10 appearance-none rounded-full border border-white/10 bg-white/[0.04] py-0 pl-4 pr-9 text-[14px] text-white outline-none focus:border-[#8B7BFF]"
               >
                 {COUNTRIES.map((c) => (
-                  <option key={c} value={c} className="bg-[#0E0F17]">
+                  <option key={c} value={c} className="bg-[#15181E]">
                     {names.of(c) || c}
                   </option>
                 ))}
@@ -204,7 +204,7 @@ export function SmartLinkPanel({ url, stats, initialPreview }: { url: string; st
                 onClick={() => setDevice(d.id)}
                 className={cn(
                   "flex items-center justify-center gap-1.5 rounded-full py-1.5 text-[13px] font-medium transition-colors",
-                  device === d.id ? "bg-white text-[#07080C]" : "text-white/60 hover:text-white",
+                  device === d.id ? "bg-white text-[#0E1014]" : "text-white/60 hover:text-white",
                 )}
               >
                 <d.icon className="hidden h-3.5 w-3.5 sm:block" />
@@ -239,7 +239,7 @@ export function SmartLinkPanel({ url, stats, initialPreview }: { url: string; st
                         </span>
                       </span>
                       <span className="shrink-0 text-right">
-                        <span className="block text-[14px] font-semibold tabular-nums text-[#3DDC97]">{formatMoney(p.payout)}</span>
+                        <span className="block text-[14px] font-semibold tabular-nums text-[#5ED3A6]">{formatMoney(p.payout)}</span>
                         <span className="hidden text-[11px] text-white/35 sm:block">per conversion</span>
                       </span>
                     </li>
@@ -264,7 +264,7 @@ export function SmartLinkPanel({ url, stats, initialPreview }: { url: string; st
                 ["Shares the traffic", "60% to the best, 25% and 15% to the next two. Every click is tracked as yours."],
               ].map(([title, text], i) => (
                 <li key={title} className="flex gap-3">
-                  <span className="mn-outline-num w-7 shrink-0 font-display text-[22px] font-semibold leading-none">{i + 1}</span>
+                  <span className="text-white/35 w-7 shrink-0 font-display text-[22px] font-semibold leading-none">{i + 1}</span>
                   <span>
                     <span className="block text-[14px] font-medium text-white">{title}</span>
                     <span className="block text-[13px] leading-relaxed text-white/50">{text}</span>
@@ -288,7 +288,7 @@ export function SmartLinkPanel({ url, stats, initialPreview }: { url: string; st
                         {o.clicks.toLocaleString("en-US")} clicks · {o.conversions.toLocaleString("en-US")} conversions
                       </span>
                     </span>
-                    <span className="shrink-0 font-semibold tabular-nums text-[#3DDC97]">{formatMoney(o.earnings)}</span>
+                    <span className="shrink-0 font-semibold tabular-nums text-[#5ED3A6]">{formatMoney(o.earnings)}</span>
                   </li>
                 ))}
               </ul>
@@ -324,11 +324,11 @@ function Field({
         placeholder={placeholder}
         spellCheck={false}
         className={cn(
-          "mt-1.5 h-10 w-full rounded-xl border bg-white/[0.04] px-3 font-mono text-[13px] text-white outline-none placeholder:text-white/25 focus:ring-4 focus:ring-[#7C5CFF]/20",
-          invalid ? "border-[#EF4444]/60" : "border-white/10 focus:border-[#8C70FF]",
+          "mt-1.5 h-10 w-full rounded-xl border bg-white/[0.04] px-3 font-mono text-[13px] text-white outline-none placeholder:text-white/25 focus:ring-4 focus:ring-[#8B7BFF]/20",
+          invalid ? "border-[#E36464]/60" : "border-white/10 focus:border-[#8B7BFF]",
         )}
       />
-      {hint && <span className={cn("mt-1 block text-[11.5px]", invalid ? "text-[#FF8080]" : "text-white/35")}>{invalid ? "Use a full http(s):// address" : hint}</span>}
+      {hint && <span className={cn("mt-1 block text-[11.5px]", invalid ? "text-[#EF7E7E]" : "text-white/35")}>{invalid ? "Use a full http(s):// address" : hint}</span>}
     </label>
   )
 }

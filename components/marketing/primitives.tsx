@@ -14,8 +14,8 @@ export function Container({ className, children }: { className?: string; childre
 /** Small label above a section title: a short violet rule, then the words in spaced capitals. */
 export function Eyebrow({ icon: EyebrowIcon, children, className }: { icon?: Icon; children: ReactNode; className?: string; light?: boolean }) {
   return (
-    <p className={cn("inline-flex items-center gap-2.5 text-[12px] font-semibold uppercase tracking-[0.16em] text-[#B2A4FF]", className)}>
-      {EyebrowIcon ? <EyebrowIcon className="h-4 w-4" /> : <span aria-hidden="true" className="h-px w-[18px] bg-[#B2A4FF]" />}
+    <p className={cn("inline-flex items-center gap-2 text-[14px] font-medium text-white/50", className)}>
+      {EyebrowIcon ? <EyebrowIcon className="h-4 w-4" /> : null}
       {children}
     </p>
   )

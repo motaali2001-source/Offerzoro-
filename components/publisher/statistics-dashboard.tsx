@@ -175,9 +175,9 @@ export function StatisticsDashboard() {
   const maxOfferPayout = Math.max(...data.topOffers.map((o) => Number(o.payout)), 1)
   const statusTotal = data.conversionsByStatus.reduce((sum, s) => sum + s.count, 0)
   const STATUS_BAR: Record<string, string> = {
-    approved: "bg-[#3DDC97]",
-    pending: "bg-[#F6C454]",
-    rejected: "bg-[#FF8080]",
+    approved: "bg-[#5ED3A6]",
+    pending: "bg-[#E6B25E]",
+    rejected: "bg-[#EF7E7E]",
     chargeback: "bg-[#FDA460]",
   }
   const fmtDay = (iso: string) =>
@@ -191,7 +191,7 @@ export function StatisticsDashboard() {
   const rangeLabel = RANGES.find((r) => r.days === preset)?.label ?? "Custom range"
   const filtersOn = Boolean(filters.offerId || filters.country || filters.status)
   const field =
-    "h-11 w-full rounded-xl border border-white/10 bg-white/[0.04] px-3.5 text-base text-white outline-none focus:border-[#8C70FF] focus:ring-4 focus:ring-[#7C5CFF]/20 md:text-[14px] [color-scheme:dark]"
+    "h-11 w-full rounded-xl border border-white/10 bg-white/[0.04] px-3.5 text-base text-white outline-none focus:border-[#8B7BFF] focus:ring-4 focus:ring-[#8B7BFF]/20 md:text-[14px] [color-scheme:dark]"
 
   return (
     <div className={cn("space-y-5 transition-opacity", loading && "opacity-60")}>
@@ -203,12 +203,12 @@ export function StatisticsDashboard() {
               type="button"
               className="flex h-10 items-center gap-2 rounded-full border border-white/10 bg-white/[0.05] pl-3.5 pr-3 text-[13.5px] font-medium text-white hover:bg-white/[0.08]"
             >
-              <Calendar className="h-4 w-4 text-[#B2A4FF]" />
+              <Calendar className="h-4 w-4 text-[#B5ABFF]" />
               {rangeLabel}
               <ChevronDown className="h-4 w-4 text-white/45" />
             </button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="start" className="w-52 rounded-2xl border-white/10 bg-[#11121A] p-1.5">
+          <DropdownMenuContent align="start" className="w-52 rounded-2xl border-white/10 bg-[#1A1D24] p-1.5">
             {RANGES.map((r) => (
               <DropdownMenuItem
                 key={r.label}
@@ -216,7 +216,7 @@ export function StatisticsDashboard() {
                 className="justify-between rounded-xl px-2.5 py-2 text-[13.5px] text-white/80 focus:bg-white/[0.06] focus:text-white"
               >
                 {r.label}
-                {preset === r.days && <Check className="h-4 w-4 text-[#B2A4FF]" />}
+                {preset === r.days && <Check className="h-4 w-4 text-[#B5ABFF]" />}
               </DropdownMenuItem>
             ))}
             <DropdownMenuItem
@@ -237,12 +237,12 @@ export function StatisticsDashboard() {
             onClick={() => setShowFilters(true)}
             className={cn(
               "flex h-10 items-center gap-2 rounded-full border px-3.5 text-[13px] font-medium transition-colors",
-              filtersOn ? "border-[#7C5CFF]/50 bg-[#7C5CFF]/15 text-white" : "border-white/10 bg-white/[0.04] text-white/70 hover:text-white",
+              filtersOn ? "border-[#8B7BFF]/50 bg-[#8B7BFF]/15 text-white" : "border-white/10 bg-white/[0.04] text-white/70 hover:text-white",
             )}
           >
             <SlidersHorizontal className="h-4 w-4" />
             <span className="hidden sm:inline">Filters</span>
-            {filtersOn && <span className="h-1.5 w-1.5 rounded-full bg-[#B2A4FF]" />}
+            {filtersOn && <span className="h-1.5 w-1.5 rounded-full bg-[#B5ABFF]" />}
           </button>
           <button
             type="button"
@@ -265,7 +265,7 @@ export function StatisticsDashboard() {
       </div>
 
       <Sheet open={showFilters} onOpenChange={setShowFilters}>
-        <SheetContent side="right" className="w-full gap-0 border-white/10 bg-[#0E0F17] p-0 sm:max-w-[420px]">
+        <SheetContent side="right" className="w-full gap-0 border-white/10 bg-[#15181E] p-0 sm:max-w-[420px]">
           <div className="border-b border-white/[0.07] px-6 pb-4 pt-6">
             <SheetTitle className="font-display text-[20px] font-semibold tracking-[-0.03em] text-white">Refine this report</SheetTitle>
             <SheetDescription className="mt-1 text-[13px] text-white/50">Choose dates, an offer, a country or a status.</SheetDescription>
@@ -320,7 +320,7 @@ export function StatisticsDashboard() {
                 <option value="approved">Approved</option>
                 <option value="pending">Pending</option>
                 <option value="rejected">Rejected</option>
-                <option value="chargeback">Chargeback</option>
+                <option value="chargeback">Reversed</option>
               </select>
             </label>
           </div>
@@ -361,8 +361,8 @@ export function StatisticsDashboard() {
               <AreaChart data={data.dailyStats} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
                 <defs>
                   <linearGradient id="reportArea" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#8C70FF" stopOpacity={0.42} />
-                    <stop offset="100%" stopColor="#8C70FF" stopOpacity={0} />
+                    <stop offset="0%" stopColor="#8B7BFF" stopOpacity={0.42} />
+                    <stop offset="100%" stopColor="#8B7BFF" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid vertical={false} stroke="rgba(255,255,255,0.06)" strokeDasharray="3 5" />
@@ -376,7 +376,7 @@ export function StatisticsDashboard() {
                   formatter={(value: number) => [`$${value.toFixed(2)}`, "Earnings"]}
                   labelFormatter={(label) => fmtDay(String(label))}
                 />
-                <Area type="monotone" dataKey="payout" stroke="#A090FF" strokeWidth={2.4} fill="url(#reportArea)" isAnimationActive={false} />
+                <Area type="monotone" dataKey="payout" stroke="#A99DFF" strokeWidth={2.4} fill="url(#reportArea)" isAnimationActive={false} />
               </AreaChart>
             </ResponsiveContainer>
           </div>
@@ -405,7 +405,7 @@ export function StatisticsDashboard() {
                 <li key={st} className="flex items-center justify-between gap-2 text-[13px]">
                   <span className="flex items-center gap-2 capitalize text-white/60">
                     <span className={cn("h-2 w-2 rounded-full", STATUS_BAR[st])} />
-                    {st}
+                    {st === "chargeback" ? "reversed" : st}
                   </span>
                   <span className="tabular-nums text-white">
                     {row?.count || 0}
@@ -443,7 +443,7 @@ export function StatisticsDashboard() {
             <Label>In this range</Label>
             <p className="mt-1.5 text-[16px] font-semibold tracking-[-0.015em] text-white">Latest conversions</p>
           </div>
-          <Link href="/publisher/conversions" className="rounded-full px-2.5 py-1 text-[13px] font-medium text-[#C2B6FF] hover:bg-white/[0.05] hover:text-white">
+          <Link href="/publisher/conversions" className="rounded-full px-2.5 py-1 text-[13px] font-medium text-[#B5ABFF] hover:bg-white/[0.05] hover:text-white">
             All conversions →
           </Link>
         </div>
@@ -497,7 +497,7 @@ function BreakdownCard({ offers, countries }: { offers: Row[]; countries: Row[] 
               onClick={() => setTab(t)}
               className={cn(
                 "rounded-full px-3.5 py-1.5 text-[12.5px] font-medium capitalize transition-colors",
-                tab === t ? "bg-white text-[#07080C]" : "text-white/55 hover:text-white",
+                tab === t ? "bg-white text-[#0E1014]" : "text-white/55 hover:text-white",
               )}
             >
               {t}
@@ -513,7 +513,7 @@ function BreakdownCard({ offers, countries }: { offers: Row[]; countries: Row[] 
             <li key={r.key} className="relative overflow-hidden rounded-2xl border border-white/[0.05] px-3 py-2.5">
               <div
                 aria-hidden="true"
-                className="absolute inset-y-0 left-0 bg-[linear-gradient(90deg,rgba(124,92,255,0.22),rgba(124,92,255,0.04))]"
+                className="absolute inset-y-0 left-0 bg-[#8B7BFF]/15"
                 style={{ width: `${Math.max(4, r.share * 100)}%` }}
               />
               <div className="relative flex items-center gap-3">

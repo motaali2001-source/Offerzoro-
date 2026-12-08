@@ -85,10 +85,10 @@ export function ContactsForm({ initial }: { initial: { telegram: string; skype: 
                 onClick={() => toggle(t.key)}
                 className={cn(
                   "inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[13px] font-medium transition-colors",
-                  on ? "border-[#8C70FF] bg-[#8C70FF]/15 text-white" : "border-white/[0.1] bg-white/[0.03] text-white/60 hover:border-white/25 hover:text-white",
+                  on ? "border-[#8B7BFF] bg-[#8B7BFF]/15 text-white" : "border-white/[0.1] bg-white/[0.03] text-white/60 hover:border-white/25 hover:text-white",
                 )}
               >
-                {on && <Check className="h-3.5 w-3.5 text-[#C2B6FF]" />}
+                {on && <Check className="h-3.5 w-3.5 text-[#B5ABFF]" />}
                 {t.label}
               </button>
             )
@@ -148,7 +148,7 @@ export function NotificationSettings({ initial, email }: { initial: NotifyPrefs;
             <p className="text-[14.5px] font-medium text-white/70">Security and sign-in</p>
             <p className="mt-0.5 text-[12.5px] leading-relaxed text-white/40">Codes and account alerts. Always on, to keep your money safe.</p>
           </div>
-          <ShieldCheck className="h-5 w-5 shrink-0 text-[#3DDC97]" />
+          <ShieldCheck className="h-5 w-5 shrink-0 text-[#5ED3A6]" />
         </li>
       </ul>
     </Surface>
@@ -205,7 +205,7 @@ export function SecurityPanel({ hasPassword, google, sessions }: { hasPassword: 
             <div key={m.label} className="flex items-center gap-3 rounded-2xl border border-white/[0.07] bg-white/[0.02] px-4 py-3">
               <m.icon className="h-4 w-4 text-white/50" />
               <span className="flex-1 text-[14px] text-white">{m.label}</span>
-              <span className={cn("rounded-full px-2 py-0.5 text-[11.5px] font-medium", m.on ? "bg-[#10B981]/15 text-[#3DDC97]" : "bg-white/[0.06] text-white/45")}>
+              <span className={cn("rounded-full px-2 py-0.5 text-[11.5px] font-medium", m.on ? "bg-[#3FB68B]/15 text-[#5ED3A6]" : "bg-white/[0.06] text-white/45")}>
                 {m.on ? "On" : "Off"}
               </span>
             </div>
@@ -229,7 +229,7 @@ export function SecurityPanel({ hasPassword, google, sessions }: { hasPassword: 
               <Input id="pw-new" type="password" value={next} onChange={(e) => setNext(e.target.value)} autoComplete="new-password" minLength={8} required />
               <div className="flex gap-1" aria-hidden="true">
                 {[1, 2, 3].map((i) => (
-                  <span key={i} className={cn("h-1 flex-1 rounded-full", strength >= i ? (strength === 1 ? "bg-[#FF8080]" : strength === 2 ? "bg-[#F6C454]" : "bg-[#3DDC97]") : "bg-white/[0.08]")} />
+                  <span key={i} className={cn("h-1 flex-1 rounded-full", strength >= i ? (strength === 1 ? "bg-[#EF7E7E]" : strength === 2 ? "bg-[#E6B25E]" : "bg-[#5ED3A6]") : "bg-white/[0.08]")} />
                 ))}
               </div>
             </Field>
@@ -270,7 +270,7 @@ export function SecurityPanel({ hasPassword, google, sessions }: { hasPassword: 
               <div className="min-w-0 flex-1">
                 <p className="flex flex-wrap items-center gap-2 text-[14px] font-medium text-white">
                   {s.device}
-                  {s.current && <span className="rounded-full bg-[#10B981]/15 px-2 py-0.5 text-[11px] font-medium text-[#3DDC97]">This device</span>}
+                  {s.current && <span className="rounded-full bg-[#3FB68B]/15 px-2 py-0.5 text-[11px] font-medium text-[#5ED3A6]">This device</span>}
                 </p>
                 <p className="truncate text-[12.5px] text-white/45">
                   {s.ip ? `${s.ip} · ` : ""}active <LocalTime value={s.lastActive} mode="short" />

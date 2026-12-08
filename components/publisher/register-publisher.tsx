@@ -126,16 +126,16 @@ export function RegisterPublisher({ userEmail, userName, defaultCountry = "", in
       {/* Intro */}
       <div>
         {invitedBy ? (
-          <p className="inline-flex items-center gap-2 rounded-full border border-[#34D399]/25 bg-[#34D399]/10 px-3 py-1 text-[12.5px] font-medium text-[#6EE7B7]">
+          <p className="inline-flex items-center gap-2 rounded-full border border-[#5ED3A6]/25 bg-[#5ED3A6]/10 px-3 py-1 text-[12.5px] font-medium text-[#6EE7B7]">
             <Gift className="h-3.5 w-3.5" /> Invited by {invitedBy}
           </p>
         ) : (
           <p className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-[12.5px] font-medium text-white/60">
-            <Sparkles className="h-3.5 w-3.5 text-[#C2B6FF]" /> Free publisher account
+            <Sparkles className="h-3.5 w-3.5 text-[#B5ABFF]" /> Free publisher account
           </p>
         )}
         <h1 className="mt-4 text-balance font-display text-[30px] font-semibold leading-[1.05] tracking-[-0.04em] text-white sm:text-[44px]">
-          Turn your traffic into <span className="mn-text-grad">earnings</span>
+          Turn your traffic into <span className="">earnings</span>
         </h1>
         <p className="mt-3 max-w-[470px] text-pretty text-[15px] leading-relaxed text-white/60 sm:text-[15.5px]">
           Two quick steps and your panel opens: offers, offerwalls, live reports and your wallet.
@@ -143,7 +143,7 @@ export function RegisterPublisher({ userEmail, userName, defaultCountry = "", in
         <ul className="mt-9 hidden space-y-5 lg:block">
           {perks.map(({ icon: Icon, title, text }) => (
             <li key={title} className="flex items-start gap-4">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04] text-[#C2B6FF]">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04] text-[#B5ABFF]">
                 <Icon className="h-5 w-5" />
               </span>
               <span>
@@ -156,19 +156,19 @@ export function RegisterPublisher({ userEmail, userName, defaultCountry = "", in
       </div>
 
       {/* Card */}
-      <div ref={cardRef} className="mn-edge relative scroll-mt-20 overflow-hidden rounded-[28px] bg-[linear-gradient(180deg,rgba(255,255,255,0.06),rgba(255,255,255,0.02))]">
-        <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-28 h-64 w-64 rounded-full bg-[radial-gradient(closest-side,rgba(124,92,255,0.28),transparent)]" />
+      <div ref={cardRef} className="border border-white/[0.08] relative scroll-mt-20 overflow-hidden rounded-[28px] bg-[#15181E]">
+        <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-28 h-64 w-64 rounded-full hidden" />
         {done ? (
           <Welcome id={done.id} name={form.name} referralRate={referralRate} onOpen={() => finishOnboarding().finally(() => router.refresh())} />
         ) : (
           <form onSubmit={submit} className="relative p-5 sm:p-7" noValidate>
             <div className="flex items-center justify-between gap-3">
-              <p className="text-[12.5px] font-medium uppercase tracking-[0.12em] text-white/45">Step {step} of 2</p>
+              <p className="text-[12.5px] font-medium text-white/45">Step {step} of 2</p>
               <p className="text-[12.5px] text-white/45">{step === 1 ? "About you" : "Your audience"}</p>
             </div>
             <div className="mt-2.5 grid grid-cols-2 gap-1.5" aria-hidden="true">
               {[1, 2].map((n) => (
-                <span key={n} className={cn("h-1.5 rounded-full transition-colors duration-300", n <= step ? "bg-[linear-gradient(90deg,#9D8BFF,#5FD4FF)]" : "bg-white/10")} />
+                <span key={n} className={cn("h-1.5 rounded-full transition-colors duration-300", n <= step ? "bg-[#8B7BFF]" : "bg-white/10")} />
               ))}
             </div>
 
@@ -240,10 +240,10 @@ export function RegisterPublisher({ userEmail, userName, defaultCountry = "", in
                         onClick={() => toggleSource(t.key)}
                         className={cn(
                           "inline-flex h-10 items-center gap-1.5 rounded-full border px-3.5 text-[13.5px] font-medium transition-colors [-webkit-tap-highlight-color:transparent]",
-                          on ? "border-[#9D8BFF]/60 bg-[#7C5CFF]/20 text-white" : "border-white/10 bg-white/[0.03] text-white/65 hover:border-white/20 hover:text-white",
+                          on ? "border-[#A99DFF]/60 bg-[#8B7BFF]/20 text-white" : "border-white/10 bg-white/[0.03] text-white/65 hover:border-white/20 hover:text-white",
                         )}
                       >
-                        {on && <Check className="h-3.5 w-3.5 text-[#C2B6FF]" />}
+                        {on && <Check className="h-3.5 w-3.5 text-[#B5ABFF]" />}
                         {t.label}
                       </button>
                     )
@@ -311,7 +311,7 @@ export function RegisterPublisher({ userEmail, userName, defaultCountry = "", in
         <ul className="grid grid-cols-2 gap-2.5 lg:hidden">
           {perks.slice(0, 4).map(({ icon: Icon, title }) => (
             <li key={title} className="rounded-2xl border border-white/[0.08] bg-white/[0.03] p-3.5">
-              <Icon className="h-[18px] w-[18px] text-[#C2B6FF]" />
+              <Icon className="h-[18px] w-[18px] text-[#B5ABFF]" />
               <p className="mt-2 text-[13px] font-medium leading-snug text-white/85">{title}</p>
             </li>
           ))}
@@ -334,8 +334,8 @@ function Welcome({ id, name, referralRate, onOpen }: { id: string; name: string;
   return (
     <div className="portal-enter relative p-6 text-center sm:p-8">
       <span className="relative mx-auto flex h-16 w-16 items-center justify-center">
-        <span aria-hidden="true" className="absolute inset-0 animate-ping rounded-full bg-[#34D399]/20 [animation-iteration-count:2]" />
-        <span className="relative flex h-16 w-16 items-center justify-center rounded-full bg-[linear-gradient(135deg,#34D399,#5FD4FF)] text-[#05060A] shadow-[0_12px_40px_-10px_rgba(52,211,153,0.6)]">
+        <span aria-hidden="true" className="absolute inset-0 animate-ping rounded-full bg-[#5ED3A6]/20 [animation-iteration-count:2]" />
+        <span className="relative flex h-16 w-16 items-center justify-center rounded-full bg-[#8B7BFF] text-[#0E1014] shadow-[0_12px_40px_-10px_rgba(52,211,153,0.6)]">
           <Check className="h-8 w-8" strokeWidth={3} />
         </span>
       </span>
@@ -348,7 +348,7 @@ function Welcome({ id, name, referralRate, onOpen }: { id: string; name: string;
       <ol className="mt-6 space-y-3 text-left">
         {steps.map(({ icon: Icon, title, text }, i) => (
           <li key={title} className="flex items-start gap-3 rounded-2xl border border-white/[0.07] bg-white/[0.03] p-3.5">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/[0.06] text-[#C2B6FF]">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/[0.06] text-[#B5ABFF]">
               <Icon className="h-[18px] w-[18px]" />
             </span>
             <span>

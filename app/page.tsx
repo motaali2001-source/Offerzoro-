@@ -1,20 +1,7 @@
 import type { Metadata } from "next"
 import { SiteHeader } from "@/components/home/site-header"
-import {
-  BuiltIn,
-  ContactBand,
-  FAQ_ITEMS,
-  Faq,
-  FeaturedOffers,
-  Hero,
-  HowItWorks,
-  LiveOffers,
-  Products,
-  SiteFooter,
-  UseCases,
-} from "@/components/home/landing"
-import { PartnerStrip } from "@/components/marketing/partner-strip"
-import { SpotlightTracker } from "@/components/home/spotlight"
+import { FAQ_ITEMS, Faq, SiteFooter } from "@/components/home/landing"
+import { Closing, PremiumHero, ThreeSteps, TwoSides } from "@/components/home/premium"
 import { getLandingData } from "@/lib/landing-data"
 import { MIDNIGHT_VIEWPORT } from "@/lib/midnight"
 
@@ -80,19 +67,15 @@ export default async function HomePage() {
       </noscript>
       <SiteHeader />
       <main>
-        <Hero data={data} />
-        <PartnerStrip />
-        <LiveOffers offers={data.offers} />
-        <Products offers={data.offers} />
-        <FeaturedOffers data={data} />
-        <HowItWorks />
-        <BuiltIn data={data} />
-        <UseCases />
-        <Faq />
-        <ContactBand />
+        <PremiumHero data={data} />
+        <TwoSides />
+        <ThreeSteps />
+        <div className="border-b border-white/[0.07]">
+          <Faq />
+        </div>
+        <Closing />
       </main>
       <SiteFooter />
-      <SpotlightTracker />
     </div>
   )
 }

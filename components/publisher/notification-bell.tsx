@@ -20,10 +20,10 @@ const ICONS = {
 } as const
 
 const TONES = {
-  good: "bg-[#10B981]/15 text-[#3DDC97]",
-  warn: "bg-[#F59E0B]/15 text-[#F6C454]",
-  bad: "bg-[#EF4444]/15 text-[#FF8080]",
-  brand: "bg-[#7C5CFF]/18 text-[#C2B6FF]",
+  good: "bg-[#3FB68B]/15 text-[#5ED3A6]",
+  warn: "bg-[#D99A3E]/15 text-[#E6B25E]",
+  bad: "bg-[#E36464]/15 text-[#EF7E7E]",
+  brand: "bg-[#8B7BFF]/18 text-[#B5ABFF]",
 } as const
 
 function ago(iso: string) {
@@ -106,7 +106,7 @@ export function NotificationBell() {
         >
           <Icon className={cn("h-[17px] w-[17px]", unread > 0 && "text-white")} />
           {unread > 0 && (
-            <span className="absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#FF5C7A] px-1 text-[10.5px] font-bold leading-none text-white ring-2 ring-[#05060A]">
+            <span className="absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#FF5C7A] px-1 text-[10.5px] font-bold leading-none text-white ring-2 ring-[#0E1014]">
               {unread > 9 ? "9+" : unread}
             </span>
           )}
@@ -115,7 +115,7 @@ export function NotificationBell() {
       <PopoverContent
         align="end"
         sideOffset={10}
-        className="w-[min(380px,calc(100vw-24px))] overflow-hidden rounded-[22px] border border-white/10 bg-[#0E0F17]/95 p-0 text-white shadow-[0_30px_80px_-24px_rgba(0,0,0,0.95)] backdrop-blur-xl"
+        className="w-[min(380px,calc(100vw-24px))] overflow-hidden rounded-[22px] border border-white/10 bg-[#15181E]/95 p-0 text-white shadow-[0_30px_80px_-24px_rgba(0,0,0,0.95)] backdrop-blur-xl"
       >
         <div className="flex items-center justify-between border-b border-white/[0.07] px-4 py-3">
           <p className="text-[14.5px] font-semibold">Notifications</p>
@@ -145,12 +145,12 @@ export function NotificationBell() {
                   <Link
                     href={n.href}
                     onClick={() => onOpenChange(false)}
-                    className={cn("flex items-start gap-3 px-4 py-3 transition-colors hover:bg-white/[0.04]", fresh && "bg-[#7C5CFF]/[0.07]")}
+                    className={cn("flex items-start gap-3 px-4 py-3 transition-colors hover:bg-white/[0.04]", fresh && "bg-[#8B7BFF]/[0.07]")}
                   >
                     {n.image && (n.kind === "offer" || n.kind === "conversion") ? (
                       <span className="relative shrink-0">
                         <OfferIcon src={n.image} name={n.text} className="h-9 w-9 rounded-[10px] text-[12px] ring-1 ring-white/10" />
-                        <span className={cn("absolute -bottom-1 -right-1 flex h-[18px] w-[18px] items-center justify-center rounded-full ring-2 ring-[#0E0F17]", TONES[n.tone])}>
+                        <span className={cn("absolute -bottom-1 -right-1 flex h-[18px] w-[18px] items-center justify-center rounded-full ring-2 ring-[#15181E]", TONES[n.tone])}>
                           <KindIcon className="h-3 w-3" />
                         </span>
                       </span>
@@ -166,7 +166,7 @@ export function NotificationBell() {
                       </span>
                       <span className="mt-0.5 line-clamp-2 block text-[12.5px] leading-snug text-white/50">{n.text}</span>
                     </span>
-                    {fresh && <span aria-label="New" className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#A090FF]" />}
+                    {fresh && <span aria-label="New" className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#A99DFF]" />}
                   </Link>
                 </li>
               )

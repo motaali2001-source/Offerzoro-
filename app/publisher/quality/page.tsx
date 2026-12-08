@@ -51,7 +51,7 @@ export default async function QualityPage() {
     <Screen>
       <ReportsHeader active="/publisher/quality" />
 
-      <section className="mn-edge relative overflow-hidden rounded-[26px] bg-[#0C0D15] p-6 sm:p-8">
+      <section className="border border-white/[0.08] relative overflow-hidden rounded-[26px] bg-[#15181E] p-6 sm:p-8">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -right-28 -top-36 h-[400px] w-[500px] rounded-full"
@@ -59,7 +59,7 @@ export default async function QualityPage() {
             background: `radial-gradient(closest-side, ${g.color}33, transparent)`,
           }}
         />
-        <div aria-hidden="true" className="mn-grain" />
+        <div aria-hidden="true" className="hidden" />
         <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center">
           <ScoreRing score={q.score} color={g.color} early={q.early} />
           <div className="min-w-0">
@@ -103,7 +103,7 @@ export default async function QualityPage() {
         <Label>{q.issues.length ? "What to improve" : "Checks"}</Label>
         {q.issues.length === 0 ? (
           <p className="mt-4 flex items-start gap-3 text-[14px] text-white/70">
-            <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#3DDC97]" />
+            <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#5ED3A6]" />
             {q.early
               ? "Nothing to flag yet. As your traffic grows, we check click patterns, conversion speed and reversals for you here."
               : "No problems found: clicks come from many different people, conversions take a normal amount of time, and advertisers rarely reverse them."}
@@ -115,11 +115,11 @@ export default async function QualityPage() {
                 key={i.key}
                 className={cn(
                   "rounded-2xl border p-4",
-                  i.severity === "high" ? "border-[#FF8080]/25 bg-[#EF4444]/[0.06]" : "border-[#F6C454]/25 bg-[#F59E0B]/[0.06]",
+                  i.severity === "high" ? "border-[#EF7E7E]/25 bg-[#E36464]/[0.06]" : "border-[#E6B25E]/25 bg-[#D99A3E]/[0.06]",
                 )}
               >
                 <p className="flex items-center gap-2 text-[14.5px] font-semibold text-white">
-                  <AlertTriangle className={cn("h-4 w-4", i.severity === "high" ? "text-[#FF8080]" : "text-[#F6C454]")} /> {i.title}
+                  <AlertTriangle className={cn("h-4 w-4", i.severity === "high" ? "text-[#EF7E7E]" : "text-[#E6B25E]")} /> {i.title}
                 </p>
                 <p className="mt-1 text-[13px] text-white/50">{i.detail}</p>
                 {i.tip && <p className="mt-2 text-[13.5px] leading-relaxed text-white/75">{i.tip}</p>}
@@ -179,7 +179,7 @@ export default async function QualityPage() {
 
       <Surface className="p-5 sm:p-6">
         <p className="flex items-start gap-3 text-[13.5px] leading-relaxed text-white/60">
-          <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#C2B6FF]" />
+          <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#B5ABFF]" />
           <span>
             Advertisers pay for real people who really complete offers. Clean traffic keeps your conversions approved, helps you reach higher levels, and gets
             you better offers. Median time from click to conversion: <b className="font-semibold text-white">{m.medianSeconds}</b>.
