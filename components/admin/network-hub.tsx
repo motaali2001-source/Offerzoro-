@@ -32,13 +32,13 @@ const STATUS: Record<NetworkEntry["status"], { label: string; tone: string; dot:
 
 const KIND_LABEL = { "built-in": "Built-in", custom: "Custom API", other: "Other source" }
 
-function PostbackRow({ url }: { url: string }) {
+function PostbackRow({ url, label = "Postback" }: { url: string; label?: string }) {
   const [show, setShow] = useState(false)
   const [copied, setCopied] = useState(false)
   const masked = url.replace(/(token=)([^&]{4})[^&]*/, (_m, k, head) => `${k}${head}••••••••`)
   return (
     <div className="flex items-center gap-2 rounded-2xl bg-canvas px-3 py-2 ring-1 ring-inset ring-ink/[0.06]">
-      <span className="shrink-0 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Postback</span>
+      <span className="shrink-0 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{label}</span>
       <code className="min-w-0 flex-1 truncate font-mono text-[12px] text-ink" title={show ? url : undefined}>
         {show ? url : masked}
       </code>
@@ -152,8 +152,14 @@ function NetworkCard({ n }: { n: NetworkEntry }) {
       {n.connect === "torox" && connecting && <ToroxConnectDialog open onOpenChange={setConnecting} setup={n.setup} />}
 
       {n.postbackUrl && (n.connect !== "torox" || n.configured) && (
-        <div className="mt-4">
-          <PostbackRow url={n.postbackUrl} />
+        <div className="mt-4 space-y-2">
+          <PostbackRow url={n.postbackUrl} label={n.minimalPostbackUrl ? "Custom" : "Postback"} />
+          {n.minimalPostbackUrl && <PostbackRow url={n.minimalPostbackUrl} label="Minimal" />}
+          {n.minimalPostbackUrl && (
+            <p className="px-1 text-[12px] leading-relaxed text-muted-foreground">
+              Use <b className="font-semibold text-ink">Custom</b> (Torox recommends it for API offers, which is how OfferZoro uses Torox). <b className="font-semibold text-ink">Minimal</b> also works: Torox adds its parameters to the end itself.
+            </p>
+          )}
         </div>
       )}
 

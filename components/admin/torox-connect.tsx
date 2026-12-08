@@ -3,11 +3,12 @@
 import { useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
-import { CheckCircle2, ChevronDown, Loader2, PlugZap, ShieldCheck, Unplug, XCircle, Zap } from "lucide-react"
+import { CheckCircle2, ChevronDown, Loader2, Lock, PlugZap, ShieldCheck, Unplug, XCircle, Zap } from "lucide-react"
+import { Switch } from "@/components/ui/switch"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
-import { disconnectTorox, saveToroxConnection, testToroxConnection, testToroxPostback, type NetworkEntry } from "@/app/actions/network-hub"
+import { disconnectTorox, saveToroxConnection, saveToroxPostbackIps, testToroxConnection, testToroxPostback, type NetworkEntry } from "@/app/actions/network-hub"
 import { cn } from "@/lib/utils"
 
 type Setup = NonNullable<NetworkEntry["setup"]>
@@ -183,6 +184,53 @@ export function ToroxConnectDialog({ open, onOpenChange, setup }: { open: boolea
   )
 }
 
+/** Only accept postbacks from Torox's postback IP (Torox: "the ONLY IP we'll be sending postbacks from"). */
+function IpLock({ ipLock, ips }: { ipLock: boolean; ips: string }) {
+  const router = useRouter()
+  const [pending, start] = useTransition()
+  const [editing, setEditing] = useState(false)
+  const [value, setValue] = useState(ips.split(",").join(", "))
+  const save = (next: { ipLock: boolean; ips?: string }) =>
+    start(async () => {
+      const r = await saveToroxPostbackIps(next)
+      if (r.ok) {
+        toast.success(r.message)
+        setEditing(false)
+        router.refresh()
+      } else toast.error(r.message)
+    })
+  return (
+    <div className="mt-3 rounded-xl bg-[#F7F8FA] px-3 py-2.5 ring-1 ring-inset ring-ink/[0.05]">
+      <div className="flex items-start gap-3">
+        <Lock className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
+        <div className="min-w-0 flex-1">
+          <p className="text-[13px] font-semibold text-ink">Only accept postbacks from Torox&apos;s IP</p>
+          <p className="text-[12px] leading-relaxed text-muted-foreground">
+            {ipLock ? "On" : "Off"} · {ips.split(",").join(", ")}{" "}
+            {!editing && (
+              <button type="button" className="font-semibold text-[#4C2EE6] hover:underline" onClick={() => setEditing(true)}>
+                Change
+              </button>
+            )}
+          </p>
+        </div>
+        <Switch checked={ipLock} disabled={pending} onCheckedChange={(v) => save({ ipLock: v })} aria-label="Only accept postbacks from Torox's IP" />
+      </div>
+      {editing && (
+        <div className="mt-2 flex gap-2 pl-7">
+          <Input value={value} onChange={(e) => setValue(e.target.value)} className="h-9 font-mono text-[12.5px]" aria-label="Torox postback IPs" />
+          <Button size="sm" disabled={pending} onClick={() => save({ ipLock, ips: value })}>
+            {pending ? <Loader2 className="animate-spin" /> : null} Save
+          </Button>
+          <Button size="sm" variant="ghost" disabled={pending} onClick={() => setEditing(false)}>
+            Cancel
+          </Button>
+        </div>
+      )}
+    </div>
+  )
+}
+
 /** Connection summary, postback steps and the postback self-test on the Torox card. */
 export function ToroxPanel({ n, onEdit }: { n: NetworkEntry; onEdit: () => void }) {
   const [busy, setBusy] = useState(false)
@@ -228,10 +276,25 @@ export function ToroxPanel({ n, onEdit }: { n: NetworkEntry; onEdit: () => void 
         <p className="flex items-center gap-1.5 text-[13.5px] font-semibold text-ink">
           <ShieldCheck className="h-4 w-4 text-emerald-600" /> Postback
         </p>
-        <p className="mt-1 text-[12.5px] leading-relaxed text-muted-foreground">
-          In Torox → App Placements → this placement, set the Postback URL to the one below. Torox signs every postback with your App Key; OfferZoro checks it,
-          credits the right publisher from the click, and undoes the conversion when Torox sends a chargeback.
+        <ol className="mt-2 list-decimal space-y-1 pl-5 text-[12.5px] leading-relaxed text-muted-foreground marker:font-semibold marker:text-ink">
+          <li>
+            In Torox → <b className="font-semibold text-ink">App Placements</b> → this placement, paste the <b className="font-semibold text-ink">Custom</b> postback URL
+            below as the postback URL.
+          </li>
+          <li>
+            In the placement&apos;s settings, tick <b className="font-semibold text-ink">Send Negative Postback in case of Reversals?</b> It is off by default; without it,
+            reversed conversions stay paid here.
+          </li>
+          <li>
+            Send one from Torox&apos;s <b className="font-semibold text-ink">Postback Tester</b>. It shows up below as a test (answered &quot;1&quot;, nothing paid).
+          </li>
+        </ol>
+        <p className="mt-2 text-[12px] leading-relaxed text-muted-foreground">
+          Every postback must carry your token and Torox&apos;s signature (md5 of oid-user_id-App Key). The converted offer (oid) must match the offer the user
+          clicked, or it isn&apos;t paid. Negative amounts undo the conversion. Torox gets &quot;1&quot; when it&apos;s handled (duplicates too) and &quot;0&quot; when
+          it&apos;s refused, and retries up to 5 times on &quot;0&quot;.
         </p>
+        <IpLock ipLock={n.setup.ipLock} ips={n.setup.ips} />
         <p className="mt-2 text-[12.5px] text-muted-foreground">
           {n.lastPostback ? (
             <>

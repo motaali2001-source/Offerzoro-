@@ -26,6 +26,9 @@ export const TOROX_API_URLS = ["https://www.offertoro.com/api/", "https://torox.
 
 export type ToroxPlatform = "all" | "mobile" | "desktop"
 
+/** Torox sends every postback from this one IP (Torox docs: "Postback IPs"). */
+export const TOROX_POSTBACK_IP = "44.212.211.226"
+
 export interface ToroxSettings {
   pubId: string
   appId: string
@@ -35,6 +38,10 @@ export interface ToroxSettings {
   platform: ToroxPlatform
   /** Optional endpoint override, e.g. a new API URL from Torox. */
   apiUrl: string
+  /** Accept postbacks only from the IPs below (on by default, as Torox asks). */
+  ipLock: boolean
+  /** Comma-separated IPs Torox posts from. */
+  ips: string
   updatedAt?: string
 }
 
@@ -79,8 +86,25 @@ export function normalizeSettings(s: Partial<ToroxSettings>): ToroxSettings {
     platform,
     // https only (plain http just for a local test server).
     apiUrl: /^(https:\/\/|http:\/\/(localhost|127\.0\.0\.1)[:/])[^\s]+$/i.test(clean(s.apiUrl, 300)) ? clean(s.apiUrl, 300) : "",
+    ipLock: s.ipLock !== false,
+    ips: normalizeIps(s.ips) || TOROX_POSTBACK_IP,
     updatedAt: s.updatedAt,
   }
+}
+
+/** "44.1.2.3, 2001:db8::1" → validated, de-duplicated, comma-joined. */
+export function normalizeIps(v: unknown): string {
+  const ips = String(v ?? "")
+    .split(/[\s,;]+/)
+    .map((x) => x.trim().toLowerCase())
+    .filter((x) => /^(\d{1,3}\.){3}\d{1,3}$/.test(x) || /^[0-9a-f:]{3,45}$/.test(x))
+  return [...new Set(ips)].slice(0, 10).join(",")
+}
+
+/** Is this caller one of the allowed Torox IPs? ("::ffff:1.2.3.4" counts as 1.2.3.4.) */
+export function toroxIpAllowed(callerIp: string | null, ips: string): boolean {
+  const ip = (callerIp ?? "").trim().toLowerCase().replace(/^::ffff:/, "")
+  return !!ip && ips.split(",").includes(ip)
 }
 
 export async function saveToroxSettings(s: ToroxSettings): Promise<void> {

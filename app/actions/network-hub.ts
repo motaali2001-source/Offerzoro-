@@ -15,15 +15,17 @@ import {
   getToroxSettings,
   getToroxSyncState,
   keyHint,
+  normalizeIps,
   normalizeSettings,
   saveToroxSettings,
+  TOROX_POSTBACK_IP,
   syncToroxOffers,
   toroxSignature,
   type ToroxSettings,
 } from '@/lib/networks/torox'
 import { handleToroxPostback } from '@/lib/networks/torox-postback'
 import { logAudit } from '@/lib/ops/audit'
-import { toroxPostbackUrl } from '@/lib/networks/torox-url'
+import { toroxMinimalPostbackUrl, toroxPostbackUrl } from '@/lib/networks/torox-url'
 
 const SITE = 'https://offerzoro.com'
 
@@ -51,12 +53,14 @@ export type NetworkEntry = {
   lastSyncedAt: string | null
   lastSyncMessage: string | null
   postbackUrl: string | null
+  /** Torox only: the URL for its "Minimal Parameter Postback" mode. */
+  minimalPostbackUrl?: string | null
   topOffers: { id: number; name: string; image: string | null }[]
   canSync: boolean
   /** Connected from this page (no environment variables). */
   connect: 'torox' | null
   /** The saved connection, without the secret. */
-  setup: { pubId: string; appId: string; keyHint: string; countries: string; platform: string; apiUrl: string } | null
+  setup: { pubId: string; appId: string; keyHint: string; countries: string; platform: string; apiUrl: string; ipLock: boolean; ips: string } | null
   /** The latest postback this network sent. */
   lastPostback: { at: string; outcome: string; message: string | null } | null
 }
@@ -188,11 +192,12 @@ export async function getNetworkHub() {
       lastSyncedAt: isTorox ? (toroxSync?.at ?? stats.lastOfferUpdate) : stats.lastOfferUpdate,
       lastSyncMessage: syncFailed ? toroxSync!.message : null,
       postbackUrl: isTorox ? (token ? toroxPostbackUrl(SITE, token) : null) : globalPostback,
+      minimalPostbackUrl: isTorox && token ? toroxMinimalPostbackUrl(SITE, token) : null,
       canSync: configured && !isPaused,
       connect: b.connect ?? null,
       setup:
         isTorox && torox
-          ? { pubId: torox.pubId, appId: torox.appId, keyHint: keyHint(torox.secretKey), countries: torox.countries, platform: torox.platform, apiUrl: torox.apiUrl }
+          ? { pubId: torox.pubId, appId: torox.appId, keyHint: keyHint(torox.secretKey), countries: torox.countries, platform: torox.platform, apiUrl: torox.apiUrl, ipLock: torox.ipLock, ips: torox.ips }
           : null,
       lastPostback: pb ? { at: iso(pb.created_at)!, outcome: String(pb.outcome), message: (pb.message as string | null) ?? null } : null,
       ...stats,
@@ -276,6 +281,9 @@ async function toroxFromInput(input: ToroxInput) {
     countries: input.countries,
     platform: input.platform as ToroxSettings['platform'],
     apiUrl: input.apiUrl,
+    // Postback IP settings live on the Torox card, so a reconnect keeps them.
+    ipLock: saved?.ipLock,
+    ips: saved?.ips,
   })
   if (!/^\d{1,12}$/.test(s.pubId)) return { error: 'Publisher ID is a number. Find it in Torox → Account.' }
   if (!/^\d{1,12}$/.test(s.appId)) return { error: 'App ID is a number. Find it in Torox → App Placements.' }
@@ -323,6 +331,24 @@ export async function saveToroxConnection(input: ToroxInput): Promise<{ ok: bool
     revalidatePath('/dashboard/networks')
     return { ok: false, message: `Saved, but the first sync failed: ${e instanceof Error ? e.message : 'unknown error'}` }
   }
+}
+
+/** Accept Torox postbacks only from its postback IP(s). */
+export async function saveToroxPostbackIps(input: { ipLock: boolean; ips?: string }): Promise<{ ok: boolean; message: string }> {
+  const me = await requirePermission('offers.manage')
+  const s = await getToroxSettings()
+  if (!s) return { ok: false, message: 'Connect Torox first.' }
+  const ips = input.ips === undefined ? s.ips : normalizeIps(input.ips)
+  if (input.ips !== undefined && !ips) return { ok: false, message: `Enter at least one IP address, e.g. ${TOROX_POSTBACK_IP}.` }
+  await saveToroxSettings({ ...s, ipLock: !!input.ipLock, ips })
+  await logAudit(
+    me,
+    'network.update',
+    input.ipLock ? `Torox postbacks: only from ${ips.split(',').join(', ')}` : 'Torox postbacks: accepted from any IP (token and signature still checked)',
+    { type: 'network', id: 'torox' },
+  )
+  revalidatePath('/dashboard/networks')
+  return { ok: true, message: input.ipLock ? 'Only Torox\'s postback IP is accepted now.' : 'Postbacks from any IP are accepted (token and signature still checked).' }
 }
 
 /** Forget the connection; Torox offers leave the walls (kept as drafts). */
