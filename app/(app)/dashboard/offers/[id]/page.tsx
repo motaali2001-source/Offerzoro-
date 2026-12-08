@@ -60,7 +60,7 @@ export default async function OfferPage({ params }: { params: Promise<{ id: stri
             {o.name}
           </span>
         }
-        description={`#${o.id} · ${o.category} · ${o.payoutType.toUpperCase()}${o.source ? ` · from ${o.source === "adbreak" ? "AdBreak" : o.source}` : ""} · ${o.status === "active" ? "Live" : "Paused"}`}
+        description={`#${o.id} · ${o.category} · ${o.payoutType.toUpperCase()}${o.source ? ` · from ${o.source === "adbreak" ? "AdBreak" : o.source === "torox" ? "Torox" : o.source}` : ""} · ${o.status === "active" ? "Live" : "Paused"}`}
         actions={
           <>
             {o.previewUrl && (

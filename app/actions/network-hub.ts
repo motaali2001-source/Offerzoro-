@@ -8,16 +8,24 @@ import { offer, offerwallNetwork } from '@/lib/db/schema'
 import { isAdmin } from '@/lib/auth-utils'
 import { getInboundPostbackToken } from '@/lib/settings'
 import { getPausedSources, setSourcePaused } from '@/lib/network-control'
-import { syncAdBreakOffers } from '@/lib/adbreak'
+import { BUILT_IN_NETWORKS as BUILT_IN } from '@/lib/networks/registry'
+import {
+  clearToroxSettings,
+  fetchToroxFeed,
+  getToroxSettings,
+  getToroxSyncState,
+  keyHint,
+  normalizeSettings,
+  saveToroxSettings,
+  syncToroxOffers,
+  toroxSignature,
+  type ToroxSettings,
+} from '@/lib/networks/torox'
+import { handleToroxPostback } from '@/lib/networks/torox-postback'
+import { logAudit } from '@/lib/ops/audit'
+import { toroxPostbackUrl } from '@/lib/networks/torox-url'
 
 const SITE = 'https://offerzoro.com'
-
-type BuiltIn = { key: string; name: string; env: string[]; sync: () => Promise<unknown>; site?: string }
-
-// OfferZoro runs on AdBreak Media only.
-const BUILT_IN: BuiltIn[] = [
-  { key: 'adbreak', name: 'AdBreak Media', env: ['ADBREAK_PUBLISHER_KEY', 'ADBREAK_PLACEMENT_IDENTIFIER'], sync: syncAdBreakOffers },
-]
 
 async function requireAdmin() {
   if (!(await isAdmin())) throw new Error('Unauthorized')
@@ -45,6 +53,12 @@ export type NetworkEntry = {
   postbackUrl: string | null
   topOffers: { id: number; name: string; image: string | null }[]
   canSync: boolean
+  /** Connected from this page (no environment variables). */
+  connect: 'torox' | null
+  /** The saved connection, without the secret. */
+  setup: { pubId: string; appId: string; keyHint: string; countries: string; platform: string; apiUrl: string } | null
+  /** The latest postback this network sent. */
+  lastPostback: { at: string; outcome: string; message: string | null } | null
 }
 
 type Row = Record<string, unknown>
@@ -56,7 +70,7 @@ const iso = (v: unknown) => (v ? new Date(v as string).toISOString() : null)
 export async function getNetworkHub() {
   await requireAdmin()
 
-  const [offerStats, convStats, top, customs, paused, token] = await Promise.all([
+  const [offerStats, convStats, top, customs, paused, token, torox, toroxSync, lastPostbacks] = await Promise.all([
     db.execute(sql`
       select lower("externalSource") as src,
              count(*)::int as total,
@@ -103,7 +117,16 @@ export async function getNetworkHub() {
       .from(offerwallNetwork),
     getPausedSources(),
     getInboundPostbackToken().catch(() => ''),
+    getToroxSettings(),
+    getToroxSyncState(),
+    db
+      .execute(sql`
+        select distinct on ("source") "source", "created_at", "outcome", "message" from "postback_log"
+        where "source" in ('network:torox') order by "source", "created_at" desc
+      `)
+      .catch(() => ({ rows: [] })),
   ])
+  void customs
 
   const offersBy = new Map(rowsOf(offerStats).map((r) => [String(r.src), r]))
   const convBy = new Map(rowsOf(convStats).map((r) => [String(r.src), r]))
@@ -134,12 +157,17 @@ export async function getNetworkHub() {
   const entries: NetworkEntry[] = []
   const seen = new Set<string>()
 
+  const postbackBy = new Map(rowsOf(lastPostbacks).map((r) => [String(r.source), r]))
+
   for (const b of BUILT_IN) {
     seen.add(b.key)
     const missingEnv = b.env.filter((name) => !process.env[name])
-    const configured = missingEnv.length === 0
+    const configured = await b.isConfigured()
     const stats = base(b.key)
     const isPaused = paused.has(b.key)
+    const isTorox = b.connect === 'torox'
+    const syncFailed = isTorox && !!torox && !!toroxSync && !toroxSync.ok
+    const pb = postbackBy.get(`network:${b.key}`)
     entries.push({
       key: b.key,
       name: b.name,
@@ -148,11 +176,25 @@ export async function getNetworkHub() {
       configured,
       missingEnv,
       paused: isPaused,
-      status: isPaused ? 'paused' : !configured && stats.offersActive === 0 ? 'needs-setup' : stats.offersActive > 0 ? 'serving' : 'idle',
-      lastSyncedAt: stats.lastOfferUpdate,
-      lastSyncMessage: null,
-      postbackUrl: globalPostback,
+      status: isPaused
+        ? 'paused'
+        : syncFailed
+          ? 'error'
+          : !configured && stats.offersActive === 0
+            ? 'needs-setup'
+            : stats.offersActive > 0
+              ? 'serving'
+              : 'idle',
+      lastSyncedAt: isTorox ? (toroxSync?.at ?? stats.lastOfferUpdate) : stats.lastOfferUpdate,
+      lastSyncMessage: syncFailed ? toroxSync!.message : null,
+      postbackUrl: isTorox ? (token ? toroxPostbackUrl(SITE, token) : null) : globalPostback,
       canSync: configured && !isPaused,
+      connect: b.connect ?? null,
+      setup:
+        isTorox && torox
+          ? { pubId: torox.pubId, appId: torox.appId, keyHint: keyHint(torox.secretKey), countries: torox.countries, platform: torox.platform, apiUrl: torox.apiUrl }
+          : null,
+      lastPostback: pb ? { at: iso(pb.created_at)!, outcome: String(pb.outcome), message: (pb.message as string | null) ?? null } : null,
       ...stats,
     })
   }
@@ -182,6 +224,7 @@ export async function syncNetworkNow(key: string) {
     if (!b) return { ok: false, message: 'This source has no sync.' }
     const missing = b.env.filter((name) => !process.env[name])
     if (missing.length) return { ok: false, message: `Missing settings: ${missing.join(', ')}` }
+    if (!(await b.isConfigured())) return { ok: false, message: `Connect ${b.name} first.` }
     const result = await b.sync()
     revalidatePath('/dashboard/networks')
     return { ok: true, message: summarize(result) }
@@ -194,7 +237,7 @@ function summarize(result: unknown): string {
   if (!result || typeof result !== 'object') return 'Sync finished.'
   const r = result as Record<string, unknown>
   const parts: string[] = []
-  for (const k of ['synced', 'created', 'inserted', 'updated', 'failed', 'deactivated']) {
+  for (const k of ['synced', 'created', 'inserted', 'updated', 'ended', 'failed', 'deactivated']) {
     if (typeof r[k] === 'number') parts.push(`${r[k]} ${k}`)
   }
   if (typeof r.message === 'string' && r.message) parts.push(r.message)
@@ -217,4 +260,124 @@ export async function setNetworkPaused(key: string, pause: boolean) {
   }
   revalidatePath('/dashboard/networks')
   return { ok: true, changed: changed.length }
+}
+
+// ------------------------------------------------------------------ Torox --
+
+type ToroxInput = { pubId: string; appId: string; secretKey?: string; countries?: string; platform?: string; apiUrl?: string }
+
+/** The input with the saved App Key filled in when the field was left blank. */
+async function toroxFromInput(input: ToroxInput) {
+  const saved = await getToroxSettings()
+  const s = normalizeSettings({
+    pubId: input.pubId,
+    appId: input.appId,
+    secretKey: input.secretKey?.trim() || saved?.secretKey || '',
+    countries: input.countries,
+    platform: input.platform as ToroxSettings['platform'],
+    apiUrl: input.apiUrl,
+  })
+  if (!/^\d{1,12}$/.test(s.pubId)) return { error: 'Publisher ID is a number. Find it in Torox → Account.' }
+  if (!/^\d{1,12}$/.test(s.appId)) return { error: 'App ID is a number. Find it in Torox → App Placements.' }
+  if (s.secretKey.length < 6) return { error: 'Paste the App Key (secret key) of that placement.' }
+  return { settings: s }
+}
+
+/** Fetch the feed without saving anything: how many offers, a few names. */
+export async function testToroxConnection(input: ToroxInput): Promise<{ ok: true; total: number; sample: string[]; endpoint: string; skipped: number } | { ok: false; message: string }> {
+  await requirePermission('offers.manage')
+  const r = await toroxFromInput(input)
+  if ('error' in r) return { ok: false, message: r.error! }
+  try {
+    const feed = await fetchToroxFeed(r.settings)
+    if (!feed.offers.length) return { ok: false, message: feed.raw ? 'Torox answered, but none of its offers had a usable name and link.' : 'Connected, but Torox sent no offers for this placement yet.' }
+    return { ok: true, total: feed.offers.length, sample: feed.offers.slice(0, 4).map((o) => `${o.name} ($${o.payoutAmount.toFixed(2)})`), endpoint: feed.endpoint, skipped: feed.skipped }
+  } catch (e) {
+    return { ok: false, message: e instanceof Error ? e.message : 'Torox did not answer' }
+  }
+}
+
+/** Save the connection (after a working test) and pull the offers. */
+export async function saveToroxConnection(input: ToroxInput): Promise<{ ok: boolean; message: string }> {
+  const me = await requirePermission('offers.manage')
+  const r = await toroxFromInput(input)
+  if ('error' in r) return { ok: false, message: r.error! }
+  try {
+    await fetchToroxFeed(r.settings)
+  } catch (e) {
+    return { ok: false, message: `Not saved: ${e instanceof Error ? e.message : 'Torox did not answer'}` }
+  }
+  await saveToroxSettings(r.settings)
+  await logAudit(me, 'network.connect', `Connected Torox (publisher ${r.settings.pubId}, placement ${r.settings.appId})`, { type: 'network', id: 'torox' })
+  const paused = await getPausedSources()
+  if (paused.has('torox')) {
+    revalidatePath('/dashboard/networks')
+    return { ok: true, message: 'Saved. Torox is paused, so its offers stay off the walls until you resume it.' }
+  }
+  try {
+    const result = await syncToroxOffers()
+    revalidatePath('/dashboard/networks')
+    revalidatePath('/dashboard/offers')
+    return { ok: true, message: `Connected. ${result.total} offers: ${result.created} new, ${result.updated} updated.` }
+  } catch (e) {
+    revalidatePath('/dashboard/networks')
+    return { ok: false, message: `Saved, but the first sync failed: ${e instanceof Error ? e.message : 'unknown error'}` }
+  }
+}
+
+/** Forget the connection; Torox offers leave the walls (kept as drafts). */
+export async function disconnectTorox(): Promise<{ ok: boolean; message: string }> {
+  const me = await requirePermission('offers.manage')
+  await clearToroxSettings()
+  const off = await db
+    .update(offer)
+    .set({ status: 'draft', updatedAt: new Date() })
+    .where(and(eq(offer.externalSource, 'torox'), inArray(offer.status, ['active', 'paused'])))
+    .returning({ id: offer.id })
+  await logAudit(me, 'network.disconnect', `Disconnected Torox (${off.length} offers taken off the walls)`, { type: 'network', id: 'torox' })
+  revalidatePath('/dashboard/networks')
+  return { ok: true, message: `Disconnected. ${off.length} Torox offers are off the walls.` }
+}
+
+/**
+ * Check the postback end to end without recording anything: a signed
+ * Torox postback for the latest Torox click (if any) goes through the same
+ * code as a real one, in dry-run.
+ */
+export async function testToroxPostback(): Promise<{ ok: boolean; message: string }> {
+  await requirePermission('offers.manage')
+  const s = await getToroxSettings()
+  if (!s) return { ok: false, message: 'Connect Torox first.' }
+  const latest = rowsOf(
+    await db.execute(sql`
+      select c."clickId", o."externalId", o."payoutAmount" from "click" c join "offer" o on o."id" = c."offerId"
+      where o."externalSource" = 'torox' order by c."createdAt" desc limit 1
+    `),
+  )[0]
+  const wall = latest
+    ? undefined
+    : rowsOf(
+        await db.execute(sql`
+          select c."clickId", o."externalId", o."payoutAmount" from "offerwall_click" c join "offer" o on o."id" = c."offerId"
+          where o."externalSource" = 'torox' order by c."createdAt" desc limit 1
+        `),
+      )[0]
+  const row = latest ?? wall
+  const oid = row ? String(row.externalId) : '1'
+  const userId = row ? String(row.clickId) : 'oz-test-user'
+  const sp = new URLSearchParams({
+    id: `test-${Date.now()}`,
+    oid,
+    user_id: userId,
+    amount: '100',
+    payout: row ? String(Number(row.payoutAmount) || 1) : '1',
+    o_name: 'Test',
+    sig: toroxSignature(oid, userId, s.secretKey),
+  })
+  const r = await handleToroxPostback(sp, { callerIp: null, dryRun: true })
+  if (!row) return { ok: r.body === '1', message: `Signature check works. No one has clicked a Torox offer yet, so there's no real click to match: ${r.message}` }
+  return {
+    ok: r.body === '1',
+    message: r.body === '1' ? `A conversion for the latest Torox click would be ${r.outcome} (${r.match ?? 'no match'}). Nothing was recorded.` : `It would be refused: ${r.message}`,
+  }
 }

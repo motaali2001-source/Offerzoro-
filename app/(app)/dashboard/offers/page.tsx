@@ -201,7 +201,7 @@ export default function OffersPage() {
         eyebrow="Offers & traffic"
         icon={Gift}
         title="Offers"
-        description="Your AdBreak Media catalog. Search, pause or edit payouts."
+        description="Offers from your networks (AdBreak Media, Torox). Search, pause or edit payouts."
         actions={
           <>
             <Button variant="outline" onClick={handleSync} disabled={syncing}>
@@ -216,7 +216,7 @@ export default function OffersPage() {
         <StatTile icon={Gift} label="Offers" value={stats.total.toLocaleString("en-US")} />
         <StatTile icon={Play} tone="green" label="Active" value={stats.active.toLocaleString("en-US")} />
         <StatTile icon={Pause} tone="amber" label="Paused" value={stats.paused.toLocaleString("en-US")} />
-        <StatTile icon={Network} tone="sky" label="From AdBreak" value={stats.external.toLocaleString("en-US")} />
+        <StatTile icon={Network} tone="sky" label="From networks" value={stats.external.toLocaleString("en-US")} />
         <StatTile icon={DollarSign} tone="ink" label="Converting · 30 days" value={stats.converting30.toLocaleString("en-US")} hint="Offers with an approved conversion" className="col-span-2 lg:col-span-1" />
       </div>
 
@@ -298,7 +298,7 @@ export default function OffersPage() {
             <p className="text-muted-foreground">No offers found</p>
             <Button className="mt-4" onClick={handleSync}>
               <RefreshCw className="mr-2 h-4 w-4" />
-              Sync from AdBreakMedia
+              Sync from your networks
             </Button>
           </div>
         ) : (
@@ -533,7 +533,8 @@ function EditOfferModal({
     requiresApproval: false,
   })
 
-  const isAdbreak = offer?.externalSource === "adbreak"
+  const isAdbreak = offer?.externalSource === "adbreak" || offer?.externalSource === "torox"
+  const sourceName = offer?.externalSource === "torox" ? "Torox" : "AdBreak Media"
 
   useEffect(() => {
     if (!offer) return
@@ -632,7 +633,7 @@ function EditOfferModal({
           <DialogTitle>Edit Offer</DialogTitle>
           <DialogDescription>
             {isAdbreak
-              ? "AdBreakMedia offer — your edits override the synced values until the next sync."
+              ? `${sourceName} offer: your edits override the synced values until the next sync.`
               : "Update this manual offer"}
           </DialogDescription>
         </DialogHeader>
@@ -641,7 +642,7 @@ function EditOfferModal({
           <div className="flex items-start gap-2 rounded-lg border border-blue-200 bg-blue-50 p-3 text-xs text-blue-700 ">
             <Info className="mt-0.5 h-4 w-4 flex-shrink-0" />
             <span>
-              This is an external (AdBreak) offer. Re-running &quot;Sync Offers&quot; may overwrite
+              This offer comes from {sourceName}. Re-running &quot;Sync offers&quot; may overwrite
               core fields like name, payout, and URL with the source data.
             </span>
           </div>

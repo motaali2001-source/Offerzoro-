@@ -7,6 +7,7 @@ import { Check, Copy, Eye, EyeOff, Loader2, Pause, Play, RefreshCw, Settings2 } 
 import { Button } from "@/components/ui/button"
 import { OfferIcon } from "@/components/home/offer-icon"
 import { setNetworkPaused, syncNetworkNow, type NetworkEntry } from "@/app/actions/network-hub"
+import { ToroxConnectDialog, ToroxPanel } from "@/components/admin/torox-connect"
 import { cn } from "@/lib/utils"
 
 const money = (v: number) => `$${v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
@@ -64,6 +65,7 @@ function PostbackRow({ url }: { url: string }) {
 function NetworkCard({ n }: { n: NetworkEntry }) {
   const router = useRouter()
   const [busy, setBusy] = useState<"sync" | "pause" | null>(null)
+  const [connecting, setConnecting] = useState(false)
   const [, startTransition] = useTransition()
   const s = STATUS[n.status]
   const hue = Array.from(n.name).reduce((t, c) => t + c.charCodeAt(0), 0) % 360
@@ -146,7 +148,10 @@ function NetworkCard({ n }: { n: NetworkEntry }) {
         <p className="mt-4 rounded-2xl bg-rose-50 p-3 text-[12px] text-rose-700 ring-1 ring-inset ring-rose-200">{n.lastSyncMessage}</p>
       )}
 
-      {n.postbackUrl && (
+      {n.connect === "torox" && <ToroxPanel n={n} onEdit={() => setConnecting(true)} />}
+      {n.connect === "torox" && connecting && <ToroxConnectDialog open onOpenChange={setConnecting} setup={n.setup} />}
+
+      {n.postbackUrl && (n.connect !== "torox" || n.configured) && (
         <div className="mt-4">
           <PostbackRow url={n.postbackUrl} />
         </div>

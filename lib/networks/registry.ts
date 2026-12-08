@@ -1,0 +1,54 @@
+import { syncAdBreakOffers } from "@/lib/adbreak"
+import { getToroxSettings, syncToroxOffers } from "@/lib/networks/torox"
+
+/** The networks OfferZoro pulls offers from. Their offers are the live ones. */
+export interface BuiltInNetwork {
+  key: string
+  name: string
+  /** Environment variables it needs (AdBreak). */
+  env: string[]
+  /** Connected from the Networks page instead (Torox). */
+  connect?: "torox"
+  isConfigured: () => Promise<boolean>
+  sync: () => Promise<unknown>
+}
+
+export const BUILT_IN_NETWORKS: BuiltInNetwork[] = [
+  {
+    key: "adbreak",
+    name: "AdBreak Media",
+    env: ["ADBREAK_PUBLISHER_KEY", "ADBREAK_PLACEMENT_IDENTIFIER"],
+    isConfigured: async () => !!(process.env.ADBREAK_PUBLISHER_KEY && process.env.ADBREAK_PLACEMENT_IDENTIFIER),
+    sync: syncAdBreakOffers,
+  },
+  {
+    key: "torox",
+    name: "Torox",
+    env: [],
+    connect: "torox",
+    isConfigured: async () => !!(await getToroxSettings()),
+    sync: syncToroxOffers,
+  },
+]
+
+/** Sync every connected, unpaused network (the daily cron and "Sync offers"). */
+export async function syncAllNetworks(paused: Set<string>) {
+  const results: { key: string; name: string; ok: boolean; skipped?: string; result?: unknown; error?: string }[] = []
+  for (const n of BUILT_IN_NETWORKS) {
+    if (paused.has(n.key)) {
+      results.push({ key: n.key, name: n.name, ok: true, skipped: "paused by an admin" })
+      continue
+    }
+    if (!(await n.isConfigured())) {
+      results.push({ key: n.key, name: n.name, ok: true, skipped: "not connected" })
+      continue
+    }
+    try {
+      results.push({ key: n.key, name: n.name, ok: true, result: await n.sync() })
+    } catch (error) {
+      console.error(`[sync] ${n.name}:`, error)
+      results.push({ key: n.key, name: n.name, ok: false, error: error instanceof Error ? error.message : "Sync failed" })
+    }
+  }
+  return results
+}
