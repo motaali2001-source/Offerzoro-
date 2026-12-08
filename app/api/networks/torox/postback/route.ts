@@ -13,8 +13,20 @@ export const maxDuration = 60
  */
 async function handle(request: NextRequest) {
   const sp = await readCallbackParams(request)
-  const r = await handleToroxPostback(sp, { callerIp: requestIp(request.headers) })
-  return new Response(r.body, { status: r.status, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } })
+  const callerIp = requestIp(request.headers)
+  let r: Awaited<ReturnType<typeof handleToroxPostback>>
+  try {
+    r = await handleToroxPostback(sp, { callerIp })
+  } catch (error) {
+    console.error("[torox-postback] failed:", error)
+    r = { status: 500, body: "0", outcome: "error", message: "Unexpected error" }
+  }
+  // One line per postback (no token, no signature) so problems show in the logs.
+  console.info(`[torox-postback] ${r.body} ${r.outcome} (${r.status}) from ${callerIp ?? "unknown IP"}: ${r.message}`)
+  // Torox reads only the body: "1" = received, "0" = received incorrectly
+  // (it retries). Always HTTP 200, so its Postback Tester shows our answer
+  // instead of a generic error.
+  return new Response(r.body, { status: 200, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } })
 }
 
 export const GET = handle
