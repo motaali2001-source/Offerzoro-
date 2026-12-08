@@ -15,6 +15,9 @@ import { sendTestPublisherPostback } from '@/lib/publisher-postback'
 import { getPublisherMetrics } from '@/lib/metrics'
 import { cookies } from 'next/headers'
 import { attachReferral, REF_COOKIE } from '@/lib/programs/referrals'
+import { isCountryCode } from '@/lib/countries'
+import { TRAFFIC_SOURCES } from '@/lib/publisher/account-options'
+import { ensureOpsSchema } from '@/lib/ops/schema'
 
 // Resolve the public-facing base URL for building absolute tracking links.
 // Falls back through several env vars so links are never left as bare paths.
@@ -72,10 +75,36 @@ export async function registerAsPublisher(data: {
   website?: string
   payoutMethod?: string
   payoutDetails?: string
+  country?: string
+  trafficSources?: string[]
+  /** Telegram @username or WhatsApp number, so the team can reach them. */
+  contact?: string
 }) {
-  console.log('[v0] registerAsPublisher called with data:', JSON.stringify(data))
-  
   const session = await getSession()
+  const clean = (v: unknown, max = 120) => String(v ?? '').trim().replace(/\s+/g, ' ').slice(0, max)
+  const name = clean(data.name, 80)
+  if (name.length < 2) throw new Error('Please enter your name')
+  const company = clean(data.company) || undefined
+  let website = clean(data.website, 300) || undefined
+  if (website && !/^https?:\/\//i.test(website)) website = `https://${website}`
+  if (website) {
+    try {
+      new URL(website)
+    } catch {
+      throw new Error("That website or app link doesn't look right")
+    }
+  }
+  const country = isCountryCode(data.country) ? data.country!.toUpperCase() : undefined
+  const allowedSources = new Set<string>(TRAFFIC_SOURCES.map((t) => t.key))
+  const sources = [...new Set((data.trafficSources ?? []).filter((s) => allowedSources.has(s)))]
+  const contact = clean(data.contact, 40).replace(/^https?:\/\/t\.me\//i, '@')
+  let telegram: string | null = null
+  let whatsapp: string | null = null
+  if (contact) {
+    if (/^\+?[0-9 ()-]{7,20}$/.test(contact)) whatsapp = contact
+    else if (/^@?[A-Za-z0-9_]{4,32}$/.test(contact)) telegram = contact.startsWith('@') ? contact : `@${contact}`
+    else throw new Error('Contact: use your Telegram @username or a WhatsApp number with the country code')
+  }
   console.log('[v0] Session user:', session.user.email)
   
   // Check if already registered
@@ -99,10 +128,11 @@ export async function registerAsPublisher(data: {
     .values({
       visibleAffId,
       userId: session.user.id,
-      name: data.name,
+      name,
       email: session.user.email,
-      company: data.company,
-      website: data.website,
+      company,
+      website,
+      country,
       payoutMethod: data.payoutMethod || 'paypal',
       payoutDetails: data.payoutDetails,
       status: 'active',
@@ -118,13 +148,29 @@ export async function registerAsPublisher(data: {
     .returning()
   console.log('[v0] Affiliate created successfully:', newAffiliate.visibleAffId)
 
+  // Where their users come from and how to reach them (also editable in Profile).
+  if (sources.length || telegram || whatsapp) {
+    try {
+      await ensureOpsSchema()
+      await db.execute(sql`
+        insert into "publisher_meta" ("affiliate_id", "contact_telegram", "contact_whatsapp", "traffic_sources", "updated_at")
+        values (${newAffiliate.id}, ${telegram}, ${whatsapp}, ${sql.param(sources)}::text[], now())
+        on conflict ("affiliate_id") do update set "contact_telegram" = excluded."contact_telegram",
+          "contact_whatsapp" = excluded."contact_whatsapp", "traffic_sources" = excluded."traffic_sources", "updated_at" = now()
+      `)
+    } catch (error) {
+      console.error('[publisher] could not save traffic sources:', error)
+    }
+  }
+
   // Signed up through a publisher's invite link: link them (best effort).
   try {
     const jar = await cookies()
     const code = jar.get(REF_COOKIE)?.value
     if (code) {
+      // The cookie is cleared by finishOnboarding(): changing cookies here would
+      // refresh the page straight into the panel and skip the welcome screen.
       await attachReferral(newAffiliate.id, session.user.id, code)
-      jar.delete(REF_COOKIE)
     }
   } catch (error) {
     console.error('[referrals] could not attach referral:', error)
@@ -133,15 +179,22 @@ export async function registerAsPublisher(data: {
   // Send welcome email
   console.log('[v0] Attempting to send welcome email to:', session.user.email, 'name:', data.name)
   try {
-    const emailResult = await sendWelcomeEmail(session.user.email, data.name)
+    const emailResult = await sendWelcomeEmail(session.user.email, name)
     console.log('[v0] Email send result:', JSON.stringify(emailResult))
   } catch (emailError) {
     console.error('[v0] Failed to send welcome email:', emailError)
     // Don't throw - registration succeeded, email is secondary
   }
   
-  revalidatePath('/publisher')
+  // No revalidatePath here: the form shows a welcome screen first, then refreshes into the panel.
   return newAffiliate
+}
+
+/** After the welcome screen: forget the invite link and open the panel. */
+export async function finishOnboarding() {
+  const jar = await cookies()
+  if (jar.get(REF_COOKIE)) jar.delete(REF_COOKIE)
+  revalidatePath('/publisher')
 }
 
 // ==================== AVAILABLE OFFERS ====================

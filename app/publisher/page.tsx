@@ -23,8 +23,10 @@ import { cn } from "@/lib/utils"
 import { loadPublisherWallet } from "@/lib/payouts/publisher"
 import { formatRunDate } from "@/lib/payouts/config"
 import { liveAnnouncements } from "@/lib/ops/announcements"
-import { levelStatus } from "@/lib/programs/levels"
-import { referralCode, referralSnapshot } from "@/lib/programs/referrals"
+import { getLevelsConfig, levelStatus } from "@/lib/programs/levels"
+import { findReferrer, getReferralConfig, REF_COOKIE, referralCode, referralSnapshot } from "@/lib/programs/referrals"
+import { isCountryCode } from "@/lib/countries"
+import { cookies, headers } from "next/headers"
 import { qualityReport } from "@/lib/programs/quality"
 import { siteUrl } from "@/lib/panel/current"
 import { ProgramCards } from "@/components/publisher/program-cards"
@@ -57,7 +59,21 @@ export default async function PublisherPage() {
   if (!session?.user) redirect("/sign-in")
 
   if (!profile) {
-    return <RegisterPublisher userEmail={session.user.email} userName={session.user.name} />
+    const [hdrs, jar, levels, referral] = await Promise.all([headers(), cookies(), getLevelsConfig().catch(() => null), getReferralConfig().catch(() => null)])
+    const geo = (hdrs.get("x-vercel-ip-country") || hdrs.get("cf-ipcountry") || "").toUpperCase()
+    const code = jar.get(REF_COOKIE)?.value
+    const inviter = code ? await findReferrer(code).catch(() => null) : null
+    const topBonus = levels?.enabled ? Math.max(0, ...levels.levels.map((l) => l.bonus)) : 0
+    return (
+      <RegisterPublisher
+        userEmail={session.user.email}
+        userName={session.user.name}
+        defaultCountry={isCountryCode(geo) ? geo : ""}
+        invitedBy={inviter?.name ?? null}
+        topBonus={topBonus}
+        referralRate={referral?.enabled ? referral.rate : 0}
+      />
+    )
   }
 
   if (profile.status === "pending") {
