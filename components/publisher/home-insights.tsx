@@ -45,7 +45,7 @@ function Delta({ now, before }: { now: number; before: number }) {
   const pct = ((now - before) / before) * 100
   const up = pct >= 0
   return (
-    <span className={cn("inline-flex items-center gap-0.5 text-[11.5px] font-medium tabular-nums", up ? "text-[#5ED3A6]" : "text-[#EF7E7E]")}>
+    <span className={cn("inline-flex items-center gap-0.5 text-[11.5px] font-medium tabular-nums", up ? "text-[#3DDC97]" : "text-[#FF8080]")}>
       {up ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />}
       {Math.abs(pct).toFixed(0)}%
     </span>
@@ -129,7 +129,7 @@ export function PerformanceCard({ initial, className }: { initial?: HomeMetrics;
               onClick={() => setKey(k.key)}
               className={cn(
                 "rounded-full px-3 py-1.5 text-[12.5px] font-medium transition-colors sm:px-3.5",
-                key === k.key ? "bg-[#8B7BFF] text-white shadow-none" : "text-white/55 hover:text-white",
+                key === k.key ? "bg-[#7C5CFF] text-white shadow-[0_6px_18px_-8px_rgba(124,92,255,0.9)]" : "text-white/55 hover:text-white",
               )}
             >
               {k.label}
@@ -142,8 +142,8 @@ export function PerformanceCard({ initial, className }: { initial?: HomeMetrics;
           <AreaChart data={data} margin={{ top: 6, right: 6, bottom: 0, left: 0 }}>
             <defs>
               <linearGradient id="home-area" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#8B7BFF" stopOpacity={0.45} />
-                <stop offset="100%" stopColor="#8B7BFF" stopOpacity={0} />
+                <stop offset="0%" stopColor="#8C70FF" stopOpacity={0.45} />
+                <stop offset="100%" stopColor="#8C70FF" stopOpacity={0} />
               </linearGradient>
             </defs>
             <XAxis
@@ -170,7 +170,7 @@ export function PerformanceCard({ initial, className }: { initial?: HomeMetrics;
               labelFormatter={(l) => dayLabel(String(l))}
               formatter={(v: number) => [key === "earnings" ? formatMoney(v) : v.toLocaleString("en-US"), KEYS.find((k) => k.key === key)?.label]}
             />
-            <Area type="monotone" dataKey={key} stroke="#A99DFF" strokeWidth={2.4} fill="url(#home-area)" dot={false} isAnimationActive={false} activeDot={{ r: 4, fill: "#fff", stroke: "#8B7BFF", strokeWidth: 2 }} />
+            <Area type="monotone" dataKey={key} stroke="#A090FF" strokeWidth={2.4} fill="url(#home-area)" dot={false} isAnimationActive={false} activeDot={{ r: 4, fill: "#fff", stroke: "#8C70FF", strokeWidth: 2 }} />
           </AreaChart>
         </ResponsiveContainer>
       </div>

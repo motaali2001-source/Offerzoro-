@@ -39,14 +39,14 @@ export default async function PublisherRootLayout({
   if (!profile || profile.status !== "active") {
     return (
       <div className="portal-shell midnight min-h-screen bg-canvas text-ink">
-        <header className="border-b border-white/[0.06] bg-[#0E1014]/70 backdrop-blur-xl">
+        <header className="border-b border-white/[0.06] bg-[#05060A]/70 backdrop-blur-xl">
           <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6">
             <Link href="/" aria-label="OfferZoro home">
               <BrandLockup tone="light" />
             </Link>
             <SignOutButton
               showLabel
-              className="h-9 rounded-full border border-white/10 bg-white/[0.04] px-4 text-[13.5px] font-medium text-white/70 hover:bg-[#E36464]/10 hover:text-[#EF7E7E]"
+              className="h-9 rounded-full border border-white/10 bg-white/[0.04] px-4 text-[13.5px] font-medium text-white/70 hover:bg-[#EF4444]/10 hover:text-[#FF8080]"
             />
           </div>
         </header>

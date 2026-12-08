@@ -9,4 +9,3 @@ Google Fonts. All are licensed under the SIL Open Font License 1.1
 | `GeistMono-Variable.woff2` | Geist Mono (variable) | Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font) |
 | `DMSans-Latin.woff2` | DM Sans (variable: weight 100–1000, optical size 9–40), Latin subset, from `@fontsource-variable/dm-sans` 5.3.0 | Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts) |
 | `ArchivoExpanded-Latin.woff2` | Archivo at its widest setting (width 125, weight 400–800), Latin subset, made from `@fontsource-variable/archivo` 5.3.0 | Copyright 2020 The Archivo Project Authors (https://github.com/Omnibus-Type/Archivo) |
-| `InstrumentSans-Latin.woff2` | Instrument Sans (variable: weight 400–700, width 75–100), Latin subset, from `@fontsource-variable/instrument-sans` 5.3.1 | Copyright 2022 The Instrument Sans Project Authors (https://github.com/Instrument/instrument-sans) |

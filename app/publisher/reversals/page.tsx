@@ -44,13 +44,13 @@ export default async function PublisherReversalsPage({ searchParams }: { searchP
               key={r.days}
               href={r.days === 30 ? "/publisher/reversals" : `/publisher/reversals?days=${r.days}`}
               aria-current={r.days === days ? "page" : undefined}
-              className={cn("rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-colors", r.days === days ? "bg-white text-[#15181E]" : "text-white/60 hover:text-white")}
+              className={cn("rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-colors", r.days === days ? "bg-white text-[#0B0C14]" : "text-white/60 hover:text-white")}
             >
               {r.label}
             </Link>
           ))}
         </nav>
-        <Link href="/publisher/quality" className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#B5ABFF] hover:text-white">
+        <Link href="/publisher/quality" className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#C2B6FF] hover:text-white">
           <ShieldCheck className="h-4 w-4" /> How to keep conversions approved
         </Link>
       </div>
@@ -84,9 +84,9 @@ export default async function PublisherReversalsPage({ searchParams }: { searchP
                     </p>
                   </div>
                   <span className="hidden h-1.5 w-24 overflow-hidden rounded-full bg-white/[0.08] sm:block" aria-hidden="true">
-                    <span className={cn("block h-full rounded-full", r.rate >= 30 ? "bg-[#EF7E7E]" : r.rate >= 15 ? "bg-[#E6B25E]" : "bg-white/40")} style={{ width: `${Math.min(r.rate, 100)}%` }} />
+                    <span className={cn("block h-full rounded-full", r.rate >= 30 ? "bg-[#FF8080]" : r.rate >= 15 ? "bg-[#F6C454]" : "bg-white/40")} style={{ width: `${Math.min(r.rate, 100)}%` }} />
                   </span>
-                  <span className={cn("w-14 text-right text-[13.5px] font-semibold tabular-nums", r.rate >= 30 ? "text-[#EF7E7E]" : r.rate >= 15 ? "text-[#E6B25E]" : "text-white")}>{r.rate}%</span>
+                  <span className={cn("w-14 text-right text-[13.5px] font-semibold tabular-nums", r.rate >= 30 ? "text-[#FF8080]" : r.rate >= 15 ? "text-[#F6C454]" : "text-white")}>{r.rate}%</span>
                   <span className="w-20 text-right text-[13.5px] font-semibold tabular-nums text-white">{formatMoney(r.lost)}</span>
                 </li>
               ))}
@@ -116,7 +116,7 @@ export default async function PublisherReversalsPage({ searchParams }: { searchP
                       <td className="whitespace-nowrap px-5 py-3 text-white/55">{new Date(r.date).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</td>
                       <td className="max-w-[220px] truncate px-3 py-3 text-white">{r.offer}</td>
                       <td className="px-3 py-3">
-                        <span className={cn("rounded-full px-2 py-0.5 text-[11.5px] font-semibold", r.status === "chargeback" ? "bg-[#EF7E7E]/12 text-[#FF9C9C]" : "bg-white/[0.07] text-white/70")}>
+                        <span className={cn("rounded-full px-2 py-0.5 text-[11.5px] font-semibold", r.status === "chargeback" ? "bg-[#FF8080]/12 text-[#FF9C9C]" : "bg-white/[0.07] text-white/70")}>
                           {r.status === "chargeback" ? "Reversed" : "Rejected"}
                         </span>
                       </td>

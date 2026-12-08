@@ -28,15 +28,15 @@ export default async function InvitePage() {
     <Screen>
       <RewardsHeader active="/publisher/rewards/invite" />
 
-      <section className="border border-white/[0.08] relative overflow-hidden rounded-[26px] bg-[#15181E] p-6 sm:p-8">
+      <section className="mn-edge relative overflow-hidden rounded-[26px] bg-[#0C0D15] p-6 sm:p-8">
         <div aria-hidden="true" className="pointer-events-none absolute -right-28 -top-36 h-[420px] w-[520px] rounded-full bg-[radial-gradient(closest-side,rgba(61,220,151,0.25),transparent)]" />
-        <div aria-hidden="true" className="pointer-events-none absolute -bottom-40 -left-24 h-[360px] w-[420px] rounded-full hidden" />
-        <div aria-hidden="true" className="hidden" />
+        <div aria-hidden="true" className="pointer-events-none absolute -bottom-40 -left-24 h-[360px] w-[420px] rounded-full bg-[radial-gradient(closest-side,rgba(124,92,255,0.25),transparent)]" />
+        <div aria-hidden="true" className="mn-grain" />
         <div className="relative grid gap-7 lg:grid-cols-12 lg:items-center">
           <div className="lg:col-span-6">
             <Label>Invite &amp; earn</Label>
             <p className="mt-2 font-display text-[30px] font-semibold leading-[1.08] tracking-[-0.04em] text-white sm:text-[38px]">
-              Earn <span className="text-[#5ED3A6]">{o.config.rate}%</span> of what every publisher you invite makes
+              Earn <span className="text-[#3DDC97]">{o.config.rate}%</span> of what every publisher you invite makes
             </p>
             <p className="mt-3 text-[14.5px] leading-relaxed text-white/60">
               {length[0].toUpperCase() + length.slice(1)}, paid by OfferZoro on top of your own earnings. They lose nothing.
@@ -44,8 +44,8 @@ export default async function InvitePage() {
           </div>
           <div className="lg:col-span-6">
             {o.blocked ? (
-              <p className="flex items-start gap-2.5 rounded-2xl border border-[#EF7E7E]/25 bg-[#E36464]/[0.07] p-4 text-[14px] text-white/75">
-                <Ban className="mt-0.5 h-4 w-4 shrink-0 text-[#EF7E7E]" /> Your invite link is turned off. Contact Support if you think that&apos;s a mistake.
+              <p className="flex items-start gap-2.5 rounded-2xl border border-[#FF8080]/25 bg-[#EF4444]/[0.07] p-4 text-[14px] text-white/75">
+                <Ban className="mt-0.5 h-4 w-4 shrink-0 text-[#FF8080]" /> Your invite link is turned off. Contact Support if you think that&apos;s a mistake.
               </p>
             ) : !o.config.enabled ? (
               <p className="rounded-2xl border border-white/[0.08] bg-white/[0.03] p-4 text-[14px] text-white/70">
@@ -80,7 +80,7 @@ export default async function InvitePage() {
             },
           ].map((x, i) => (
             <li key={x.title} className="flex gap-3">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#5ED3A6]/12 font-display text-[15px] font-semibold text-[#5ED3A6]">{i + 1}</span>
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#3DDC97]/12 font-display text-[15px] font-semibold text-[#3DDC97]">{i + 1}</span>
               <div>
                 <p className="flex items-center gap-1.5 text-[14px] font-semibold text-white">
                   <x.icon className="h-4 w-4 text-white/50" /> {x.title}

@@ -28,6 +28,7 @@ export function ProgramCards({
       {level && (
         <Link href="/publisher/rewards" className="group block">
           <Surface className="relative h-full overflow-hidden p-5 transition-colors group-hover:border-white/[0.14] sm:p-6">
+            <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full" style={{ background: `radial-gradient(closest-side, ${theme.glow}, transparent)` }} />
             <div className="relative flex items-center gap-4">
               <LevelBadge index={idx} size={54} />
               <div className="min-w-0">
@@ -41,7 +42,7 @@ export function ProgramCards({
             {level.next ? (
               <div className="relative mt-5">
                 <div className="h-2 overflow-hidden rounded-full bg-white/[0.08]">
-                  <div className="h-full rounded-full" style={{ width: `${Math.max(3, level.progress * 100)}%`, background: levelTheme(idx + 1).from }} />
+                  <div className="h-full rounded-full" style={{ width: `${Math.max(3, level.progress * 100)}%`, background: `linear-gradient(90deg, ${levelTheme(idx + 1).to}, ${levelTheme(idx + 1).from})` }} />
                 </div>
                 <p className="mt-2 flex items-center justify-between text-[12.5px] text-white/55">
                   <span>
@@ -63,10 +64,10 @@ export function ProgramCards({
             <div>
               <Label>Invite &amp; earn</Label>
               <p className="mt-0.5 font-display text-[22px] font-semibold tracking-[-0.03em] text-white">
-                {invite.rate}% <span className="font-sans text-[14px] font-medium tracking-normal text-white/50 [font-stretch:100%]">of their earnings</span>
+                {invite.rate}% <span className="text-[14px] font-medium text-white/50">of their earnings</span>
               </p>
             </div>
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#5ED3A6]/12 text-[#5ED3A6]">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#3DDC97]/12 text-[#3DDC97]">
               <Users className="h-5 w-5" />
             </span>
           </div>
@@ -79,7 +80,7 @@ export function ProgramCards({
             ) : (
               <p className="text-[12.5px] text-white/45">{invite.blocked ? "Your invite link is off." : "Invites are paused right now."}</p>
             )}
-            <Link href="/publisher/rewards/invite" className="mt-3 inline-flex items-center gap-1 text-[13px] font-medium text-[#B5ABFF] hover:text-white">
+            <Link href="/publisher/rewards/invite" className="mt-3 inline-flex items-center gap-1 text-[13px] font-medium text-[#C2B6FF] hover:text-white">
               How it works <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>

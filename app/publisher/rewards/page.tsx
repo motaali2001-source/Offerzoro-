@@ -33,13 +33,13 @@ export default async function RewardsPage() {
         <Surface className="p-5 text-[14px] text-white/70 sm:p-6">Levels are paused right now. Your earnings are not affected; bonuses start again when levels are back.</Surface>
       )}
 
-      <section className="border border-white/[0.08] relative overflow-hidden rounded-[26px] bg-[#15181E] p-6 sm:p-8">
+      <section className="mn-edge relative overflow-hidden rounded-[26px] bg-[#0C0D15] p-6 sm:p-8">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -right-24 -top-32 h-[420px] w-[520px] rounded-full"
           style={{ background: `radial-gradient(closest-side, ${theme.glow}, transparent)` }}
         />
-        <div aria-hidden="true" className="hidden" />
+        <div aria-hidden="true" className="mn-grain" />
         <div className="relative grid gap-8 lg:grid-cols-12 lg:items-center">
           <div className="flex items-center gap-5 lg:col-span-7">
             <LevelBadge index={idx} size={96} />
@@ -80,7 +80,7 @@ export default async function RewardsPage() {
               </>
             ) : (
               <p className="flex items-center gap-2 text-[14px] text-white/75">
-                <Sparkles className="h-4 w-4 text-[#EBC47C]" /> You&apos;re at the top level. Thank you for being one of our best publishers.
+                <Sparkles className="h-4 w-4 text-[#FFE08A]" /> You&apos;re at the top level. Thank you for being one of our best publishers.
               </p>
             )}
             {s.keepTarget !== null && s.keepTarget > 0 && (
@@ -116,14 +116,14 @@ export default async function RewardsPage() {
                 )}
                 style={current ? { boxShadow: `0 18px 40px -24px ${levelTheme(i).glow}` } : undefined}
               >
-                {current && <span className="absolute -top-2.5 rounded-full bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#0E1014]">You are here</span>}
+                {current && <span className="absolute -top-2.5 rounded-full bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#07080C]">You are here</span>}
                 <LevelBadge index={i} size={52} dim={!reached} />
                 <p className={cn("mt-3 text-[15px] font-semibold", reached ? "text-white" : "text-white/55")}>{l.name}</p>
                 <p className="mt-0.5 text-[12.5px] text-white/45">{l.min > 0 ? `${money(l.min)}+ a month` : "Everyone starts here"}</p>
-                <p className={cn("mt-3 rounded-full px-2.5 py-1 text-[12.5px] font-semibold", l.bonus > 0 ? "bg-[#5ED3A6]/12 text-[#5ED3A6]" : "bg-white/[0.06] text-white/45")}>
+                <p className={cn("mt-3 rounded-full px-2.5 py-1 text-[12.5px] font-semibold", l.bonus > 0 ? "bg-[#3DDC97]/12 text-[#3DDC97]" : "bg-white/[0.06] text-white/45")}>
                   {l.bonus > 0 ? `+${l.bonus}% bonus` : "No bonus"}
                 </p>
-                <span className="mt-3 text-white/35">{reached ? <Check className="h-4 w-4 text-[#5ED3A6]" /> : <Lock className="h-4 w-4" />}</span>
+                <span className="mt-3 text-white/35">{reached ? <Check className="h-4 w-4 text-[#3DDC97]" /> : <Lock className="h-4 w-4" />}</span>
               </li>
             )
           })}
@@ -139,7 +139,7 @@ export default async function RewardsPage() {
             { icon: Wallet, title: "Paid with your earnings", text: "The bonus is part of each conversion, so it shows in your reports and goes out with your normal payouts." },
           ].map((x) => (
             <li key={x.title} className="flex gap-3">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#8B7BFF]/15 text-[#B5ABFF]">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#8C70FF]/15 text-[#C2B6FF]">
                 <x.icon className="h-[18px] w-[18px]" />
               </span>
               <div>

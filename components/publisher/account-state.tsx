@@ -3,9 +3,9 @@ import { Check, Clock, ShieldAlert, XCircle } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 const STATES = {
-  pending: { icon: Clock, tint: "text-[#E6B25E]", glow: "rgba(245,158,11,0.32)", label: "In review" },
-  rejected: { icon: XCircle, tint: "text-[#EF7E7E]", glow: "rgba(239,68,68,0.3)", label: "Not approved" },
-  suspended: { icon: ShieldAlert, tint: "text-[#EF7E7E]", glow: "rgba(239,68,68,0.3)", label: "Suspended" },
+  pending: { icon: Clock, tint: "text-[#F6C454]", glow: "rgba(245,158,11,0.32)", label: "In review" },
+  rejected: { icon: XCircle, tint: "text-[#FF8080]", glow: "rgba(239,68,68,0.3)", label: "Not approved" },
+  suspended: { icon: ShieldAlert, tint: "text-[#FF8080]", glow: "rgba(239,68,68,0.3)", label: "Suspended" },
 } as const
 
 const REVIEW_STEPS = ["Application sent", "Team review", "Full access"]
@@ -24,7 +24,7 @@ export function AccountStateCard({
 }) {
   const { icon: Icon, tint, glow, label } = STATES[state]
   return (
-    <div className="portal-enter relative mx-auto w-full max-w-[520px] overflow-hidden rounded-[28px] border border-white/[0.08] bg-[#15181E] px-6 pb-7 pt-9 sm:px-9 sm:pb-9">
+    <div className="portal-enter relative mx-auto w-full max-w-[520px] overflow-hidden rounded-[28px] border border-white/[0.08] bg-[linear-gradient(180deg,rgba(255,255,255,0.05),rgba(255,255,255,0.015))] px-6 pb-7 pt-9 sm:px-9 sm:pb-9">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute left-1/2 top-0 h-56 w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full"
@@ -47,11 +47,11 @@ export function AccountStateCard({
                   <span
                     className={cn(
                       "block h-1.5 rounded-full",
-                      done ? "bg-[#8B7BFF]" : current ? "bg-[linear-gradient(90deg,#8B7BFF,rgba(140,112,255,0.15))]" : "bg-white/[0.08]",
+                      done ? "bg-[#8C70FF]" : current ? "bg-[linear-gradient(90deg,#8C70FF,rgba(140,112,255,0.15))]" : "bg-white/[0.08]",
                     )}
                   />
                   <span className={cn("mt-2 flex items-center gap-1 text-[12.5px]", done || current ? "text-white/80" : "text-white/35")}>
-                    {done && <Check className="h-3.5 w-3.5 text-[#A99DFF]" strokeWidth={3} />}
+                    {done && <Check className="h-3.5 w-3.5 text-[#A090FF]" strokeWidth={3} />}
                     {step}
                   </span>
                 </li>

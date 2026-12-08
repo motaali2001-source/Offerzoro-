@@ -55,10 +55,10 @@ export default async function PublisherProfilePage({ searchParams }: { searchPar
             <div className="relative px-5 pb-5 pt-6 sm:px-6">
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute -right-16 -top-24 h-64 w-72 rounded-full hidden"
+                className="pointer-events-none absolute -right-16 -top-24 h-64 w-72 rounded-full bg-[radial-gradient(closest-side,rgba(124,92,255,0.35),transparent)]"
               />
               <div className="relative flex items-center gap-4">
-                <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-[#8B7BFF] font-display text-[24px] font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.3)]">
+                <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(145deg,#8E73FF,#4B2FE0)] font-display text-[24px] font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.3)]">
                   {profile.name?.charAt(0).toUpperCase() || "P"}
                 </span>
                 <div className="min-w-0">
@@ -68,7 +68,7 @@ export default async function PublisherProfilePage({ searchParams }: { searchPar
               </div>
               <div className="relative mt-5 flex flex-wrap gap-1.5">
                 <span className="rounded-full bg-white/[0.06] px-2.5 py-1 font-mono text-[12px] text-white/70">#{publisherId}</span>
-                <span className="inline-flex items-center gap-1 rounded-full bg-[#3FB68B]/15 px-2.5 py-1 text-[12px] font-medium capitalize text-[#5ED3A6]">
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#10B981]/15 px-2.5 py-1 text-[12px] font-medium capitalize text-[#3DDC97]">
                   <BadgeCheck className="h-3.5 w-3.5" />
                   {profile.status}
                 </span>
@@ -96,7 +96,7 @@ export default async function PublisherProfilePage({ searchParams }: { searchPar
                     key={c.label}
                     className={cn(
                       "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[12px]",
-                      c.done ? "bg-[#3FB68B]/[0.12] text-[#5ED3A6]" : "bg-white/[0.05] text-white/45",
+                      c.done ? "bg-[#10B981]/[0.12] text-[#3DDC97]" : "bg-white/[0.05] text-white/45",
                     )}
                   >
                     {c.done && <Check className="h-3 w-3" strokeWidth={3} />}
@@ -116,7 +116,7 @@ export default async function PublisherProfilePage({ searchParams }: { searchPar
               { href: "/publisher/support", icon: LifeBuoy, title: "Support", text: "Chat with our team" },
             ].map((l) => (
               <Link key={l.href} href={l.href} className="group flex items-center gap-3 rounded-2xl px-3 py-3 transition-colors hover:bg-white/[0.04]">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#8B7BFF]/15 text-[#B5ABFF]">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#7C5CFF]/15 text-[#C2B6FF]">
                   <l.icon className="h-[18px] w-[18px]" />
                 </span>
                 <span className="min-w-0 flex-1">
@@ -139,7 +139,7 @@ export default async function PublisherProfilePage({ searchParams }: { searchPar
                 aria-current={tab === t.id ? "page" : undefined}
                 className={cn(
                   "flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-2 py-2 text-[13.5px] font-medium transition-colors sm:px-4",
-                  tab === t.id ? "bg-white text-[#0E1014]" : "text-white/60 hover:text-white",
+                  tab === t.id ? "bg-white text-[#07080C]" : "text-white/60 hover:text-white",
                 )}
               >
                 <t.icon className="hidden h-4 w-4 sm:block" />

@@ -143,36 +143,36 @@
  * menus and toasts (which render outside that element) match.
  */
 :is(.midnight, html:has(.midnight)) {
-  --oz-ink: #ECEDF0;
-  --oz-body: #C3C6CE;
-  --oz-muted: #969BA6;
-  --oz-faint: #6A707C;
+  --oz-ink: #F4F5F9;
+  --oz-body: #C8CAD6;
+  --oz-muted: #9A9DAE;
+  --oz-faint: #6E7184;
   --oz-ghost: #4B4E5D;
-  --oz-line: rgba(255, 255, 255, 0.085);
+  --oz-line: rgba(255, 255, 255, 0.075);
   --oz-line-soft: rgba(255, 255, 255, 0.055);
   --oz-field: rgba(255, 255, 255, 0.11);
   --oz-field-2: rgba(255, 255, 255, 0.18);
-  --oz-surface: #15181E;
-  --oz-raised: #1B1F26;
-  --oz-canvas: #0E1014;
-  --oz-mist: #15181E;
+  --oz-surface: #0B0C12;
+  --oz-raised: #13141C;
+  --oz-canvas: #05060A;
+  --oz-mist: #0B0C12;
   --oz-soft: rgba(255, 255, 255, 0.03);
   --oz-soft-2: rgba(255, 255, 255, 0.055);
   --oz-soft-3: rgba(255, 255, 255, 0.085);
-  --oz-brand: #7B6AF0;
-  --oz-brand-hover: #8B7BFF;
-  --oz-brand-text: #A99DFF;
-  --oz-brand-ink: #B5ABFF;
+  --oz-brand: #6F52FF;
+  --oz-brand-hover: #8068FF;
+  --oz-brand-text: #A090FF;
+  --oz-brand-ink: #BBAFFF;
   --oz-brand-soft: rgba(124, 92, 255, 0.14);
   --oz-brand-soft-2: rgba(124, 92, 255, 0.22);
   --oz-brand-line: rgba(140, 115, 255, 0.36);
-  --oz-good: #5ED3A6;
+  --oz-good: #3DDC97;
   --oz-good-soft: rgba(16, 185, 129, 0.13);
   --oz-good-line: rgba(16, 185, 129, 0.32);
-  --oz-warn: #E6B25E;
+  --oz-warn: #F6C454;
   --oz-warn-soft: rgba(245, 158, 11, 0.13);
   --oz-warn-line: rgba(245, 158, 11, 0.32);
-  --oz-bad: #EF7E7E;
+  --oz-bad: #FF8080;
   --oz-bad-soft: rgba(239, 68, 68, 0.13);
   --oz-bad-line: rgba(239, 68, 68, 0.34);
   --oz-info: #6CCBFF;
@@ -182,18 +182,18 @@
   --oz-pink-soft: rgba(236, 72, 153, 0.14);
   --oz-orange: #FDA460;
   --oz-orange-soft: rgba(249, 115, 22, 0.14);
-  --oz-on-ink: #0E1014;
+  --oz-on-ink: #06070B;
   --oz-ink-hover: #FFFFFF;
   --oz-shimmer-a: rgba(255, 255, 255, 0.04);
   --oz-shimmer-b: rgba(255, 255, 255, 0.09);
 
-  --background: #0E1014;
+  --background: #05060A;
   --foreground: #F4F5F9;
-  --card: #15181E;
+  --card: #0B0C12;
   --card-foreground: #F4F5F9;
-  --popover: #1B1F26;
+  --popover: #13141C;
   --popover-foreground: #F4F5F9;
-  --primary: #7B6AF0;
+  --primary: #6F52FF;
   --primary-foreground: #FFFFFF;
   --secondary: rgba(255, 255, 255, 0.06);
   --secondary-foreground: #F4F5F9;
@@ -205,9 +205,9 @@
   --destructive-foreground: #FFFFFF;
   --border: rgba(255, 255, 255, 0.075);
   --input: rgba(255, 255, 255, 0.11);
-  --ring: #8B7BFF;
+  --ring: #7C5CFF;
   --chart-1: #8468FF;
-  --sidebar: #0E1014;
+  --sidebar: #08090E;
   --sidebar-foreground: #F4F5F9;
   --sidebar-primary: #6F52FF;
   --sidebar-primary-foreground: #FFFFFF;
@@ -215,12 +215,9 @@
   --sidebar-accent-foreground: #F4F5F9;
   --sidebar-border: rgba(255, 255, 255, 0.07);
   --sidebar-ring: #7C5CFF;
-  --analytics-surface: #15181E;
+  --analytics-surface: #0B0C12;
   --analytics-grid: rgba(255, 255, 255, 0.07);
   --analytics-ink: #F4F5F9;
-  /* Instrument Sans for text and headings on the dark site and panel */
-  --font-brand-sans: var(--font-brand-premium);
-  --font-brand-display: var(--font-brand-premium);
   color-scheme: dark;
 }
 
@@ -520,26 +517,28 @@
   color-scheme: dark;
 }
 
-/* Headings and big figures: Instrument Sans, semi-condensed. */
+/* Public site: big headings use the expanded display face. */
 .site :is(h1, h2) {
   font-family: var(--font-display);
   font-weight: 600;
-  font-stretch: 84%;
-  letter-spacing: -0.022em;
-}
-:is(.midnight, html:has(.midnight)) .font-display {
-  font-stretch: 84%;
+  letter-spacing: -0.03em;
 }
 
 /* ---------- Midnight surfaces ---------- */
 
 /* Dark versions of the shared panels */
 :is(.midnight, html:has(.midnight)) .portal-glow {
-  background-color: #15181E;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.09);
+  background-color: #0D0E17;
+  background-image:
+    radial-gradient(70% 130% at 100% 0%, rgba(124, 92, 255, 0.45), transparent 62%),
+    radial-gradient(55% 100% at 0% 100%, rgba(95, 212, 255, 0.14), transparent 70%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
 }
 :is(.midnight, html:has(.midnight)) .mist-panel {
-  background: #15181E;
+  background:
+    radial-gradient(70% 60% at 85% 0%, rgba(124, 92, 255, 0.2), transparent 70%),
+    radial-gradient(60% 50% at 0% 100%, rgba(95, 212, 255, 0.08), transparent 70%),
+    linear-gradient(180deg, #0C0D15 0%, #08090E 100%);
 }
 :is(.midnight, html:has(.midnight)) .grid-fade {
   background-image:
@@ -548,7 +547,7 @@
 }
 /* A faint top sheen on cards so they read as lit glass, not flat boxes */
 .midnight .bg-oz-surface {
-  background-image: none;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.022), rgba(255, 255, 255, 0) 140px);
 }
 /* Example text in empty fields stays clearly dimmer than a value someone typed */
 :is(.midnight, html:has(.midnight)) :is(input, textarea)::placeholder {
@@ -557,14 +556,12 @@
 
 /* Soft colour glows behind heroes */
 .mn-aurora {
-  display: none;
   position: absolute;
   border-radius: 9999px;
   pointer-events: none;
 }
 /* Film grain over the hero */
 .mn-grain {
-  display: none;
   position: absolute;
   inset: 0;
   pointer-events: none;
@@ -573,7 +570,10 @@
 }
 /* Violet-to-cyan headline accent */
 .mn-text-grad {
-  color: inherit;
+  background-image: linear-gradient(100deg, #C2B6FF 0%, #8C70FF 42%, #5FD4FF 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 /* Frosted glass card */
 .mn-glass {
@@ -594,7 +594,7 @@
   z-index: -1;
   border-radius: inherit;
   padding: 1px;
-  background: rgba(255, 255, 255, 0.1);
+  background: linear-gradient(160deg, rgba(168, 152, 255, 0.6), rgba(255, 255, 255, 0.07) 42%, rgba(95, 212, 255, 0.38));
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
@@ -618,7 +618,12 @@
 
 /* "growth": the gradient drifts slowly through the word */
 .mn-text-shine {
-  color: inherit;
+  background-image: linear-gradient(100deg, #C2B6FF 0%, #8C70FF 22%, #5FD4FF 44%, #8C70FF 66%, #C2B6FF 88%, #8C70FF 100%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: mn-shine 9s ease-in-out infinite alternate;
 }
 @keyframes mn-shine {
   from { background-position: 0% 50%; }
@@ -639,7 +644,7 @@
   pointer-events: none;
   opacity: 0;
   transition: opacity 0.35s ease;
-  background: none;
+  background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 0%), rgba(140, 112, 255, 0.16), transparent 46%);
 }
 .mn-lift {
   transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease, background-color 0.35s ease;
@@ -647,6 +652,7 @@
 @media (hover: hover) and (pointer: fine) {
   .mn-spot:hover::after { opacity: 1; }
   .mn-lift:hover {
+    transform: translateY(-3px);
     border-color: rgba(255, 255, 255, 0.16);
   }
 }
@@ -677,7 +683,10 @@
 
 /* Publisher dashboard: a quiet violet glow at the top of the page */
 .midnight.portal-shell {
-  background-image: none;
+  background-image:
+    radial-gradient(900px 420px at 78% -160px, rgba(124, 92, 255, 0.16), transparent 70%),
+    radial-gradient(700px 380px at 10% -220px, rgba(95, 212, 255, 0.06), transparent 70%);
+  background-repeat: no-repeat;
 }
 
 @keyframes mn-orbit-float {
@@ -696,7 +705,7 @@
 
 /* Midnight: the violet primary button gets a soft glow */
 :is(.midnight, html:has(.midnight)) [data-slot="button"]:is([data-variant="default"], [data-variant="fun"]) {
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 8px 24px -10px rgba(111, 82, 255, 0.85);
 }
 
 /* Offerwall: a soft glow in the wall's own accent colour behind the top bar,

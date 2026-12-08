@@ -202,7 +202,7 @@ export function QuickSearch({ compact = false }: { compact?: boolean }) {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent
           showCloseButton={false}
-          className="top-[10vh] max-w-[calc(100%-1.5rem)] translate-y-0 gap-0 overflow-hidden rounded-[24px] border border-white/10 bg-[#15181E] p-0 text-white shadow-[0_40px_100px_-30px_rgba(0,0,0,0.95)] sm:top-[14vh] sm:max-w-[620px] sm:p-0"
+          className="top-[10vh] max-w-[calc(100%-1.5rem)] translate-y-0 gap-0 overflow-hidden rounded-[24px] border border-white/10 bg-[#0E0F17] p-0 text-white shadow-[0_40px_100px_-30px_rgba(0,0,0,0.95)] sm:top-[14vh] sm:max-w-[620px] sm:p-0"
         >
           <DialogTitle className="sr-only">Search the panel</DialogTitle>
           <DialogDescription className="sr-only">Pages, actions, offers and conversions</DialogDescription>
@@ -232,7 +232,7 @@ export function QuickSearch({ compact = false }: { compact?: boolean }) {
                           {o.category} · #{o.id}
                         </span>
                       </span>
-                      <span className="shrink-0 font-semibold tabular-nums text-[#5ED3A6]">{formatMoney(o.payout)}</span>
+                      <span className="shrink-0 font-semibold tabular-nums text-[#3DDC97]">{formatMoney(o.payout)}</span>
                     </Cmdk.Item>
                   ))}
                 </Cmdk.Group>
@@ -265,7 +265,7 @@ export function QuickSearch({ compact = false }: { compact?: boolean }) {
                 <Cmdk.Group heading="Actions">
                   {actions.map((a) => (
                     <Cmdk.Item key={a.id} value={a.id} onSelect={a.run} className={itemClass}>
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#8B7BFF]/15 text-[#B5ABFF]">
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#7C5CFF]/15 text-[#C2B6FF]">
                         <a.icon className="h-4 w-4" />
                       </span>
                       <span className="flex-1">{a.label}</span>

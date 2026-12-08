@@ -65,7 +65,7 @@ export function PublisherPostbackForm({ currentUrl }: { currentUrl?: string | nu
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
       <div className="space-y-2">
-        <Label htmlFor="postbackUrl" className="text-[12px] font-semibold text-white/45">
+        <Label htmlFor="postbackUrl" className="text-[12px] font-semibold uppercase tracking-[0.14em] text-white/45">
           Endpoint
         </Label>
         <textarea
@@ -75,7 +75,7 @@ export function PublisherPostbackForm({ currentUrl }: { currentUrl?: string | nu
           rows={3}
           spellCheck={false}
           placeholder="https://yourtracker.com/postback?cid={click_id}&payout={payout}&s1={sub1}"
-          className="w-full resize-none rounded-2xl border border-white/10 bg-[#0E1014] px-4 py-3.5 font-mono text-[13px] leading-relaxed text-white outline-none placeholder:text-white/25 focus:border-[#8B7BFF] focus:ring-4 focus:ring-[#8B7BFF]/20"
+          className="w-full resize-none rounded-2xl border border-white/10 bg-[#05060A] px-4 py-3.5 font-mono text-[13px] leading-relaxed text-white outline-none placeholder:text-white/25 focus:border-[#8C70FF] focus:ring-4 focus:ring-[#7C5CFF]/20"
         />
         <p className="text-[12.5px] leading-relaxed text-white/45">
           We call this URL from our server when a conversion of yours is approved. <code className="font-mono text-white/70">{"{click_id}"}</code> is the click ID
@@ -85,7 +85,7 @@ export function PublisherPostbackForm({ currentUrl }: { currentUrl?: string | nu
       </div>
 
       <div>
-        <p className="text-[12px] font-semibold text-white/45">Tap a macro to add it</p>
+        <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-white/45">Tap a macro to add it</p>
         <div className="mt-2 flex flex-wrap gap-1.5">
           {MACROS.map((m) => (
             <button
@@ -93,7 +93,7 @@ export function PublisherPostbackForm({ currentUrl }: { currentUrl?: string | nu
               type="button"
               onClick={() => insertMacro(m.token)}
               title={m.desc}
-              className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 font-mono text-[11.5px] text-[#B5ABFF] transition-colors hover:border-[#8B7BFF]/50 hover:bg-[#8B7BFF]/15 hover:text-white"
+              className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 font-mono text-[11.5px] text-[#C2B6FF] transition-colors hover:border-[#7C5CFF]/50 hover:bg-[#7C5CFF]/15 hover:text-white"
             >
               {m.token}
             </button>
@@ -104,7 +104,7 @@ export function PublisherPostbackForm({ currentUrl }: { currentUrl?: string | nu
       <div className="flex flex-col gap-2 border-t border-white/[0.07] pt-5 sm:flex-row sm:items-center sm:justify-between">
         <p className="flex items-center gap-2 text-[12.5px] text-white/45">
           <Webhook className="h-3.5 w-3.5" />
-          {currentUrl ? <span className="font-medium text-[#5ED3A6]">Saved and active</span> : "Not saved yet"}
+          {currentUrl ? <span className="font-medium text-[#3DDC97]">Saved and active</span> : "Not saved yet"}
         </p>
         <div className="flex gap-2">
           <Button type="button" variant="frost" disabled={!url || testing} onClick={handleTest} className="h-11 flex-1 rounded-full px-5 sm:flex-none">
@@ -120,17 +120,17 @@ export function PublisherPostbackForm({ currentUrl }: { currentUrl?: string | nu
 
       {/* Test result */}
       <Dialog open={showTestModal} onOpenChange={setShowTestModal}>
-        <DialogContent className="max-h-[90dvh] max-w-2xl overflow-y-auto rounded-[26px] border border-white/10 bg-[#15181E]">
+        <DialogContent className="max-h-[90dvh] max-w-2xl overflow-y-auto rounded-[26px] border border-white/10 bg-[#0E0F17]">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-white">
               {testResult?.success ? (
                 <>
-                  <CheckCircle2 className="h-5 w-5 text-[#5ED3A6]" />
+                  <CheckCircle2 className="h-5 w-5 text-[#3DDC97]" />
                   Test postback delivered
                 </>
               ) : (
                 <>
-                  <AlertCircle className="h-5 w-5 text-[#EF7E7E]" />
+                  <AlertCircle className="h-5 w-5 text-[#FF8080]" />
                   Test postback failed
                 </>
               )}
@@ -144,17 +144,17 @@ export function PublisherPostbackForm({ currentUrl }: { currentUrl?: string | nu
             <div className="space-y-3">
               {testResult.status && (
                 <div className="rounded-2xl bg-white/[0.04] p-3.5">
-                  <p className="text-[12px] font-semibold text-white/45">HTTP status</p>
-                  <p className="mt-1 font-mono text-[13px] text-[#5ED3A6]">
+                  <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-white/45">HTTP status</p>
+                  <p className="mt-1 font-mono text-[13px] text-[#3DDC97]">
                     {testResult.status} {testResult.statusText}
                   </p>
                 </div>
               )}
 
               {testResult.error && (
-                <div className="rounded-2xl border border-[#E36464]/30 bg-[#E36464]/10 p-3.5">
-                  <p className="text-[12px] font-semibold text-[#EF7E7E]">Error</p>
-                  <p className="mt-1 font-mono text-[13px] text-[#F29A9A]">{testResult.error}</p>
+                <div className="rounded-2xl border border-[#EF4444]/30 bg-[#EF4444]/10 p-3.5">
+                  <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-[#FF8080]">Error</p>
+                  <p className="mt-1 font-mono text-[13px] text-[#FF9A9A]">{testResult.error}</p>
                 </div>
               )}
 
@@ -162,7 +162,7 @@ export function PublisherPostbackForm({ currentUrl }: { currentUrl?: string | nu
                 <div className="rounded-2xl bg-white/[0.04] p-3.5">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0 flex-1">
-                      <p className="text-[12px] font-semibold text-white/45">URL we called</p>
+                      <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-white/45">URL we called</p>
                       <p className="mt-1 break-all font-mono text-[12px] text-white/70">{testResult.url}</p>
                     </div>
                     <button
@@ -179,7 +179,7 @@ export function PublisherPostbackForm({ currentUrl }: { currentUrl?: string | nu
 
               {testResult.macros && (
                 <div className="rounded-2xl bg-white/[0.04] p-3.5">
-                  <p className="text-[12px] font-semibold text-white/45">Values sent</p>
+                  <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-white/45">Values sent</p>
                   <div className="mt-2 max-h-48 space-y-1 overflow-y-auto">
                     {Object.entries(testResult.macros).map(([key, value]) => (
                       <div key={key} className="flex justify-between gap-3 font-mono text-[12px]">

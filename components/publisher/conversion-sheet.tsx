@@ -62,8 +62,8 @@ function Row({ label, value, mono, copyable }: { label: string; value: React.Rea
 function Block({ icon: Icon, title, children }: { icon: typeof Globe; title: string; children: React.ReactNode }) {
   return (
     <section className="rounded-2xl border border-white/[0.07] bg-white/[0.03] px-4 py-3">
-      <h3 className="flex items-center gap-2 pb-1 pt-1 text-[11.5px] font-semibold text-white/45">
-        <Icon className="h-3.5 w-3.5 text-[#B5ABFF]" /> {title}
+      <h3 className="flex items-center gap-2 pb-1 pt-1 text-[11.5px] font-semibold uppercase tracking-[0.14em] text-white/45">
+        <Icon className="h-3.5 w-3.5 text-[#B2A4FF]" /> {title}
       </h3>
       <dl className="divide-y divide-oz-ink/[0.05]">{children}</dl>
     </section>
@@ -77,12 +77,12 @@ export function ConversionSheet({ conversion, onOpenChange }: { conversion: Shee
   const maskedIp = c?.ipAddress ? (c.ipAddress.includes(".") ? c.ipAddress.split(".").slice(0, 3).join(".") + ".*" : c.ipAddress.split(":").slice(0, 3).join(":") + ":*") : null
   return (
     <Dialog open={!!c} onOpenChange={onOpenChange}>
-      <DialogContent className="flex max-h-[92dvh] flex-col gap-0 overflow-hidden rounded-[26px] border border-white/10 bg-[#0E1014] p-0 sm:max-w-md">
+      <DialogContent className="flex max-h-[92dvh] flex-col gap-0 overflow-hidden rounded-[26px] border border-white/10 bg-[#05060A] p-0 sm:max-w-md">
         {c && (
           <>
             <div className="relative shrink-0 overflow-hidden px-5 pb-5 pt-7">
               <OfferIcon src={c.offerImage} name={c.offerName} className="pointer-events-none absolute inset-0 h-full w-full scale-150 opacity-30 blur-3xl" />
-              <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-[#0E1014]/20 to-[#0E1014]" />
+              <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-[#05060A]/20 to-[#05060A]" />
               <div className="relative flex flex-col items-center text-center">
                 <OfferIcon src={c.offerImage} name={c.offerName} className="h-16 w-16 rounded-[20px] text-lg shadow-[0_16px_36px_-14px_rgba(0,0,0,0.9)] ring-1 ring-white/20" />
                 <DialogTitle className="mt-3 max-w-full truncate text-[18px] text-white">{c.offerName}</DialogTitle>

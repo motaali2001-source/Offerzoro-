@@ -18,13 +18,13 @@ const money = (v: number) => `$${v.toLocaleString("en-US", { minimumFractionDigi
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
 
 const STATUS: Record<string, { label: string; tone: string }> = {
-  pending: { label: "Being sent", tone: "bg-[#E6B25E]/15 text-[#E6B25E]" },
-  approved: { label: "Being sent", tone: "bg-[#E6B25E]/15 text-[#E6B25E]" },
-  processing: { label: "Being sent", tone: "bg-[#E6B25E]/15 text-[#E6B25E]" },
-  completed: { label: "Paid", tone: "bg-[#5ED3A6]/15 text-[#5ED3A6]" },
-  rejected: { label: "Returned", tone: "bg-[#EF7E7E]/15 text-[#EF7E7E]" },
+  pending: { label: "Being sent", tone: "bg-[#F6C454]/15 text-[#F6C454]" },
+  approved: { label: "Being sent", tone: "bg-[#F6C454]/15 text-[#F6C454]" },
+  processing: { label: "Being sent", tone: "bg-[#F6C454]/15 text-[#F6C454]" },
+  completed: { label: "Paid", tone: "bg-[#3DDC97]/15 text-[#3DDC97]" },
+  rejected: { label: "Returned", tone: "bg-[#FF8080]/15 text-[#FF8080]" },
   cancelled: { label: "Cancelled", tone: "bg-white/10 text-white/60" },
-  failed: { label: "Failed", tone: "bg-[#EF7E7E]/15 text-[#EF7E7E]" },
+  failed: { label: "Failed", tone: "bg-[#FF8080]/15 text-[#FF8080]" },
 }
 
 export default async function PaymentsPage() {
@@ -45,8 +45,8 @@ export default async function PaymentsPage() {
       />
 
       {w.hold.on && (
-        <div className="flex items-start gap-3 rounded-2xl border border-[#E6B25E]/25 bg-[#E6B25E]/[0.08] p-4">
-          <PauseCircle className="mt-0.5 h-5 w-5 shrink-0 text-[#E6B25E]" />
+        <div className="flex items-start gap-3 rounded-2xl border border-[#F6C454]/25 bg-[#F6C454]/[0.08] p-4">
+          <PauseCircle className="mt-0.5 h-5 w-5 shrink-0 text-[#F6C454]" />
           <div>
             <p className="text-[14.5px] font-semibold text-white">Your payouts are on hold</p>
             <p className="mt-0.5 text-[13.5px] text-white/60">{w.hold.reason ? `${w.hold.reason}. ` : ""}Your balance is safe. Message support and we'll sort it out.</p>
@@ -55,7 +55,7 @@ export default async function PaymentsPage() {
       )}
 
       <Surface className="overflow-hidden">
-        <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-28 h-72 w-72 rounded-full hidden" />
+        <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-28 h-72 w-72 rounded-full bg-[radial-gradient(closest-side,rgba(124,92,255,0.35),transparent)]" />
         <div className="relative grid gap-6 p-5 sm:p-7 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
           <div>
             <Label>Next payout · {formatRunDate(w.schedule.nextRun)}</Label>
@@ -63,12 +63,12 @@ export default async function PaymentsPage() {
               {money(w.estimate.ready ? w.estimate.net : w.estimate.amount)}
             </p>
             {w.estimate.ready ? (
-              <p className="mt-3 flex items-center gap-2 text-[14px] text-[#5ED3A6]">
+              <p className="mt-3 flex items-center gap-2 text-[14px] text-[#3DDC97]">
                 <CheckCircle2 className="h-4 w-4" /> On track: {w.method?.label} to {w.method?.destination}
               </p>
             ) : (
               <p className="mt-3 flex items-start gap-2 text-[14px] text-white/65">
-                <Clock3 className="mt-0.5 h-4 w-4 shrink-0 text-[#E6B25E]" /> {w.estimate.reason}
+                <Clock3 className="mt-0.5 h-4 w-4 shrink-0 text-[#F6C454]" /> {w.estimate.reason}
               </p>
             )}
             <div className="mt-5">
@@ -77,7 +77,7 @@ export default async function PaymentsPage() {
                 <span>Minimum {money(w.minimum)}</span>
               </div>
               <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-white/[0.07]">
-                <div className="h-full rounded-full bg-[#5ED3A6]" style={{ width: `${Math.max(progress, w.estimate.amount > 0 ? 4 : 0)}%` }} />
+                <div className="h-full rounded-full bg-[linear-gradient(90deg,#7C5CFF,#3DDC97)]" style={{ width: `${Math.max(progress, w.estimate.amount > 0 ? 4 : 0)}%` }} />
               </div>
             </div>
           </div>
@@ -95,7 +95,7 @@ export default async function PaymentsPage() {
             ))}
             <div className="flex items-center justify-between gap-3 border-t border-white/[0.08] pt-2.5">
               <dt className="font-semibold text-white">You get</dt>
-              <dd className="font-display text-[18px] font-semibold tabular-nums text-[#B5ABFF]">{money(w.estimate.net)}</dd>
+              <dd className="font-display text-[18px] font-semibold tabular-nums text-[#C2B6FF]">{money(w.estimate.net)}</dd>
             </div>
           </dl>
         </div>
@@ -120,13 +120,13 @@ export default async function PaymentsPage() {
           <SurfaceHead label="How payouts work" title={w.schedule.label} />
           <ul className="mt-4 space-y-3 text-[13.5px] text-white/65">
             <li className="flex gap-3">
-              <CalendarClock className="mt-0.5 h-4 w-4 shrink-0 text-[#B5ABFF]" /> Payouts are created automatically on each payout day (India time) and usually arrive within 1–3 business days.
+              <CalendarClock className="mt-0.5 h-4 w-4 shrink-0 text-[#C2B6FF]" /> Payouts are created automatically on each payout day (India time) and usually arrive within 1–3 business days.
             </li>
             <li className="flex gap-3">
-              <Hourglass className="mt-0.5 h-4 w-4 shrink-0 text-[#B5ABFF]" /> Earnings join a payout once their conversion is {w.schedule.holdDays} days old, so advertisers can confirm them.
+              <Hourglass className="mt-0.5 h-4 w-4 shrink-0 text-[#C2B6FF]" /> Earnings join a payout once their conversion is {w.schedule.holdDays} days old, so advertisers can confirm them.
             </li>
             <li className="flex gap-3">
-              <Wallet className="mt-0.5 h-4 w-4 shrink-0 text-[#B5ABFF]" /> Minimums: {w.methods.map((m) => `${m.label.split(" ")[0]} $${m.minimum}`).join(" · ")}.
+              <Wallet className="mt-0.5 h-4 w-4 shrink-0 text-[#C2B6FF]" /> Minimums: {w.methods.map((m) => `${m.label.split(" ")[0]} $${m.minimum}`).join(" · ")}.
             </li>
           </ul>
           {soon.length > 0 && (
@@ -173,7 +173,7 @@ export default async function PaymentsPage() {
                     {p.fee > 0 && <span className="block text-[11.5px] text-white/40">fee {money(p.fee)}</span>}
                   </span>
                   {p.status === "completed" ? (
-                    <Link href={`/receipt/payout/${p.id}`} target="_blank" className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[12.5px] font-medium text-[#B5ABFF] hover:bg-white/[0.05]">
+                    <Link href={`/receipt/payout/${p.id}`} target="_blank" className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[12.5px] font-medium text-[#C2B6FF] hover:bg-white/[0.05]">
                       <FileText className="h-3.5 w-3.5" /> Receipt
                     </Link>
                   ) : (

@@ -32,7 +32,7 @@ export function InviteLink({ link, rate, compact = false }: { link: string; rate
         <button
           type="button"
           onClick={copy}
-          className="flex h-10 shrink-0 items-center gap-1.5 rounded-xl bg-white px-4 text-[13.5px] font-semibold text-[#0E1014] transition hover:bg-white/90"
+          className="flex h-10 shrink-0 items-center gap-1.5 rounded-xl bg-white px-4 text-[13.5px] font-semibold text-[#07080C] transition hover:bg-white/90"
         >
           {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />} {copied ? "Copied" : "Copy"}
         </button>

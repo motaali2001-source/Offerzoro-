@@ -22,16 +22,6 @@ const brandDisplay = localFont({
   display: 'swap',
   variable: '--font-brand-display',
 })
-// Instrument Sans: the text and headline face of the dark site and publisher
-// panel. Its width axis (75–100) gives the semi-condensed headings and money
-// figures their shape.
-const brandPremium = localFont({
-  src: './fonts/InstrumentSans-Latin.woff2',
-  weight: '400 700',
-  display: 'swap',
-  variable: '--font-brand-premium',
-  declarations: [{ prop: 'font-stretch', value: '75% 100%' }],
-})
 const brandMono = localFont({
   src: './fonts/GeistMono-Variable.woff2',
   weight: '100 900',
@@ -145,7 +135,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" className={`${brandSans.variable} ${brandDisplay.variable} ${brandPremium.variable} ${brandMono.variable} bg-background`} suppressHydrationWarning>
+    <html lang="en" className={`${brandSans.variable} ${brandDisplay.variable} ${brandMono.variable} bg-background`} suppressHydrationWarning>
       <body className="font-sans antialiased">
         <ThemeProvider attribute="class" disableTransitionOnChange>
           <ImpersonationBanner />

@@ -88,7 +88,7 @@ export function GoalCard({ initial, className }: { initial: GoalOverview; classN
           <div className="relative mt-4">
             <div className="h-2.5 overflow-hidden rounded-full bg-white/[0.07]">
               <div
-                className={cn("h-full rounded-full transition-[width] duration-700", reached ? "bg-[#5ED3A6]" : "bg-[#8B7BFF]")}
+                className={cn("h-full rounded-full transition-[width] duration-700", reached ? "bg-[#3DDC97]" : "bg-[linear-gradient(90deg,#8C70FF,#5FD4FF)]")}
                 style={{ width: `${Math.max(pct, 1.5)}%` }}
               />
             </div>
@@ -110,21 +110,21 @@ export function GoalCard({ initial, className }: { initial: GoalOverview; classN
           <p className="mt-4 flex items-start gap-2 rounded-2xl border border-white/[0.06] bg-white/[0.025] px-3.5 py-3 text-[13px] leading-relaxed text-white/65">
             {reached ? (
               <>
-                <Trophy className="mt-0.5 h-4 w-4 shrink-0 text-[#5ED3A6]" />
+                <Trophy className="mt-0.5 h-4 w-4 shrink-0 text-[#3DDC97]" />
                 <span>
                   You beat your goal by <b className="font-semibold text-white">{formatMoney(monthEarned - goal)}</b>. Raise the bar for the rest of the month?
                 </span>
               </>
             ) : onPace ? (
               <>
-                <TrendingUp className="mt-0.5 h-4 w-4 shrink-0 text-[#5ED3A6]" />
+                <TrendingUp className="mt-0.5 h-4 w-4 shrink-0 text-[#3DDC97]" />
                 <span>
                   At this rate you&apos;ll finish the month near <b className="font-semibold text-white">{formatMoney(projected)}</b>.
                 </span>
               </>
             ) : (
               <>
-                <TrendingDown className="mt-0.5 h-4 w-4 shrink-0 text-[#E6B25E]" />
+                <TrendingDown className="mt-0.5 h-4 w-4 shrink-0 text-[#F6C454]" />
                 <span>
                   On pace for {formatMoney(projected)}. About <b className="font-semibold text-white">{formatMoney(perDay)} a day</b> gets you there
                   {daysLeft > 0 ? ` in the ${daysLeft + 1} days left` : " today"}.
@@ -145,7 +145,7 @@ export function GoalCard({ initial, className }: { initial: GoalOverview; classN
                 type="button"
                 disabled={saving}
                 onClick={() => save(n)}
-                className="rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1.5 text-[13px] font-medium tabular-nums text-white/80 transition-colors hover:border-[#8B7BFF]/60 hover:bg-[#8B7BFF]/15 hover:text-white disabled:opacity-50"
+                className="rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1.5 text-[13px] font-medium tabular-nums text-white/80 transition-colors hover:border-[#8C70FF]/60 hover:bg-[#7C5CFF]/15 hover:text-white disabled:opacity-50"
               >
                 {formatMoney(n).replace(".00", "")}
               </button>
@@ -153,7 +153,7 @@ export function GoalCard({ initial, className }: { initial: GoalOverview; classN
             <button
               type="button"
               onClick={() => setOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[13px] font-medium text-[#B5ABFF] hover:text-white"
+              className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[13px] font-medium text-[#C2B6FF] hover:text-white"
             >
               <Target className="h-3.5 w-3.5" /> Custom
             </button>
@@ -221,7 +221,7 @@ function GoalDialog({
           input.current?.focus()
           input.current?.select()
         }}
-        className="rounded-[26px] border border-white/10 bg-[#15181E] text-white sm:max-w-md"
+        className="rounded-[26px] border border-white/10 bg-[#0E0F17] text-white sm:max-w-md"
       >
         <DialogHeader>
           <DialogTitle className="text-white">Monthly earnings goal</DialogTitle>
@@ -244,7 +244,7 @@ function GoalDialog({
                 value={value}
                 onChange={(e) => setValue(e.target.value)}
                 placeholder="500"
-                className="h-14 w-full rounded-2xl border border-white/10 bg-white/[0.04] pl-9 pr-4 font-display text-[24px] font-semibold tabular-nums tracking-[-0.02em] text-white outline-none placeholder:text-white/20 focus:border-[#8B7BFF] focus:ring-4 focus:ring-[#8B7BFF]/20"
+                className="h-14 w-full rounded-2xl border border-white/10 bg-white/[0.04] pl-9 pr-4 font-display text-[24px] font-semibold tabular-nums tracking-[-0.02em] text-white outline-none placeholder:text-white/20 focus:border-[#8C70FF] focus:ring-4 focus:ring-[#7C5CFF]/20"
               />
             </span>
           </label>
@@ -256,7 +256,7 @@ function GoalDialog({
                 onClick={() => setValue(String(n))}
                 className={cn(
                   "rounded-full border px-3 py-1 text-[13px] tabular-nums transition-colors",
-                  amount === n ? "border-[#8B7BFF] bg-[#8B7BFF]/20 text-white" : "border-white/10 bg-white/[0.03] text-white/70 hover:text-white",
+                  amount === n ? "border-[#8C70FF] bg-[#7C5CFF]/20 text-white" : "border-white/10 bg-white/[0.03] text-white/70 hover:text-white",
                 )}
               >
                 {formatMoney(n).replace(".00", "")}
@@ -265,7 +265,7 @@ function GoalDialog({
           </div>
           <div className="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:items-center">
             {goal !== null && (
-              <button type="button" disabled={saving} onClick={() => onSave(null)} className="h-10 text-[13.5px] text-white/50 hover:text-[#EF7E7E] sm:mr-auto">
+              <button type="button" disabled={saving} onClick={() => onSave(null)} className="h-10 text-[13.5px] text-white/50 hover:text-[#FF8080] sm:mr-auto">
                 Remove goal
               </button>
             )}
@@ -282,7 +282,7 @@ function GoalDialog({
 /* ------------------------------------------------------------------ */
 
 // One violet hue, stepped from the surface up: brighter = more earned.
-const STEPS = ["rgba(255,255,255,0.055)", "#2F2766", "#4B3BAE", "#8B7BFF", "#B9A8FF"]
+const STEPS = ["rgba(255,255,255,0.055)", "#2F2766", "#4B3BAE", "#7C5CFF", "#B9A8FF"]
 
 export function EarningsCalendar({ calendar, className }: { calendar: GoalOverview["calendar"]; className?: string }) {
   const grid = useRef<HTMLDivElement>(null)
@@ -384,7 +384,7 @@ export function EarningsCalendar({ calendar, className }: { calendar: GoalOvervi
                     onBlur={() => setTip(null)}
                     className={cn(
                       "aspect-square rounded-[3px] outline-none transition-transform hover:scale-110 focus-visible:ring-2 focus-visible:ring-white/80 sm:rounded-[4px]",
-                      d.date === today && "ring-1 ring-white/60 ring-offset-1 ring-offset-[#15181E]",
+                      d.date === today && "ring-1 ring-white/60 ring-offset-1 ring-offset-[#0C0D15]",
                     )}
                     style={{ background: STEPS[lv] }}
                   />

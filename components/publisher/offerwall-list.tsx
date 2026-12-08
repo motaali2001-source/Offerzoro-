@@ -23,9 +23,9 @@ import {
 
 
 const REVIEW_LABEL: Record<string, { text: string; cls: string; dot: string }> = {
-  pending: { text: "In review", cls: "bg-[#D99A3E]/15 text-[#E6B25E]", dot: "bg-[#E6B25E]" },
-  rejected: { text: "Needs changes", cls: "bg-[#E36464]/15 text-[#EF7E7E]", dot: "bg-[#EF7E7E]" },
-  suspended: { text: "Paused by our team", cls: "bg-[#E36464]/15 text-[#EF7E7E]", dot: "bg-[#EF7E7E]" },
+  pending: { text: "In review", cls: "bg-[#F59E0B]/15 text-[#F6C454]", dot: "bg-[#F6C454]" },
+  rejected: { text: "Needs changes", cls: "bg-[#EF4444]/15 text-[#FF8080]", dot: "bg-[#FF8080]" },
+  suspended: { text: "Paused by our team", cls: "bg-[#EF4444]/15 text-[#FF8080]", dot: "bg-[#FF8080]" },
 }
 
 export function OfferwallList({ offerwalls, reviews = {}, maxWalls }: { offerwalls: Offerwall[]; reviews?: Record<number, string>; maxWalls?: number }) {
@@ -52,12 +52,12 @@ export function OfferwallList({ offerwalls, reviews = {}, maxWalls }: { offerwal
   return (
     <div className="space-y-3">
       {offerwalls.map((wall) => {
-        const color = wall.primaryColor || "#8B7BFF"
+        const color = wall.primaryColor || "#6F52FF"
         const ctr = wall.totalImpressions > 0 ? (wall.totalClicks / wall.totalImpressions) * 100 : 0
         return (
           <article
             key={wall.id}
-            className="relative overflow-hidden rounded-[22px] border border-white/[0.07] bg-[#15181E]"
+            className="relative overflow-hidden rounded-[22px] border border-white/[0.07] bg-[linear-gradient(180deg,rgba(255,255,255,0.04),rgba(255,255,255,0.014))]"
           >
             <div
               aria-hidden="true"
@@ -81,10 +81,10 @@ export function OfferwallList({ offerwalls, reviews = {}, maxWalls }: { offerwal
                         <span
                           className={cn(
                             "inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 py-0.5 text-[11.5px] font-medium",
-                            wall.isActive ? "bg-[#3FB68B]/15 text-[#5ED3A6]" : rv ? rv.cls : "bg-white/[0.06] text-white/50",
+                            wall.isActive ? "bg-[#10B981]/15 text-[#3DDC97]" : rv ? rv.cls : "bg-white/[0.06] text-white/50",
                           )}
                         >
-                          <span className={cn("h-1.5 w-1.5 rounded-full", wall.isActive ? "bg-[#5ED3A6]" : rv ? rv.dot : "bg-white/40")} />
+                          <span className={cn("h-1.5 w-1.5 rounded-full", wall.isActive ? "bg-[#3DDC97]" : rv ? rv.dot : "bg-white/40")} />
                           {wall.isActive ? "Live" : rv ? rv.text : "Paused"}
                         </span>
                       )
@@ -126,7 +126,7 @@ export function OfferwallList({ offerwalls, reviews = {}, maxWalls }: { offerwal
                   onClick={() => setConfirm(wall)}
                   disabled={deletingId === wall.id}
                   aria-label={`Delete ${wall.name}`}
-                  className="h-10 w-10 rounded-full text-[#EF7E7E] hover:text-[#F29A9A]"
+                  className="h-10 w-10 rounded-full text-[#FF8080] hover:text-[#FF9A9A]"
                 >
                   {deletingId === wall.id ? <Loader2 className="animate-spin" /> : <Trash2 />}
                 </Button>
@@ -144,7 +144,7 @@ export function OfferwallList({ offerwalls, reviews = {}, maxWalls }: { offerwal
       )}
 
       <AlertDialog open={!!confirm} onOpenChange={(o) => !o && setConfirm(null)}>
-        <AlertDialogContent className="rounded-[26px] border border-white/10 bg-[#15181E]">
+        <AlertDialogContent className="rounded-[26px] border border-white/10 bg-[#0E0F17]">
           <AlertDialogHeader>
             <AlertDialogTitle>Delete “{confirm?.name}”?</AlertDialogTitle>
             <AlertDialogDescription>
