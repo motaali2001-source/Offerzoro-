@@ -33,6 +33,8 @@ import { looksLikeClickId } from "@/lib/tracking"
 import { writePostbackLog } from "@/lib/postback/log"
 import { findBlock, getActiveBoost } from "@/lib/offerwall-admin/store"
 import { levelBonusFor, withLevelBonus } from "@/lib/programs/levels"
+import { blockLabel, findBlock as findTrafficBlock } from "@/lib/fraud/blocks"
+import { ensureOpsSchema } from "@/lib/ops/schema"
 
 export type PostbackSource = "global" | "track" | "offerwall" | "network" | "test" | "replay"
 
@@ -508,6 +510,18 @@ async function makePlan(p: Params, m: Match): Promise<PostbackPlan> {
     net = publisherPayout(a.basis, offerData, { defaultCut, customCommission: await customCommissionFor(aff?.id, offerData?.id) })
   }
 
+  // Blocked traffic (Fraud → Blocks): an IP, a sub ID, or this publisher on
+  // this offer. The conversion is kept for the record but rejected.
+  if (aff && offerData && clickId && status !== "rejected" && p.intent !== "reverse") {
+    const tb = await findTrafficBlock({ affiliateId: aff.id, offerId: offerData.id, ip, subId: subs[0] })
+    if (tb) {
+      status = "rejected"
+      blocked = `${blockLabel(tb)}${tb.reason ? ` (${tb.reason})` : ""}`
+    }
+  }
+  // The reason is saved for the publisher's Reversals tab (table made outside the transaction).
+  if (blocked) await ensureOpsSchema()
+
   // The publisher's level adds its bonus % on top (never above gross).
   // End-user wall points above were worked out before it, from the base.
   let levelBonus: PostbackPlan["levelBonus"] = null
@@ -686,6 +700,11 @@ async function record(p: Params, m: Match, plan: PostbackPlan): Promise<{ id: nu
 
     if (plan.status === "rejected") {
       // Blocked user or IP: kept for the record, nothing is credited.
+      if (plan.blocked) {
+        await tx.execute(sql`
+          insert into "reversal_note" ("conversion_id", "reason", "source") values (${conv.id}, ${`Blocked traffic: ${plan.blocked}`.slice(0, 300)}, 'admin')
+          on conflict ("conversion_id") do nothing`)
+      }
       if (m.kind === "offerwall-click" || m.kind === "end-user") {
         await tx.update(offerwallClick).set({ status: "rejected" }).where(eq(offerwallClick.id, m.row.click.id))
       }

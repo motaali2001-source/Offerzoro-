@@ -7,6 +7,7 @@ import { db } from "@/lib/db"
 import { requireAdminRole } from "@/lib/admin/guard"
 import { reverseApproved, takeBackHeld } from "@/lib/admin/reversals"
 import { balanceMismatches, fixBalance, type BalanceRow } from "@/lib/admin/ledger"
+import { ensureOpsSchema } from "@/lib/ops/schema"
 
 export interface ReversalRow {
   conversionId: number
@@ -77,7 +78,16 @@ export async function reverseConversion(conversionId: number, reason: string) {
   await requireAdminRole()
   if (!Number.isInteger(conversionId)) return { error: "Invalid conversion" as const }
   const why = (reason || "").trim().slice(0, 300)
-  const done = await db.transaction((tx) => reverseApproved(tx, conversionId, why ? `Reversed by admin: ${why}` : "Reversed by admin"))
+  await ensureOpsSchema()
+  const done = await db.transaction(async (tx) => {
+    const r = await reverseApproved(tx, conversionId, why ? `Reversed by admin: ${why}` : "Reversed by admin")
+    // The reason the publisher sees on their Reversals tab.
+    if (r.ok) {
+      await tx.execute(sql`insert into "reversal_note" ("conversion_id", "reason", "source") values (${conversionId}, ${why || "Reversed after review"}, 'admin')
+        on conflict ("conversion_id") do update set "reason" = excluded."reason", "source" = 'admin', "batch_id" = null, "created_at" = now()`)
+    }
+    return r
+  })
   if (!done.ok) return { error: "Only approved conversions can be reversed" as const }
   revalidatePath("/dashboard/conversions")
   revalidatePath("/dashboard")

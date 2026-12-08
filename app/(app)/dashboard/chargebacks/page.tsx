@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation"
 
-// Reversals are taken back automatically now and listed under Conversions.
+// Reversals have their own page now: reports, bulk reversal, rules and history.
 export default function ChargebacksPage() {
-  redirect("/dashboard/conversions?tab=reversed")
+  redirect("/dashboard/reversals")
 }

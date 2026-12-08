@@ -22,6 +22,8 @@ export type AdminCounts = {
   failedPostbacks: number
   /** New offerwalls waiting for an admin's approval. */
   wallsWaiting: number
+  /** Open reversal-rule alerts (publishers/offers over a reversal limit). */
+  reversalAlerts: number
 }
 
 /** Badge counts for the admin navigation. */
@@ -53,6 +55,10 @@ export async function getAdminCounts(): Promise<AdminCounts> {
     networkErrors: Number(row?.networkErrors || 0),
     failedPostbacks: Number(row?.failedPostbacks || 0),
     wallsWaiting: await pendingWallCount(),
+    reversalAlerts: await db
+      .execute(sql`select count(*)::int as n from "reversal_rule_hit" where "status" = 'open'`)
+      .then((r) => Number(((r as unknown as { rows: { n: number }[] }).rows[0]?.n) || 0))
+      .catch(() => 0),
   }
 }
 

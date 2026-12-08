@@ -1,5 +1,6 @@
 "use server"
 
+import { findBlock as findTrafficBlock } from "@/lib/fraud/blocks"
 import { db } from "@/lib/db"
 import { getRequestSession } from '@/lib/session'
 import { isLiveOffer } from "@/lib/live-offers"
@@ -502,6 +503,8 @@ export async function trackOfferwallClick(
   // Blocked by an admin (this wall or every wall): no click, no reward.
   const block = await findBlock(wall.id, externalUserId, ipAddress)
   if (block) return { error: "This offer isn't available right now" }
+  // Blocked by Fraud → Blocks (IP, sub ID, or this publisher on this offer).
+  if (await findTrafficBlock({ affiliateId: wall.affiliateId, offerId, ip: ipAddress, subId: tracking?.sub1 })) return { error: "This offer isn't available right now" }
   const rules = await getOfferRules(wall.id)
   if (rules.hidden.has(offerId)) return { error: "Offer not found" }
   

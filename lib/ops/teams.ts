@@ -85,6 +85,7 @@ export type Permission =
   | "announcements.manage"
   | "support.manage"
   | "programs.manage"
+  | "fraud.manage"
 
 export const PERMISSIONS: Record<Permission, Team[]> = {
   "payouts.manage": ["owner", "finance"],
@@ -99,6 +100,8 @@ export const PERMISSIONS: Record<Permission, Team[]> = {
   "announcements.manage": ["owner", "support"],
   "support.manage": ["owner", "support"],
   "programs.manage": ["owner", "finance"],
+  /** Bulk reversals, reversal rules and traffic blocks. */
+  "fraud.manage": ["owner", "finance", "offers"],
 }
 
 /** Which page each admin path belongs to (longest prefix wins). */
@@ -112,6 +115,7 @@ export const PATH_AREAS: [string, Area][] = [
   ["/dashboard/postbacks", "postbacks"],
   ["/dashboard/payouts", "payouts"],
   ["/dashboard/fraud", "fraud"],
+  ["/dashboard/reversals", "fraud"],
   ["/dashboard/support", "support"],
   ["/dashboard/inbox", "inbox"],
   ["/dashboard/announcements", "announcements"],
@@ -156,4 +160,6 @@ export const ACTIVITY_GROUPS = {
   program: "Levels & referrals",
   wall: "Offerwalls",
   network: "Networks",
+  reversal: "Reversals",
+  fraud: "Fraud & blocks",
 } as const

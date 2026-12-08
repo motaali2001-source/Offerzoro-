@@ -1,5 +1,6 @@
 "use server"
 
+import { ensureOpsSchema } from '@/lib/ops/schema'
 import { db } from "@/lib/db"
 import { getRequestSession } from '@/lib/session'
 import { conversion, affiliate, offerwallClick, user } from "@/lib/db/schema"
@@ -143,6 +144,7 @@ export async function rejectConversion(conversionId: number, reason?: string) {
 
   try {
     await ensureConversionColumns()
+    await ensureOpsSchema()
 
     // Same single-transaction, pending-only pattern as approval.
     const rejected = await db.transaction(async (tx) => {
@@ -174,6 +176,10 @@ export async function rejectConversion(conversionId: number, reason?: string) {
         .update(offerwallClick)
         .set({ status: 'rejected' })
         .where(eq(offerwallClick.clickId, conv.clickId))
+
+      // The reason the publisher sees on their Reversals tab.
+      await tx.execute(sql`insert into "reversal_note" ("conversion_id", "reason", "source") values (${conversionId}, ${(reason || '').trim().slice(0, 300) || 'Rejected after review'}, 'admin')
+        on conflict ("conversion_id") do update set "reason" = excluded."reason", "source" = 'admin', "batch_id" = null, "created_at" = now()`)
 
       return conv
     })

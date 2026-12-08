@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { detectVisitorCountry } from "@/lib/geo"
 import { kickOutboundQueue } from "@/lib/postback/outbound"
 import { choose, deviceFromUserAgent, markSmartClick, smartPicks } from "@/lib/smart-link"
-import { findLinkPublisher, recordClick } from "@/lib/track-click"
+import { blockedClick, findLinkPublisher, recordClick } from "@/lib/track-click"
 
 export const dynamic = "force-dynamic"
 
@@ -27,6 +27,8 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       if (fallback && /^https?:\/\//i.test(fallback)) return NextResponse.redirect(fallback)
       return page("There are no offers for your country or device right now. Please check back soon.", 200)
     }
+
+    if (await blockedClick(request, publisher.id, pick.offer.id)) return page("This offer isn't available right now.", 403)
 
     const { clickId, destination } = await recordClick({ request, publisher, offerData: pick.offer, country })
     await markSmartClick({ clickId, affiliateId: publisher.id, offerId: pick.offer.id, country, device }).catch((error) =>

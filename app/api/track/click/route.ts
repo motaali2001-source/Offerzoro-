@@ -5,7 +5,7 @@ import { eq, and } from 'drizzle-orm'
 import { NextRequest, NextResponse } from 'next/server'
 import { detectVisitorCountry } from '@/lib/geo'
 import { kickOutboundQueue } from '@/lib/postback/outbound'
-import { findLinkPublisher, recordClick } from '@/lib/track-click'
+import { blockedClick, findLinkPublisher, recordClick } from '@/lib/track-click'
 
 export const dynamic = 'force-dynamic'
 
@@ -53,6 +53,14 @@ export async function GET(request: NextRequest) {
 
     if (!assignment) {
       return NextResponse.json({ error: 'Invalid tracking link' }, { status: 400 })
+    }
+
+    // Blocked IP, sub ID or publisher-on-offer: no click is recorded.
+    if (await blockedClick(request, publisher.id, offerId)) {
+      return new NextResponse(
+        '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>OfferZoro</title></head><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#05060A;color:#fff;font:16px/1.5 system-ui,sans-serif"><main style="max-width:420px;padding:32px;text-align:center"><b style="display:block;margin-bottom:8px;font-size:20px">OfferZoro</b><p style="color:rgba(255,255,255,.6)">This offer isn\'t available right now.</p></main></body></html>',
+        { status: 403, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } },
+      )
     }
 
     const country = (await detectVisitorCountry(request)) || null

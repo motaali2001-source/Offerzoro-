@@ -23,6 +23,7 @@ import {
   Settings,
   ShieldAlert,
   Trophy,
+  Undo2,
   UserPlus,
   Users,
   UsersRound,
@@ -87,6 +88,7 @@ const GROUPS: { title: string; items: Item[] }[] = [
     title: "Money & risk",
     items: [
       { href: "/dashboard/payouts", label: "Payouts", icon: Wallet, badge: "openPayouts", area: "payouts" },
+      { href: "/dashboard/reversals", label: "Reversals", icon: Undo2, badge: "reversalAlerts", area: "fraud" },
       { href: "/dashboard/fraud", label: "Fraud & risk", icon: ShieldAlert, area: "fraud" },
     ],
   },
@@ -101,7 +103,7 @@ const GROUPS: { title: string; items: Item[] }[] = [
   },
 ]
 
-const BAD_BADGES = new Set<keyof ShellCounts>(["networkErrors", "failedPostbacks"])
+const BAD_BADGES = new Set<keyof ShellCounts>(["networkErrors", "failedPostbacks", "reversalAlerts"])
 
 function isActive(pathname: string, item: Item) {
   if (item.exact) return pathname === item.href

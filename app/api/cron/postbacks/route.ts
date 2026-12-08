@@ -3,6 +3,7 @@ import { isCronOrAdmin } from "@/lib/cron-auth"
 import { runOutboundQueue } from "@/lib/postback/outbound"
 import { runScheduledIfDue } from "@/lib/payouts/store"
 import { settleReferrals } from "@/lib/programs/referrals"
+import { ensureDefaultRules, runRules } from "@/lib/reversals/rules"
 
 export const dynamic = "force-dynamic"
 export const maxDuration = 60
@@ -20,6 +21,10 @@ export async function GET(request: NextRequest) {
   // Referral earnings past the hold period go to balances first, so the
   // payout run below includes them.
   const referrals = await settleReferrals().catch((error) => ({ error: error instanceof Error ? error.message : "failed" }))
+  // Reversal rules: flag / hold / pause when reversal rates get too high.
+  const reversalRules = await ensureDefaultRules()
+    .then(() => runRules())
+    .catch((error) => ({ error: error instanceof Error ? error.message : "failed" }))
   // Payout days: create the scheduled payouts first (once per day).
   const payouts = await runScheduledIfDue().catch((error) => ({ ran: false, reason: error instanceof Error ? error.message : "failed" }))
   const outcomes = await runOutboundQueue({ limit: 200, budgetMs: 40_000 })
@@ -33,5 +38,6 @@ export async function GET(request: NextRequest) {
     skipped: count("skipped"),
     payouts,
     referrals,
+    reversalRules,
   })
 }

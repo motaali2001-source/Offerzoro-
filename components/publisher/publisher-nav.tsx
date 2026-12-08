@@ -45,7 +45,7 @@ const TABS: Tab[] = [
     href: "/publisher/statistics",
     label: "Reports",
     icon: BarChart3,
-    match: (p) => p.startsWith("/publisher/statistics") || p.startsWith("/publisher/conversions") || p.startsWith("/publisher/quality"),
+    match: (p) => p.startsWith("/publisher/statistics") || p.startsWith("/publisher/conversions") || p.startsWith("/publisher/quality") || p.startsWith("/publisher/reversals"),
   },
   {
     href: "/publisher/payments",

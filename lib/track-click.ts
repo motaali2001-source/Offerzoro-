@@ -4,6 +4,7 @@ import { db } from "@/lib/db"
 import { affiliate, click, offer } from "@/lib/db/schema"
 import { ensureNumericPublisherIds } from "@/lib/db/ensure-schema"
 import { buildOutboundUrl, newClickId, parseUserAgent, readPublisherClickId, readPublisherSubs, requestIp } from "@/lib/tracking"
+import { findBlock } from "@/lib/fraud/blocks"
 
 // One way to record a click and build where the visitor goes, shared by the
 // offer tracking link (/api/track/click) and the smart link (/s/{id}).
@@ -32,6 +33,11 @@ export async function findLinkPublisher(rawId: string): Promise<AffiliateRow | n
     .limit(2)
   const found = numeric !== null ? candidates.find((a) => a.id === numeric) ?? candidates[0] : candidates[0]
   return found && found.status === "active" ? found : null
+}
+
+/** Is this visitor's traffic blocked for this publisher and offer (Fraud → Blocks)? */
+export async function blockedClick(request: NextRequest, publisherId: number, offerId: number) {
+  return findBlock({ affiliateId: publisherId, offerId, ip: requestIp(request.headers), subId: readPublisherSubs(request.nextUrl.searchParams)[0] })
 }
 
 /**

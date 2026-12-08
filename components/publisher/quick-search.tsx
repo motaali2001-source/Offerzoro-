@@ -21,6 +21,7 @@ import {
   UserRound,
   Wallet,
   ShieldCheck,
+  Undo2,
   Trophy,
   Users,
   Webhook,
@@ -117,7 +118,8 @@ export function QuickSearch({ compact = false }: { compact?: boolean }) {
         { id: "postbacks", label: "Postbacks", icon: Webhook, keywords: "s2s callback url", run: () => go("/publisher/postbacks") },
         { id: "rewards", label: "Rewards & levels", icon: Trophy, keywords: "level bonus tier gold silver", run: () => go("/publisher/rewards") },
         { id: "invite", label: "Invite & earn", icon: Users, keywords: "referral refer friends link", run: () => go("/publisher/rewards/invite") },
-        { id: "quality", label: "Traffic quality", icon: ShieldCheck, keywords: "fraud score reversals chargebacks approval", run: () => go("/publisher/quality") },
+        { id: "quality", label: "Traffic quality", icon: ShieldCheck, keywords: "fraud score approval", run: () => go("/publisher/quality") },
+        { id: "reversals", label: "Reversals", icon: Undo2, keywords: "reversed rejected chargebacks taken back", run: () => go("/publisher/reversals") },
         { id: "profile", label: "Profile", icon: UserRound, keywords: "account details tax address", run: () => go("/publisher/profile") },
       ],
       actions: [

@@ -231,5 +231,80 @@ async function create() {
     );
     alter table "publisher_meta" add column if not exists "level_override" text;
     alter table "publisher_meta" add column if not exists "referral_blocked" boolean not null default false;
+
+    -- Bulk reversals (admin), each one undoable as a whole.
+    create table if not exists "reversal_batch" (
+      "id" serial primary key,
+      "created_by" text,
+      "created_by_name" text not null default 'System',
+      "source" text not null default 'admin',
+      "reason" text not null,
+      "filters" jsonb not null default '{}'::jsonb,
+      "conversions" integer not null default 0,
+      "amount" numeric(16, 4) not null default 0,
+      "revenue" numeric(16, 4) not null default 0,
+      "status" text not null default 'done',
+      "created_at" timestamptz not null default now(),
+      "undone_at" timestamptz,
+      "undone_by_name" text
+    );
+    create table if not exists "reversal_batch_item" (
+      "batch_id" integer not null,
+      "conversion_id" integer not null,
+      "prev_status" text not null,
+      "amount" numeric(16, 4) not null,
+      "chargeback_id" integer,
+      primary key ("batch_id", "conversion_id")
+    );
+    -- Why a conversion was reversed or rejected, shown to the publisher.
+    create table if not exists "reversal_note" (
+      "conversion_id" integer primary key,
+      "reason" text not null,
+      "source" text not null default 'admin',
+      "batch_id" integer,
+      "created_at" timestamptz not null default now()
+    );
+    -- Auto rules: act when a publisher's or offer's reversal rate gets too high.
+    create table if not exists "reversal_rule" (
+      "id" serial primary key,
+      "scope" text not null,
+      "threshold" numeric(6, 2) not null,
+      "min_conversions" integer not null default 20,
+      "window_days" integer not null default 30,
+      "action" text not null,
+      "enabled" boolean not null default true,
+      "created_by_name" text,
+      "created_at" timestamptz not null default now(),
+      "last_run_at" timestamptz
+    );
+    create table if not exists "reversal_rule_hit" (
+      "id" serial primary key,
+      "rule_id" integer not null,
+      "scope" text not null,
+      "target_id" integer not null,
+      "rate" numeric(6, 2) not null,
+      "conversions" integer not null,
+      "reversed" integer not null,
+      "action" text not null,
+      "status" text not null default 'open',
+      "created_at" timestamptz not null default now(),
+      "cleared_at" timestamptz,
+      "cleared_by_name" text
+    );
+    create index if not exists "reversal_rule_hit_open_idx" on "reversal_rule_hit" ("rule_id", "target_id", "status");
+    -- Blocked traffic: no clicks are recorded and new conversions are rejected.
+    create table if not exists "traffic_block" (
+      "id" serial primary key,
+      "kind" text not null,
+      "value" text not null,
+      "affiliate_id" integer,
+      "offer_id" integer,
+      "reason" text,
+      "created_by_name" text,
+      "created_at" timestamptz not null default now(),
+      "hits" integer not null default 0,
+      "last_hit_at" timestamptz
+    );
+    create unique index if not exists "traffic_block_uq" on "traffic_block" ("kind", "value", coalesce("affiliate_id", 0), coalesce("offer_id", 0));
   `)
 }
