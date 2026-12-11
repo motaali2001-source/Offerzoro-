@@ -18,14 +18,15 @@ import { SpotlightTracker } from "@/components/home/spotlight"
 import { getLandingData } from "@/lib/landing-data"
 import { MIDNIGHT_VIEWPORT } from "@/lib/midnight"
 
-export const viewport = MIDNIGHT_VIEWPORT
+// Let phone visitors pinch to zoom on the public page (the root layout caps zoom at 1).
+export const viewport = { ...MIDNIGHT_VIEWPORT, maximumScale: 5 }
 
 // Rebuild the page with fresh offers and numbers every 15 minutes.
 export const revalidate = 900
 
 export const metadata: Metadata = {
   description:
-    "OfferZoro is a rewarded offerwall marketplace. Advertisers pay for completed installs, sign-ups and levels; apps and websites earn on every conversion their users complete.",
+    "OfferZoro is a rewarded offerwall marketplace. Apps and websites earn on every offer their users complete, and advertisers pay only for real installs, sign-ups and levels.",
 }
 
 export default async function HomePage() {

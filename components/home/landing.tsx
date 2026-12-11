@@ -57,7 +57,8 @@ export function Hero({ data }: { data: LandingData }) {
   const live = data.offers.length >= 6 ? data.offers : []
   const total = s && s.liveOffers >= 50 ? display(s.liveOffers) : null
   const countries = s && s.countries >= 10 ? display(s.countries) : null
-  const badge = total ? `${total} live offers${countries ? ` · ${countries} countries` : ""} · updated daily` : "The rewarded offerwall marketplace"
+  // The stat row under the orbit already shows the counts, so the badge says what OfferZoro is.
+  const badge = total ? "Rewarded offerwall marketplace · offers updated daily" : "The rewarded offerwall marketplace"
   const stats = heroStats(total, countries)
   return (
     <section className="relative isolate overflow-hidden">
@@ -88,25 +89,33 @@ export function Hero({ data }: { data: LandingData }) {
         </Rise>
         <Rise delay={60}>
           <h1 className="mx-auto mt-6 max-w-[1000px] text-balance text-[40px] leading-[1.02] text-white min-[400px]:text-[44px] sm:mt-7 sm:text-[60px] lg:text-[76px]">
-            Rewards that drive <span className="mn-text-shine">growth</span> and revenue.
+            The rewarded offerwall that drives <span className="mn-text-shine">growth</span> and revenue.
           </h1>
         </Rise>
         <Rise delay={120}>
           <p className="mx-auto mt-5 max-w-[600px] text-pretty text-[17px] leading-[1.6] text-white/[0.62] sm:mt-6 sm:text-[19px]">
-            Advertisers pay only for completed actions. Publishers turn every visit into revenue with a rewarded offerwall that feels native to
-            their app.
+            Publishers earn on every offer their users complete, with a wall that looks like their own app. Advertisers pay only for real
+            installs, sign-ups and levels.
           </p>
         </Rise>
         <Rise delay={180}>
           <div className="mx-auto mt-8 flex max-w-[360px] flex-col gap-3 sm:max-w-none sm:flex-row sm:justify-center">
             <CtaLink href="/sign-up">
-              Start earning
+              Monetize your app
               <ArrowRight className="transition-transform group-hover:translate-x-0.5" />
             </CtaLink>
-            <CtaLink href="/contact?topic=advertising" variant="outline">
-              Talk to sales
+            <CtaLink href="/advertisers" variant="outline">
+              Advertise with us
             </CtaLink>
           </div>
+          <p className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[13px] text-white/50">
+            {["Free for publishers", "No SDK needed", "Payouts from $50"].map((t) => (
+              <span key={t} className="inline-flex items-center gap-1.5">
+                <Check className="h-3.5 w-3.5 text-[#34D399]" strokeWidth={3} />
+                {t}
+              </span>
+            ))}
+          </p>
         </Rise>
       </Container>
 
@@ -469,8 +478,26 @@ function CampaignCard() {
   )
 }
 
+/** Three offers with different rewards, so the sample wall doesn't repeat one number. */
+function pickVaried(list: LandingOffer[]): LandingOffer[] {
+  const out: LandingOffer[] = []
+  const seen = new Set<number>()
+  for (const o of list) {
+    if (o.points > 0 && !seen.has(o.points)) {
+      seen.add(o.points)
+      out.push(o)
+    }
+    if (out.length === 3) return out
+  }
+  for (const o of list) {
+    if (out.length === 3) break
+    if (!out.includes(o)) out.push(o)
+  }
+  return out
+}
+
 export function Products({ offers }: { offers: LandingOffer[] }) {
-  const wall = (offers.length >= 6 ? offers.slice(3, 6) : SAMPLE_OFFERS.slice(0, 3))
+  const wall = offers.length >= 6 ? pickVaried(offers.slice(3)) : SAMPLE_OFFERS.slice(0, 3)
   return (
     <section className="pt-20 sm:pt-28">
       <Container>
@@ -531,7 +558,7 @@ export function FeaturedOffers({ data }: { data: LandingData }) {
           eyebrow="Live offers"
           title={<span id="featured-title">Games, apps and sign-ups that pay.</span>}
           text="A few of the offers running on OfferZoro today. Every wall shows the offers available in each user's country, refreshed daily."
-          action={<ArrowLink href="/sign-up">{total ? `Browse all ${total} offers` : "Browse all offers"}</ArrowLink>}
+          action={<ArrowLink href="/sign-up">{total ? `Join free to see all ${total} offers` : "Join free to see every offer"}</ArrowLink>}
         />
         <ul className="mt-12 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           {(offers.length >= 16 ? offers.slice(6, 14) : offers.slice(0, 8)).map((o) => (
