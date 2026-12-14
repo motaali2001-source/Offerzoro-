@@ -152,7 +152,7 @@ function NetworkCard({ n }: { n: NetworkEntry }) {
 
       {n.connect === "torox" && <ToroxPanel n={n} onEdit={() => setConnecting(true)} />}
       {n.connect === "torox" && connecting && <ToroxConnectDialog open onOpenChange={setConnecting} setup={n.setup} />}
-      {n.connect === "lootably" && <LootablyPanel n={n} onEdit={() => setConnecting(true)} postback={n.postbackUrl && n.lootably ? <PostbackRow url={n.postbackUrl} /> : null} />}
+      {n.connect === "lootably" && <LootablyPanel n={n} onEdit={() => setConnecting(true)} postback={n.postbackUrl && n.lootably ? <PostbackRow url={n.postbackUrl} /> : null} webhook={n.lootably?.webhookUrl ? <PostbackRow url={n.lootably.webhookUrl} label="Webhook" /> : null} />}
       {n.connect === "lootably" && connecting && <LootablyConnectDialog open onOpenChange={setConnecting} setup={n.lootably ?? null} />}
       {n.connect === "trafficicon" && <TrafficIconPanel n={n} postback={n.postbackUrl ? <PostbackRow url={n.postbackUrl} /> : null} />}
 

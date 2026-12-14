@@ -7,7 +7,8 @@ import { CheckCircle2, Loader2, PlugZap, ShieldCheck, Unplug, XCircle, Zap } fro
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
-import { disconnectLootably, saveLootablyConnection, testLootablyConnection, testLootablyPostback, type NetworkEntry } from "@/app/actions/network-hub"
+import { disconnectLootably, saveLootablyConnection, setLootablyCreditPending, testLootablyConnection, testLootablyPostback, testLootablyWebhook, type NetworkEntry } from "@/app/actions/network-hub"
+import { Switch } from "@/components/ui/switch"
 import { cn } from "@/lib/utils"
 
 type Setup = NonNullable<NetworkEntry["lootably"]>
@@ -24,7 +25,7 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
 
 export function LootablyConnectDialog({ open, onOpenChange, setup }: { open: boolean; onOpenChange: (v: boolean) => void; setup: Setup | null }) {
   const router = useRouter()
-  const [form, setForm] = useState({ apiKey: "", placementId: setup?.placementId ?? "", postbackSecret: "", countries: setup && setup.countries !== "all" ? setup.countries : "" })
+  const [form, setForm] = useState({ apiKey: "", placementId: setup?.placementId ?? "", postbackSecret: "", webhookSecret: "", countries: setup && setup.countries !== "all" ? setup.countries : "" })
   const [result, setResult] = useState<{ ok: boolean; text: string; sample?: string[] } | null>(null)
   const [busy, setBusy] = useState<"test" | "save" | "disconnect" | null>(null)
   const [, start] = useTransition()
@@ -54,6 +55,12 @@ export function LootablyConnectDialog({ open, onOpenChange, setup }: { open: boo
             hint={setup?.secretSet ? "Saved. Leave blank to keep it." : "Lootably → Placements → this placement → Postback → Postback Secret. Every postback's hash is checked with it."}
           >
             <Input type="password" value={form.postbackSecret} onChange={(e) => set({ postbackSecret: e.target.value.trim() })} placeholder={setup?.secretSet ? "Leave blank to keep it" : "Paste the Postback Secret"} autoComplete="off" />
+          </Field>
+          <Field
+            label="Webhook Secret"
+            hint={setup?.webhookSecretSet ? "Saved. Leave blank to keep it." : "Lootably → Placements → this placement → Webhooks → Webhook Secret. Needed for Conversion Webhooks."}
+          >
+            <Input type="password" value={form.webhookSecret} onChange={(e) => set({ webhookSecret: e.target.value.trim() })} placeholder={setup?.webhookSecretSet ? "Leave blank to keep it" : "Paste the Webhook Secret"} autoComplete="off" />
           </Field>
           <Field label="Countries" hint="Blank = every country. Or a list like US, GB, IN.">
             <Input value={form.countries} onChange={(e) => set({ countries: e.target.value.toUpperCase() })} placeholder="All countries" />
@@ -130,9 +137,13 @@ export function LootablyConnectDialog({ open, onOpenChange, setup }: { open: boo
   )
 }
 
-export function LootablyPanel({ n, onEdit, postback }: { n: NetworkEntry; onEdit: () => void; postback?: React.ReactNode }) {
+export function LootablyPanel({ n, onEdit, postback, webhook }: { n: NetworkEntry; onEdit: () => void; postback?: React.ReactNode; webhook?: React.ReactNode }) {
   const [busy, setBusy] = useState(false)
   const [check, setCheck] = useState<{ ok: boolean; text: string } | null>(null)
+  const [wbusy, setWbusy] = useState(false)
+  const [wcheck, setWcheck] = useState<{ ok: boolean; text: string } | null>(null)
+  const [pending, startPending] = useTransition()
+  const router = useRouter()
   const s = n.lootably
   if (!s) {
     return (
@@ -157,7 +168,9 @@ export function LootablyPanel({ n, onEdit, postback }: { n: NetworkEntry; onEdit
         <span>
           API key <b className="font-mono font-semibold text-ink">{s.keyHint}</b>
         </span>
-        <span className={s.secretSet ? "" : "font-semibold text-rose-700"}>{s.secretSet ? "Postback Secret saved" : "Postback Secret missing"}</span>
+        <span className={s.secretSet || s.webhookSecretSet ? "" : "font-semibold text-rose-700"}>
+          {s.secretSet ? "Postback Secret saved" : "No Postback Secret"} · {s.webhookSecretSet ? "Webhook Secret saved" : "No Webhook Secret"}
+        </span>
         <span>{s.countries === "all" ? "All countries" : s.countries.split(",").join(", ")}</span>
         <button type="button" onClick={onEdit} className="ml-auto font-semibold text-[#4C2EE6] hover:underline">
           Edit
@@ -203,6 +216,59 @@ export function LootablyPanel({ n, onEdit, postback }: { n: NetworkEntry; onEdit
           }}
         >
           {busy ? <Loader2 className="animate-spin" /> : <Zap />} Check postback
+        </Button>
+      </div>
+
+      <div className="rounded-2xl p-4 ring-1 ring-inset ring-ink/[0.06]">
+        <p className="flex items-center gap-1.5 text-[13.5px] font-semibold text-ink">
+          <ShieldCheck className="h-4 w-4 text-emerald-600" /> Conversion Webhooks <span className="font-normal text-muted-foreground">(alternative to the postback)</span>
+        </p>
+        <ol className="mt-2 list-decimal space-y-1 pl-5 text-[12.5px] leading-relaxed text-muted-foreground marker:font-semibold marker:text-ink">
+          <li>
+            In Lootably → <b className="font-semibold text-ink">Placements</b> → this placement → <b className="font-semibold text-ink">Webhooks</b>, paste the URL below into{" "}
+            <b className="font-semibold text-ink">Approved</b>, <b className="font-semibold text-ink">Pending</b> and <b className="font-semibold text-ink">Rejected</b>.
+          </li>
+          <li>Copy that page&apos;s <b className="font-semibold text-ink">Webhook Secret</b> into the connection here (Edit). Every webhook&apos;s secret header is checked.</li>
+        </ol>
+        <p className="mt-2 text-[12px] leading-relaxed text-muted-foreground">
+          Approved credits the publisher, Rejected takes it back. You can keep the postback on too: the same conversion is counted once.
+        </p>
+        {webhook && <div className="mt-3">{webhook}</div>}
+        <div className="mt-3 flex items-start gap-3 rounded-xl bg-[#F7F8FA] px-3 py-2.5 ring-1 ring-inset ring-ink/[0.05]">
+          <div className="min-w-0 flex-1">
+            <p className="text-[13px] font-semibold text-ink">Credit pending conversions</p>
+            <p className="text-[12px] leading-relaxed text-muted-foreground">
+              {s.creditPending ? "On: credited when Lootably says pending; a later rejection takes it back." : "Off: pending is logged, and the publisher is credited when Lootably approves."}
+            </p>
+          </div>
+          <Switch
+            checked={s.creditPending}
+            disabled={pending}
+            aria-label="Credit pending conversions"
+            onCheckedChange={(v) =>
+              startPending(async () => {
+                const r = await setLootablyCreditPending(v)
+                if (r.ok) toast.success(r.message)
+                else toast.error(r.message)
+                router.refresh()
+              })
+            }
+          />
+        </div>
+        {wcheck && <p className={cn("mt-2 rounded-xl px-3 py-2 text-[12.5px]", wcheck.ok ? "bg-emerald-50 text-emerald-800" : "bg-rose-50 text-rose-800")}>{wcheck.text}</p>}
+        <Button
+          size="sm"
+          variant="outline"
+          className="mt-3"
+          disabled={wbusy}
+          onClick={async () => {
+            setWbusy(true)
+            const r = await testLootablyWebhook()
+            setWbusy(false)
+            setWcheck({ ok: r.ok, text: r.message })
+          }}
+        >
+          {wbusy ? <Loader2 className="animate-spin" /> : <Zap />} Check webhook
         </Button>
       </div>
     </div>

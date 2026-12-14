@@ -3,7 +3,7 @@ import { db } from "@/lib/db"
 import { hasValidInboundToken } from "@/lib/postback-utils"
 import { logRejectedPostback, processPostback, type PostbackContext } from "@/lib/postback/inbound"
 import { writePostbackLog } from "@/lib/postback/log"
-import { getLootablySettings, LOOTABLY, lootablyHashValid } from "@/lib/networks/lootably"
+import { getLootablySettings, LOOTABLY, lootablyHashValid, lootablyWebhookSecretValid } from "@/lib/networks/lootably"
 
 /**
  * Lootably postback → OfferZoro conversion.
@@ -121,4 +121,111 @@ export async function handleLootablyPostback(sp: URLSearchParams, opts: { caller
   const handled = r.httpStatus === 200
   const message = String((r.body as Record<string, unknown>).message ?? (handled ? "OK" : "Not recorded"))
   return { status: handled ? 200 : r.httpStatus, body: handled ? "1" : message, outcome: r.outcome, message, match: r.plan ? `${r.plan.match}${r.plan.matchedBy ? ` by ${r.plan.matchedBy}` : ""}` : null }
+}
+
+// ------------------------------------------------------ conversion webhooks --
+
+export interface LootablyWebhook {
+  event?: string
+  data?: {
+    placementID?: string
+    userID?: string
+    transactionID?: string
+    conversionTime?: string
+    ip?: string
+    countryCode?: string
+    offerName?: string
+    offerID?: string
+    revenue?: number | string
+    currencyReward?: number | string
+    offerType?: string
+    goalID?: string | null
+    goalDescription?: string | null
+    multistepOfferPercentageComplete?: number
+    extraSubIDs?: Record<string, string | null>
+  }
+}
+
+/**
+ * Lootably Conversion Webhook (POST, JSON) → OfferZoro conversion. An
+ * alternative to the postback; both can be on, the same conversion is only
+ * counted once (same transactionID).
+ * - The x-lootably-webhook-secret header must equal the saved Webhook Secret.
+ * - event "approved" credits, "rejected" undoes (or refuses), "pending"
+ *   waits for "approved" unless "credit pending" is on.
+ * - Any 2xx acknowledges; Lootably retries up to five times otherwise.
+ */
+export async function handleLootablyWebhook(
+  body: LootablyWebhook,
+  headers: { secret: string | null; type: string | null; id: string | null },
+  opts: { callerIp: string | null; token: URLSearchParams; dryRun?: boolean },
+): Promise<LootablyResult> {
+  const d = body.data ?? {}
+  const logQuery = new URLSearchParams(
+    Object.entries({ event: body.event ?? headers.type ?? "", webhook_id: headers.id ?? "", userID: d.userID ?? "", transactionID: d.transactionID ?? "", offerID: d.offerID ?? "", goalID: d.goalID ?? "", revenue: String(d.revenue ?? "") }).filter(([, v]) => v),
+  )
+  const ctx: PostbackContext = { source: "network", networkSlug: LOOTABLY, callerIp: opts.callerIp, dryRun: opts.dryRun }
+  const refuse = async (status: number, message: string): Promise<LootablyResult> => {
+    if (!opts.dryRun) await logRejectedPostback(logQuery, ctx, status, `Webhook: ${message}`)
+    return { status, body: message, outcome: status === 401 || status === 403 ? "auth-failed" : "invalid", message }
+  }
+  const settle = async (outcome: "ignored" | "blocked", message: string): Promise<LootablyResult> => {
+    if (!opts.dryRun) {
+      await writePostbackLog({ source: `network:${LOOTABLY}`, query: logQuery.toString(), ip: opts.callerIp, outcome, matchedBy: null, message: `Webhook: ${message}`, conversionId: null, affiliateId: null, clickId: null, httpStatus: 200 })
+    }
+    return { status: 200, body: "OK", outcome, message }
+  }
+
+  const settings = await getLootablySettings()
+  if (!settings) return refuse(503, "Lootably isn't connected in Networks")
+  if (!opts.dryRun && !(await hasValidInboundToken(opts.token))) return refuse(401, "Invalid or missing token")
+  if (!settings.webhookSecret) return refuse(503, "Add the Webhook Secret in Networks → Lootably, so webhooks can be checked")
+  if (!opts.dryRun && !lootablyWebhookSecretValid(headers.secret, settings.webhookSecret)) return refuse(403, "x-lootably-webhook-secret does not match the saved Webhook Secret")
+  if (d.placementID && settings.placementId && d.placementID !== settings.placementId) {
+    return settle("ignored", `For placement ${d.placementID}, not the connected one (${settings.placementId}). Nothing recorded.`)
+  }
+
+  const event = String(body.event ?? headers.type ?? "").toLowerCase()
+  if (!["approved", "pending", "rejected"].includes(event)) return refuse(400, `Unknown event "${event || "none"}"`)
+  const userId = String(d.userID ?? "").trim()
+  if (!userId) return refuse(400, "Missing data.userID")
+
+  const clicked = await clickedOffer(userId)
+  if (!clicked) return settle("ignored", "userID is not an OfferZoro click (a Lootably test?). Nothing recorded.")
+  if (event === "pending" && !settings.creditPending) return settle("ignored", "Pending at Lootably. It's credited when the approved webhook arrives.")
+
+  const reversal = event === "rejected"
+  const offerId = d.offerID ? String(d.offerID) : null
+  if (!reversal && clicked.source === LOOTABLY && clicked.externalId && offerId && clicked.externalId !== offerId) {
+    return settle("blocked", `Offer mismatch: the user clicked Lootably offer ${clicked.externalId} but converted on ${offerId}. Not paid.`)
+  }
+  if (!reversal && clicked.source && clicked.source !== LOOTABLY) {
+    return settle("blocked", `Offer mismatch: the click was on a ${clicked.source} offer, not a Lootably one. Not paid.`)
+  }
+
+  const out = new URLSearchParams()
+  out.set("click_id", userId)
+  if (offerId) out.set("offer_id", offerId)
+  const rev = Number(d.revenue)
+  if (Number.isFinite(rev) && rev > 0) out.set("payout", String(rev))
+  if (d.goalID) {
+    out.set("event_id", String(d.goalID))
+    if (clicked.events > 1) out.set("is_multi", "1")
+  }
+  if (d.goalDescription) out.set("event_name", String(d.goalDescription))
+  if (d.offerName) out.set("offer_name", String(d.offerName))
+  if (d.transactionID) out.set("txid", String(d.transactionID))
+  if (reversal) out.set("status", "reversed")
+  if (d.ip) out.set("lootably_user_ip", String(d.ip))
+  if (d.countryCode) out.set("lootably_country", String(d.countryCode))
+  if (d.currencyReward !== undefined) out.set("lootably_currency_reward", String(d.currencyReward))
+  out.set("lootably_event", event)
+  out.set("network", LOOTABLY)
+
+  const r = await processPostback(out, ctx)
+  const handled = r.httpStatus === 200
+  const message = String((r.body as Record<string, unknown>).message ?? (handled ? "OK" : "Not recorded"))
+  // A rejection for a conversion we never recorded is fine: acknowledge it.
+  if (!handled && reversal) return settle("ignored", `Rejected by Lootably; nothing to undo here (${message}).`)
+  return { status: handled ? 200 : r.httpStatus, body: handled ? "OK" : message, outcome: r.outcome, message: `Webhook ${event}: ${message}`, match: r.plan ? `${r.plan.match}${r.plan.matchedBy ? ` by ${r.plan.matchedBy}` : ""}` : null }
 }

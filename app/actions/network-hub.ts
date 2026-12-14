@@ -48,11 +48,12 @@ import {
   LOOTABLY,
   lootablyHash,
   lootablyPostbackUrl,
+  lootablyWebhookUrl,
   normalizeLootablySettings,
   saveLootablySettings,
   syncLootablyOffers,
 } from '@/lib/networks/lootably'
-import { handleLootablyPostback } from '@/lib/networks/lootably-postback'
+import { handleLootablyPostback, handleLootablyWebhook } from '@/lib/networks/lootably-postback'
 
 const SITE = 'https://offerzoro.com'
 
@@ -91,7 +92,7 @@ export type NetworkEntry = {
   /** Traffic Icon: offers are added by hand; an API key (optional) syncs them. */
   trafficIcon?: { api: { apiUrl: string; keyHint: string; countries: string } | null; waitForApproval: boolean; ipLock: boolean; ips: string; manualOffers: number } | null
   /** Lootably: the saved connection, without secrets. */
-  lootably?: { placementId: string; keyHint: string; secretSet: boolean; countries: string } | null
+  lootably?: { placementId: string; keyHint: string; secretSet: boolean; webhookSecretSet: boolean; creditPending: boolean; webhookUrl: string | null; countries: string } | null
   /** The latest postback this network sent. */
   lastPostback: { at: string; outcome: string; message: string | null } | null
 }
@@ -236,7 +237,18 @@ export async function getNetworkHub() {
       postbackUrl: isTorox ? (token ? toroxPostbackUrl(SITE, token) : null) : isTi ? (token ? trafficIconPostbackUrl(SITE, token) : null) : isLoot ? (token ? lootablyPostbackUrl(SITE, token) : null) : globalPostback,
       minimalPostbackUrl: isTorox && token ? toroxMinimalPostbackUrl(SITE, token) : null,
       canSync: configured && !isPaused,
-      lootably: isLoot && loot ? { placementId: loot.placementId, keyHint: keyHint(loot.apiKey), secretSet: !!loot.postbackSecret, countries: loot.countries } : null,
+      lootably:
+        isLoot && loot
+          ? {
+              placementId: loot.placementId,
+              keyHint: keyHint(loot.apiKey),
+              secretSet: !!loot.postbackSecret,
+              webhookSecretSet: !!loot.webhookSecret,
+              creditPending: loot.creditPending,
+              webhookUrl: token ? lootablyWebhookUrl(SITE, token) : null,
+              countries: loot.countries,
+            }
+          : null,
       trafficIcon: isTi
         ? {
             api: tiApi ? { apiUrl: tiApi.apiUrl, keyHint: keyHint(tiApi.apiKey), countries: tiApi.countries } : null,
@@ -576,7 +588,7 @@ export async function testTrafficIconPostback(): Promise<{ ok: boolean; message:
 
 // --------------------------------------------------------------- Lootably --
 
-type LootablyInput = { apiKey?: string; placementId: string; postbackSecret?: string; countries?: string }
+type LootablyInput = { apiKey?: string; placementId: string; postbackSecret?: string; webhookSecret?: string; countries?: string }
 
 async function lootablyFromInput(input: LootablyInput) {
   const saved = await getLootablySettings()
@@ -584,6 +596,8 @@ async function lootablyFromInput(input: LootablyInput) {
     apiKey: input.apiKey?.trim() || saved?.apiKey || '',
     placementId: input.placementId,
     postbackSecret: input.postbackSecret?.trim() || saved?.postbackSecret || '',
+    webhookSecret: input.webhookSecret?.trim() || saved?.webhookSecret || '',
+    creditPending: saved?.creditPending,
     countries: input.countries,
   })
   if (s.apiKey.length < 10) return { error: 'Paste the API key from Lootably → Offers API.' }
@@ -625,7 +639,7 @@ export async function saveLootablyConnection(input: LootablyInput): Promise<{ ok
     revalidatePath('/dashboard/offers')
     return {
       ok: true,
-      message: `Connected. ${result.total} offers: ${result.created} new, ${result.updated} updated.${r.settings.postbackSecret ? '' : ' Add the Postback Secret too, or postbacks are refused.'}`,
+      message: `Connected. ${result.total} offers: ${result.created} new, ${result.updated} updated.${r.settings.postbackSecret || r.settings.webhookSecret ? '' : ' Add the Postback Secret or Webhook Secret too, or conversions are refused.'}`,
     }
   } catch (e) {
     revalidatePath('/dashboard/networks')
@@ -668,4 +682,54 @@ export async function testLootablyPostback(): Promise<{ ok: boolean; message: st
   const r = await handleLootablyPostback(sp, { callerIp: null, dryRun: true })
   if (!row) return { ok: r.body === '1', message: `Hash check works. Nobody has clicked a Lootably offer yet, so there's no click to match: ${r.message}` }
   return { ok: r.body === '1', message: r.body === '1' ? `A conversion for the latest Lootably click would be ${r.outcome} (${r.match ?? 'no match'}). Nothing was recorded.` : `It would be refused: ${r.message}` }
+}
+
+/** Webhooks: credit pending conversions at once, or wait for "approved". */
+export async function setLootablyCreditPending(on: boolean): Promise<{ ok: boolean; message: string }> {
+  const me = await requirePermission('offers.manage')
+  const s = await getLootablySettings()
+  if (!s) return { ok: false, message: 'Connect Lootably first.' }
+  await saveLootablySettings({ ...s, creditPending: !!on })
+  await logAudit(me, 'network.update', `Lootably webhooks: ${on ? 'credit pending conversions' : 'credit when approved'}`, { type: 'network', id: LOOTABLY })
+  revalidatePath('/dashboard/networks')
+  return { ok: true, message: on ? 'Pending conversions are credited straight away.' : 'Conversions are credited when Lootably approves them.' }
+}
+
+/** Run an "approved" webhook for the latest Lootably click through the real code, recording nothing. */
+export async function testLootablyWebhook(): Promise<{ ok: boolean; message: string }> {
+  await requirePermission('offers.manage')
+  const s = await getLootablySettings()
+  if (!s) return { ok: false, message: 'Connect Lootably first.' }
+  if (!s.webhookSecret) return { ok: false, message: "Add the Webhook Secret (Lootably → Placements → Webhooks) first: without it every webhook is refused." }
+  const pick = async (table: 'click' | 'offerwall_click') =>
+    rowsOf(
+      await db.execute(sql`
+        select c."clickId", o."externalId", o."payoutAmount", o."conversionEvents" from ${sql.raw(`"${table}"`)} c join "offer" o on o."id" = c."offerId"
+        where o."externalSource" = 'lootably' order by c."createdAt" desc limit 1
+      `),
+    )[0]
+  const row = (await pick('click')) ?? (await pick('offerwall_click'))
+  if (!row) return { ok: true, message: 'The webhook address is ready. Nobody has clicked a Lootably offer yet, so there is no click to test with.' }
+  const events = Array.isArray(row.conversionEvents) ? (row.conversionEvents as { id?: string; payout?: number }[]) : []
+  const r = await handleLootablyWebhook(
+    {
+      event: 'approved',
+      data: {
+        placementID: s.placementId,
+        userID: String(row.clickId),
+        transactionID: `test-${Date.now()}`,
+        offerID: String(row.externalId),
+        revenue: events[0]?.payout ?? Number(row.payoutAmount || 1),
+        currencyReward: 100,
+        offerType: events.length > 1 ? 'multistep' : 'singlestep',
+        goalID: events.length > 1 ? String(events[0]?.id ?? '') : null,
+      },
+    },
+    { secret: s.webhookSecret, type: 'approved', id: 'test' },
+    { callerIp: null, token: new URLSearchParams(), dryRun: true },
+  )
+  return {
+    ok: r.status === 200,
+    message: r.status === 200 ? `An approved webhook for the latest Lootably click would be ${r.outcome} (${r.match ?? 'no match'}). Nothing was recorded.` : `It would be refused: ${r.message}`,
+  }
 }

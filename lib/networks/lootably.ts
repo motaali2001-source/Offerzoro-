@@ -33,6 +33,10 @@ export interface LootablySettings {
   placementId: string
   /** Placement → Postback → Postback Secret. Used to check every postback's hash. */
   postbackSecret: string
+  /** Placement → Webhooks → Webhook Secret (sent in the x-lootably-webhook-secret header). */
+  webhookSecret: string
+  /** Webhooks: credit "pending" conversions straight away (off: wait for "approved"). */
+  creditPending: boolean
   /** "all", or country codes to ask for. */
   countries: string
   updatedAt?: string
@@ -59,6 +63,8 @@ export function normalizeLootablySettings(s: Partial<LootablySettings>): Lootabl
     apiKey: clean(s.apiKey, 200),
     placementId: clean(s.placementId, 100),
     postbackSecret: clean(s.postbackSecret, 200),
+    webhookSecret: clean(s.webhookSecret, 200),
+    creditPending: s.creditPending === true,
     countries: countries.length ? [...new Set(countries)].slice(0, 60).join(",") : "all",
     updatedAt: s.updatedAt,
   }
@@ -79,6 +85,7 @@ export async function getLootablySettings(): Promise<LootablySettings | null> {
     apiKey: process.env.LOOTABLY_API_KEY,
     placementId: process.env.LOOTABLY_PLACEMENT_ID,
     postbackSecret: process.env.LOOTABLY_POSTBACK_SECRET,
+    webhookSecret: process.env.LOOTABLY_WEBHOOK_SECRET,
   })
   return env.apiKey && env.placementId ? env : null
 }
@@ -366,4 +373,17 @@ export function lootablyPostbackUrl(site: string, token: string): string {
     "&userID={userID}&transactionID={transactionID}&ip={ip}&offerID={offerID}&offerName={offerName}&goalID={goalID}&goalName={goalName}" +
     "&revenue={revenue}&currencyReward={currencyReward}&status={status}&hash={hash}"
   )
+}
+
+/** The Conversion Webhook URL: paste the same one in Approved, Pending and Rejected. */
+export function lootablyWebhookUrl(site: string, token: string): string {
+  return `${site}/api/networks/lootably/webhook?token=${encodeURIComponent(token)}`
+}
+
+/** Constant-time compare of the x-lootably-webhook-secret header. */
+export function lootablyWebhookSecretValid(header: string | null, secret: string): boolean {
+  if (!header || !secret) return false
+  const a = Buffer.from(header.trim())
+  const b = Buffer.from(secret)
+  return a.length === b.length && timingSafeEqual(a, b)
 }
