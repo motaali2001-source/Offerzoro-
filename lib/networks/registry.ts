@@ -2,6 +2,7 @@ import { syncAdBreakOffers } from "@/lib/adbreak"
 import { getToroxSettings, syncToroxOffers } from "@/lib/networks/torox"
 import { getTrafficIconSettings, syncTrafficIconOffers } from "@/lib/networks/trafficicon"
 import { getLootablySettings, syncLootablyOffers } from "@/lib/networks/lootably"
+import { getGemiAdSettings, syncGemiAdOffers } from "@/lib/networks/gemiad"
 
 /** The networks OfferZoro pulls offers from. Their offers are the live ones. */
 export interface BuiltInNetwork {
@@ -10,7 +11,7 @@ export interface BuiltInNetwork {
   /** Environment variables it needs (AdBreak). */
   env: string[]
   /** Connected from the Networks page instead (Torox). */
-  connect?: "torox" | "trafficicon" | "lootably"
+  connect?: "torox" | "trafficicon" | "lootably" | "gemiad"
   isConfigured: () => Promise<boolean>
   sync: () => Promise<unknown>
 }
@@ -46,6 +47,14 @@ export const BUILT_IN_NETWORKS: BuiltInNetwork[] = [
     connect: "lootably",
     isConfigured: async () => !!(await getLootablySettings()),
     sync: syncLootablyOffers,
+  },
+  {
+    key: "gemiad",
+    name: "GemiAd",
+    env: [],
+    connect: "gemiad",
+    isConfigured: async () => !!(await getGemiAdSettings()),
+    sync: syncGemiAdOffers,
   },
 ]
 

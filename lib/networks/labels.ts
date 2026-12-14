@@ -4,6 +4,7 @@ const NAMES: Record<string, string> = {
   torox: "Torox",
   trafficicon: "Traffic Icon",
   lootably: "Lootably",
+  gemiad: "GemiAd",
   direct: "Direct offers",
   internal: "Direct offers",
 }

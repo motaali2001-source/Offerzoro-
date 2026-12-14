@@ -203,7 +203,7 @@ export default function OffersPage() {
         eyebrow="Offers & traffic"
         icon={Gift}
         title="Offers"
-        description="Offers from your networks (AdBreak Media, Torox, Traffic Icon, Lootably). Search, pause or edit payouts, or add a Traffic Icon offer by hand."
+        description="Offers from your networks (AdBreak Media, Torox, Traffic Icon, Lootably, GemiAd). Search, pause or edit payouts, or add a Traffic Icon offer by hand."
         actions={
           <>
             <AddTrafficIconOffer onSaved={() => fetchOffers(currentPage)} />
@@ -548,7 +548,7 @@ function EditOfferModal({
     requiresApproval: false,
   })
 
-  const isAdbreak = ["adbreak", "torox", "trafficicon", "lootably"].includes(offer?.externalSource ?? "")
+  const isAdbreak = ["adbreak", "torox", "trafficicon", "lootably", "gemiad"].includes(offer?.externalSource ?? "")
   const sourceName = networkName(offer?.externalSource)
 
   useEffect(() => {

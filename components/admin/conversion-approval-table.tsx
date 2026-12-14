@@ -70,6 +70,7 @@ const NETWORKS = [
   ['torox', 'Torox'],
   ['trafficicon', 'Traffic Icon'],
   ['lootably', 'Lootably'],
+  ['gemiad', 'GemiAd'],
   ['direct', 'Direct offers'],
 ]
 

@@ -54,6 +54,18 @@ import {
   syncLootablyOffers,
 } from '@/lib/networks/lootably'
 import { handleLootablyPostback, handleLootablyWebhook } from '@/lib/networks/lootably-postback'
+import {
+  clearGemiAdSettings,
+  fetchGemiAdFeed,
+  GEMIAD,
+  gemiAdPostbackUrl,
+  getGemiAdSettings,
+  getGemiAdSyncState,
+  normalizeGemiAdSettings,
+  saveGemiAdSettings,
+  syncGemiAdOffers,
+} from '@/lib/networks/gemiad'
+import { handleGemiAdPostback } from '@/lib/networks/gemiad-postback'
 
 const SITE = 'https://offerzoro.com'
 
@@ -86,13 +98,15 @@ export type NetworkEntry = {
   topOffers: { id: number; name: string; image: string | null }[]
   canSync: boolean
   /** Connected from this page (no environment variables). */
-  connect: 'torox' | 'trafficicon' | 'lootably' | null
+  connect: 'torox' | 'trafficicon' | 'lootably' | 'gemiad' | null
   /** The saved connection, without the secret. */
   setup: { pubId: string; appId: string; keyHint: string; countries: string; platform: string; apiUrl: string; ipLock: boolean; ips: string } | null
   /** Traffic Icon: offers are added by hand; an API key (optional) syncs them. */
   trafficIcon?: { api: { apiUrl: string; keyHint: string; countries: string } | null; waitForApproval: boolean; ipLock: boolean; ips: string; manualOffers: number } | null
   /** Lootably: the saved connection, without secrets. */
   lootably?: { placementId: string; keyHint: string; secretSet: boolean; webhookSecretSet: boolean; creditPending: boolean; webhookUrl: string | null; countries: string } | null
+  /** GemiAd: the saved connection, without secrets. */
+  gemiad?: { placementId: string; keyHint: string; secretSet: boolean; countries: string } | null
   /** The latest postback this network sent. */
   lastPostback: { at: string; outcome: string; message: string | null } | null
 }
@@ -106,7 +120,7 @@ const iso = (v: unknown) => (v ? new Date(v as string).toISOString() : null)
 export async function getNetworkHub() {
   await requireAdmin()
 
-  const [offerStats, convStats, top, customs, paused, token, torox, toroxSync, lastPostbacks, tiApi, tiOptions, tiSync, tiManual, loot, lootSync] = await Promise.all([
+  const [offerStats, convStats, top, customs, paused, token, torox, toroxSync, lastPostbacks, tiApi, tiOptions, tiSync, tiManual, loot, lootSync, gemi, gemiSync] = await Promise.all([
     db.execute(sql`
       select lower("externalSource") as src,
              count(*)::int as total,
@@ -158,7 +172,7 @@ export async function getNetworkHub() {
     db
       .execute(sql`
         select distinct on ("source") "source", "created_at", "outcome", "message" from "postback_log"
-        where "source" in ('network:torox', 'network:trafficicon', 'network:lootably') order by "source", "created_at" desc
+        where "source" in ('network:torox', 'network:trafficicon', 'network:lootably', 'network:gemiad') order by "source", "created_at" desc
       `)
       .catch(() => ({ rows: [] })),
     getTrafficIconSettings(),
@@ -169,6 +183,8 @@ export async function getNetworkHub() {
       .catch(() => ({ rows: [{ n: 0 }] })),
     getLootablySettings(),
     getLootablySyncState(),
+    getGemiAdSettings(),
+    getGemiAdSyncState(),
   ])
   void customs
 
@@ -212,7 +228,12 @@ export async function getNetworkHub() {
     const isTorox = b.connect === 'torox'
     const isTi = b.connect === 'trafficicon'
     const isLoot = b.connect === 'lootably'
-    const syncFailed = (isTorox && !!torox && !!toroxSync && !toroxSync.ok) || (isTi && !!tiApi && !!tiSync && !tiSync.ok) || (isLoot && !!loot && !!lootSync && !lootSync.ok)
+    const isGemi = b.connect === 'gemiad'
+    const syncFailed =
+      (isTorox && !!torox && !!toroxSync && !toroxSync.ok) ||
+      (isTi && !!tiApi && !!tiSync && !tiSync.ok) ||
+      (isLoot && !!loot && !!lootSync && !lootSync.ok) ||
+      (isGemi && !!gemi && !!gemiSync && !gemiSync.ok)
     const pb = postbackBy.get(`network:${b.key}`)
     entries.push({
       key: b.key,
@@ -232,11 +253,12 @@ export async function getNetworkHub() {
             : stats.offersActive > 0
               ? 'serving'
               : 'idle',
-      lastSyncedAt: isTorox ? (toroxSync?.at ?? stats.lastOfferUpdate) : isTi && tiApi ? (tiSync?.at ?? stats.lastOfferUpdate) : isLoot && loot ? (lootSync?.at ?? stats.lastOfferUpdate) : stats.lastOfferUpdate,
-      lastSyncMessage: syncFailed ? (isTi ? tiSync!.message : isLoot ? lootSync!.message : toroxSync!.message) : null,
-      postbackUrl: isTorox ? (token ? toroxPostbackUrl(SITE, token) : null) : isTi ? (token ? trafficIconPostbackUrl(SITE, token) : null) : isLoot ? (token ? lootablyPostbackUrl(SITE, token) : null) : globalPostback,
+      lastSyncedAt: isTorox ? (toroxSync?.at ?? stats.lastOfferUpdate) : isTi && tiApi ? (tiSync?.at ?? stats.lastOfferUpdate) : isLoot && loot ? (lootSync?.at ?? stats.lastOfferUpdate) : isGemi && gemi ? (gemiSync?.at ?? stats.lastOfferUpdate) : stats.lastOfferUpdate,
+      lastSyncMessage: syncFailed ? (isTi ? tiSync!.message : isLoot ? lootSync!.message : isGemi ? gemiSync!.message : toroxSync!.message) : null,
+      postbackUrl: isTorox ? (token ? toroxPostbackUrl(SITE, token) : null) : isTi ? (token ? trafficIconPostbackUrl(SITE, token) : null) : isLoot ? (token ? lootablyPostbackUrl(SITE, token) : null) : isGemi ? (token ? gemiAdPostbackUrl(SITE, token) : null) : globalPostback,
       minimalPostbackUrl: isTorox && token ? toroxMinimalPostbackUrl(SITE, token) : null,
       canSync: configured && !isPaused,
+      gemiad: isGemi && gemi ? { placementId: gemi.placementId, keyHint: keyHint(gemi.apiKey), secretSet: !!gemi.postbackSecret, countries: gemi.countries } : null,
       lootably:
         isLoot && loot
           ? {
@@ -732,4 +754,91 @@ export async function testLootablyWebhook(): Promise<{ ok: boolean; message: str
     ok: r.status === 200,
     message: r.status === 200 ? `An approved webhook for the latest Lootably click would be ${r.outcome} (${r.match ?? 'no match'}). Nothing was recorded.` : `It would be refused: ${r.message}`,
   }
+}
+
+// ----------------------------------------------------------------- GemiAd --
+
+type GemiAdInput = { apiKey?: string; placementId: string; postbackSecret?: string; countries?: string }
+
+async function gemiAdFromInput(input: GemiAdInput) {
+  const saved = await getGemiAdSettings()
+  const s = normalizeGemiAdSettings({
+    apiKey: input.apiKey?.trim() || saved?.apiKey || '',
+    placementId: input.placementId,
+    postbackSecret: input.postbackSecret === undefined ? saved?.postbackSecret : input.postbackSecret.trim() || saved?.postbackSecret || '',
+    countries: input.countries,
+  })
+  if (s.apiKey.length < 6) return { error: "Paste the API key from GemiAd's placement settings." }
+  if (s.placementId.length < 3) return { error: 'Paste the placement ID from the GemiAd dashboard.' }
+  return { settings: s }
+}
+
+export async function testGemiAdConnection(input: GemiAdInput): Promise<{ ok: true; total: number; sample: string[]; skipped: number } | { ok: false; message: string }> {
+  await requirePermission('offers.manage')
+  const r = await gemiAdFromInput(input)
+  if ('error' in r) return { ok: false, message: r.error! }
+  try {
+    const feed = await fetchGemiAdFeed(r.settings)
+    if (!feed.offers.length) return { ok: false, message: feed.raw ? `Connected, but none of the ${feed.raw} offers could be used.` : 'Connected, but GemiAd sent no offers for this placement.' }
+    return { ok: true, total: feed.offers.length, sample: feed.offers.slice(0, 4).map((o) => `${o.name} ($${o.payoutAmount.toFixed(2)})`), skipped: feed.skipped }
+  } catch (e) {
+    return { ok: false, message: e instanceof Error ? e.message : 'GemiAd did not answer' }
+  }
+}
+
+/** Save and sync. The sync itself is the check (GemiAd allows 5 requests a minute). */
+export async function saveGemiAdConnection(input: GemiAdInput): Promise<{ ok: boolean; message: string }> {
+  const me = await requirePermission('offers.manage')
+  const r = await gemiAdFromInput(input)
+  if ('error' in r) return { ok: false, message: r.error! }
+  const previous = await getGemiAdSettings()
+  await saveGemiAdSettings(r.settings)
+  if ((await getPausedSources()).has(GEMIAD)) {
+    await logAudit(me, 'network.connect', `Connected GemiAd (placement ${r.settings.placementId})`, { type: 'network', id: GEMIAD })
+    revalidatePath('/dashboard/networks')
+    return { ok: true, message: 'Saved. GemiAd is paused, so its offers stay off the walls until you resume it.' }
+  }
+  try {
+    const result = await syncGemiAdOffers()
+    await logAudit(me, 'network.connect', `Connected GemiAd (placement ${r.settings.placementId})`, { type: 'network', id: GEMIAD })
+    revalidatePath('/dashboard/networks')
+    revalidatePath('/dashboard/offers')
+    return { ok: true, message: `Connected. ${result.total} offers: ${result.created} new, ${result.updated} updated.` }
+  } catch (e) {
+    // A first connection that fails isn't kept.
+    if (previous) await saveGemiAdSettings(previous)
+    else await clearGemiAdSettings()
+    revalidatePath('/dashboard/networks')
+    return { ok: false, message: `Not saved: ${e instanceof Error ? e.message : 'GemiAd did not answer'}` }
+  }
+}
+
+export async function disconnectGemiAd(): Promise<{ ok: boolean; message: string }> {
+  const me = await requirePermission('offers.manage')
+  await clearGemiAdSettings()
+  const off = await db
+    .update(offer)
+    .set({ status: 'draft', updatedAt: new Date() })
+    .where(and(eq(offer.externalSource, GEMIAD), inArray(offer.status, ['active', 'paused'])))
+    .returning({ id: offer.id })
+  await logAudit(me, 'network.disconnect', `Disconnected GemiAd (${off.length} offers taken off the walls)`, { type: 'network', id: GEMIAD })
+  revalidatePath('/dashboard/networks')
+  return { ok: true, message: `Disconnected. ${off.length} GemiAd offers are off the walls.` }
+}
+
+export async function testGemiAdPostback(): Promise<{ ok: boolean; message: string }> {
+  await requirePermission('offers.manage')
+  if (!(await getGemiAdSettings())) return { ok: false, message: 'Connect GemiAd first.' }
+  const pick = async (table: 'click' | 'offerwall_click') =>
+    rowsOf(
+      await db.execute(sql`
+        select c."clickId", o."externalId", o."payoutAmount" from ${sql.raw(`"${table}"`)} c join "offer" o on o."id" = c."offerId"
+        where o."externalSource" = 'gemiad' order by c."createdAt" desc limit 1
+      `),
+    )[0]
+  const row = (await pick('click')) ?? (await pick('offerwall_click'))
+  if (!row) return { ok: true, message: 'The postback address is ready. Nobody has clicked a GemiAd offer yet, so there is no click to test with.' }
+  const sp = new URLSearchParams({ userId: String(row.clickId), offerId: String(row.externalId), payout: String(Number(row.payoutAmount) || 1), transactionId: `test-${Date.now()}`, status: '1' })
+  const r = await handleGemiAdPostback(sp, { callerIp: null, dryRun: true })
+  return { ok: r.body === '1', message: r.body === '1' ? `A conversion for the latest GemiAd click would be ${r.outcome} (${r.match ?? 'no match'}). Nothing was recorded.` : `It would be refused: ${r.message}` }
 }
