@@ -9,6 +9,7 @@ import { OfferIcon } from "@/components/home/offer-icon"
 import { setNetworkPaused, syncNetworkNow, type NetworkEntry } from "@/app/actions/network-hub"
 import { ToroxConnectDialog, ToroxPanel } from "@/components/admin/torox-connect"
 import { TrafficIconPanel } from "@/components/admin/trafficicon-panel"
+import { LootablyConnectDialog, LootablyPanel } from "@/components/admin/lootably-connect"
 import { cn } from "@/lib/utils"
 
 const money = (v: number) => `$${v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
@@ -151,9 +152,11 @@ function NetworkCard({ n }: { n: NetworkEntry }) {
 
       {n.connect === "torox" && <ToroxPanel n={n} onEdit={() => setConnecting(true)} />}
       {n.connect === "torox" && connecting && <ToroxConnectDialog open onOpenChange={setConnecting} setup={n.setup} />}
+      {n.connect === "lootably" && <LootablyPanel n={n} onEdit={() => setConnecting(true)} postback={n.postbackUrl && n.lootably ? <PostbackRow url={n.postbackUrl} /> : null} />}
+      {n.connect === "lootably" && connecting && <LootablyConnectDialog open onOpenChange={setConnecting} setup={n.lootably ?? null} />}
       {n.connect === "trafficicon" && <TrafficIconPanel n={n} postback={n.postbackUrl ? <PostbackRow url={n.postbackUrl} /> : null} />}
 
-      {n.postbackUrl && n.connect !== "trafficicon" && (n.connect !== "torox" || n.configured) && (
+      {n.postbackUrl && n.connect !== "trafficicon" && n.connect !== "lootably" && (n.connect !== "torox" || n.configured) && (
         <div className="mt-4 space-y-2">
           <PostbackRow url={n.postbackUrl} label={n.minimalPostbackUrl ? "Custom" : "Postback"} />
           {n.minimalPostbackUrl && <PostbackRow url={n.minimalPostbackUrl} label="Minimal" />}

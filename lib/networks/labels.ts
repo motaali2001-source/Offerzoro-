@@ -3,6 +3,7 @@ const NAMES: Record<string, string> = {
   adbreak: "AdBreak Media",
   torox: "Torox",
   trafficicon: "Traffic Icon",
+  lootably: "Lootably",
   direct: "Direct offers",
   internal: "Direct offers",
 }

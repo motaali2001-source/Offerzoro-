@@ -69,6 +69,7 @@ const NETWORKS = [
   ['adbreak', 'AdBreak Media'],
   ['torox', 'Torox'],
   ['trafficicon', 'Traffic Icon'],
+  ['lootably', 'Lootably'],
   ['direct', 'Direct offers'],
 ]
 
