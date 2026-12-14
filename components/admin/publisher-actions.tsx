@@ -4,7 +4,7 @@ import { useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
 import { Check, Loader2, LogIn, Pause, Play, Scale, X } from "lucide-react"
-import { setPublisherStatus } from "@/app/actions/admin-console"
+import { noteImpersonation, setPublisherStatus } from "@/app/actions/admin-console"
 import { fixPublisherBalance } from "@/app/actions/reversals"
 import { admin } from "@/lib/auth-client"
 import type { BalanceRow } from "@/lib/admin/ledger"
@@ -33,6 +33,11 @@ export function PublisherActions({ id, userId, status }: { id: number; userId: s
   const signInAs = async () => {
     if (!userId) return toast.error("This publisher has no login account to sign in as.")
     setSigningIn(true)
+    const noted = await noteImpersonation(id)
+    if ("error" in noted) {
+      setSigningIn(false)
+      return toast.error(noted.error)
+    }
     const { error } = await admin.impersonateUser({ userId })
     if (error) {
       setSigningIn(false)

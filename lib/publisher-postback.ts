@@ -1,3 +1,4 @@
+import { guardedFetch } from '@/lib/postback/url-guard'
 export { PUBLISHER_MACROS } from '@/lib/postback/macros'
 
 // Macros a publisher can put in their postback URL, e.g.
@@ -127,9 +128,8 @@ async function sendPostback(url: string): Promise<DeliverResult> {
   try {
     const controller = new AbortController()
     const timeout = setTimeout(() => controller.abort(), 10_000)
-    const res = await fetch(url, {
+    const res = await guardedFetch(url, {
       method: 'GET',
-      redirect: 'follow',
       signal: controller.signal,
       headers: { 'User-Agent': 'OfferZoro-Postback/1.0' },
     })
@@ -157,8 +157,9 @@ export async function sendTestPublisherPostback(
         id: 0,
         clickId: `test${stamp}`,
         publisherClickId: "your_click_id",
-        payout: "1.00",
-        revenue: "1.00",
+        // Same format as real postbacks: 4 decimals.
+        payout: "1.0000",
+        revenue: "1.0000",
         externalOfferId: "test-offer",
         offerId: 0,
         offerName: "Postback test",

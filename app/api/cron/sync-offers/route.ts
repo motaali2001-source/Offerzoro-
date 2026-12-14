@@ -1,13 +1,14 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getPausedSources } from "@/lib/network-control"
 import { syncAllNetworks } from "@/lib/networks/registry"
+import { isCronOrAdmin } from "@/lib/cron-auth"
 
 export const maxDuration = 60
 
 // Scheduled offer sync: every connected network that isn't paused.
 export async function GET(request: NextRequest) {
-  const authHeader = request.headers.get("authorization")
-  if (process.env.CRON_SECRET && authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
+  // Same rule as the other scheduled URLs: the cron secret, Vercel's scheduler, or a signed-in admin.
+  if (!(await isCronOrAdmin(request))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
   const startTime = Date.now()

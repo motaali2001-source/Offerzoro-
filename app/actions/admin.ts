@@ -1,5 +1,6 @@
 'use server'
 
+import { logAudit } from "@/lib/ops/audit"
 import { requirePermission } from "@/lib/ops/access"
 import { getRequestSession } from '@/lib/session'
 import { db } from '@/lib/db'
@@ -26,12 +27,13 @@ export async function getPlatformDefaultCut() {
 }
 
 export async function updatePlatformDefaultCut(percent: number) {
-  await requirePermission("settings.manage")
+  const me = await requirePermission("settings.manage")
   await requireAdmin()
   if (Number.isNaN(percent) || percent < 0 || percent > 100) {
     throw new Error('Default cut must be between 0 and 100')
   }
   await setDefaultPublisherCutPercent(percent)
+  await logAudit(me, "settings.margin", `Changed the default margin to ${percent}%`)
   // Refresh publisher-facing pages so payouts on default-cut offers update.
   revalidatePath('/publisher')
   revalidatePath('/publisher/offers')
@@ -48,10 +50,11 @@ export async function getConversionApproval(): Promise<ConversionApprovalMode> {
 }
 
 export async function updateConversionApproval(mode: ConversionApprovalMode) {
-  await requirePermission("settings.manage")
+  const me = await requirePermission("settings.manage")
   await requireAdmin()
   if (mode !== 'auto' && mode !== 'manual') throw new Error('Unknown approval mode')
   await setConversionApprovalMode(mode)
+  await logAudit(me, "settings.approval", mode === "manual" ? "Conversions now wait for review" : "Conversions are now approved instantly")
   revalidatePath('/dashboard/settings')
   revalidatePath('/dashboard/offerwalls')
   return { success: true, mode }

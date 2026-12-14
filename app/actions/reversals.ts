@@ -1,5 +1,6 @@
 "use server"
 import { queueRewardFor } from "@/lib/postback/reward"
+import { logAudit } from "@/lib/ops/audit"
 
 import { requirePermission } from "@/lib/ops/access"
 import { revalidatePath } from "next/cache"
@@ -75,7 +76,7 @@ export async function takeBackReversals(chargebackIds?: number[]) {
 
 /** Reverse an approved conversion yourself (fraud, duplicate): its payout comes off the publisher's balance. */
 export async function reverseConversion(conversionId: number, reason: string) {
-  await requirePermission("conversions.review")
+  const me = await requirePermission("conversions.review")
   await requireAdminRole()
   if (!Number.isInteger(conversionId)) return { error: "Invalid conversion" as const }
   const why = (reason || "").trim().slice(0, 300)
@@ -91,6 +92,7 @@ export async function reverseConversion(conversionId: number, reason: string) {
   })
   if (!done.ok) return { error: "Only approved conversions can be reversed" as const }
   await queueRewardFor([conversionId], "rejected")
+  await logAudit(me, "conversion.reverse", `Reversed conversion #${conversionId} ($${done.amount.toFixed(2)})${why ? `: ${why}` : ""}`, { type: "conversion", id: conversionId })
   revalidatePath("/dashboard/conversions")
   revalidatePath("/dashboard")
   return { ok: true as const, amount: done.amount }

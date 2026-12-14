@@ -43,7 +43,7 @@ export function PageHero({
           <h1 className="text-balance text-[26px] font-semibold leading-[1.15] tracking-[-0.025em] text-oz-ink sm:text-[30px]">{title}</h1>
           {description && <p className="mt-1.5 max-w-[680px] text-pretty text-[14.5px] leading-relaxed text-oz-muted">{description}</p>}
         </div>
-        {actions && <div className="flex shrink-0 flex-wrap items-center gap-2 md:justify-end">{actions}</div>}
+        {actions && <div className="flex max-w-full shrink-0 flex-wrap items-center gap-2 md:justify-end">{actions}</div>}
       </div>
       {children && <div className="mt-5">{children}</div>}
     </section>
@@ -180,7 +180,7 @@ export function Panel({
               {description && <p className="mt-0.5 text-[13px] leading-relaxed text-oz-muted">{description}</p>}
             </div>
           </div>
-          {action && <div className="flex shrink-0 flex-wrap items-center gap-2">{action}</div>}
+          {action && <div className="flex max-w-full shrink-0 flex-wrap items-center gap-2">{action}</div>}
         </header>
       )}
       <div className={cn("px-5 pb-5", title || action ? "pt-4" : "pt-5", bodyClassName)}>{children}</div>

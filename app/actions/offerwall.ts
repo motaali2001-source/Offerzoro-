@@ -19,6 +19,7 @@ import { findBlock, getActiveBoost, getOfferRules } from "@/lib/offerwall-admin/
 import { deliverOfferwallPostback } from "@/lib/offerwall-postback"
 import { getWallRules, wallReview, publisherCanGoLive } from '@/lib/ops/wall-rules'
 import { ensureOpsSchema } from '@/lib/ops/schema'
+import { postbackUrlProblem } from "@/lib/postback/url-guard"
 
 
 async function getPublisherAffiliateId() {
@@ -142,6 +143,11 @@ export async function updateOfferwall(id: number, data: {
   }
   
   const { publisherCutPercent, currencyName, postbackUrl, ...rest } = data
+  if (postbackUrl !== undefined && postbackUrl.trim()) {
+    if (!/^https?:\/\//i.test(postbackUrl.trim())) throw new Error("The postback URL must start with http:// or https://")
+    const problem = await postbackUrlProblem(postbackUrl.trim())
+    if (problem) throw new Error(problem)
+  }
   const [result] = await db
     .update(offerwall)
     .set({

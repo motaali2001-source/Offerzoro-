@@ -373,6 +373,8 @@ export function ConversionDetailsDialog({
   const [busy, startBusy] = useTransition()
   // Reversing an approved conversion asks for a reason first.
   const [reversing, setReversing] = useState(false)
+  const [rejecting, setRejecting] = useState(false)
+  const [rejectReason, setRejectReason] = useState("")
   const [reason, setReason] = useState("")
 
   const loadIp = useCallback(async (id: number, refresh = false) => {
@@ -392,6 +394,7 @@ export function ConversionDetailsDialog({
     setDetails(null)
     setError(null)
     setIntel(null)
+    setRejecting(false)
     getConversionDetails(conversionId)
       .then((res) => {
         if (cancelled) return
@@ -433,7 +436,8 @@ export function ConversionDetailsDialog({
     startBusy(async () => {
       try {
         if (status === "approved") await approveConversion(id)
-        else await rejectConversion(id)
+        else await rejectConversion(id, rejectReason.trim() || undefined)
+        setRejecting(false)
         toast.success(status === "approved" ? "Conversion approved" : "Conversion rejected")
         setDetails((d) => (d ? { ...d, conversion: { ...d.conversion, status } } : d))
         onStatusChange?.(id, status)
@@ -548,12 +552,42 @@ export function ConversionDetailsDialog({
           </div>
         )}
 
-        {c && c.status === "pending" && (
+        {c && c.status === "pending" && rejecting && (
+          <div className="shrink-0 space-y-2 border-t border-[#0F1222]/[0.06] bg-white px-4 py-3 pb-[max(12px,env(safe-area-inset-bottom))] sm:px-5">
+            <p className="text-[13px] text-[#5F6479]">The publisher won&apos;t be paid for it, and this can&apos;t be undone. They see your reason.</p>
+            <textarea
+              value={rejectReason}
+              onChange={(e) => setRejectReason(e.target.value)}
+              rows={2}
+              maxLength={300}
+              placeholder="Reason (optional), e.g. duplicate or fraud"
+              className="w-full resize-none rounded-xl border border-[#DFE2EA] bg-[#F7F8FA] px-3 py-2 text-[14px] outline-none focus:border-[#7C5CFF]"
+            />
+            <div className="flex gap-2">
+              <Button className="flex-1 bg-rose-600 shadow-none hover:bg-rose-500" onClick={() => decide("rejected")} disabled={busy}>
+                {busy ? <Loader2 className="animate-spin" /> : <X />} Reject conversion
+              </Button>
+              <Button variant="outline" onClick={() => setRejecting(false)} disabled={busy}>
+                Keep it
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {c && c.status === "pending" && !rejecting && (
           <div className="flex shrink-0 gap-2 border-t border-[#0F1222]/[0.06] bg-white px-4 py-3 pb-[max(12px,env(safe-area-inset-bottom))] sm:px-5">
             <Button className="flex-1 bg-emerald-600 shadow-none hover:bg-emerald-500" onClick={() => decide("approved")} disabled={busy}>
               {busy ? <Loader2 className="animate-spin" /> : <Check />} Approve
             </Button>
-            <Button variant="outline" className="flex-1 text-rose-600" onClick={() => decide("rejected")} disabled={busy}>
+            <Button
+              variant="outline"
+              className="flex-1 text-rose-600"
+              onClick={() => {
+                setRejectReason("")
+                setRejecting(true)
+              }}
+              disabled={busy}
+            >
               <X /> Reject
             </Button>
           </div>

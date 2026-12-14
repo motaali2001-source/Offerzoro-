@@ -1,5 +1,6 @@
 'use server'
 
+import { logAudit } from "@/lib/ops/audit"
 import { requirePermission } from "@/lib/ops/access"
 import { and, desc, eq, ilike, inArray, or, sql } from 'drizzle-orm'
 import { db } from '@/lib/db'
@@ -208,7 +209,7 @@ export async function getCommandCenter() {
 
 /** Approve, reject, suspend or reactivate a publisher account. */
 export async function setPublisherStatus(affiliateId: number, status: 'active' | 'suspended' | 'rejected') {
-  await requirePermission("publishers.manage")
+  const me = await requirePermission("publishers.manage")
   await requireAdmin()
   const from: Record<string, string[]> = {
     active: ['suspended', 'pending', 'rejected'],
@@ -222,8 +223,10 @@ export async function setPublisherStatus(affiliateId: number, status: 'active' |
     .update(affiliate)
     .set({ status, updatedAt: new Date() })
     .where(and(eq(affiliate.id, affiliateId), inArray(affiliate.status, from[status])))
-    .returning({ id: affiliate.id, status: affiliate.status })
+    .returning({ id: affiliate.id, status: affiliate.status, name: affiliate.name })
   if (!row) return { error: 'Nothing to change' as const }
+  const verb = status === 'active' ? 'Activated' : status === 'suspended' ? 'Suspended' : 'Rejected'
+  await logAudit(me, `publisher.${status === 'active' ? 'activate' : status}`, `${verb} ${row.name || `publisher #${row.id}`}`, { type: 'publisher', id: row.id })
   return { ok: true as const, status: row.status }
 }
 
@@ -327,4 +330,14 @@ export async function getOfferwallActivity(opts: { search?: string; status?: str
       liveWalls: Number(walls?.live || 0),
     },
   }
+}
+
+/** Recorded before an admin signs in as a publisher ("Login as publisher"). */
+export async function noteImpersonation(affiliateId: number) {
+  const me = await requirePermission("publishers.impersonate")
+  if (!Number.isInteger(affiliateId)) return { error: 'Invalid request' as const }
+  const [row] = await db.select({ id: affiliate.id, name: affiliate.name }).from(affiliate).where(eq(affiliate.id, affiliateId)).limit(1)
+  if (!row) return { error: 'Publisher not found' as const }
+  await logAudit(me, 'publisher.impersonate', `Signed in as ${row.name || `publisher #${row.id}`} (Login as publisher)`, { type: 'publisher', id: row.id })
+  return { ok: true as const }
 }

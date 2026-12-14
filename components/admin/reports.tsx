@@ -351,7 +351,7 @@ export function AdminReports() {
             title="Breakdown"
             description="Click a column to sort. Use the filter button on a row to see only that."
             action={
-              <div className="flex rounded-lg border border-[#E4E7EE] bg-white p-0.5" role="tablist" aria-label="Breakdown">
+              <div className="flex max-w-full overflow-x-auto rounded-lg border border-[#E4E7EE] bg-white p-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="tablist" aria-label="Breakdown">
                 {(
                   [
                     ["offer", "By offer"],
@@ -367,7 +367,7 @@ export function AdminReports() {
                     role="tab"
                     aria-selected={tab === k}
                     onClick={() => setTab(k)}
-                    className={cn("rounded-md px-3 py-1.5 text-[13px] font-medium", tab === k ? "bg-[#0F1222] text-white" : "text-[#5F6479] hover:text-[#0F1222]")}
+                    className={cn("shrink-0 whitespace-nowrap rounded-md px-3 py-1.5 text-[13px] font-medium", tab === k ? "bg-[#0F1222] text-white" : "text-[#5F6479] hover:text-[#0F1222]")}
                   >
                     {label}
                   </button>

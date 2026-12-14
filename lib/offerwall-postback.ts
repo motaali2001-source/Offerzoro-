@@ -1,3 +1,4 @@
+import { guardedFetch } from '@/lib/postback/url-guard'
 // Fires the server-to-server reward postback to the PAGE OWNER's (publisher's)
 // offerwall endpoint when an end user completes an offer. The publisher puts
 // this URL on their offerwall config; we call it so they can credit the user
@@ -78,9 +79,8 @@ export async function deliverOfferwallPostback(
   try {
     const controller = new AbortController()
     const timeout = setTimeout(() => controller.abort(), 10_000)
-    const res = await fetch(url, {
+    const res = await guardedFetch(url, {
       method: 'GET',
-      redirect: 'follow',
       signal: controller.signal,
       headers: { 'User-Agent': 'OfferZoro-Offerwall-Postback/1.0' },
     })

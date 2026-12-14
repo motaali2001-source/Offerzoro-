@@ -1,5 +1,7 @@
 "use server"
 import { queueRewardFor } from "@/lib/postback/reward"
+import { logAudit } from "@/lib/ops/audit"
+import { getAdminIdentity } from "@/lib/ops/access"
 
 import { ensureOpsSchema } from '@/lib/ops/schema'
 import { db } from "@/lib/db"
@@ -118,6 +120,7 @@ export async function approveConversion(conversionId: number) {
     const delivery = await deliverPublisherPostback(conversionId)
     // The user on the publisher's offerwall gets their reward now.
     await queueRewardFor([conversionId], 'confirmed')
+    await logAudit(await getAdminIdentity(), 'conversion.approve', `Approved conversion #${conversionId} ($${(parseFloat(String(approved.payout ?? 0)) || 0).toFixed(2)})`, { type: 'conversion', id: conversionId })
 
     revalidatePath('/dashboard')
     revalidatePath('/publisher')
@@ -199,6 +202,7 @@ export async function rejectConversion(conversionId: number, reason?: string) {
 
     // Only sent if the user had been credited for it earlier.
     await queueRewardFor([conversionId], 'rejected')
+    await logAudit(await getAdminIdentity(), 'conversion.reject', `Rejected conversion #${conversionId} ($${(parseFloat(String(rejected.payout ?? 0)) || 0).toFixed(2)})${reason?.trim() ? `: ${reason.trim().slice(0, 200)}` : ''}`, { type: 'conversion', id: conversionId })
 
     return { success: true, message: "Conversion rejected" }
   } catch (error) {

@@ -2,7 +2,7 @@ import { betterAuth } from 'better-auth'
 import { APIError, createAuthMiddleware } from 'better-auth/api'
 import { emailOTP, admin } from 'better-auth/plugins'
 import { pool } from '@/lib/db'
-import { sendOtpEmail } from '@/lib/email'
+import { sendBrandedEmail, sendOtpEmail } from '@/lib/email'
 import { emailDeliveryConfigured } from '@/lib/email-config'
 import { googleClientId } from '@/lib/google-config'
 import { shouldStartAsAdmin } from '@/lib/admin-bootstrap'
@@ -93,6 +93,29 @@ export const auth = betterAuth({
       // Codes sign people in or verify them; new accounts come from the sign-up form or Google.
       disableSignUp: true,
       async sendVerificationOTP({ email, otp, type }) {
+        // Someone signed up with an email that already has a verified account.
+        // The sign-up screen looks the same either way (so it doesn't reveal who
+        // has an account), but the owner gets a "you already have an account"
+        // note instead of a code they never asked for.
+        if (type === 'email-verification') {
+          const existing = await pool
+            .query('select "emailVerified" from "user" where lower("email") = lower($1) limit 1', [email])
+            .catch(() => null)
+          if (existing?.rows[0]?.emailVerified) {
+            const base = (process.env.BETTER_AUTH_URL || 'https://offerzoro.com').replace(/\/$/, '')
+            await sendBrandedEmail({
+              to: email,
+              subject: 'You already have an OfferZoro account',
+              heading: 'You already have an account',
+              paragraphs: [
+                'Someone, maybe you, tried to create a new OfferZoro account with this email address. You already have one, so nothing was created.',
+                'Sign in with your password. If you forgot it, use "Forgot password" on the sign-in page. If this wasn\u2019t you, you can ignore this email.',
+              ],
+              cta: { label: 'Sign in', url: `${base}/sign-in` },
+            }).catch(() => {})
+            return
+          }
+        }
         const purpose =
           type === 'sign-in'
             ? 'login'

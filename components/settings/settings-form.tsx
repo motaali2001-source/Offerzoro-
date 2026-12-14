@@ -5,14 +5,6 @@ import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Switch } from "@/components/ui/switch"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
 import {
   Card,
   CardContent,
@@ -20,7 +12,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import { Separator } from "@/components/ui/separator"
 import { Percent, Zap } from "lucide-react"
 import { updateConversionApproval, updatePlatformDefaultCut } from "@/app/actions/admin"
 
@@ -31,42 +22,13 @@ export function SettingsForm({
   initialDefaultCut?: number
   initialApprovalMode?: "auto" | "manual"
 }) {
-  const [isSaving, setIsSaving] = useState(false)
   const [payoutCut, setPayoutCut] = useState(String(initialDefaultCut))
   const [isSavingCut, setIsSavingCut] = useState(false)
   const [approvalMode, setApprovalMode] = useState<"auto" | "manual">(initialApprovalMode)
   const [savedApprovalMode, setSavedApprovalMode] = useState<"auto" | "manual">(initialApprovalMode)
   const [isSavingApproval, setIsSavingApproval] = useState(false)
-  const [settings, setSettings] = useState({
-    // General
-    platformName: "OfferZoro",
-    supportEmail: "support@offerzoro.com",
-    timezone: "UTC",
-    currency: "USD",
-    
-    // Tracking
-    cookieDuration: "30",
-    trackingDomain: "",
-    
-    // Payouts
-    minimumPayout: "50",
-    payoutFrequency: "monthly",
-    holdPeriod: "7",
-    
-    // Notifications
-    emailNotifications: true,
-    newAffiliateAlert: true,
-    conversionAlert: true,
-    payoutAlert: true,
-  })
 
-  const handleSave = async () => {
-    setIsSaving(true)
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 1000))
-    toast.success("Settings saved successfully")
-    setIsSaving(false)
-  }
+
 
   const handleSaveCut = async () => {
     const value = parseFloat(payoutCut)
@@ -227,228 +189,6 @@ export function SettingsForm({
         </CardContent>
       </Card>
 
-      {/* General Settings */}
-      <Card>
-        <CardHeader>
-          <CardTitle>General Settings</CardTitle>
-          <CardDescription>Basic configuration for your platform</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="grid gap-4 md:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor="platformName">Platform Name</Label>
-              <Input
-                id="platformName"
-                value={settings.platformName}
-                onChange={(e) => setSettings({ ...settings, platformName: e.target.value })}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="supportEmail">Support Email</Label>
-              <Input
-                id="supportEmail"
-                type="email"
-                value={settings.supportEmail}
-                onChange={(e) => setSettings({ ...settings, supportEmail: e.target.value })}
-              />
-            </div>
-          </div>
-          <div className="grid gap-4 md:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor="timezone">Timezone</Label>
-              <Select
-                value={settings.timezone}
-                onValueChange={(value) => setSettings({ ...settings, timezone: value })}
-              >
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="UTC">UTC</SelectItem>
-                  <SelectItem value="America/New_York">Eastern Time</SelectItem>
-                  <SelectItem value="America/Los_Angeles">Pacific Time</SelectItem>
-                  <SelectItem value="Europe/London">London</SelectItem>
-                  <SelectItem value="Europe/Paris">Paris</SelectItem>
-                  <SelectItem value="Asia/Tokyo">Tokyo</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="currency">Default Currency</Label>
-              <Select
-                value={settings.currency}
-                onValueChange={(value) => setSettings({ ...settings, currency: value })}
-              >
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="USD">USD ($)</SelectItem>
-                  <SelectItem value="EUR">EUR (€)</SelectItem>
-                  <SelectItem value="GBP">GBP (£)</SelectItem>
-                  <SelectItem value="CAD">CAD ($)</SelectItem>
-                  <SelectItem value="AUD">AUD ($)</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Tracking Settings */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Tracking Settings</CardTitle>
-          <CardDescription>Configure click and conversion tracking</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="grid gap-4 md:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor="cookieDuration">Cookie Duration (days)</Label>
-              <Input
-                id="cookieDuration"
-                type="number"
-                min="1"
-                max="365"
-                value={settings.cookieDuration}
-                onChange={(e) => setSettings({ ...settings, cookieDuration: e.target.value })}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="trackingDomain">Custom Tracking Domain</Label>
-              <Input
-                id="trackingDomain"
-                value={settings.trackingDomain}
-                onChange={(e) => setSettings({ ...settings, trackingDomain: e.target.value })}
-                placeholder="track.yourdomain.com"
-              />
-            </div>
-          </div>
-
-          <Separator />
-
-          <p className="text-sm text-muted-foreground">
-            Conversion postbacks are handled by the <strong>Global Postback URL</strong> above.
-            Each publisher configures where their approved conversions are forwarded from their
-            own profile, or you can set it on the affiliate&apos;s detail page.
-          </p>
-        </CardContent>
-      </Card>
-
-      {/* Payout Settings */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Payout Settings</CardTitle>
-          <CardDescription>Control the payout experience shown in the branded OfferZoro Payment Center</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="grid gap-4 md:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor="minimumPayout">Minimum Payout ($)</Label>
-              <Input
-                id="minimumPayout"
-                type="number"
-                min="0"
-                value={settings.minimumPayout}
-                onChange={(e) => setSettings({ ...settings, minimumPayout: e.target.value })}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="payoutFrequency">Payout Frequency</Label>
-              <Select
-                value={settings.payoutFrequency}
-                onValueChange={(value) => setSettings({ ...settings, payoutFrequency: value })}
-              >
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="weekly">Weekly</SelectItem>
-                  <SelectItem value="biweekly">Bi-Weekly</SelectItem>
-                  <SelectItem value="monthly">Monthly</SelectItem>
-                  <SelectItem value="net30">Net 30</SelectItem>
-                  <SelectItem value="net60">Net 60</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="holdPeriod">Hold Period (days)</Label>
-            <Input
-              id="holdPeriod"
-              type="number"
-              min="0"
-              max="90"
-              value={settings.holdPeriod}
-              onChange={(e) => setSettings({ ...settings, holdPeriod: e.target.value })}
-              className="max-w-[200px]"
-            />
-            <p className="text-xs text-muted-foreground">
-              Number of days to hold conversions before they become payable
-            </p>
-          </div>
-          
-        </CardContent>
-      </Card>
-
-      {/* Notification Settings */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Notification Settings</CardTitle>
-          <CardDescription>Manage email notifications</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="flex items-center justify-between">
-            <div className="space-y-0.5">
-              <Label>Email Notifications</Label>
-              <p className="text-sm text-muted-foreground">
-                Enable email notifications for important events
-              </p>
-            </div>
-            <Switch
-              checked={settings.emailNotifications}
-              onCheckedChange={(checked) => setSettings({ ...settings, emailNotifications: checked })}
-            />
-          </div>
-          
-          {settings.emailNotifications && (
-            <>
-              <Separator />
-              <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <Label>New Affiliate Registration</Label>
-                  <Switch
-                    checked={settings.newAffiliateAlert}
-                    onCheckedChange={(checked) => setSettings({ ...settings, newAffiliateAlert: checked })}
-                  />
-                </div>
-                <div className="flex items-center justify-between">
-                  <Label>New Conversion</Label>
-                  <Switch
-                    checked={settings.conversionAlert}
-                    onCheckedChange={(checked) => setSettings({ ...settings, conversionAlert: checked })}
-                  />
-                </div>
-                <div className="flex items-center justify-between">
-                  <Label>Payout Requested</Label>
-                  <Switch
-                    checked={settings.payoutAlert}
-                    onCheckedChange={(checked) => setSettings({ ...settings, payoutAlert: checked })}
-                  />
-                </div>
-              </div>
-            </>
-          )}
-        </CardContent>
-      </Card>
-
-      {/* Save Button */}
-      <div className="flex justify-end">
-        <Button onClick={handleSave} disabled={isSaving} size="lg">
-          {isSaving ? "Saving..." : "Save Settings"}
-        </Button>
-      </div>
     </div>
   )
 }

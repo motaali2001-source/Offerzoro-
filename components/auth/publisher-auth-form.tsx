@@ -13,6 +13,16 @@ import { ShieldAlert, ArrowLeft, MailCheck } from 'lucide-react'
 
 type Step = 'credentials' | 'verify-email' | 'login-otp' | 'forgot-email' | 'reset-otp'
 
+
+/** Plain-words messages for the auth errors people actually hit. */
+function authMessage(err: { code?: string; message?: string } | null | undefined, fallback: string): string {
+  const code = (err?.code || '').toUpperCase()
+  if (code === 'INVALID_OTP') return "That code isn't right. Check the latest email from us, or send a new code."
+  if (code === 'OTP_EXPIRED') return 'That code has expired. Send a new code and try again.'
+  if (code === 'TOO_MANY_ATTEMPTS') return 'Too many wrong codes. Send a new code and try again.'
+  return err?.message || fallback
+}
+
 export function PublisherAuthForm({
   mode,
   emailCodes = true,
@@ -104,7 +114,7 @@ export function PublisherAuthForm({
     try {
       const result = await authClient.signUp.email({ email, password, name })
       if (result.error) {
-        setError(result.error.message ?? 'Something went wrong')
+        setError(authMessage(result.error, 'Something went wrong'))
         setLoading(false)
         return
       }
@@ -116,7 +126,7 @@ export function PublisherAuthForm({
       // Account created (not signed in due to requireEmailVerification). Send OTP.
       const otpResult = await authClient.emailOtp.sendVerificationOtp({ email, type: 'email-verification' })
       if (otpResult.error) {
-        setError(otpResult.error.message ?? 'We could not send the verification email. Please try again.')
+        setError(authMessage(otpResult.error, 'We could not send the verification email. Please try again.'))
         setLoading(false)
         return
       }
@@ -141,7 +151,7 @@ export function PublisherAuthForm({
       try {
         const result = await authClient.signIn.email({ email, password })
         if (result.error) {
-          setError(result.error.message ?? 'Invalid email or password')
+          setError(authMessage(result.error, 'Invalid email or password'))
           setLoading(false)
           return
         }
@@ -172,7 +182,7 @@ export function PublisherAuthForm({
         // Account exists but email never verified - verify first
       const otpResult = await authClient.emailOtp.sendVerificationOtp({ email, type: 'email-verification' })
       if (otpResult.error) {
-        setError(otpResult.error.message ?? 'We could not send the verification email. Please try again.')
+        setError(authMessage(otpResult.error, 'We could not send the verification email. Please try again.'))
         setLoading(false)
         return
       }
@@ -210,7 +220,7 @@ export function PublisherAuthForm({
     try {
       const result = await authClient.emailOtp.verifyEmail({ email, otp })
       if (result.error) {
-        setError(result.error.message ?? 'Invalid or expired code')
+        setError(authMessage(result.error, 'Invalid or expired code'))
         setLoading(false)
         return
       }
@@ -230,7 +240,7 @@ export function PublisherAuthForm({
     try {
       const result = await authClient.signIn.emailOtp({ email, otp })
       if (result.error) {
-        setError(result.error.message ?? 'Invalid or expired code')
+        setError(authMessage(result.error, 'Invalid or expired code'))
         setLoading(false)
         return
       }
@@ -249,7 +259,7 @@ export function PublisherAuthForm({
     try {
       const result = await authClient.forgetPassword.emailOtp({ email })
       if (result.error) {
-        setError(result.error.message ?? 'Could not send reset code')
+        setError(authMessage(result.error, 'Could not send reset code'))
         setLoading(false)
         return
       }
@@ -271,7 +281,7 @@ export function PublisherAuthForm({
     try {
       const result = await authClient.emailOtp.resetPassword({ email, otp, password: newPassword })
       if (result.error) {
-        setError(result.error.message ?? 'Invalid or expired code')
+        setError(authMessage(result.error, 'Invalid or expired code'))
         setLoading(false)
         return
       }
@@ -445,6 +455,15 @@ export function PublisherAuthForm({
               {resendIn > 0 ? `Resend in ${resendIn}s` : 'Resend code'}
             </button>
           </div>
+
+          {isSignUp && step === 'verify-email' && (
+            <p className="mt-5 text-center text-[13.5px] font-semibold text-oz-muted">
+              No code? If this email already has an account, we sent a sign-in note instead.{' '}
+              <Link href="/sign-in" className="text-oz-brand-ink underline-offset-4 hover:underline">
+                Sign in
+              </Link>
+            </p>
+          )}
 
           <button
             type="button"

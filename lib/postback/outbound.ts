@@ -29,6 +29,7 @@ import { buildPostbackUrl, publisherMacros } from "@/lib/publisher-postback"
 import { buildOfferwallPostbackUrl, type OfferwallPostbackMacros } from "@/lib/offerwall-postback"
 import { logRewardPostback } from "@/lib/offerwall-admin/store"
 import { getPublisherSecret, postbackSignature } from "@/lib/postback/signing"
+import { guardedFetch } from "@/lib/postback/url-guard"
 
 export type OutboundKind = "publisher" | "reward"
 export type OutboundStatus = "queued" | "sending" | "retry" | "sent" | "failed" | "skipped"
@@ -336,9 +337,8 @@ async function send(url: string): Promise<{ ok: boolean; response: string; httpS
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS)
   try {
-    const res = await fetch(url, {
+    const res = await guardedFetch(url, {
       method: "GET",
-      redirect: "follow",
       cache: "no-store",
       signal: controller.signal,
       headers: { "User-Agent": USER_AGENT, Accept: "*/*" },

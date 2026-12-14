@@ -9,6 +9,9 @@ import { ensureOfferwallAdminTables, getActiveBoost } from '@/lib/offerwall-admi
 import { getCachedIpRisks } from '@/lib/ip-quality'
 import { intelVerdict } from '@/lib/ip-assessment'
 import { wallReviews } from "@/lib/ops/wall-rules"
+import { postbackUrlProblem } from "@/lib/postback/url-guard"
+import { logAudit } from "@/lib/ops/audit"
+import { getAdminIdentity } from "@/lib/ops/access"
 
 async function requireAdmin() {
   if (!(await isAdmin())) throw new Error('Unauthorized')
@@ -319,6 +322,8 @@ export async function updateOfferwallSettings(
   }
   const postbackUrl = data.postbackUrl.trim()
   if (postbackUrl && !/^https?:\/\//i.test(postbackUrl)) return { ok: false, error: 'The postback URL must start with http:// or https://' }
+  const problem = postbackUrl ? await postbackUrlProblem(postbackUrl) : null
+  if (problem) return { ok: false, error: problem }
   if (!/^#[0-9a-f]{6}$/i.test(data.primaryColor)) return { ok: false, error: 'Pick a colour like #10b981' }
 
   await db
@@ -336,6 +341,7 @@ export async function updateOfferwallSettings(
       updatedAt: new Date(),
     })
     .where(eq(offerwall.id, id))
+  await logAudit(await getAdminIdentity(), 'wall.settings', `Changed settings of offerwall ${name}${data.isActive ? '' : ' (wall off)'}`, { type: 'offerwall', id })
   revalidatePath('/dashboard/offerwalls')
   revalidatePath(`/dashboard/offerwalls/${id}`)
   revalidatePath('/publisher/offerwall')
@@ -475,13 +481,16 @@ export async function blockOfferwallTarget(input: { wallId: number; kind: 'user'
     insert into "offerwall_block" ("offerwall_id", "kind", "value", "reason")
     values (${Math.max(0, input.wallId)}, ${input.kind}, ${value}, ${input.reason?.trim() || null})
     on conflict ("offerwall_id", "kind", "value") do update set "reason" = excluded."reason"`)
+  await logAudit(await getAdminIdentity(), 'wall.block', `Blocked ${input.kind === 'ip' ? 'IP' : 'user'} ${value} ${input.wallId > 0 ? `on offerwall #${input.wallId}` : 'on every wall'}${input.reason?.trim() ? `: ${input.reason.trim()}` : ''}`, { type: 'offerwall', id: Math.max(0, input.wallId) })
   revalidatePath('/dashboard/offerwalls')
   return { ok: true as const }
 }
 
 export async function unblockOfferwallTarget(blockId: number) {
   await requireAdmin()
-  await db.execute(sql`delete from "offerwall_block" where "id" = ${blockId}`)
+  const gone = await db.execute(sql`delete from "offerwall_block" where "id" = ${blockId} returning "kind", "value", "offerwall_id"`)
+  const b = rowsOf(gone)[0]
+  if (b) await logAudit(await getAdminIdentity(), 'wall.unblock', `Unblocked ${b.kind === 'ip' ? 'IP' : 'user'} ${String(b.value)}`, { type: 'offerwall', id: Number(b.offerwall_id) })
   revalidatePath('/dashboard/offerwalls')
   return { ok: true as const }
 }

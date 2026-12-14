@@ -8,6 +8,7 @@ import { affiliate, offerwall, payout } from "@/lib/db/schema"
 import { requireAdminRole } from "@/lib/admin/guard"
 import { balanceFor, type BalanceRow } from "@/lib/admin/ledger"
 import { METHOD_INFO, normalizeMethod } from "@/lib/payouts/config"
+import { postbackUrlProblem } from "@/lib/postback/url-guard"
 
 const methodLabel = (m: string) => {
   const k = normalizeMethod(m)
@@ -187,6 +188,8 @@ export async function setPublisherPostbackUrl(affiliateId: number, url: string) 
   const trimmed = (url || "").trim()
   if (trimmed && !/^https?:\/\/\S+$/i.test(trimmed)) return { error: "Use a full http:// or https:// address" as const }
   if (trimmed.length > 2000) return { error: "That URL is too long" as const }
+  const problem = trimmed ? await postbackUrlProblem(trimmed) : null
+  if (problem) return { error: problem }
   const [row] = await db
     .update(affiliate)
     .set({ postbackUrl: trimmed || null, updatedAt: new Date() })

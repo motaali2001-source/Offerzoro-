@@ -16,6 +16,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { Panel, EmptyState } from '@/components/shared/ui-kit'
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { LocalTime } from '@/components/shared/local-time'
 import { OfferIcon } from '@/components/home/offer-icon'
 import { cn } from '@/lib/utils'
@@ -97,6 +98,9 @@ export function ConversionApprovalTable({
   const router = useRouter()
   const [isPending, startTransition] = useTransition()
   const [processingId, setProcessingId] = useState<number | null>(null)
+  // Rejecting can't be undone, so it asks first (with an optional reason the publisher sees).
+  const [rejectAsk, setRejectAsk] = useState<{ id: number; name: string } | null>(null)
+  const [rejectReason, setRejectReason] = useState('')
   const [conversions, setConversions] = useState<Conversion[]>(initialConversions)
   const [filters, setFilters] = useState<ConversionSearchFilters>(initialFilters ? { ...EMPTY_FILTERS, ...initialFilters } : EMPTY_FILTERS)
   const [isSearching, startSearch] = useTransition()
@@ -175,11 +179,11 @@ export function ConversionApprovalTable({
     })
   }
   
-  const handleReject = async (id: number) => {
+  const handleReject = async (id: number, reason?: string) => {
     setProcessingId(id)
     startTransition(async () => {
       try {
-        await rejectConversion(id)
+        await rejectConversion(id, reason?.trim() || undefined)
         toast.success('Conversion rejected')
         router.refresh()
         if (hasSearched) {
@@ -379,7 +383,10 @@ export function ConversionApprovalTable({
                       <Button size="sm" onClick={() => handleApprove(conv.id)} disabled={busy(conv.id) || bulk.running} className="bg-emerald-600 shadow-none hover:bg-emerald-500">
                         {busy(conv.id) ? <Loader2 className="animate-spin" /> : <Check />} Approve
                       </Button>
-                      <Button size="icon-sm" variant="outline" onClick={() => handleReject(conv.id)} disabled={busy(conv.id) || bulk.running} className="text-rose-600" aria-label="Reject">
+                      <Button size="icon-sm" variant="outline" onClick={() => {
+                          setRejectReason('')
+                          setRejectAsk({ id: conv.id, name: conv.offerName || 'this conversion' })
+                        }} disabled={busy(conv.id) || bulk.running} className="text-rose-600" aria-label="Reject">
                         <X />
                       </Button>
                     </div>
@@ -590,6 +597,40 @@ export function ConversionApprovalTable({
       </section>
 
       <ConversionDetailsDialog conversionId={openId} onOpenChange={(o) => !o && setOpenId(null)} onStatusChange={onDialogStatus} />
+
+      <Dialog open={rejectAsk !== null} onOpenChange={(o) => !o && setRejectAsk(null)}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Reject {rejectAsk?.name}?</DialogTitle>
+            <DialogDescription>
+              The publisher won&apos;t be paid for it, and this can&apos;t be undone. They see your reason on their Reversals tab.
+            </DialogDescription>
+          </DialogHeader>
+          <textarea
+            value={rejectReason}
+            onChange={(e) => setRejectReason(e.target.value)}
+            rows={3}
+            maxLength={300}
+            placeholder="Reason (optional), e.g. duplicate or fraud"
+            className="w-full resize-none rounded-xl border border-[#DFE2EA] bg-[#F7F8FA] px-3.5 py-2.5 text-[14px] outline-none focus:border-[#7C5CFF]"
+          />
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setRejectAsk(null)}>
+              Keep it
+            </Button>
+            <Button
+              className="bg-rose-600 shadow-none hover:bg-rose-500"
+              onClick={() => {
+                if (!rejectAsk) return
+                handleReject(rejectAsk.id, rejectReason)
+                setRejectAsk(null)
+              }}
+            >
+              <X /> Reject conversion
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

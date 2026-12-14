@@ -27,7 +27,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { adjustBalance, getPublisherDetailsForEdit, setPublisherTags, signOutEverywhere, updatePublisherDetails } from "@/app/actions/publisher-ops"
 import { setPayoutHoldAction } from "@/app/actions/payouts-admin"
-import { setPublisherStatus } from "@/app/actions/admin-console"
+import { noteImpersonation, setPublisherStatus } from "@/app/actions/admin-console"
 import { admin } from "@/lib/auth-client"
 import { cn } from "@/lib/utils"
 
@@ -367,6 +367,8 @@ export function PublisherOpsMenu({ pub, perms, trigger = "icon", onChanged }: { 
             <DropdownMenuItem
               onSelect={() =>
                 start(async () => {
+                  const noted = await noteImpersonation(pub.id)
+                  if ("error" in noted) return void toast.error(noted.error)
                   const { error } = await admin.impersonateUser({ userId: pub.userId })
                   if (error) return void toast.error(error.message || "Couldn't sign in as them")
                   window.location.href = "/publisher"

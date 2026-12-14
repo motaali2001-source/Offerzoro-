@@ -18,6 +18,7 @@ import { attachReferral, REF_COOKIE } from '@/lib/programs/referrals'
 import { isCountryCode } from '@/lib/countries'
 import { TRAFFIC_SOURCES } from '@/lib/publisher/account-options'
 import { ensureOpsSchema } from '@/lib/ops/schema'
+import { postbackUrlProblem } from "@/lib/postback/url-guard"
 
 // Resolve the public-facing base URL for building absolute tracking links.
 // Falls back through several env vars so links are never left as bare paths.
@@ -649,6 +650,8 @@ export async function updatePublisherPostbackUrl(postbackUrl: string) {
   if (trimmed && !/^https?:\/\//i.test(trimmed)) {
     throw new Error('Postback URL must start with http:// or https://')
   }
+  const problem = trimmed ? await postbackUrlProblem(trimmed) : null
+  if (problem) throw new Error(problem)
 
   await db
     .update(affiliate)

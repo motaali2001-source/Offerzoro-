@@ -1,5 +1,6 @@
 import { put } from '@vercel/blob'
 import { getRequestSession } from '@/lib/session'
+import { isAdminRequest } from '@/lib/cron-auth'
 import { type NextRequest, NextResponse } from 'next/server'
 import { auth } from '@/lib/auth'
 import { headers } from 'next/headers'
@@ -11,11 +12,16 @@ export async function POST(request: NextRequest) {
     if (!session?.user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
+    // Only the admin offer screens upload images.
+    if (!(await isAdminRequest())) {
+      return NextResponse.json({ error: 'Admins only' }, { status: 403 })
+    }
 
-    const formData = await request.formData()
-    const file = formData.get('file') as File
+    // A body that isn't a file upload (e.g. JSON) is a bad request, not a server error.
+    const formData = await request.formData().catch(() => null)
+    const file = formData?.get('file')
 
-    if (!file) {
+    if (!file || typeof file === 'string') {
       return NextResponse.json({ error: 'No file provided' }, { status: 400 })
     }
 

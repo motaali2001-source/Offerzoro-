@@ -4,6 +4,7 @@ import { useState } from "react"
 import { useSession, admin } from "@/lib/auth-client"
 import { Button } from "@/components/ui/button"
 import { ShieldAlert, Loader2 } from "lucide-react"
+import { toast } from "sonner"
 
 export function ImpersonationBanner() {
   const { data: session, isPending } = useSession()
@@ -22,14 +23,14 @@ export function ImpersonationBanner() {
     try {
       const { error } = await admin.stopImpersonating()
       if (error) {
-        console.error("[v0] Failed to stop impersonating:", error)
+        toast.error(error.message || "Couldn't leave this account. Sign out and sign in again as yourself.")
         setStopping(false)
         return
       }
-      // Return the admin to the publishers management screen.
-      window.location.href = "/dashboard/publishers"
-    } catch (error) {
-      console.error("[v0] Failed to stop impersonating:", error)
+      // Back to the publishers list in the admin console.
+      window.location.href = "/dashboard/affiliates"
+    } catch {
+      toast.error("Couldn't leave this account. Sign out and sign in again as yourself.")
       setStopping(false)
     }
   }
