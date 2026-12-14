@@ -1,4 +1,5 @@
 import { sql } from "drizzle-orm"
+import { networkName } from "@/lib/networks/labels"
 import { db } from "@/lib/db"
 
 // One set of money and traffic numbers for every admin screen.
@@ -308,7 +309,7 @@ export async function moneyBreakdown({ from, to }: Range, by: BreakdownBy, limit
         } catch {
           label = key
         }
-      } else if (by === "network") label = key === "direct" ? "Direct offers" : key === "adbreak" ? "AdBreak Media" : key === "torox" ? "Torox" : key.charAt(0).toUpperCase() + key.slice(1)
+      } else if (by === "network") label = networkName(key)
       else if (by === "offer") label = r?.offer_name ? String(r.offer_name) : `Offer #${key}`
       else label = `Publisher #${key}`
     }

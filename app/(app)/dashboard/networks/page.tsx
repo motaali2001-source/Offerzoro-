@@ -19,7 +19,7 @@ export default function NetworksPage() {
         eyebrow="Offers & traffic"
         icon={Network}
         title="Networks"
-        description="Where OfferZoro's offers come from: AdBreak Media and Torox. Connect a network, sync its offers, pause it (its offers leave every wall and the daily sync skips it), or copy its postback URL."
+        description="Where OfferZoro's offers come from: AdBreak Media, Torox and Traffic Icon. Connect a network, sync its offers or add Traffic Icon offers by hand, pause it (its offers leave every wall and the daily sync skips it), or copy its postback URL."
       />
 
       <Suspense fallback={<Skeleton className="h-[520px] rounded-2xl" />}>

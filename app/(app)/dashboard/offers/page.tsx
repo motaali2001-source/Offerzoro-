@@ -1,6 +1,8 @@
 "use client"
 
 import { useState, useEffect, useCallback, useRef } from "react"
+import { networkName, networkShort } from "@/lib/networks/labels"
+import { AddTrafficIconOffer, TrafficIconOfferDialog } from "@/components/admin/trafficicon-offer-dialog"
 import Image from "next/image"
 import { toast } from "sonner"
 import { Search, RefreshCw, Trash2, Pause, Play, ImageIcon, Globe, DollarSign, MoreHorizontal, X, Upload, ListChecks, Info, Pencil, Gift, Network } from "lucide-react"
@@ -201,9 +203,10 @@ export default function OffersPage() {
         eyebrow="Offers & traffic"
         icon={Gift}
         title="Offers"
-        description="Offers from your networks (AdBreak Media, Torox). Search, pause or edit payouts."
+        description="Offers from your networks (AdBreak Media, Torox, Traffic Icon). Search, pause or edit payouts, or add a Traffic Icon offer by hand."
         actions={
           <>
+            <AddTrafficIconOffer onSaved={() => fetchOffers(currentPage)} />
             <Button variant="outline" onClick={handleSync} disabled={syncing}>
               <RefreshCw className={syncing ? "animate-spin" : ""} />
               {syncing ? "Syncing…" : "Sync offers"}
@@ -373,7 +376,7 @@ export default function OffersPage() {
                     <td className="px-3 py-3">
                       {offer.externalSource ? (
                         <Badge variant="default" className="capitalize">
-                          {offer.externalSource}
+                          {networkShort(offer.externalSource)}
                         </Badge>
                       ) : (
                         <Badge variant="outline">Manual</Badge>
@@ -477,13 +480,25 @@ export default function OffersPage() {
 
       {/* Edit Offer Modal */}
       <EditOfferModal
-        offer={editOffer}
+        offer={editOffer?.externalSource === "trafficicon" ? null : editOffer}
         onOpenChange={(open) => { if (!open) setEditOffer(null) }}
         onSuccess={() => {
           setEditOffer(null)
           fetchOffers(currentPage)
         }}
       />
+
+      {editOffer?.externalSource === "trafficicon" && (
+        <TrafficIconOfferDialog
+          open
+          offerId={editOffer.id}
+          onOpenChange={(open) => { if (!open) setEditOffer(null) }}
+          onSaved={() => {
+            setEditOffer(null)
+            fetchOffers(currentPage)
+          }}
+        />
+      )}
 
       {/* Delete Confirmation */}
       <Dialog open={!!deleteId} onOpenChange={() => setDeleteId(null)}>
@@ -533,8 +548,8 @@ function EditOfferModal({
     requiresApproval: false,
   })
 
-  const isAdbreak = offer?.externalSource === "adbreak" || offer?.externalSource === "torox"
-  const sourceName = offer?.externalSource === "torox" ? "Torox" : "AdBreak Media"
+  const isAdbreak = ["adbreak", "torox", "trafficicon"].includes(offer?.externalSource ?? "")
+  const sourceName = networkName(offer?.externalSource)
 
   useEffect(() => {
     if (!offer) return

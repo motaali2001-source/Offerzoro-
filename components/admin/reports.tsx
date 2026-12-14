@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useMemo, useState, useTransition } from "react"
+import { networkName } from "@/lib/networks/labels"
 import Link from "next/link"
 import { ArrowDownRight, ArrowUpRight, BarChart3, Download, Filter, ListFilter, Loader2, X } from "lucide-react"
 import { getReport, type Report, type ReportFilter } from "@/app/actions/reports"
@@ -113,7 +114,7 @@ export function AdminReports() {
       return c
     }
   }
-  const networkLabel = (n: string) => (n === "direct" ? "Direct offers" : n === "adbreak" ? "AdBreak Media" : n === "torox" ? "Torox" : n.charAt(0).toUpperCase() + n.slice(1))
+  const networkLabel = (n: string) => networkName(n)
   const activeFilters = [
     filter.affiliateId ? { key: "affiliateId" as const, label: `Publisher: ${report?.options.publishers.find((p) => p.id === filter.affiliateId)?.name ?? `#${filter.affiliateId}`}` } : null,
     filter.offerId ? { key: "offerId" as const, label: `Offer: ${report?.options.offers.find((o) => o.id === filter.offerId)?.name ?? `#${filter.offerId}`}` } : null,

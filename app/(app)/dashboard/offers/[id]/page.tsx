@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { networkShort } from "@/lib/networks/labels"
 import { ArrowRight, ExternalLink, Gift } from "lucide-react"
 import { getOfferAdmin } from "@/app/actions/offer-admin"
 import { OfferMarginEditor, OfferStatusButton } from "@/components/admin/offer-controls"
@@ -60,7 +61,7 @@ export default async function OfferPage({ params }: { params: Promise<{ id: stri
             {o.name}
           </span>
         }
-        description={`#${o.id} · ${o.category} · ${o.payoutType.toUpperCase()}${o.source ? ` · from ${o.source === "adbreak" ? "AdBreak" : o.source === "torox" ? "Torox" : o.source}` : ""} · ${o.status === "active" ? "Live" : "Paused"}`}
+        description={`#${o.id} · ${o.category} · ${o.payoutType.toUpperCase()}${o.source ? ` · from ${networkShort(o.source)}` : ""} · ${o.status === "active" ? "Live" : "Paused"}`}
         actions={
           <>
             {o.previewUrl && (

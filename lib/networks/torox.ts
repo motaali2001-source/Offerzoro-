@@ -176,7 +176,7 @@ function listOf(v: unknown): string[] {
   return String(v).split(/[,|;]+/)
 }
 
-function countriesOf(v: unknown): string[] {
+export function countriesOf(v: unknown): string[] {
   const list = listOf(v)
     .map((c) => c.trim().toUpperCase())
     .filter(Boolean)
@@ -185,7 +185,7 @@ function countriesOf(v: unknown): string[] {
 }
 
 /** Our device names: android, ios, desktop. Empty = every device. */
-function devicesOf(device: unknown, platform: unknown): string[] {
+export function devicesOf(device: unknown, platform: unknown): string[] {
   const s = `${listOf(device).join(" ")} ${listOf(platform).join(" ")}`.toLowerCase()
   if (!s.trim() || /\ball\b/.test(s)) return []
   const out = new Set<string>()
@@ -200,7 +200,7 @@ function devicesOf(device: unknown, platform: unknown): string[] {
 }
 
 /** Torox categories, mapped to the names AdBreak offers already use. */
-function categoryOf(v: unknown): { category: string; sub: string[] } {
+export function categoryOf(v: unknown): { category: string; sub: string[] } {
   const all = listOf(v)
     .map((c) => c.trim())
     .filter(Boolean)

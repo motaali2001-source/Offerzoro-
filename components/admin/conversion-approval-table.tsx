@@ -1,6 +1,7 @@
 'use client'
 
 import { formatMoney } from "@/lib/money"
+import { networkShort } from '@/lib/networks/labels'
 import { useEffect, useState, useTransition } from 'react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -67,6 +68,7 @@ const NETWORKS = [
   ['', 'All networks'],
   ['adbreak', 'AdBreak Media'],
   ['torox', 'Torox'],
+  ['trafficicon', 'Traffic Icon'],
   ['direct', 'Direct offers'],
 ]
 
@@ -77,7 +79,7 @@ const csvCell = (v: unknown) => {
 }
 const networkLabel = (n?: string | null) => {
   const k = (n || '').toLowerCase()
-  return !k || k === 'internal' || k === 'direct' ? 'Direct' : k === 'adbreak' ? 'AdBreak' : k === 'torox' ? 'Torox' : k
+  return networkShort(k)
 }
 
 export function ConversionApprovalTable({

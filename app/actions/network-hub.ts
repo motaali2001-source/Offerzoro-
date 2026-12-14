@@ -26,6 +26,20 @@ import {
 import { handleToroxPostback } from '@/lib/networks/torox-postback'
 import { logAudit } from '@/lib/ops/audit'
 import { toroxMinimalPostbackUrl, toroxPostbackUrl } from '@/lib/networks/torox-url'
+import {
+  clearTrafficIconSettings,
+  fetchTrafficIconFeed,
+  getTrafficIconOptions,
+  getTrafficIconSettings,
+  getTrafficIconSyncState,
+  normalizeTrafficIconSettings,
+  saveTrafficIconOptions,
+  saveTrafficIconSettings,
+  syncTrafficIconOffers,
+  trafficIconPostbackUrl,
+  TRAFFICICON,
+} from '@/lib/networks/trafficicon'
+import { handleTrafficIconPostback } from '@/lib/networks/trafficicon-postback'
 
 const SITE = 'https://offerzoro.com'
 
@@ -58,9 +72,11 @@ export type NetworkEntry = {
   topOffers: { id: number; name: string; image: string | null }[]
   canSync: boolean
   /** Connected from this page (no environment variables). */
-  connect: 'torox' | null
+  connect: 'torox' | 'trafficicon' | null
   /** The saved connection, without the secret. */
   setup: { pubId: string; appId: string; keyHint: string; countries: string; platform: string; apiUrl: string; ipLock: boolean; ips: string } | null
+  /** Traffic Icon: offers are added by hand; an API key (optional) syncs them. */
+  trafficIcon?: { api: { apiUrl: string; keyHint: string; countries: string } | null; waitForApproval: boolean; ipLock: boolean; ips: string; manualOffers: number } | null
   /** The latest postback this network sent. */
   lastPostback: { at: string; outcome: string; message: string | null } | null
 }
@@ -74,7 +90,7 @@ const iso = (v: unknown) => (v ? new Date(v as string).toISOString() : null)
 export async function getNetworkHub() {
   await requireAdmin()
 
-  const [offerStats, convStats, top, customs, paused, token, torox, toroxSync, lastPostbacks] = await Promise.all([
+  const [offerStats, convStats, top, customs, paused, token, torox, toroxSync, lastPostbacks, tiApi, tiOptions, tiSync, tiManual] = await Promise.all([
     db.execute(sql`
       select lower("externalSource") as src,
              count(*)::int as total,
@@ -126,9 +142,15 @@ export async function getNetworkHub() {
     db
       .execute(sql`
         select distinct on ("source") "source", "created_at", "outcome", "message" from "postback_log"
-        where "source" in ('network:torox') order by "source", "created_at" desc
+        where "source" in ('network:torox', 'network:trafficicon') order by "source", "created_at" desc
       `)
       .catch(() => ({ rows: [] })),
+    getTrafficIconSettings(),
+    getTrafficIconOptions(),
+    getTrafficIconSyncState(),
+    db
+      .execute(sql`select count(*)::int as n from "offer" where "externalSource" = 'trafficicon' and "userId" <> 'system-trafficicon' and "status" in ('active', 'paused')`)
+      .catch(() => ({ rows: [{ n: 0 }] })),
   ])
   void customs
 
@@ -170,30 +192,41 @@ export async function getNetworkHub() {
     const stats = base(b.key)
     const isPaused = paused.has(b.key)
     const isTorox = b.connect === 'torox'
-    const syncFailed = isTorox && !!torox && !!toroxSync && !toroxSync.ok
+    const isTi = b.connect === 'trafficicon'
+    const syncFailed = (isTorox && !!torox && !!toroxSync && !toroxSync.ok) || (isTi && !!tiApi && !!tiSync && !tiSync.ok)
     const pb = postbackBy.get(`network:${b.key}`)
     entries.push({
       key: b.key,
       name: b.name,
       kind: 'built-in',
       customId: null,
-      configured,
+      // Traffic Icon works without an API key (offers added by hand).
+      configured: isTi ? true : configured,
       missingEnv,
       paused: isPaused,
       status: isPaused
         ? 'paused'
         : syncFailed
           ? 'error'
-          : !configured && stats.offersActive === 0
+          : (!configured || isTi) && stats.offersActive === 0
             ? 'needs-setup'
             : stats.offersActive > 0
               ? 'serving'
               : 'idle',
-      lastSyncedAt: isTorox ? (toroxSync?.at ?? stats.lastOfferUpdate) : stats.lastOfferUpdate,
-      lastSyncMessage: syncFailed ? toroxSync!.message : null,
-      postbackUrl: isTorox ? (token ? toroxPostbackUrl(SITE, token) : null) : globalPostback,
+      lastSyncedAt: isTorox ? (toroxSync?.at ?? stats.lastOfferUpdate) : isTi && tiApi ? (tiSync?.at ?? stats.lastOfferUpdate) : stats.lastOfferUpdate,
+      lastSyncMessage: syncFailed ? (isTi ? tiSync!.message : toroxSync!.message) : null,
+      postbackUrl: isTorox ? (token ? toroxPostbackUrl(SITE, token) : null) : isTi ? (token ? trafficIconPostbackUrl(SITE, token) : null) : globalPostback,
       minimalPostbackUrl: isTorox && token ? toroxMinimalPostbackUrl(SITE, token) : null,
       canSync: configured && !isPaused,
+      trafficIcon: isTi
+        ? {
+            api: tiApi ? { apiUrl: tiApi.apiUrl, keyHint: keyHint(tiApi.apiKey), countries: tiApi.countries } : null,
+            waitForApproval: tiOptions.waitForApproval,
+            ipLock: tiOptions.ipLock,
+            ips: tiOptions.ips,
+            manualOffers: num(rowsOf(tiManual)[0]?.n),
+          }
+        : null,
       connect: b.connect ?? null,
       setup:
         isTorox && torox
@@ -405,5 +438,119 @@ export async function testToroxPostback(): Promise<{ ok: boolean; message: strin
   return {
     ok: r.body === '1',
     message: r.body === '1' ? `A conversion for the latest Torox click would be ${r.outcome} (${r.match ?? 'no match'}). Nothing was recorded.` : `It would be refused: ${r.message}`,
+  }
+}
+
+// ----------------------------------------------------------- Traffic Icon --
+
+type TrafficIconApiInput = { apiUrl: string; apiKey?: string; countries?: string }
+
+async function trafficIconFromInput(input: TrafficIconApiInput) {
+  const saved = await getTrafficIconSettings()
+  const opts = await getTrafficIconOptions()
+  const s = normalizeTrafficIconSettings({ ...opts, apiUrl: input.apiUrl, apiKey: input.apiKey?.trim() || saved?.apiKey || '', countries: input.countries })
+  if (!s.apiUrl) return { error: 'Enter the API address, e.g. https://api-yournetwork.affise.com (Traffic Icon → Profile → API).' }
+  if (s.apiKey.length < 10) return { error: 'Paste your affiliate API key (Traffic Icon → Profile).' }
+  return { settings: s }
+}
+
+/** Fetch the live offers without saving anything. */
+export async function testTrafficIconApi(input: TrafficIconApiInput): Promise<{ ok: true; total: number; sample: string[]; skipped: number } | { ok: false; message: string }> {
+  await requirePermission('offers.manage')
+  const r = await trafficIconFromInput(input)
+  if ('error' in r) return { ok: false, message: r.error! }
+  try {
+    const feed = await fetchTrafficIconFeed(r.settings)
+    if (!feed.offers.length) return { ok: false, message: feed.raw ? `Connected, but none of the ${feed.raw} offers could be used.` : 'Connected, but there are no live offers on your account yet.' }
+    return { ok: true, total: feed.offers.length, sample: feed.offers.slice(0, 4).map((o) => `${o.name} ($${o.payoutAmount.toFixed(2)})`), skipped: feed.skipped }
+  } catch (e) {
+    return { ok: false, message: e instanceof Error ? e.message : 'Traffic Icon did not answer' }
+  }
+}
+
+/** Save the API connection (after a working test) and pull the offers. */
+export async function saveTrafficIconApi(input: TrafficIconApiInput): Promise<{ ok: boolean; message: string }> {
+  const me = await requirePermission('offers.manage')
+  const r = await trafficIconFromInput(input)
+  if ('error' in r) return { ok: false, message: r.error! }
+  try {
+    await fetchTrafficIconFeed(r.settings)
+  } catch (e) {
+    return { ok: false, message: `Not saved: ${e instanceof Error ? e.message : 'Traffic Icon did not answer'}` }
+  }
+  await saveTrafficIconSettings(r.settings)
+  await logAudit(me, 'network.connect', `Connected the Traffic Icon API (${new URL(r.settings.apiUrl).host})`, { type: 'network', id: TRAFFICICON })
+  if ((await getPausedSources()).has(TRAFFICICON)) {
+    revalidatePath('/dashboard/networks')
+    return { ok: true, message: 'Saved. Traffic Icon is paused, so its offers stay off the walls until you resume it.' }
+  }
+  try {
+    const result = await syncTrafficIconOffers()
+    revalidatePath('/dashboard/networks')
+    revalidatePath('/dashboard/offers')
+    return { ok: true, message: `Connected. ${result.total} offers: ${result.created} new, ${result.updated} updated.` }
+  } catch (e) {
+    revalidatePath('/dashboard/networks')
+    return { ok: false, message: `Saved, but the first sync failed: ${e instanceof Error ? e.message : 'unknown error'}` }
+  }
+}
+
+/** Forget the API key. Hand-added offers stay live; API offers leave the walls. */
+export async function disconnectTrafficIconApi(): Promise<{ ok: boolean; message: string }> {
+  const me = await requirePermission('offers.manage')
+  await clearTrafficIconSettings()
+  const off = await db
+    .update(offer)
+    .set({ status: 'draft', updatedAt: new Date() })
+    .where(and(eq(offer.externalSource, TRAFFICICON), eq(offer.userId, 'system-trafficicon'), inArray(offer.status, ['active', 'paused'])))
+    .returning({ id: offer.id })
+  await logAudit(me, 'network.disconnect', `Removed the Traffic Icon API key (${off.length} synced offers taken off the walls)`, { type: 'network', id: TRAFFICICON })
+  revalidatePath('/dashboard/networks')
+  return { ok: true, message: `API key removed. ${off.length} synced offers are off the walls; offers you added by hand stay live.` }
+}
+
+/** Wait-for-approval and IP lock for Traffic Icon postbacks. */
+export async function saveTrafficIconPostbackOptions(input: { waitForApproval?: boolean; ipLock?: boolean; ips?: string }): Promise<{ ok: boolean; message: string }> {
+  const me = await requirePermission('offers.manage')
+  const cur = await getTrafficIconOptions()
+  const ips = input.ips === undefined ? cur.ips : normalizeIps(input.ips)
+  const ipLock = input.ipLock === undefined ? cur.ipLock : input.ipLock
+  if (ipLock && !ips) return { ok: false, message: 'Add Traffic Icon\'s postback IP addresses first (ask your manager for them).' }
+  const waitForApproval = input.waitForApproval === undefined ? cur.waitForApproval : input.waitForApproval
+  await saveTrafficIconOptions({ waitForApproval, ipLock, ips })
+  await logAudit(
+    me,
+    'network.update',
+    `Traffic Icon postbacks: ${waitForApproval ? 'credit when approved' : 'credit pending too'}, ${ipLock ? `only from ${ips.split(',').join(', ')}` : 'any IP (token checked)'}`,
+    { type: 'network', id: TRAFFICICON },
+  )
+  revalidatePath('/dashboard/networks')
+  return { ok: true, message: 'Saved.' }
+}
+
+/** Run a postback for the latest Traffic Icon click through the real code, recording nothing. */
+export async function testTrafficIconPostback(): Promise<{ ok: boolean; message: string }> {
+  await requirePermission('offers.manage')
+  const pick = async (table: 'click' | 'offerwall_click') =>
+    rowsOf(
+      await db.execute(sql`
+        select c."clickId", o."externalId", o."payoutAmount" from ${sql.raw(`"${table}"`)} c join "offer" o on o."id" = c."offerId"
+        where o."externalSource" = 'trafficicon' order by c."createdAt" desc limit 1
+      `),
+    )[0]
+  const row = (await pick('click')) ?? (await pick('offerwall_click'))
+  if (!row) return { ok: true, message: 'The postback address is ready. Nobody has clicked a Traffic Icon offer yet, so there is no click to test with.' }
+  const sp = new URLSearchParams({
+    click_id: String(row.clickId),
+    offer_id: String(row.externalId),
+    sum: String(Number(row.payoutAmount) || 1),
+    currency: 'usd',
+    status: '1',
+    txid: `test-${Date.now()}`,
+  })
+  const r = await handleTrafficIconPostback(sp, { callerIp: null, dryRun: true })
+  return {
+    ok: r.body === '1',
+    message: r.body === '1' ? `An approved postback for the latest Traffic Icon click would be ${r.outcome} (${r.match ?? 'no match'}). Nothing was recorded.` : `It would be refused: ${r.message}`,
   }
 }
