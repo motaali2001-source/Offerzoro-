@@ -490,3 +490,41 @@ export function RunButtons({ board, autoOpen }: { board: PayoutsBoard; autoOpen?
     </>
   )
 }
+
+/** Download the filtered payout history as CSV. */
+export function ExportHistory({ rows }: { rows: import("@/app/actions/payouts-admin").HistoryRow[] }) {
+  return (
+    <Button
+      variant="outline"
+      size="sm"
+      disabled={!rows.length}
+      onClick={() => {
+        const head = ["Payout", "Publisher", "Email", "Method", "Sent to", "Amount", "Fee", "Net", "Status", "Reference / reason", "Created", "Settled", "Paid by", "Invoices"]
+        const body = rows.map((r) => [
+          r.id,
+          r.publisher,
+          r.email,
+          r.method,
+          r.destination,
+          r.amount.toFixed(2),
+          r.fee.toFixed(2),
+          (r.amount - r.fee).toFixed(2),
+          r.status === "completed" ? "paid" : r.status,
+          (r.status === "completed" ? r.reference : r.reason) ?? "",
+          r.createdAt.slice(0, 10),
+          r.processedAt?.slice(0, 10) ?? "",
+          r.paidBy ?? "",
+          r.invoices.join(" "),
+        ])
+        const blob = new Blob([[head, ...body].map((l) => l.map((c) => csvCell(c)).join(",")).join("\n")], { type: "text/csv" })
+        const a = document.createElement("a")
+        a.href = URL.createObjectURL(blob)
+        a.download = `offerzoro-payout-history-${new Date().toISOString().slice(0, 10)}.csv`
+        a.click()
+        URL.revokeObjectURL(a.href)
+      }}
+    >
+      <Download /> CSV
+    </Button>
+  )
+}

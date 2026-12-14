@@ -9,6 +9,7 @@ import {
   CircleDollarSign,
   Copy,
   ExternalLink,
+  FileText,
   Loader2,
   LogIn,
   LogOut,
@@ -387,6 +388,20 @@ export function PublisherOpsMenu({ pub, perms, trigger = "icon", onChanged }: { 
           {perms.adjust && (
             <DropdownMenuItem onSelect={() => setDialog("adjust")}>
               <CircleDollarSign className="h-4 w-4" /> Adjust balance…
+            </DropdownMenuItem>
+          )}
+          {perms.adjust && (
+            <DropdownMenuItem asChild>
+              <Link href={`/dashboard/invoices?publisher=${pub.id}&new=1`}>
+                <FileText className="h-4 w-4" /> Make an invoice…
+              </Link>
+            </DropdownMenuItem>
+          )}
+          {perms.adjust && (
+            <DropdownMenuItem asChild>
+              <Link href={`/dashboard/invoices?publisher=${pub.id}`}>
+                <FileText className="h-4 w-4" /> Invoices
+              </Link>
             </DropdownMenuItem>
           )}
           {perms.hold &&

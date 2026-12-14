@@ -53,7 +53,7 @@ export interface DayRow {
   pendingRevenue: number
 }
 
-export type BreakdownBy = "offer" | "publisher" | "country"
+export type BreakdownBy = "offer" | "publisher" | "country" | "network"
 
 export interface BreakdownRow {
   key: string
@@ -80,7 +80,60 @@ const n = (v: unknown) => {
 const rows = <T>(r: unknown) => ((r as { rows?: T[] }).rows ?? []) as T[]
 const round = (v: number) => Math.round(v * 10000) / 10000
 
-export async function moneyTotals({ from, to }: Range): Promise<MoneyTotals> {
+/** Narrow every number to one publisher, offer, country and/or network. */
+export interface MoneyFilter {
+  affiliateId?: number | null
+  offerId?: number | null
+  country?: string | null
+  /** Offer source: "adbreak", "torox", … or "direct". */
+  network?: string | null
+}
+
+const NETWORK_SQL = sql.raw(`coalesce(nullif(lower(o."externalSource"), ''), 'direct')`)
+
+function cleanFilter(f?: MoneyFilter): MoneyFilter {
+  if (!f) return {}
+  return {
+    affiliateId: f.affiliateId && Number.isInteger(Number(f.affiliateId)) ? Number(f.affiliateId) : null,
+    offerId: f.offerId && Number.isInteger(Number(f.offerId)) ? Number(f.offerId) : null,
+    country: f.country && /^[A-Za-z?]{2}$/.test(f.country) ? f.country.toUpperCase() : null,
+    network: f.network && /^[a-z0-9_-]{2,30}$/.test(f.network) ? f.network : null,
+  }
+}
+
+/** Extra conditions on conversion c (offer o joined). */
+function convWhere(f: MoneyFilter) {
+  const parts = []
+  if (f.affiliateId) parts.push(sql`and c."affiliateId" = ${f.affiliateId}`)
+  if (f.offerId) parts.push(sql`and c."offerId" = ${f.offerId}`)
+  if (f.country) parts.push(f.country === "??" ? sql`and c.country is null` : sql`and upper(c.country) = ${f.country}`)
+  if (f.network) parts.push(sql`and ${NETWORK_SQL} = ${f.network}`)
+  return parts.length ? sql.join(parts, sql` `) : sql``
+}
+
+/**
+ * Tracking-link and offerwall clicks in the range as one table t
+ * (at, aff, oid, country), with the offer o joined and the filter applied.
+ */
+function clickSource({ from, to }: Range, f: MoneyFilter) {
+  const parts = []
+  if (f.affiliateId) parts.push(sql`and t.aff = ${f.affiliateId}`)
+  if (f.offerId) parts.push(sql`and t.oid = ${f.offerId}`)
+  if (f.country) parts.push(f.country === "??" ? sql`and t.country is null` : sql`and t.country = ${f.country}`)
+  if (f.network) parts.push(sql`and ${NETWORK_SQL} = ${f.network}`)
+  return sql`(
+    select k."createdAt" as at, k."affiliateId" as aff, k."offerId" as oid, upper(k.country) as country
+    from click k where k."createdAt" >= ${from} and k."createdAt" < ${to}
+    union all
+    select w."createdAt" as at, ow."affiliateId" as aff, w."offerId" as oid, upper(w.country) as country
+    from offerwall_click w join offerwall ow on ow.id = w."offerwallId"
+    where w."createdAt" >= ${from} and w."createdAt" < ${to}
+  ) t left join offer o on o.id = t.oid
+  where true ${parts.length ? sql.join(parts, sql` `) : sql``}`
+}
+
+export async function moneyTotals({ from, to }: Range, filter?: MoneyFilter): Promise<MoneyTotals> {
+  const f = cleanFilter(filter)
   const [conv, clicks, paid] = await Promise.all([
     db.execute(sql`
       select
@@ -94,18 +147,22 @@ export async function moneyTotals({ from, to }: Range): Promise<MoneyTotals> {
         coalesce(sum(${REV}) filter (where c.status = 'chargeback'), 0) as reversed_rev,
         coalesce(sum(${PAY}) filter (where c.status = 'chargeback'), 0) as reversed_pay,
         count(*) filter (where c.status = 'rejected')::int as rejected_n
-      from conversion c
-      where c."createdAt" >= ${from} and c."createdAt" < ${to} and ${REAL}
+      from conversion c left join offer o on o.id = c."offerId"
+      where c."createdAt" >= ${from} and c."createdAt" < ${to} and ${REAL} ${convWhere(f)}
     `),
-    db.execute(sql`
-      select
-        (select count(*) from click k where k."createdAt" >= ${from} and k."createdAt" < ${to})::int +
-        (select count(*) from offerwall_click w where w."createdAt" >= ${from} and w."createdAt" < ${to})::int as clicks
-    `),
+    f.affiliateId || f.offerId || f.country || f.network
+      ? db.execute(sql`select count(*)::int as clicks from ${clickSource({ from, to }, f)}`)
+      : db.execute(sql`
+          select
+            (select count(*) from click k where k."createdAt" >= ${from} and k."createdAt" < ${to})::int +
+            (select count(*) from offerwall_click w where w."createdAt" >= ${from} and w."createdAt" < ${to})::int as clicks
+        `),
+    // Payouts aren't per offer, country or network: only a publisher narrows them.
     db.execute(sql`
       select count(*)::int as n, coalesce(sum(amount::numeric), 0) as amount
       from payout
       where status = 'completed' and coalesce("processedAt", "updatedAt") >= ${from} and coalesce("processedAt", "updatedAt") < ${to}
+        ${f.affiliateId ? sql`and "affiliateId" = ${f.affiliateId}` : sql``}
     `),
   ])
   const c = rows<Record<string, unknown>>(conv)[0] ?? {}
@@ -146,7 +203,8 @@ export async function moneySnapshot(): Promise<MoneySnapshot> {
 }
 
 /** One row per UTC day in the range, zero-filled. */
-export async function moneyDaily({ from, to }: Range): Promise<DayRow[]> {
+export async function moneyDaily({ from, to }: Range, filter?: MoneyFilter): Promise<DayRow[]> {
+  const f = cleanFilter(filter)
   const [conv, clicks] = await Promise.all([
     db.execute(sql`
       select to_char(date_trunc('day', c."createdAt"), 'YYYY-MM-DD') as day,
@@ -154,18 +212,14 @@ export async function moneyDaily({ from, to }: Range): Promise<DayRow[]> {
         coalesce(sum(${REV}) filter (where c.status = 'approved'), 0) as revenue,
         coalesce(sum(${PAY}) filter (where c.status = 'approved'), 0) as earnings,
         coalesce(sum(${REV}) filter (where c.status = 'pending'), 0) as pending_revenue
-      from conversion c
-      where c."createdAt" >= ${from} and c."createdAt" < ${to} and ${REAL}
+      from conversion c left join offer o on o.id = c."offerId"
+      where c."createdAt" >= ${from} and c."createdAt" < ${to} and ${REAL} ${convWhere(f)}
       group by 1
     `),
     db.execute(sql`
-      select day, sum(n)::int as clicks from (
-        select to_char(date_trunc('day', "createdAt"), 'YYYY-MM-DD') as day, count(*) as n
-        from click where "createdAt" >= ${from} and "createdAt" < ${to} group by 1
-        union all
-        select to_char(date_trunc('day', "createdAt"), 'YYYY-MM-DD') as day, count(*) as n
-        from offerwall_click where "createdAt" >= ${from} and "createdAt" < ${to} group by 1
-      ) t group by day
+      select to_char(date_trunc('day', t.at), 'YYYY-MM-DD') as day, count(*)::int as clicks
+      from ${clickSource({ from, to }, f)}
+      group by 1
     `),
   ])
   const byDay = new Map(rows<Record<string, unknown>>(conv).map((r) => [String(r.day), r]))
@@ -191,32 +245,18 @@ export async function moneyDaily({ from, to }: Range): Promise<DayRow[]> {
 }
 
 /** Approved money and traffic split by offer, publisher or country. */
-export async function moneyBreakdown({ from, to }: Range, by: BreakdownBy, limit = 100): Promise<BreakdownRow[]> {
+export async function moneyBreakdown({ from, to }: Range, by: BreakdownBy, limit = 100, filter?: MoneyFilter): Promise<BreakdownRow[]> {
+  const f = cleanFilter(filter)
   const convKey =
-    by === "offer" ? sql.raw(`c."offerId"::text`) : by === "publisher" ? sql.raw(`c."affiliateId"::text`) : sql.raw(`coalesce(upper(c.country), '??')`)
-
-  const clickSql =
     by === "offer"
-      ? sql`
-        select key, sum(n)::int as clicks from (
-          select "offerId"::text as key, count(*) as n from click where "createdAt" >= ${from} and "createdAt" < ${to} group by 1
-          union all
-          select "offerId"::text as key, count(*) as n from offerwall_click where "createdAt" >= ${from} and "createdAt" < ${to} group by 1
-        ) t group by key`
+      ? sql.raw(`c."offerId"::text`)
       : by === "publisher"
-        ? sql`
-        select key, sum(n)::int as clicks from (
-          select "affiliateId"::text as key, count(*) as n from click where "createdAt" >= ${from} and "createdAt" < ${to} group by 1
-          union all
-          select w."affiliateId"::text as key, count(*) as n from offerwall_click k join offerwall w on w.id = k."offerwallId"
-          where k."createdAt" >= ${from} and k."createdAt" < ${to} group by 1
-        ) t group by key`
-        : sql`
-        select key, sum(n)::int as clicks from (
-          select coalesce(upper(country), '??') as key, count(*) as n from click where "createdAt" >= ${from} and "createdAt" < ${to} group by 1
-          union all
-          select coalesce(upper(country), '??') as key, count(*) as n from offerwall_click where "createdAt" >= ${from} and "createdAt" < ${to} group by 1
-        ) t group by key`
+        ? sql.raw(`c."affiliateId"::text`)
+        : by === "network"
+          ? NETWORK_SQL
+          : sql.raw(`coalesce(upper(c.country), '??')`)
+  const clickKey =
+    by === "offer" ? sql.raw(`t.oid::text`) : by === "publisher" ? sql.raw(`t.aff::text`) : by === "network" ? NETWORK_SQL : sql.raw(`coalesce(t.country, '??')`)
 
   const [conv, clicks] = await Promise.all([
     db.execute(sql`
@@ -227,11 +267,11 @@ export async function moneyBreakdown({ from, to }: Range, by: BreakdownBy, limit
         coalesce(sum(${PAY}) filter (where c.status = 'pending'), 0) as pending,
         count(*) filter (where c.status = 'chargeback')::int as reversed,
         max(c."offerName") as offer_name
-      from conversion c
-      where c."createdAt" >= ${from} and c."createdAt" < ${to} and ${REAL}
+      from conversion c left join offer o on o.id = c."offerId"
+      where c."createdAt" >= ${from} and c."createdAt" < ${to} and ${REAL} ${convWhere(f)}
       group by 1
     `),
-    db.execute(clickSql),
+    db.execute(sql`select ${clickKey} as key, count(*)::int as clicks from ${clickSource({ from, to }, f)} group by 1`),
   ])
 
   const clickMap = new Map(rows<{ key: string; clicks: number }>(clicks).map((r) => [String(r.key), n(r.clicks)]))
@@ -268,13 +308,14 @@ export async function moneyBreakdown({ from, to }: Range, by: BreakdownBy, limit
         } catch {
           label = key
         }
-      } else if (by === "offer") label = r?.offer_name ? String(r.offer_name) : `Offer #${key}`
+      } else if (by === "network") label = key === "direct" ? "Direct offers" : key === "adbreak" ? "AdBreak Media" : key === "torox" ? "Torox" : key.charAt(0).toUpperCase() + key.slice(1)
+      else if (by === "offer") label = r?.offer_name ? String(r.offer_name) : `Offer #${key}`
       else label = `Publisher #${key}`
     }
     out.push({
       key,
       label,
-      sub: by === "country" ? (key === "??" ? null : key) : (names.get(key)?.sub ?? (by === "offer" ? `#${key}` : null)),
+      sub: by === "country" ? (key === "??" ? null : key) : by === "network" ? null : (names.get(key)?.sub ?? (by === "offer" ? `#${key}` : null)),
       image: names.get(key)?.image ?? null,
       clicks: clicksN,
       conversions,

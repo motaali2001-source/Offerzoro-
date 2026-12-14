@@ -2,8 +2,8 @@
 
 import { useEffect, useMemo, useState, useTransition } from "react"
 import Link from "next/link"
-import { ArrowDownRight, ArrowUpRight, BarChart3, Download, Loader2 } from "lucide-react"
-import { getReport, type Report } from "@/app/actions/reports"
+import { ArrowDownRight, ArrowUpRight, BarChart3, Download, Filter, ListFilter, Loader2, X } from "lucide-react"
+import { getReport, type Report, type ReportFilter } from "@/app/actions/reports"
 import type { BreakdownRow } from "@/lib/admin/money"
 import { MoneyChart } from "@/components/admin/money-chart"
 import { OfferIcon } from "@/components/home/offer-icon"
@@ -14,7 +14,7 @@ import { Input } from "@/components/ui/input"
 import { formatMoney } from "@/lib/money"
 import { cn } from "@/lib/utils"
 
-type Tab = "offer" | "publisher" | "country"
+type Tab = "offer" | "publisher" | "country" | "network" | "day"
 type SortKey = "revenue" | "earnings" | "margin" | "conversions" | "clicks" | "cr" | "epc"
 
 const PRESETS = [
@@ -52,37 +52,111 @@ export function AdminReports() {
   const [tab, setTab] = useState<Tab>("offer")
   const [sort, setSort] = useState<{ key: SortKey; desc: boolean }>({ key: "revenue", desc: true })
 
-  const load = (input: { days?: number; start?: string; end?: string }) =>
+  const [period, setPeriod] = useState<{ days?: number; start?: string; end?: string }>({ days: 7 })
+  const [filter, setFilter] = useState<ReportFilter>({})
+
+  const load = (input: { days?: number; start?: string; end?: string }, f: ReportFilter = filter) =>
     start(async () => {
       try {
         setError(null)
-        setReport(await getReport(input))
+        setPeriod(input)
+        setFilter(f)
+        setReport(await getReport({ ...input, ...f }))
       } catch {
         setError("Couldn't load the report. Please try again.")
       }
     })
+  const refilter = (patch: Partial<ReportFilter>) => load(period, { ...filter, ...patch })
 
   useEffect(() => {
-    load({ days: 7 })
+    load({ days: 7 }, {})
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const rows = useMemo(() => {
     if (!report) return []
-    const list = tab === "offer" ? report.byOffer : tab === "publisher" ? report.byPublisher : report.byCountry
+    const list: BreakdownRow[] =
+      tab === "offer"
+        ? report.byOffer
+        : tab === "publisher"
+          ? report.byPublisher
+          : tab === "country"
+            ? report.byCountry
+            : tab === "network"
+              ? report.byNetwork
+              : report.daily.map((d) => ({
+                  key: d.day,
+                  label: new Date(`${d.day}T00:00:00Z`).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" }),
+                  sub: null,
+                  image: null,
+                  clicks: d.clicks,
+                  conversions: d.conversions,
+                  revenue: d.revenue,
+                  earnings: d.earnings,
+                  margin: d.margin,
+                  pending: 0,
+                  reversed: 0,
+                  cr: d.clicks > 0 ? d.conversions / d.clicks : null,
+                  epc: d.clicks > 0 ? d.revenue / d.clicks : null,
+                }))
+    if (tab === "day" && sort.key === "revenue" && sort.desc) return [...list].reverse()
     const val = (r: BreakdownRow) => (r[sort.key] ?? -1) as number
     return [...list].sort((a, b) => (sort.desc ? val(b) - val(a) : val(a) - val(b)))
   }, [report, tab, sort])
 
+  const region = useMemo(() => new Intl.DisplayNames(["en"], { type: "region" }), [])
+  const countryLabel = (c: string) => {
+    if (c === "??") return "Unknown"
+    try {
+      return region.of(c) ?? c
+    } catch {
+      return c
+    }
+  }
+  const networkLabel = (n: string) => (n === "direct" ? "Direct offers" : n === "adbreak" ? "AdBreak Media" : n === "torox" ? "Torox" : n.charAt(0).toUpperCase() + n.slice(1))
+  const activeFilters = [
+    filter.affiliateId ? { key: "affiliateId" as const, label: `Publisher: ${report?.options.publishers.find((p) => p.id === filter.affiliateId)?.name ?? `#${filter.affiliateId}`}` } : null,
+    filter.offerId ? { key: "offerId" as const, label: `Offer: ${report?.options.offers.find((o) => o.id === filter.offerId)?.name ?? `#${filter.offerId}`}` } : null,
+    filter.country ? { key: "country" as const, label: `Country: ${countryLabel(filter.country)}` } : null,
+    filter.network ? { key: "network" as const, label: `Network: ${networkLabel(filter.network)}` } : null,
+  ].filter(Boolean) as { key: keyof ReportFilter; label: string }[]
+  const drill = (r: BreakdownRow) =>
+    tab === "offer" && /^\d+$/.test(r.key)
+      ? { offerId: Number(r.key) }
+      : tab === "publisher" && /^\d+$/.test(r.key)
+        ? { affiliateId: Number(r.key) }
+        : tab === "country"
+          ? { country: r.key }
+          : tab === "network"
+            ? { network: r.key }
+            : null
+  const conversionsHref = (r: BreakdownRow) => {
+    const q = new URLSearchParams({ status: "approved", from: report?.range.start ?? "", to: report?.range.end ?? "" })
+    if (filter.affiliateId) q.set("publisher", String(filter.affiliateId))
+    if (filter.offerId) q.set("offer", String(filter.offerId))
+    if (filter.country && filter.country !== "??") q.set("country", filter.country)
+    if (filter.network) q.set("network", filter.network)
+    if (tab === "offer" && /^\d+$/.test(r.key)) q.set("offer", r.key)
+    if (tab === "publisher" && /^\d+$/.test(r.key)) q.set("publisher", r.key)
+    if (tab === "country" && r.key !== "??") q.set("country", r.key)
+    if (tab === "network") q.set("network", r.key)
+    if (tab === "day") {
+      q.set("from", r.key)
+      q.set("to", r.key)
+    }
+    return `/dashboard/conversions?${q.toString()}`
+  }
+
   const exportCsv = () => {
     if (!report) return
-    const head = [tab === "offer" ? "Offer" : tab === "publisher" ? "Publisher" : "Country", "Clicks", "Approved conversions", "Conversion rate %", "Revenue", "Publisher earnings", "Margin", "EPC", "Pending earnings", "Reversed"]
+    const head = [tab === "offer" ? "Offer" : tab === "publisher" ? "Publisher" : tab === "country" ? "Country" : tab === "network" ? "Network" : "Day", "Clicks", "Approved conversions", "Conversion rate %", "Revenue", "Publisher earnings", "Margin", "EPC", "Pending earnings", "Reversed"]
     const body = rows.map((r) => [r.label, r.clicks, r.conversions, r.cr === null ? "" : (r.cr * 100).toFixed(2), r.revenue.toFixed(2), r.earnings.toFixed(2), r.margin.toFixed(2), r.epc === null ? "" : r.epc.toFixed(4), r.pending.toFixed(2), r.reversed])
     const daily = [["Day", "Clicks", "Approved conversions", "Revenue", "Publisher earnings", "Margin", "Pending revenue"], ...report.daily.map((d) => [d.day, d.clicks, d.conversions, d.revenue.toFixed(2), d.earnings.toFixed(2), d.margin.toFixed(2), d.pendingRevenue.toFixed(2)])]
     const blob = new Blob([`${csv([head, ...body])}\n\n${csv(daily)}\n`], { type: "text/csv" })
     const a = document.createElement("a")
     a.href = URL.createObjectURL(blob)
-    a.download = `offerzoro-report-${tab}-${report.range.start}-to-${report.range.end}.csv`
+    const scope = activeFilters.map((f) => f.label.replace(/[^a-zA-Z0-9]+/g, "-").toLowerCase()).join("_")
+    a.download = `offerzoro-report-${tab}${scope ? `-${scope}` : ""}-${report.range.start}-to-${report.range.end}.csv`
     a.click()
     URL.revokeObjectURL(a.href)
   }
@@ -112,7 +186,7 @@ export function AdminReports() {
         eyebrow="Overview"
         icon={BarChart3}
         title="Reports"
-        description="Money and traffic for any period, by offer, publisher or country. Money counts approved conversions only; days are UTC."
+        description="Money and traffic for any period, by offer, publisher, country, network or day. Filter to one of each to dig in. Money counts approved conversions only; days are UTC."
         actions={
           <Button variant="outline" onClick={exportCsv} disabled={!report || loading}>
             <Download /> Export CSV
@@ -163,6 +237,64 @@ export function AdminReports() {
         )}
       </div>
 
+      {report && (
+        <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[#E6E8EF] bg-white p-2.5">
+          <span className="flex items-center gap-1.5 pl-1 text-[12.5px] font-medium text-[#5F6479]">
+            <ListFilter className="h-4 w-4" /> Filter
+          </span>
+          {[
+            {
+              label: "Publisher",
+              value: filter.affiliateId ? String(filter.affiliateId) : "",
+              onChange: (v: string) => refilter({ affiliateId: v ? Number(v) : null }),
+              options: [["", "All publishers"], ...report.options.publishers.map((p) => [String(p.id), p.name])],
+            },
+            {
+              label: "Offer",
+              value: filter.offerId ? String(filter.offerId) : "",
+              onChange: (v: string) => refilter({ offerId: v ? Number(v) : null }),
+              options: [["", "All offers"], ...report.options.offers.map((o) => [String(o.id), `#${o.id} ${o.name}`])],
+            },
+            {
+              label: "Country",
+              value: filter.country ?? "",
+              onChange: (v: string) => refilter({ country: v || null }),
+              options: [
+                ["", "All countries"],
+                ...(filter.country && !report.byCountry.some((c) => c.key === filter.country) ? [[filter.country, countryLabel(filter.country)]] : []),
+                ...report.byCountry.map((c) => [c.key, countryLabel(c.key)]),
+              ],
+            },
+            {
+              label: "Network",
+              value: filter.network ?? "",
+              onChange: (v: string) => refilter({ network: v || null }),
+              options: [["", "All networks"], ...report.options.networks.map((n) => [n, networkLabel(n)])],
+            },
+          ].map((f) => (
+            <select
+              key={f.label}
+              aria-label={f.label}
+              value={f.value}
+              onChange={(e) => f.onChange(e.target.value)}
+              disabled={loading}
+              className={cn("h-9 max-w-[220px] rounded-lg border bg-white px-2.5 text-[13px]", f.value ? "border-[#5B3DF5] font-medium text-[#3B22C9]" : "border-[#E4E7EE] text-[#3D4152]")}
+            >
+              {f.options.map(([v, l]) => (
+                <option key={v || "all"} value={v}>
+                  {l}
+                </option>
+              ))}
+            </select>
+          ))}
+          {activeFilters.length > 0 && (
+            <button type="button" onClick={() => load(period, {})} className="ml-auto inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-[#5F6479] hover:bg-[#F4F5F8] hover:text-[#0F1222]">
+              <X className="h-3.5 w-3.5" /> Clear filters
+            </button>
+          )}
+        </div>
+      )}
+
       {error && <p className="rounded-lg border border-[#F6C9CB] bg-[#FDECEC] px-4 py-3 text-[13.5px] text-[#C2272D]">{error}</p>}
 
       {!report || !t || !p ? (
@@ -175,15 +307,15 @@ export function AdminReports() {
         <div className={cn("space-y-5 transition-opacity", loading && "opacity-60")}>
           <StatGrid>
             <StatTile tone="violet" label="Revenue" value={formatMoney(t.approved.revenue)} hint={<Change now={t.approved.revenue} before={p.approved.revenue} />} highlight />
-            <StatTile tone="violet" label="Publisher earnings" value={formatMoney(t.approved.earnings)} hint="Paid to publishers for these conversions" />
-            <StatTile tone="green" label="Your margin" value={formatMoney(t.approved.margin)} hint={`${marginPct}% of revenue`} />
-            <StatTile tone="sky" label="Paid out" value={formatMoney(t.paidOut.amount)} hint={`${t.paidOut.count} payout${t.paidOut.count === 1 ? "" : "s"} completed`} />
+            <StatTile tone="violet" label="Publisher earnings" value={formatMoney(t.approved.earnings)} hint={<Change now={t.approved.earnings} before={p.approved.earnings} />} />
+            <StatTile tone="green" label="Your margin" value={formatMoney(t.approved.margin)} hint={`${marginPct}% of revenue · was ${formatMoney(p.approved.margin)}`} />
+            <StatTile tone="sky" label="Paid out" value={formatMoney(t.paidOut.amount)} hint={filter.offerId || filter.country || filter.network ? "All payouts: they aren't split by offer, country or network" : `${t.paidOut.count} payout${t.paidOut.count === 1 ? "" : "s"} completed`} />
           </StatGrid>
           <StatGrid>
-            <StatTile tone="amber" label="Clicks" value={t.clicks.toLocaleString("en-US")} hint="Tracking links + offerwalls" />
+            <StatTile tone="amber" label="Clicks" value={t.clicks.toLocaleString("en-US")} hint={<Change now={t.clicks} before={p.clicks} />} />
             <StatTile tone="green" label="Approved conversions" value={t.approved.conversions.toLocaleString("en-US")} hint={<Change now={t.approved.conversions} before={p.approved.conversions} />} />
-            <StatTile tone="sky" label="Conversion rate" value={pct(cr)} hint="Approved conversions per click" />
-            <StatTile tone="violet" label="EPC" value={epc(ePerClick)} hint="Revenue per click" />
+            <StatTile tone="sky" label="Conversion rate" value={pct(cr)} hint={`Was ${pct(p.clicks > 0 ? p.approved.conversions / p.clicks : null)} the period before`} />
+            <StatTile tone="violet" label="EPC" value={epc(ePerClick)} hint={`Was ${epc(p.clicks > 0 ? p.approved.revenue / p.clicks : null)} the period before`} />
           </StatGrid>
 
           <div className="flex flex-wrap gap-2 text-[13px]">
@@ -194,6 +326,20 @@ export function AdminReports() {
               Reversed by network: {t.reversed.conversions} · {formatMoney(t.reversed.revenue)}
             </span>
             <span className="rounded-full bg-[#F2F3F7] px-3 py-1 text-[#5F6479]">Rejected: {t.rejected.conversions}</span>
+            <span className="rounded-full bg-[#F2F3F7] px-3 py-1 text-[#5F6479]">
+              Reversal rate: {t.approved.conversions + t.reversed.conversions > 0 ? `${((t.reversed.conversions / (t.approved.conversions + t.reversed.conversions)) * 100).toFixed(1)}%` : "—"}
+            </span>
+            {activeFilters.map((f) => (
+              <button
+                key={f.key}
+                type="button"
+                onClick={() => refilter({ [f.key]: null })}
+                className="inline-flex items-center gap-1 rounded-full bg-[#F2F0FF] px-3 py-1 font-medium text-[#3B22C9] hover:bg-[#E7E2FF]"
+                aria-label={`Remove ${f.label}`}
+              >
+                {f.label} <X className="h-3.5 w-3.5" />
+              </button>
+            ))}
           </div>
 
           <Panel title="Revenue by day" description="Each bar is that day's revenue: what publishers earned plus your margin.">
@@ -202,7 +348,7 @@ export function AdminReports() {
 
           <Panel
             title="Breakdown"
-            description="Click a column to sort."
+            description="Click a column to sort. Use the filter button on a row to see only that."
             action={
               <div className="flex rounded-lg border border-[#E4E7EE] bg-white p-0.5" role="tablist" aria-label="Breakdown">
                 {(
@@ -210,6 +356,8 @@ export function AdminReports() {
                     ["offer", "By offer"],
                     ["publisher", "By publisher"],
                     ["country", "By country"],
+                    ["network", "By network"],
+                    ["day", "By day"],
                   ] as [Tab, string][]
                 ).map(([k, label]) => (
                   <button
@@ -234,16 +382,15 @@ export function AdminReports() {
                 <table className="w-full min-w-[860px] text-[13.5px]">
                   <thead className="bg-[#F9FAFB] text-[12px] text-[#5F6479]">
                     <tr>
-                      <th className="px-5 py-2.5 text-left font-medium">{tab === "offer" ? "Offer" : tab === "publisher" ? "Publisher" : "Country"}</th>
+                      <th className="px-5 py-2.5 text-left font-medium">{tab === "offer" ? "Offer" : tab === "publisher" ? "Publisher" : tab === "country" ? "Country" : tab === "network" ? "Network" : "Day"}</th>
                       <SortHead k="clicks">Clicks</SortHead>
                       <SortHead k="conversions">Conv.</SortHead>
                       <SortHead k="cr">CR</SortHead>
                       <SortHead k="revenue">Revenue</SortHead>
                       <SortHead k="earnings">Publisher</SortHead>
                       <SortHead k="margin">Margin</SortHead>
-                      <SortHead k="epc" className="pr-5">
-                        EPC
-                      </SortHead>
+                      <SortHead k="epc">EPC</SortHead>
+                      <th className="w-20 px-5 py-2.5" />
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#EEF0F4]">
@@ -279,7 +426,29 @@ export function AdminReports() {
                           <td className="px-3 py-2.5 text-right font-semibold tabular-nums text-[#0F1222]">{formatMoney(r.revenue)}</td>
                           <td className="px-3 py-2.5 text-right tabular-nums">{formatMoney(r.earnings)}</td>
                           <td className="px-3 py-2.5 text-right tabular-nums text-[#047857]">{formatMoney(r.margin)}</td>
-                          <td className="px-3 py-2.5 pr-5 text-right tabular-nums">{epc(r.epc)}</td>
+                          <td className="px-3 py-2.5 text-right tabular-nums">{epc(r.epc)}</td>
+                          <td className="px-5 py-2.5">
+                            <span className="flex justify-end gap-0.5">
+                              {drill(r) && (
+                                <button
+                                  type="button"
+                                  onClick={() => refilter(drill(r)!)}
+                                  className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[#8A8FA3] hover:bg-[#F2F0FF] hover:text-[#3B22C9]"
+                                  title={`Only ${r.label}`}
+                                  aria-label={`Filter to ${r.label}`}
+                                >
+                                  <Filter className="h-3.5 w-3.5" />
+                                </button>
+                              )}
+                              <Link
+                                href={conversionsHref(r)}
+                                className="inline-flex h-7 items-center rounded-md px-1.5 text-[12px] font-medium text-[#8A8FA3] hover:bg-[#F4F5F8] hover:text-[#0F1222]"
+                                title="See these conversions"
+                              >
+                                Conv.
+                              </Link>
+                            </span>
+                          </td>
                         </tr>
                       )
                     })}

@@ -8,13 +8,14 @@ import { isLiveOffer } from "@/lib/live-offers"
 import { and, desc, eq, gte } from "drizzle-orm"
 import { offer } from "@/lib/db/schema"
 import { ensureOpsSchema } from "@/lib/ops/schema"
+import { dayString, periodLabel } from "@/lib/invoices/core"
 
 // The publisher's bell: what happened on their account, newest first. Built
 // from the data itself (conversions, payouts, new offers, postbacks), so
 // nothing extra is written when those things happen.
 
 export type NoticeTone = "good" | "warn" | "bad" | "brand"
-export type NoticeKind = "conversion" | "rejected" | "reversed" | "payout" | "offer" | "postback" | "support" | "announcement"
+export type NoticeKind = "conversion" | "rejected" | "reversed" | "payout" | "offer" | "postback" | "support" | "announcement" | "invoice"
 
 export interface Notice {
   id: string
@@ -35,7 +36,7 @@ const seenKey = (affiliateId: number) => `notif_seen:${affiliateId}`
 export async function noticesFor(affiliateId: number): Promise<{ items: Notice[]; unread: number; seenAt: string }> {
   await Promise.all([ensureOutboundTable(), ensureOpsSchema()])
   const since14 = new Date(Date.now() - 14 * 86_400_000)
-  const [support, announcements] = await Promise.all([
+  const [support, announcements, invoices] = await Promise.all([
     db.execute(sql`
       select c."id", c."subject", c."last_message_at", c."publisher_unread", am."support_name" as agent
       from "support_conversation" c left join "admin_member" am on am."user_id" = c."assigned_to"
@@ -47,6 +48,12 @@ export async function noticesFor(affiliateId: number): Promise<{ items: Notice[]
       where "active" = true and ("expires_at" is null or "expires_at" > now())
         and ("audience" = 'all' or ("audience" = 'active' and exists (select 1 from "affiliate" a where a."id" = ${affiliateId} and a."status" = 'active')))
       order by "created_at" desc limit 3
+    `),
+    db.execute(sql`
+      select "id", "number", "total", "status", "period_start", "period_end", "offer_name", "created_at", "paid_at"
+      from "publisher_invoice"
+      where "affiliate_id" = ${affiliateId} and "status" <> 'void' and ("created_at" > ${since14} or "paid_at" > ${since14})
+      order by greatest("created_at", coalesce("paid_at", "created_at")) desc limit 6
     `),
   ])
   const [conversions, payouts, newOffers, postbacks, seenRaw, defaultCut] = await Promise.all([
@@ -168,6 +175,16 @@ export async function noticesFor(affiliateId: number): Promise<{ items: Notice[]
       at: new Date(a.created_at).toISOString(),
       href: "/publisher",
     })
+  }
+  for (const inv of invoices.rows as Array<{ id: number; number: string; total: string; status: string; period_start: string | Date; period_end: string | Date; offer_name: string | null; created_at: Date; paid_at: Date | null }>) {
+    const period = periodLabel(dayString(inv.period_start), dayString(inv.period_end))
+    const scope = `${period}${inv.offer_name ? ` · ${inv.offer_name}` : ""}`
+    if (new Date(inv.created_at) > since14) {
+      items.push({ id: `iv${inv.id}`, kind: "invoice", tone: "brand", title: "New invoice", text: `${money(Number(inv.total))} · ${scope} · ${inv.number}`, at: new Date(inv.created_at).toISOString(), href: `/invoice/${inv.id}` })
+    }
+    if (inv.status === "paid" && inv.paid_at && new Date(inv.paid_at) > since14) {
+      items.push({ id: `ip${inv.id}`, kind: "invoice", tone: "good", title: "Invoice paid", text: `${money(Number(inv.total))} · ${scope} · ${inv.number}`, at: new Date(inv.paid_at).toISOString(), href: `/invoice/${inv.id}` })
+    }
   }
   items.sort((a, b) => b.at.localeCompare(a.at))
   const list = items.slice(0, 25)

@@ -18,6 +18,7 @@ import {
   Menu,
   MessagesSquare,
   Network,
+  FileText,
   Plus,
   Send,
   Settings,
@@ -88,6 +89,7 @@ const GROUPS: { title: string; items: Item[] }[] = [
     title: "Money & risk",
     items: [
       { href: "/dashboard/payouts", label: "Payouts", icon: Wallet, badge: "openPayouts", area: "payouts" },
+      { href: "/dashboard/invoices", label: "Invoices", icon: FileText, area: "payouts" },
       { href: "/dashboard/reversals", label: "Reversals", icon: Undo2, badge: "reversalAlerts", area: "fraud" },
       { href: "/dashboard/fraud", label: "Fraud & risk", icon: ShieldAlert, area: "fraud" },
     ],

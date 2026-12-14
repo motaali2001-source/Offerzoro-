@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react"
 import Link from "next/link"
-import { AlertTriangle, Bell, BellRing, CircleDollarSign, Megaphone, MessageCircle, Sparkles, Wallet, XCircle } from "lucide-react"
+import { AlertTriangle, Bell, BellRing, CircleDollarSign, FileText, Megaphone, MessageCircle, Sparkles, Wallet, XCircle } from "lucide-react"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { OfferIcon } from "@/components/home/offer-icon"
 import type { Notice } from "@/lib/panel/notifications"
@@ -17,6 +17,7 @@ const ICONS = {
   postback: AlertTriangle,
   support: MessageCircle,
   announcement: Megaphone,
+  invoice: FileText,
 } as const
 
 const TONES = {

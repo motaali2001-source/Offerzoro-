@@ -25,6 +25,9 @@ export async function GET() {
         coalesce(c.earnings30, 0) as earnings30,
         coalesce(pm."payout_hold", false) as hold, coalesce(pm."tags", '{}') as tags,
         coalesce(c.this_month, 0) as this_month, coalesce(c.last_month, 0) as last_month, pm."level_override",
+        coalesce(pm."traffic_sources", '{}') as traffic_sources,
+        coalesce(c.conv30, 0)::int as conv30, coalesce(c.reversed30, 0)::int as reversed30, coalesce(c.rejected30, 0)::int as rejected30,
+        coalesce(k.clicks30, 0)::int as clicks30, greatest(c.last_conv, k.last_click) as last_active,
         (select count(*)::int from "referral" r where r."referrer_id" = a.id) as referrals,
         (select s."name" from "referral" r join affiliate s on s.id = r."referrer_id" where r."referred_id" = a.id) as referred_by
       from affiliate a
@@ -33,6 +36,10 @@ export async function GET() {
         select "affiliateId",
           sum(payout::numeric) filter (where status = 'approved') as earnings,
           count(*) filter (where status = 'approved') as conversions,
+          count(*) filter (where status = 'approved' and "createdAt" >= now() - interval '30 days') as conv30,
+          count(*) filter (where status = 'chargeback' and "createdAt" >= now() - interval '30 days') as reversed30,
+          count(*) filter (where status = 'rejected' and "createdAt" >= now() - interval '30 days') as rejected30,
+          max("createdAt") as last_conv,
           sum(payout::numeric) filter (where status = 'approved' and "createdAt" >= now() - interval '30 days') as earnings30,
           sum(payout::numeric) filter (where status = 'approved' and ("createdAt" at time zone 'UTC' at time zone 'Asia/Kolkata') >= date_trunc('month', now() at time zone 'Asia/Kolkata')) as this_month,
           sum(payout::numeric) filter (where status = 'approved'
@@ -42,6 +49,14 @@ export async function GET() {
         where coalesce("externalOfferId", '') <> 'publisher-postback-test'
         group by "affiliateId"
       ) c on c."affiliateId" = a.id
+      left join (
+        select aff, sum(n) as clicks30, max(last) as last_click from (
+          select "affiliateId" as aff, count(*) filter (where "createdAt" >= now() - interval '30 days') as n, max("createdAt") as last from click group by 1
+          union all
+          select w."affiliateId" as aff, count(*) filter (where k."createdAt" >= now() - interval '30 days') as n, max(k."createdAt") as last
+          from offerwall_click k join offerwall w on w.id = k."offerwallId" group by 1
+        ) t group by aff
+      ) k on k.aff = a.id
       order by coalesce(c.earnings, 0) desc, a."createdAt" desc
     `)
     const rows = ((result as { rows?: Record<string, unknown>[] }).rows ?? []) as Record<string, unknown>[]
@@ -80,6 +95,12 @@ export async function GET() {
       level: levelOf(r),
       referrals: Number(r.referrals ?? 0),
       referredBy: (r.referred_by as string | null) ?? null,
+      trafficSources: Array.isArray(r.traffic_sources) ? (r.traffic_sources as string[]) : [],
+      clicks30: Number(r.clicks30 ?? 0),
+      conversions30: Number(r.conv30 ?? 0),
+      reversed30: Number(r.reversed30 ?? 0),
+      rejected30: Number(r.rejected30 ?? 0),
+      lastActive: r.last_active ? new Date(String(r.last_active)).toISOString() : null,
     }))
 
     return NextResponse.json({ affiliates })

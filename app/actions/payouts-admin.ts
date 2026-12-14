@@ -188,7 +188,10 @@ export interface HistoryRow {
   id: number
   affiliateId: number
   publisher: string
+  email: string
   method: string
+  methodKey: MethodKey | null
+  destination: string
   amount: number
   fee: number
   status: string
@@ -196,29 +199,62 @@ export interface HistoryRow {
   reason: string | null
   createdAt: string
   processedAt: string | null
+  invoices: string[]
+  paidBy: string | null
 }
 
-export async function getPayoutHistory(query?: string, status?: string): Promise<HistoryRow[]> {
+export interface HistoryFilters {
+  q?: string
+  status?: string
+  method?: string
+  from?: string
+  to?: string
+  min?: string
+}
+
+export interface HistoryResult {
+  rows: HistoryRow[]
+  totals: { count: number; gross: number; fees: number; net: number; publishers: number; rejected: number }
+  byMethod: { method: string; count: number; net: number }[]
+}
+
+export async function getPayoutHistory(f: HistoryFilters = {}): Promise<HistoryResult> {
   await requirePayoutsArea()
   await ensureOpsSchema()
-  const q = query?.trim() ? `%${query.trim()}%` : null
-  const st = status && ["completed", "rejected", "cancelled", "failed"].includes(status) ? status : null
+  const query = f.q?.trim() ?? ""
+  const q = query ? `%${query}%` : null
+  const st = f.status && ["completed", "rejected", "cancelled", "failed"].includes(f.status) ? f.status : null
+  const method = f.method && ["paypal", "upi", "bank", "usdt"].includes(f.method) ? f.method : null
+  const from = f.from && /^\d{4}-\d{2}-\d{2}$/.test(f.from) ? f.from : null
+  const to = f.to && /^\d{4}-\d{2}-\d{2}$/.test(f.to) ? f.to : null
+  const min = f.min && Number.isFinite(Number(f.min)) && Number(f.min) > 0 ? Number(f.min) : null
   const res = await db.execute(sql`
-    select p."id", p."affiliateId", p."amount", p."fee", p."method", p."status", p."reference", p."transactionId", p."reject_reason",
-      p."createdAt", p."processedAt", a."name", a."email"
+    select p."id", p."affiliateId", p."amount", p."fee", p."method", p."payoutDetails", p."status", p."reference", p."transactionId", p."reject_reason",
+      p."createdAt", p."processedAt", a."name", a."email", u."name" as paid_by,
+      (select array_agg(i."number" order by i."id") from "publisher_invoice" i where i."payout_id" = p."id") as invoices
     from "payout" p join "affiliate" a on a."id" = p."affiliateId"
+    left join "user" u on u."id" = p."paid_by"
     where p."status" not in ('pending', 'approved', 'processing')
       and (${st}::text is null or p."status" = ${st})
-      and (${q}::text is null or a."name" ilike ${q} or a."email" ilike ${q} or coalesce(p."reference", p."transactionId", '') ilike ${q} or p."id"::text = ${query?.trim() ?? ""})
-    order by coalesce(p."processedAt", p."updatedAt") desc limit 300
+      and (${method}::text is null or (case when lower(p."method") = 'crypto' then 'usdt' else lower(p."method") end) = ${method})
+      and (${from}::date is null or coalesce(p."processedAt", p."updatedAt") >= ${from}::date)
+      and (${to}::date is null or coalesce(p."processedAt", p."updatedAt") < ${to}::date + 1)
+      and (${min}::numeric is null or p."amount"::numeric >= ${min})
+      and (${q}::text is null or a."name" ilike ${q} or a."email" ilike ${q} or coalesce(p."reference", p."transactionId", '') ilike ${q}
+        or p."id"::text = ${query} or a."visibleAffId" = ${query})
+    order by coalesce(p."processedAt", p."updatedAt") desc limit 500
   `)
-  return rows(res).map((r) => {
-    const method = normalizeMethod(r.method as string)
+  const list: HistoryRow[] = rows(res).map((r) => {
+    const m = normalizeMethod(r.method as string)
+    const raw = typeof r.payoutDetails === "string" ? r.payoutDetails : r.payoutDetails ? JSON.stringify(r.payoutDetails) : null
     return {
       id: Number(r.id),
       affiliateId: Number(r.affiliateId),
       publisher: String(r.name || r.email),
-      method: method ? METHOD_INFO[method].label : String(r.method),
+      email: String(r.email || ""),
+      method: m ? METHOD_INFO[m].label : String(r.method),
+      methodKey: m,
+      destination: m ? maskDetails(m, parseDetails(m, raw)) : "",
       amount: num(r.amount),
       fee: num(r.fee),
       status: String(r.status),
@@ -226,8 +262,32 @@ export async function getPayoutHistory(query?: string, status?: string): Promise
       reason: (r.reject_reason as string | null) ?? null,
       createdAt: iso(r.createdAt)!,
       processedAt: iso(r.processedAt),
+      invoices: Array.isArray(r.invoices) ? (r.invoices as string[]) : [],
+      paidBy: (r.paid_by as string | null) ?? null,
     }
   })
+  const done = list.filter((r) => r.status === "completed")
+  const gross = done.reduce((t, r) => t + r.amount, 0)
+  const fees = done.reduce((t, r) => t + r.fee, 0)
+  const methods = new Map<string, { count: number; net: number }>()
+  for (const r of done) {
+    const v = methods.get(r.method) ?? { count: 0, net: 0 }
+    v.count++
+    v.net += r.amount - r.fee
+    methods.set(r.method, v)
+  }
+  return {
+    rows: list,
+    totals: {
+      count: done.length,
+      gross: Math.round(gross * 100) / 100,
+      fees: Math.round(fees * 100) / 100,
+      net: Math.round((gross - fees) * 100) / 100,
+      publishers: new Set(done.map((r) => r.affiliateId)).size,
+      rejected: list.filter((r) => r.status !== "completed").length,
+    },
+    byMethod: [...methods].map(([method, v]) => ({ method, count: v.count, net: Math.round(v.net * 100) / 100 })).sort((a, b) => b.net - a.net),
+  }
 }
 
 export async function previewPayoutRun(): Promise<{ eligible: RunCandidate[]; skipped: RunCandidate[]; total: number; net: number }> {

@@ -4,7 +4,7 @@ import { requirePermission } from "@/lib/ops/access"
 import { getRequestSession } from '@/lib/session'
 import { db } from '@/lib/db'
 import { affiliate, offer, conversion, user } from '@/lib/db/schema'
-import { and, desc, eq, ilike, gte, lte } from 'drizzle-orm'
+import { and, desc, eq, ilike, gte, lte, sql } from 'drizzle-orm'
 import { revalidatePath } from 'next/cache'
 import { getDefaultPublisherCutPercent, setDefaultPublisherCutPercent, regenerateInboundPostbackToken } from '@/lib/settings'
 import { getConversionApprovalMode, setConversionApprovalMode, type ConversionApprovalMode } from '@/lib/app-settings'
@@ -133,6 +133,8 @@ export async function getAllConversions(limit: number = 50) {
       payout: conversion.payout,
       status: conversion.status,
       ipAddress: conversion.ipAddress,
+      country: conversion.country,
+      network: offer.externalSource,
       createdAt: conversion.createdAt,
     })
     .from(conversion)
@@ -150,11 +152,20 @@ export interface ConversionSearchFilters {
   status?: string
   startDate?: string
   endDate?: string
+  /** Two-letter country code. */
+  country?: string
+  /** Offer source: "adbreak", "torox", … or "direct". */
+  network?: string
+  /** Matches any of sub1–sub5. */
+  subId?: string
+  /** Our click ID, the network's transaction ID or the publisher's click ID. */
+  clickId?: string
+  minPayout?: string
 }
 
 export async function searchAdminConversions(
   filters: ConversionSearchFilters = {},
-  limit: number = 200,
+  limit: number = 500,
 ) {
   await requireAdmin()
 
@@ -185,6 +196,24 @@ export async function searchAdminConversions(
   if (filters.status?.trim()) {
     conditions.push(eq(conversion.status, filters.status.trim()))
   }
+  if (filters.country?.trim() && /^[a-zA-Z]{2}$/.test(filters.country.trim())) {
+    conditions.push(sql`upper(${conversion.country}) = ${filters.country.trim().toUpperCase()}`)
+  }
+  if (filters.network?.trim()) {
+    const net = filters.network.trim().toLowerCase()
+    conditions.push(sql`coalesce(nullif(lower(${offer.externalSource}), ''), 'direct') = ${net === "internal" ? "direct" : net}`)
+  }
+  if (filters.subId?.trim()) {
+    const v = filters.subId.trim()
+    conditions.push(sql`(${conversion.sub1} = ${v} or ${conversion.sub2} = ${v} or ${conversion.sub3} = ${v} or ${conversion.sub4} = ${v} or ${conversion.sub5} = ${v})`)
+  }
+  if (filters.clickId?.trim()) {
+    const v = filters.clickId.trim()
+    conditions.push(sql`(${conversion.clickId} = ${v} or ${conversion.transactionId} = ${v} or ${conversion.publisherClickId} = ${v} or ${conversion.id}::text = ${v})`)
+  }
+  if (filters.minPayout?.trim() && Number.isFinite(Number(filters.minPayout)) && Number(filters.minPayout) > 0) {
+    conditions.push(sql`${conversion.payout}::numeric >= ${Number(filters.minPayout)}`)
+  }
   if (filters.startDate?.trim()) {
     conditions.push(gte(conversion.createdAt, new Date(filters.startDate)))
   }
@@ -214,6 +243,8 @@ export async function searchAdminConversions(
       payout: conversion.payout,
       status: conversion.status,
       ipAddress: conversion.ipAddress,
+      country: conversion.country,
+      network: offer.externalSource,
       createdAt: conversion.createdAt,
     })
     .from(conversion)

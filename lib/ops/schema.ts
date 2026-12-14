@@ -306,5 +306,36 @@ async function create() {
       "last_hit_at" timestamptz
     );
     create unique index if not exists "traffic_block_uq" on "traffic_block" ("kind", "value", coalesce("affiliate_id", 0), coalesce("offer_id", 0));
+    -- Publisher invoices: what OfferZoro owes a publisher for a period, for
+    -- all offers or one offer. Lines are frozen when the invoice is made.
+    create table if not exists "publisher_invoice" (
+      "id" serial primary key,
+      "number" text not null unique,
+      "affiliate_id" integer not null,
+      "period_start" date not null,
+      "period_end" date not null,
+      "offer_id" integer,
+      "offer_name" text,
+      "status" text not null default 'issued',
+      "lines" jsonb not null default '[]',
+      "conversions" integer not null default 0,
+      "earnings" numeric(16, 4) not null default 0,
+      "referral" numeric(16, 4) not null default 0,
+      "total" numeric(16, 4) not null default 0,
+      "reversed_count" integer not null default 0,
+      "reversed_amount" numeric(16, 4) not null default 0,
+      "note" text,
+      "bill_to" jsonb not null default '{}',
+      "payout_id" integer,
+      "paid_reference" text,
+      "paid_at" timestamptz,
+      "void_reason" text,
+      "emailed_at" timestamptz,
+      "created_by_name" text,
+      "created_at" timestamptz not null default now(),
+      "updated_at" timestamptz not null default now()
+    );
+    create index if not exists "publisher_invoice_aff_idx" on "publisher_invoice" ("affiliate_id", "period_start");
+    create unique index if not exists "publisher_invoice_scope_uq" on "publisher_invoice" ("affiliate_id", "period_start", "period_end", coalesce("offer_id", 0)) where "status" <> 'void';
   `)
 }

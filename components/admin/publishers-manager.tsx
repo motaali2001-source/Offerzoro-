@@ -11,6 +11,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { EmptyState, Panel, Shimmer, StatGrid, StatTile } from "@/components/shared/ui-kit"
 import { LocalTime, formatLocal } from "@/components/shared/local-time"
 import { cn } from "@/lib/utils"
+import { trafficLabel } from "@/lib/publisher/account-options"
 import { Checkbox } from "@/components/ui/checkbox"
 import { PublisherOpsMenu, TagPills, type OpsPerms } from "@/components/admin/publisher-ops"
 import { setPayoutHoldAction } from "@/app/actions/payouts-admin"
@@ -35,7 +36,38 @@ interface Publisher {
   level?: { key: string; name: string; index: number; pinned: boolean }
   referrals?: number
   referredBy?: string | null
+  trafficSources?: string[]
+  earnings30?: string
+  clicks30?: number
+  conversions30?: number
+  reversed30?: number
+  rejected30?: number
+  lastActive?: string | null
 }
+
+type SortKey = "earnings" | "earnings30" | "conversions30" | "reversal" | "balance" | "joined" | "active"
+const SORTS: { key: SortKey; label: string }[] = [
+  { key: "earnings", label: "Most earned" },
+  { key: "earnings30", label: "Most earned, 30 days" },
+  { key: "conversions30", label: "Most conversions, 30 days" },
+  { key: "reversal", label: "Highest reversal rate" },
+  { key: "balance", label: "Highest balance" },
+  { key: "active", label: "Recently active" },
+  { key: "joined", label: "Newest" },
+]
+
+/** Reversed share of last-30-day conversions, 0–1 (null with too few to say). */
+const reversalRate = (p: Publisher) => {
+  const total = (p.conversions30 ?? 0) + (p.reversed30 ?? 0)
+  return total >= 5 ? (p.reversed30 ?? 0) / total : null
+}
+const daysSince = (iso?: string | null) => (iso ? Math.floor((Date.now() - new Date(iso).getTime()) / 86400000) : null)
+const activeLabel = (iso?: string | null) => {
+  const d = daysSince(iso)
+  return d === null ? "Never" : d === 0 ? "Today" : d === 1 ? "Yesterday" : `${d} days ago`
+}
+const flag = (c?: string | null) => (c && /^[a-z]{2}$/i.test(c) ? c.toUpperCase().replace(/./g, (ch) => String.fromCodePoint(127397 + ch.charCodeAt(0))) : "")
+const sourceLabel = trafficLabel
 
 const LEVEL_DOT = ["#8A94A8", "#C77B3E", "#9AA5B8", "#D9A21B", "#6F52FF", "#0EA5A0", "#D6336C", "#7C5CFF"]
 
@@ -73,6 +105,10 @@ export function PublishersManager({ initialStatus = "", perms }: { initialStatus
   const [processing, setProcessing] = useState<number | null>(null)
   const [search, setSearch] = useState("")
   const [status, setStatus] = useState(initialStatus)
+  const [countryFilter, setCountryFilter] = useState("")
+  const [sourceFilter, setSourceFilter] = useState("")
+  const [activity, setActivity] = useState("")
+  const [sortKey, setSortKey] = useState<SortKey>("earnings")
 
   async function fetchData(quiet = false) {
     if (quiet) setRefreshing(true)
@@ -99,7 +135,7 @@ export function PublishersManager({ initialStatus = "", perms }: { initialStatus
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase()
-    return publishers.filter((p) => {
+    const list = publishers.filter((p) => {
       const matchesSearch =
         !q ||
         p.name.toLowerCase().includes(q) ||
@@ -109,9 +145,47 @@ export function PublishersManager({ initialStatus = "", perms }: { initialStatus
       const matchesTag = !tagFilter || (tagFilter === "__hold" ? p.hold : (p.tags ?? []).includes(tagFilter))
       const matchesLevel =
         !levelFilter || (levelFilter === "__referred" ? !!p.referredBy : levelFilter === "__referrers" ? (p.referrals ?? 0) > 0 : p.level?.key === levelFilter)
-      return matchesSearch && matchesTag && matchesLevel && (!status || p.status === status)
+      const matchesCountry = !countryFilter || (countryFilter === "__none" ? !p.country : (p.country || "").toUpperCase() === countryFilter)
+      const matchesSource = !sourceFilter || (p.trafficSources ?? []).includes(sourceFilter)
+      const idle = daysSince(p.lastActive)
+      const rate = reversalRate(p)
+      const matchesActivity =
+        !activity ||
+        (activity === "active7" && idle !== null && idle <= 7) ||
+        (activity === "idle30" && (idle === null || idle > 30)) ||
+        (activity === "balance" && Number(p.balance ?? 0) >= 50) ||
+        (activity === "reversals" && rate !== null && rate >= 0.1) ||
+        (activity === "noconv" && (p.clicks30 ?? 0) >= 100 && (p.conversions30 ?? 0) === 0)
+      return matchesSearch && matchesTag && matchesLevel && matchesCountry && matchesSource && matchesActivity && (!status || p.status === status)
     })
-  }, [publishers, search, status, tagFilter, levelFilter])
+    const val = (p: Publisher): number => {
+      switch (sortKey) {
+        case "earnings30":
+          return Number(p.earnings30 ?? 0)
+        case "conversions30":
+          return p.conversions30 ?? 0
+        case "reversal":
+          return reversalRate(p) ?? -1
+        case "balance":
+          return Number(p.balance ?? 0)
+        case "joined":
+          return new Date(p.createdAt).getTime()
+        case "active":
+          return p.lastActive ? new Date(p.lastActive).getTime() : 0
+        default:
+          return Number(p.totalEarnings || 0)
+      }
+    }
+    return [...list].sort((a, b) => val(b) - val(a))
+  }, [publishers, search, status, tagFilter, levelFilter, countryFilter, sourceFilter, activity, sortKey])
+
+  const countryOptions = useMemo(() => {
+    const m = new Map<string, number>()
+    for (const p of publishers) if (p.country) m.set(p.country.toUpperCase(), (m.get(p.country.toUpperCase()) ?? 0) + 1)
+    return [...m].sort((a, b) => b[1] - a[1])
+  }, [publishers])
+  const sourceOptions = useMemo(() => [...new Set(publishers.flatMap((p) => p.trafficSources ?? []))].sort(), [publishers])
+  const moreFilters = Boolean(countryFilter || sourceFilter || activity || sortKey !== "earnings")
 
   const levelOptions = useMemo(() => {
     const seen = new Map<string, { key: string; name: string; index: number }>()
@@ -169,16 +243,26 @@ export function PublishersManager({ initialStatus = "", perms }: { initialStatus
   }
 
   function exportCsv() {
-    const header = ["ID", "Name", "Email", "Company", "Website", "Status", "Earnings", "Conversions", "Joined"]
+    const header = ["ID", "Name", "Email", "Company", "Website", "Country", "Traffic", "Status", "Level", "Earnings", "Conversions", "Earnings 30d", "Clicks 30d", "Conversions 30d", "Reversed 30d", "Balance", "Payouts held", "Last active", "Joined"]
     const rows = filtered.map((p) => [
       p.visibleAffId || p.id,
       p.name,
       p.email,
       p.company || "",
       p.website || "",
+      p.country || "",
+      (p.trafficSources ?? []).map(sourceLabel).join(" "),
       p.status,
+      p.level?.name ?? "",
       parseFloat(p.totalEarnings || "0").toFixed(2),
       p.totalConversions || 0,
+      parseFloat(p.earnings30 || "0").toFixed(2),
+      p.clicks30 ?? 0,
+      p.conversions30 ?? 0,
+      p.reversed30 ?? 0,
+      parseFloat(p.balance || "0").toFixed(2),
+      p.hold ? "yes" : "",
+      p.lastActive ? formatLocal(p.lastActive, "date") : "",
       formatLocal(p.createdAt, "date"),
     ])
     const csv = [header, ...rows].map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n")
@@ -340,6 +424,71 @@ export function PublishersManager({ initialStatus = "", perms }: { initialStatus
           </div>
         </div>
 
+        <div className="flex flex-wrap items-center gap-2 border-b border-[#0F1222]/[0.06] bg-[#FAFBFC] px-3 py-2.5 sm:px-4">
+          <span className="text-[12.5px] font-medium text-[#5F6479]">Filter</span>
+          {[
+            {
+              label: "Country",
+              value: countryFilter,
+              set: setCountryFilter,
+              options: [["", "All countries"], ...countryOptions.map(([c, n]) => [c, `${flag(c)} ${c} (${n})`]), ["__none", "No country"]],
+            },
+            { label: "Traffic", value: sourceFilter, set: setSourceFilter, options: [["", "All traffic"], ...sourceOptions.map((t) => [t, sourceLabel(t)])] },
+            {
+              label: "Activity",
+              value: activity,
+              set: setActivity,
+              options: [
+                ["", "Any activity"],
+                ["active7", "Active in the last 7 days"],
+                ["idle30", "No activity for 30+ days"],
+                ["balance", "Balance $50 or more"],
+                ["reversals", "Reversals 10%+ (30 days)"],
+                ["noconv", "Clicks but no conversions"],
+              ],
+            },
+          ].map((f) => (
+            <select
+              key={f.label}
+              value={f.value}
+              onChange={(e) => f.set(e.target.value)}
+              aria-label={f.label}
+              className={cn("h-8 rounded-full border bg-white px-3 text-[12.5px] font-medium", f.value ? "border-[#5B3DF5] text-[#3B22C9]" : "border-[#E4E7EE] text-[#3D4152]")}
+            >
+              {f.options.map(([v, l]) => (
+                <option key={v || "all"} value={v}>
+                  {l}
+                </option>
+              ))}
+            </select>
+          ))}
+          <span className="ml-auto flex items-center gap-2">
+            <span className="text-[12.5px] text-[#5F6479]">Sort</span>
+            <select value={sortKey} onChange={(e) => setSortKey(e.target.value as SortKey)} aria-label="Sort" className="h-8 rounded-full border border-[#E4E7EE] bg-white px-3 text-[12.5px] font-medium text-[#3D4152]">
+              {SORTS.map((o) => (
+                <option key={o.key} value={o.key}>
+                  {o.label}
+                </option>
+              ))}
+            </select>
+            <span className="text-[12.5px] tabular-nums text-[#8A8FA3]">{filtered.length} shown</span>
+            {moreFilters && (
+              <button
+                type="button"
+                onClick={() => {
+                  setCountryFilter("")
+                  setSourceFilter("")
+                  setActivity("")
+                  setSortKey("earnings")
+                }}
+                className="text-[12.5px] font-medium text-[#4C2EE6] hover:underline"
+              >
+                Reset
+              </button>
+            )}
+          </span>
+        </div>
+
         {picked.length > 0 && (
           <div className="flex flex-wrap items-center gap-2 border-b border-[#0F1222]/[0.06] bg-[#FAF9FF] px-4 py-2.5">
             <span className="text-[13px] font-semibold text-[#3B22C9]">{picked.length} selected</span>
@@ -402,11 +551,13 @@ export function PublishersManager({ initialStatus = "", perms }: { initialStatus
                       />
                     </TableHead>
                     <TableHead>Publisher</TableHead>
-                    <TableHead>Company</TableHead>
-                    <TableHead>Earnings</TableHead>
-                    <TableHead>Conversions</TableHead>
+                    <TableHead>Country & traffic</TableHead>
+                    <TableHead>Last 30 days</TableHead>
+                    <TableHead>All time</TableHead>
+                    <TableHead>Reversals</TableHead>
+                    <TableHead>Balance</TableHead>
                     <TableHead>Status</TableHead>
-                    <TableHead>Joined</TableHead>
+                    <TableHead>Last active</TableHead>
                     <TableHead className="text-right">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -459,23 +610,62 @@ export function PublishersManager({ initialStatus = "", perms }: { initialStatus
                           </span>
                         </Link>
                       </TableCell>
-                      <TableCell className="max-w-[180px] truncate text-[#0F1222]/70">
-                        {pub.company || "—"}
-                        {pub.website && (
-                          <a href={pub.website} target="_blank" rel="noopener noreferrer" className="ml-2 inline-flex text-[#4C2EE6]" aria-label="Website">
-                            <Globe className="h-3.5 w-3.5" />
-                          </a>
+                      <TableCell className="max-w-[180px] text-[13px] text-[#0F1222]/75">
+                        <span className="flex items-center gap-1.5">
+                          {pub.country ? (
+                            <>
+                              <span aria-hidden="true">{flag(pub.country)}</span>
+                              {pub.country.toUpperCase()}
+                            </>
+                          ) : (
+                            "—"
+                          )}
+                          {pub.website && (
+                            <a href={pub.website} target="_blank" rel="noopener noreferrer" className="inline-flex text-[#4C2EE6]" aria-label="Website">
+                              <Globe className="h-3.5 w-3.5" />
+                            </a>
+                          )}
+                        </span>
+                        {(pub.trafficSources?.length ?? 0) > 0 && (
+                          <span className="mt-0.5 block truncate text-[11.5px] text-[#0F1222]/50">{(pub.trafficSources ?? []).map(sourceLabel).join(", ")}</span>
                         )}
                       </TableCell>
-                      <TableCell className="font-semibold">${parseFloat(pub.totalEarnings || "0").toFixed(2)}</TableCell>
-                      <TableCell>{(pub.totalConversions || 0).toLocaleString("en-US")}</TableCell>
+                      <TableCell className="text-[13px]">
+                        <span className="font-semibold tabular-nums">${parseFloat(pub.earnings30 || "0").toFixed(2)}</span>
+                        <span className="block text-[11.5px] tabular-nums text-[#0F1222]/50">
+                          {(pub.conversions30 ?? 0).toLocaleString("en-US")} conv · {(pub.clicks30 ?? 0).toLocaleString("en-US")} clicks
+                        </span>
+                      </TableCell>
+                      <TableCell className="text-[13px]">
+                        <span className="font-semibold tabular-nums">${parseFloat(pub.totalEarnings || "0").toFixed(2)}</span>
+                        <span className="block text-[11.5px] tabular-nums text-[#0F1222]/50">{(pub.totalConversions || 0).toLocaleString("en-US")} conversions</span>
+                      </TableCell>
+                      <TableCell className="text-[13px] tabular-nums">
+                        {(() => {
+                          const r = reversalRate(pub)
+                          if (r === null) return <span className="text-[#0F1222]/40">—</span>
+                          return (
+                            <Link href={`/dashboard/reversals?dim=publisher`} className={cn("font-semibold", r >= 0.2 ? "text-[#C2272D]" : r >= 0.1 ? "text-[#B45309]" : "text-[#047857]")}>
+                              {(r * 100).toFixed(1)}%
+                              <span className="block text-[11.5px] font-normal text-[#0F1222]/50">{pub.reversed30} reversed</span>
+                            </Link>
+                          )
+                        })()}
+                      </TableCell>
+                      <TableCell className="text-[13px] font-medium tabular-nums">
+                        ${parseFloat(pub.balance || "0").toFixed(2)}
+                        {pub.hold && <span className="block text-[11.5px] font-normal text-[#9A5B00]">on hold</span>}
+                      </TableCell>
                       <TableCell>
                         <Badge variant={STATUS_BADGE[pub.status] || "secondary"} className="capitalize">
                           {pub.status}
                         </Badge>
                       </TableCell>
                       <TableCell className="text-[13px] text-[#0F1222]/60">
-                        <LocalTime value={pub.createdAt} />
+                        {activeLabel(pub.lastActive)}
+                        <span className="block text-[11.5px] text-[#0F1222]/40">
+                          joined <LocalTime value={pub.createdAt} />
+                        </span>
                       </TableCell>
                       <TableCell>
                         <div className="flex justify-end gap-1.5">

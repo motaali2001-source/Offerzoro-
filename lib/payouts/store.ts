@@ -1,7 +1,7 @@
 import { sql } from "drizzle-orm"
 import { db } from "@/lib/db"
 import { readAppSetting, writeAppSetting } from "@/lib/app-settings"
-import { sendBrandedEmail, sendPayoutProcessedEmail } from "@/lib/email"
+import { sendBrandedEmail } from "@/lib/email"
 import { logAudit, type AuditActor } from "@/lib/ops/audit"
 import { ensureOpsSchema } from "@/lib/ops/schema"
 import { siteUrl } from "@/lib/panel/current"
@@ -210,7 +210,7 @@ export async function runScheduledIfDue(): Promise<{ ran: boolean; reason?: stri
 
 // ------------------------------------------------------------ pay / reject --
 
-async function notifyAllowed(affiliateId: number, key: string): Promise<boolean> {
+export async function notifyAllowed(affiliateId: number, key: string): Promise<boolean> {
   const r = rows(await db.execute(sql`select "notify" from "publisher_meta" where "affiliate_id" = ${affiliateId}`))[0]
   const prefs = (r?.notify ?? {}) as Record<string, unknown>
   return prefs[key] !== false
@@ -226,18 +226,41 @@ export async function markPaid(ids: number[], reference: string, actor: AuditAct
     from "affiliate" a
     where p."id" in ${sql.raw(`(${ids.map((i) => Number(i)).filter(Number.isInteger).join(",") || "0"})`)}
       and p."status" in ('pending', 'approved', 'processing') and a."id" = p."affiliateId"
-    returning p."id", p."amount", p."fee", p."method", p."affiliateId", a."name", a."email"
+    returning p."id", p."amount", p."fee", p."method", p."payoutDetails", p."affiliateId", a."name", a."email"
   `)
   const paid = rows(res)
+  // Open invoices covered by these payouts are paid now.
+  let settled = new Map<number, string[]>()
+  try {
+    const { settleInvoicesForPayouts } = await import("@/lib/invoices/core")
+    settled = await settleInvoicesForPayouts(paid.map((p) => Number(p.id)), ref || null)
+  } catch (error) {
+    console.error("[payouts] could not settle invoices", error)
+  }
   let total = 0
   for (const p of paid) {
     total += num(p.amount)
     const method = normalizeMethod(p.method as string)
     const net = Math.max(0, num(p.amount) - num(p.fee))
+    const raw = typeof p.payoutDetails === "string" ? p.payoutDetails : p.payoutDetails ? JSON.stringify(p.payoutDetails) : null
+    const where = method ? `${METHOD_INFO[method].label} (${maskDetails(method, parseDetails(method, raw))})` : String(p.method)
+    const invoices = settled.get(Number(p.id)) ?? []
     if (await notifyAllowed(Number(p.affiliateId), "payouts")) {
-      background(() => sendPayoutProcessedEmail(String(p.email), String(p.name), `$${net.toFixed(2)}`, method ? METHOD_INFO[method].label : String(p.method), ref || undefined))
+      background(() =>
+        sendBrandedEmail({
+          to: String(p.email),
+          subject: `Payment sent: $${net.toFixed(2)} from OfferZoro`,
+          heading: `We've sent you $${net.toFixed(2)}`,
+          paragraphs: [
+            `Hi ${p.name}, your payout #${p.id} of $${net.toFixed(2)} was sent to ${where}.${num(p.fee) > 0 ? ` A $${num(p.fee).toFixed(2)} ${method ? METHOD_INFO[method].label : ""} fee was taken from $${num(p.amount).toFixed(2)}.` : ""}`,
+            ref ? `Payment reference: ${ref}` : "It usually arrives within 1–3 business days.",
+            ...(invoices.length ? [`This payment settles invoice${invoices.length === 1 ? "" : "s"} ${invoices.join(", ")}.`] : []),
+          ],
+          cta: { label: "View receipt", url: `${siteUrl()}/receipt/payout/${p.id}` },
+        }),
+      )
     }
-    await logAudit(actor, "payout.paid", `Paid $${num(p.amount).toFixed(2)} to ${p.name}${ref ? ` (ref ${ref})` : ""}`, { type: "publisher", id: Number(p.affiliateId) })
+    await logAudit(actor, "payout.paid", `Paid $${num(p.amount).toFixed(2)} to ${p.name}${ref ? ` (ref ${ref})` : ""}${invoices.length ? `, settles ${invoices.join(", ")}` : ""}`, { type: "publisher", id: Number(p.affiliateId) })
   }
   return { count: paid.length, total: Math.round(total * 100) / 100 }
 }

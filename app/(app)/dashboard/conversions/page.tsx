@@ -10,14 +10,23 @@ import { cn } from "@/lib/utils"
 export default async function ConversionsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ open?: string; tab?: string; publisher?: string; offer?: string; status?: string }>
+  searchParams: Promise<{ open?: string; tab?: string; publisher?: string; offer?: string; status?: string; country?: string; network?: string; from?: string; to?: string; sub?: string }>
 }) {
-  const { open, tab, publisher, offer, status } = await searchParams
+  const { open, tab, publisher, offer, status, country, network, from, to, sub } = await searchParams
+  const day = (v?: string) => (v && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : undefined)
+  const extra: ConversionSearchFilters = {
+    ...(country && /^[a-zA-Z]{2}$/.test(country) ? { country: country.toUpperCase() } : {}),
+    ...(network && /^[a-z]{2,20}$/.test(network) ? { network } : {}),
+    ...(day(from) ? { startDate: day(from) } : {}),
+    ...(day(to) ? { endDate: day(to) } : {}),
+    ...(sub && sub.length <= 120 ? { subId: sub } : {}),
+  }
   const reversedTab = tab === "reversed"
   // Opened from a publisher, an offer or Overview: start with that list.
   const preset: ConversionSearchFilters | null =
-    (publisher && /^\d+$/.test(publisher)) || (offer && /^\d+$/.test(offer)) || (status && ["pending", "approved", "rejected", "chargeback"].includes(status))
+    (publisher && /^\d+$/.test(publisher)) || (offer && /^\d+$/.test(offer)) || (status && ["pending", "approved", "rejected", "chargeback"].includes(status)) || Object.keys(extra).length
       ? {
+          ...extra,
           ...(publisher && /^\d+$/.test(publisher) ? { affiliateId: publisher } : {}),
           ...(offer && /^\d+$/.test(offer) ? { offerId: offer } : {}),
           ...(status && ["pending", "approved", "rejected", "chargeback"].includes(status) ? { status } : {}),
