@@ -227,7 +227,7 @@ export async function fetchGemiAdFeed(s: GemiAdSettings): Promise<{ offers: Gemi
       /* below */
     }
     const msg = data && typeof data.message === "string" ? data.message : data && typeof data.error === "string" ? data.error : body.slice(0, 160).replace(/\s+/g, " ")
-    if (res.status === 401) throw new Error("GemiAd refused the API key (401). Copy it from the placement settings.")
+    if (res.status === 401) throw new Error("GemiAd refused the key (401). If you pasted the Secret key, ask GemiAd support for the placement's API key for the static offers API.")
     if (res.status === 404) throw new Error("GemiAd: placement not found or publisher inactive (404). Check the placement ID.")
     if (res.status === 429) throw new Error("GemiAd allows 5 requests a minute per placement. Wait a minute and try again.")
     if (res.status === 400) throw new Error(`GemiAd: ${redact(msg || "missing or invalid placement ID", s.apiKey)} (400)`)

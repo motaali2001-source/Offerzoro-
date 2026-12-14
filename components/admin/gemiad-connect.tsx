@@ -43,8 +43,8 @@ export function GemiAdConnectDialog({ open, onOpenChange, setup }: { open: boole
           <DialogDescription>From your GemiAd publisher dashboard. Use the placement you made for OfferZoro.</DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
-          <Field label="API key" hint={setup ? `Saved (${setup.keyHint}). Leave blank to keep it.` : "GemiAd → your placement → settings → API key."}>
-            <Input type="password" value={form.apiKey} onChange={(e) => set({ apiKey: e.target.value.trim() })} placeholder={setup ? "Leave blank to keep the saved key" : "Paste the API key"} autoComplete="off" />
+          <Field label="API key (Secret key)" hint={setup ? `Saved (${setup.keyHint}). Leave blank to keep it.` : "GemiAd → your placement → settings. If it only shows a Secret key, paste that here."}>
+            <Input type="password" value={form.apiKey} onChange={(e) => set({ apiKey: e.target.value.trim() })} placeholder={setup ? "Leave blank to keep the saved key" : "Paste the API key or Secret key"} autoComplete="off" />
           </Field>
           <Field label="Placement ID" hint="GemiAd dashboard → your placement.">
             <Input value={form.placementId} onChange={(e) => set({ placementId: e.target.value.trim() })} placeholder="Placement ID" />

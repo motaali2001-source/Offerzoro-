@@ -768,7 +768,7 @@ async function gemiAdFromInput(input: GemiAdInput) {
     postbackSecret: input.postbackSecret === undefined ? saved?.postbackSecret : input.postbackSecret.trim() || saved?.postbackSecret || '',
     countries: input.countries,
   })
-  if (s.apiKey.length < 6) return { error: "Paste the API key from GemiAd's placement settings." }
+  if (s.apiKey.length < 6) return { error: "Paste the API key (Secret key) from GemiAd's placement settings." }
   if (s.placementId.length < 3) return { error: 'Paste the placement ID from the GemiAd dashboard.' }
   return { settings: s }
 }
