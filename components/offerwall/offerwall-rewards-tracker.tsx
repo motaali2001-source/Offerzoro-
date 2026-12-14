@@ -11,8 +11,9 @@ import { CurrencyToken, accentInk, tint } from './wall-theme'
 interface Reward {
   id: number
   offerId: number
-  status: 'clicked' | 'converted' | 'rejected'
+  status: 'credited' | 'pending' | 'reversed' | 'started'
   pointsAwarded: number
+  pendingPoints?: number
   createdAt: Date
   convertedAt: Date | null
   offerName: string
@@ -29,9 +30,10 @@ interface RewardsTrackerProps {
 }
 
 const STATUS: Record<string, { label: string; chip: string; icon: typeof Clock }> = {
-  converted: { label: 'Approved', chip: 'bg-[color:var(--ow-good-bg)] text-[color:var(--ow-good-text)]', icon: CheckCircle2 },
-  clicked: { label: 'Pending', chip: 'bg-[color:var(--ow-warn-bg)] text-[color:var(--ow-warn-text)]', icon: Clock },
-  rejected: { label: 'Rejected', chip: 'bg-[color:var(--ow-bad-bg)] text-[color:var(--ow-bad-text)]', icon: AlertCircle },
+  credited: { label: 'Credited', chip: 'bg-[color:var(--ow-good-bg)] text-[color:var(--ow-good-text)]', icon: CheckCircle2 },
+  pending: { label: 'Waiting for approval', chip: 'bg-[color:var(--ow-warn-bg)] text-[color:var(--ow-warn-text)]', icon: Clock },
+  reversed: { label: 'Reversed', chip: 'bg-[color:var(--ow-bad-bg)] text-[color:var(--ow-bad-text)]', icon: AlertCircle },
+  started: { label: 'Not completed yet', chip: 'bg-[color:var(--ow-soft)] text-[color:var(--ow-muted)]', icon: Clock },
 }
 
 function RewardArt({ name, image }: { name: string; image: string | null }) {
@@ -73,6 +75,7 @@ export function OfferwallRewardsTracker({
   const [rewards, setRewards] = useState<Reward[]>([])
   const [stats, setStats] = useState({
     totalPoints: 0,
+    pendingPoints: 0,
     pendingOffers: 0,
     completedOffers: 0,
   })
@@ -90,6 +93,7 @@ export function OfferwallRewardsTracker({
           setRewards(data.rewards || [])
           setStats({
             totalPoints: data.totalPoints || 0,
+            pendingPoints: data.pendingPoints || 0,
             pendingOffers: data.pendingOffers || 0,
             completedOffers: data.completedOffers || 0,
           })
@@ -146,15 +150,15 @@ export function OfferwallRewardsTracker({
       cls: '',
     },
     {
-      label: 'Approved',
+      label: 'Offers credited',
       value: stats.completedOffers.toLocaleString('en-US'),
       icon: <CheckCircle2 className="h-4 w-4" />,
       style: undefined,
       cls: 'bg-[color:var(--ow-good-bg)] text-[color:var(--ow-good-text)]',
     },
     {
-      label: 'Pending',
-      value: stats.pendingOffers.toLocaleString('en-US'),
+      label: `${currency} waiting`,
+      value: stats.pendingPoints.toLocaleString('en-US'),
       icon: <Clock className="h-4 w-4" />,
       style: undefined,
       cls: 'bg-[color:var(--ow-warn-bg)] text-[color:var(--ow-warn-text)]',
@@ -181,12 +185,12 @@ export function OfferwallRewardsTracker({
         ))}
       </div>
 
-      {stats.pendingOffers > 0 && (
+      {stats.pendingPoints > 0 && (
         <div className="flex items-start gap-2.5 rounded-xl bg-[color:var(--ow-info-bg)] px-3.5 py-3 text-[color:var(--ow-info-text)]">
           <Info className="mt-0.5 h-4 w-4 shrink-0" />
           <p className="text-[13px] leading-relaxed">
-            You have <span className="font-semibold">{stats.pendingOffers}</span> pending{' '}
-            {stats.pendingOffers === 1 ? 'reward' : 'rewards'}. These will be approved within 24-48 hours.
+            <span className="font-semibold">{stats.pendingPoints.toLocaleString('en-US')} {currency.toLowerCase()}</span> are waiting
+            for approval. They are added to your balance as soon as the advertiser confirms the offer.
           </p>
         </div>
       )}
@@ -212,7 +216,8 @@ export function OfferwallRewardsTracker({
             {rewards.map((reward) => {
               const status = STATUS[reward.status] ?? { label: 'Unknown', chip: 'bg-[color:var(--ow-soft)] text-[color:var(--ow-muted)]', icon: AlertCircle }
               const StatusIcon = status.icon
-              const rejected = reward.status === 'rejected'
+              const rejected = reward.status === 'reversed'
+              const started = reward.status === 'started'
               return (
                 <li key={reward.id} className="flex items-center gap-3 px-3.5 py-3">
                   <RewardArt name={reward.offerName} image={reward.offerImage} />
@@ -227,10 +232,11 @@ export function OfferwallRewardsTracker({
                       className={cn(
                         'inline-flex items-center gap-1 text-[13.5px] font-semibold tabular-nums',
                         rejected && 'text-[color:var(--ow-faint)] line-through',
+                        started && 'text-[color:var(--ow-faint)]',
                       )}
-                      style={rejected ? undefined : { color: ink }}
+                      style={rejected || started ? undefined : { color: ink }}
                     >
-                      <CurrencyToken className="h-3.5 w-3.5" />+{reward.pointsAwarded.toLocaleString('en-US')}
+                      <CurrencyToken className="h-3.5 w-3.5" />{started ? 'up to ' : '+'}{reward.pointsAwarded.toLocaleString('en-US')}
                     </span>
                     <span className={cn('inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-medium', status.chip)}>
                       <StatusIcon className="h-3 w-3" />

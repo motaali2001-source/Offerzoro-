@@ -28,6 +28,7 @@ import { ensureConversionColumns } from "@/lib/db/ensure-schema"
 import { buildPostbackUrl, publisherMacros } from "@/lib/publisher-postback"
 import { buildOfferwallPostbackUrl, type OfferwallPostbackMacros } from "@/lib/offerwall-postback"
 import { logRewardPostback } from "@/lib/offerwall-admin/store"
+import { getPublisherSecret, postbackSignature } from "@/lib/postback/signing"
 
 export type OutboundKind = "publisher" | "reward"
 export type OutboundStatus = "queued" | "sending" | "retry" | "sent" | "failed" | "skipped"
@@ -248,7 +249,9 @@ async function preparePublisher(job: OutboundJob): Promise<Prepared> {
   const [off] = conv.offerId ? await db.select({ name: offer.name }).from(offer).where(eq(offer.id, conv.offerId)).limit(1) : []
   // Built when sent, from the publisher's URL as it is now: fixing a broken
   // URL fixes the retries too.
-  const url = buildPostbackUrl(template, publisherMacros({ ...conv, status: job.event }, aff, off?.name))
+  const macros = publisherMacros({ ...conv, status: job.event }, aff, off?.name)
+  macros.signature = postbackSignature(String(macros.user_id ?? ""), String(macros.payout ?? ""), String(macros.transaction_id ?? ""), await getPublisherSecret(aff.id))
+  const url = buildPostbackUrl(template, macros)
   return { url, mirror }
 }
 
@@ -272,12 +275,16 @@ async function prepareReward(job: OutboundJob): Promise<Prepared> {
   if (!template) return { url: null, skip: "Offerwall has no postback URL" }
 
   const [conv] = await db
-    .select({ status: conversion.status })
+    .select({ status: conversion.status, ip: conversion.ipAddress, country: conversion.country, createdAt: conversion.createdAt })
     .from(conversion)
     .where(eq(conversion.id, job.conversion_id))
     .limit(1)
   if (job.event === "confirmed" && conv && (conv.status === "rejected" || conv.status === "chargeback")) {
     return { url: null, skip: `Not sent: the conversion is now ${conv.status}`, mirror }
+  }
+  if (job.event === "confirmed" && conv?.status === "pending") {
+    // Credited when OfferZoro approves it (an admin approval puts this back in line).
+    return { url: null, skip: "Not sent yet: the conversion is waiting for approval", mirror }
   }
   if (job.event === "rejected") {
     // Only take points back that the app was actually told to give.
@@ -287,7 +294,9 @@ async function prepareReward(job: OutboundJob): Promise<Prepared> {
       limit 1
     `)
     const confirmed = credit.rows[0] as { id: number; status: OutboundStatus } | undefined
-    if (confirmed && confirmed.status !== "sent") {
+    // Never credited (e.g. rejected while it waited for approval): nothing to take back.
+    if (!confirmed) return { url: null, skip: "Not sent: the user was never credited for this conversion", mirror }
+    if (confirmed.status !== "sent") {
       if (confirmed.status === "queued" || confirmed.status === "retry") {
         // Not delivered yet: cancel it, so the points are never given.
         const cancelled = await db.execute(sql`
@@ -303,7 +312,24 @@ async function prepareReward(job: OutboundJob): Promise<Prepared> {
       return { url: null, skip: "Not sent: the reward was never delivered, so there is nothing to take back", mirror }
     }
   }
-  return { url: buildOfferwallPostbackUrl(template, payload), mirror }
+  // Filled when sent: values the conversion has, and the signature with the
+  // publisher's current secret key.
+  const values: Partial<OfferwallPostbackMacros> = {
+    ...payload,
+    conversion_id: job.conversion_id,
+    timestamp: Math.floor((conv?.createdAt ? new Date(conv.createdAt).getTime() : Date.now()) / 1000),
+    ip: payload.ip ?? conv?.ip ?? "",
+    country: payload.country ?? conv?.country ?? "",
+    subid: payload.subid ?? payload.sub1 ?? "",
+    sub4: payload.sub4 ?? "",
+    sub5: payload.sub5 ?? "",
+    event_id: payload.event_id ?? "",
+    event_name: payload.event_name ?? "",
+  }
+  values.signature = wall?.affiliateId
+    ? postbackSignature(String(values.user_id ?? ""), String(values.payout ?? ""), String(values.transaction_id ?? ""), await getPublisherSecret(wall.affiliateId))
+    : ""
+  return { url: buildOfferwallPostbackUrl(template, values), mirror }
 }
 
 async function send(url: string): Promise<{ ok: boolean; response: string; httpStatus: number | null }> {

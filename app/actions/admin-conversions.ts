@@ -1,4 +1,5 @@
 "use server"
+import { queueRewardFor } from "@/lib/postback/reward"
 
 import { ensureOpsSchema } from '@/lib/ops/schema'
 import { db } from "@/lib/db"
@@ -115,6 +116,8 @@ export async function approveConversion(conversionId: number) {
     // The publisher's postback: queued once, sent now, retried automatically
     // if their server doesn't answer. Never throws.
     const delivery = await deliverPublisherPostback(conversionId)
+    // The user on the publisher's offerwall gets their reward now.
+    await queueRewardFor([conversionId], 'confirmed')
 
     revalidatePath('/dashboard')
     revalidatePath('/publisher')
@@ -193,6 +196,9 @@ export async function rejectConversion(conversionId: number, reason?: string) {
     revalidatePath('/dashboard')
     revalidatePath('/publisher')
     revalidatePath('/conversions')
+
+    // Only sent if the user had been credited for it earlier.
+    await queueRewardFor([conversionId], 'rejected')
 
     return { success: true, message: "Conversion rejected" }
   } catch (error) {

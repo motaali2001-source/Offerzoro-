@@ -3,9 +3,10 @@
 // this URL on their offerwall config; we call it so they can credit the user
 // the equivalent reward points in their own system.
 //
-// Supported macros (both {macro} and [macro] styles, case-insensitive):
-//   {click_id} {offer_id} {offer_name} {user_id} {user_reward} {points}
-//   {currency} {payout} {status} {txn_id} {transaction_id} {sub1} {sub2} {sub3}
+// Supported macros (both {macro} and [macro] styles, case-insensitive): the
+// list in lib/postback/macros.ts (REWARD_MACROS) plus aliases. Every one is
+// always filled (empty when there is no value), so no {macro} is ever sent
+// as literal text.
 
 export interface OfferwallPostbackMacros {
   click_id: string
@@ -22,7 +23,22 @@ export interface OfferwallPostbackMacros {
   sub1: string
   sub2: string
   sub3: string
+  sub4: string
+  sub5: string
+  subid: string
+  event_id: string
+  event_name: string
+  country: string
+  ip: string
+  conversion_id: string | number
+  timestamp: string | number
+  signature: string
 }
+
+const ALL_KEYS: (keyof OfferwallPostbackMacros)[] = [
+  "click_id", "offer_id", "offer_name", "user_id", "user_reward", "points", "currency", "payout", "status", "txn_id", "transaction_id",
+  "sub1", "sub2", "sub3", "sub4", "sub5", "subid", "event_id", "event_name", "country", "ip", "conversion_id", "timestamp", "signature",
+]
 
 // Replace {macro} and [macro] tokens with URL-encoded values.
 export function buildOfferwallPostbackUrl(
@@ -30,7 +46,10 @@ export function buildOfferwallPostbackUrl(
   macros: Partial<OfferwallPostbackMacros>,
 ): string {
   let url = template.trim()
-  for (const [key, value] of Object.entries(macros)) {
+  // Longest first, so {sub1} never eats part of a longer token.
+  const keys = [...new Set([...ALL_KEYS, ...Object.keys(macros)])].sort((a, b) => b.length - a.length)
+  for (const key of keys) {
+    const value = (macros as Record<string, unknown>)[key]
     const v = value === undefined || value === null ? '' : String(value)
     url = url.replace(new RegExp(`[{\\[]${key}[}\\]]`, 'gi'), encodeURIComponent(v))
   }

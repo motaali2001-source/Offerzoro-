@@ -755,3 +755,18 @@ export async function getPublisherTopOffersWithImages() {
     network: networkOffers.map(safe),
   }
 }
+
+/** The secret key that signs this publisher's postbacks ({signature}). */
+export async function getMyPostbackSecret() {
+  const profile = await getPublisherProfileInternal()
+  if (!profile) return { error: 'Not authenticated' as const }
+  const { getPublisherSecret } = await import('@/lib/postback/signing')
+  return { secret: await getPublisherSecret(profile.id) }
+}
+
+export async function regenerateMyPostbackSecret() {
+  const profile = await getPublisherProfileInternal()
+  if (!profile) return { error: 'Not authenticated' as const }
+  const { regeneratePublisherSecret } = await import('@/lib/postback/signing')
+  return { secret: await regeneratePublisherSecret(profile.id) }
+}

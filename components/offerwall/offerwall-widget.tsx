@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from "framer-motion"
 import {
   Search, X, Gift, Star, Zap, TrendingUp, LayoutGrid,
   Smartphone, Monitor, Globe, Clock, ChevronDown, ChevronRight,
-  ExternalLink, CheckCircle2, AlertCircle,
+  ExternalLink, CheckCircle2, AlertCircle, TabletSmartphone, Check,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { OfferwallRewardsTracker } from "./offerwall-rewards-tracker"
@@ -242,6 +242,62 @@ function haptic(pattern: number | number[] = 10) {
   }
 }
 
+// ------------------------------------------------------------ devices --
+// The user picks the device they are on (we preselect the one we detect), and
+// the wall shows only offers that work on it, with offers made for exactly
+// that device first. An offer with no device list works everywhere.
+
+type DeviceChoice = "android" | "ios" | "desktop" | "all"
+
+const DEVICE_CHOICES: { id: DeviceChoice; name: string; short: string; icon: typeof Smartphone }[] = [
+  { id: "android", name: "Android", short: "Android", icon: Smartphone },
+  { id: "ios", name: "iPhone or iPad", short: "iPhone/iPad", icon: TabletSmartphone },
+  { id: "desktop", name: "Computer", short: "Computer", icon: Monitor },
+  { id: "all", name: "Show all offers", short: "All", icon: LayoutGrid },
+]
+
+function offerDevices(devices: string[] | null): Set<Exclude<DeviceChoice, "all">> {
+  const out = new Set<Exclude<DeviceChoice, "all">>()
+  for (const raw of devices || []) {
+    const d = String(raw).toLowerCase()
+    if (d.includes("android")) out.add("android")
+    if (/ios|iphone|ipad|apple/.test(d)) out.add("ios")
+    if (d.includes("mobile") || (d.includes("phone") && !d.includes("iphone"))) {
+      out.add("android")
+      out.add("ios")
+    }
+    if (d.includes("tablet")) {
+      out.add("android")
+      out.add("ios")
+    }
+    if (/desktop|web|windows|mac|computer|pc/.test(d)) out.add("desktop")
+  }
+  return out
+}
+
+function fitsDevice(offer: Pick<Offer, "devices">, device: DeviceChoice): boolean {
+  if (device === "all") return true
+  const set = offerDevices(offer.devices)
+  return set.size === 0 || set.has(device)
+}
+
+/** Made for exactly this device (not "works everywhere"). */
+function madeForDevice(offer: Pick<Offer, "devices">, device: DeviceChoice): boolean {
+  if (device === "all") return false
+  const set = offerDevices(offer.devices)
+  return set.size > 0 && set.size < 3 && set.has(device)
+}
+
+function detectDevice(): Exclude<DeviceChoice, "all"> {
+  if (typeof navigator === "undefined") return "desktop"
+  const ua = navigator.userAgent || ""
+  if (/android/i.test(ua)) return "android"
+  if (/iphone|ipad|ipod/i.test(ua)) return "ios"
+  // iPadOS reports itself as a Mac; a touch screen gives it away.
+  if (/macintosh/i.test(ua) && (navigator.maxTouchPoints || 0) > 1) return "ios"
+  return "desktop"
+}
+
 // Sort options for the offer list
 const sortOptions = [
   { id: "popular", name: "Most popular" },
@@ -281,6 +337,18 @@ export function OfferwallWidget({
   const [selectedCategory, setSelectedCategory] = useState("all")
   const [sortBy, setSortBy] = useState<"popular" | "reward" | "quick">("popular")
   const [selectedOffer, setSelectedOffer] = useState<Offer | null>(null)
+  // Asked every time the wall opens; the detected device is preselected.
+  const [device, setDevice] = useState<DeviceChoice>("all")
+  const [detected, setDetected] = useState<Exclude<DeviceChoice, "all">>("desktop")
+  const [pickerOpen, setPickerOpen] = useState(false)
+  const [pickerChoice, setPickerChoice] = useState<DeviceChoice>("all")
+  useEffect(() => {
+    const d = detectDevice()
+    setDetected(d)
+    setDevice(d)
+    setPickerChoice(d)
+    setPickerOpen(true)
+  }, [])
   const [userBalance, setUserBalance] = useState(0)
   const [pendingPoints, setPendingPoints] = useState(0)
   const [config, setConfig] = useState<{
@@ -301,6 +369,16 @@ export function OfferwallWidget({
 
   // Custom reward unit name set by the publisher (e.g. Points, Coins, Gems)
   const currency = config?.currencyName || 'Points'
+
+  // Esc closes the device question too (keeping the preselected device).
+  useEffect(() => {
+    if (!pickerOpen) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setPickerOpen(false)
+    }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [pickerOpen])
 
   // While an offer is open: stop the page behind it from scrolling, and let Esc close it.
   useEffect(() => {
@@ -362,16 +440,24 @@ export function OfferwallWidget({
   }, [apiKey, userId])
 
   // How many offers sit in each category (before searching), for the filter chips.
-  const categoryCounts = useMemo(() => {
-    const counts: Record<string, number> = {}
-    for (const c of categories) counts[c.id] = offers.filter((o) => matchesCategory(o, c.id)).length
+  // Offers that work on the chosen device.
+  const deviceOffers = useMemo(() => offers.filter((o) => fitsDevice(o, device)), [offers, device])
+  const deviceCounts = useMemo(() => {
+    const counts = {} as Record<DeviceChoice, number>
+    for (const d of DEVICE_CHOICES) counts[d.id] = offers.filter((o) => fitsDevice(o, d.id)).length
     return counts
   }, [offers])
+
+  const categoryCounts = useMemo(() => {
+    const counts: Record<string, number> = {}
+    for (const c of categories) counts[c.id] = deviceOffers.filter((o) => matchesCategory(o, c.id)).length
+    return counts
+  }, [deviceOffers])
 
   // Filter + sort offers
   const filteredOffers = useMemo(() => {
     const query = search.trim().toLowerCase()
-    const list = offers.filter(
+    const list = deviceOffers.filter(
       (offer) => offer.name.toLowerCase().includes(query) && matchesCategory(offer, selectedCategory),
     )
 
@@ -379,23 +465,34 @@ export function OfferwallWidget({
     return list.sort((a, b) => {
       if (sortBy === "reward") return b.points - a.points
       if (sortBy === "quick") return stepCount(a) - stepCount(b) || b.points - a.points
-      // popular: featured first, then highest EPC, then popularity
+      // popular: made for this device first, then featured, then highest EPC, then popularity
       return (
+        Number(madeForDevice(b, device)) - Number(madeForDevice(a, device)) ||
         Number(!!b.featured) - Number(!!a.featured) ||
         parseFloat(b.epc || "0") - parseFloat(a.epc || "0") ||
         (b.popularity || 0) - (a.popularity || 0)
       )
     })
-  }, [offers, search, selectedCategory, sortBy])
+  }, [deviceOffers, search, selectedCategory, sortBy, device])
 
   // Top offers: the ones the admin featured, otherwise highest EPC.
-  const hasFeatured = useMemo(() => offers.some((o) => o.featured), [offers])
+  const hasFeatured = useMemo(() => deviceOffers.some((o) => o.featured), [deviceOffers])
   const topOffers = useMemo(() => {
-    if (hasFeatured) return offers.filter((o) => o.featured).slice(0, 8)
-    return [...offers]
-      .sort((a, b) => parseFloat(b.epc || '0') - parseFloat(a.epc || '0'))
+    if (hasFeatured) return deviceOffers.filter((o) => o.featured).slice(0, 8)
+    return [...deviceOffers]
+      .sort(
+        (a, b) =>
+          Number(madeForDevice(b, device)) - Number(madeForDevice(a, device)) ||
+          parseFloat(b.epc || '0') - parseFloat(a.epc || '0'),
+      )
       .slice(0, 3)
-  }, [offers, hasFeatured])
+  }, [deviceOffers, hasFeatured, device])
+
+  const chooseDevice = (d: DeviceChoice) => {
+    haptic(8)
+    setDevice(d)
+    setSelectedCategory("all")
+  }
 
   // Handle offer click
   const handleOfferClick = async (offer: Offer) => {
@@ -601,6 +698,39 @@ export function OfferwallWidget({
             })}
           </div>
         </div>
+        {activeTab === "offers" && (
+          <div className="border-t border-[color:var(--ow-border)]">
+            <div
+              role="radiogroup"
+              aria-label="Show offers for"
+              className="mx-auto flex w-full max-w-[720px] items-center gap-1.5 overflow-x-auto px-4 py-2 [scrollbar-width:none] sm:px-6 [&::-webkit-scrollbar]:hidden"
+            >
+              <span className="mr-1 shrink-0 text-[12.5px] text-[color:var(--ow-muted)]">Offers for</span>
+              {DEVICE_CHOICES.map((d) => {
+                const Icon = d.icon
+                const active = device === d.id
+                return (
+                  <button
+                    key={d.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    onClick={() => chooseDevice(d.id)}
+                    className={cn(
+                      "flex h-8 shrink-0 select-none items-center gap-1.5 rounded-full px-3 text-[12.5px] font-medium transition-colors",
+                      active ? "" : "text-[color:var(--ow-muted)] hover:bg-[color:var(--ow-soft)] hover:text-[color:var(--ow-text)]",
+                    )}
+                    style={active ? { background: soft, color: ink, boxShadow: `inset 0 0 0 1px ${tint(accent, 40)}` } : undefined}
+                  >
+                    <Icon className="h-3.5 w-3.5" />
+                    {d.short}
+                    <span className={cn("tabular-nums", active ? "opacity-70" : "text-[color:var(--ow-faint)]")}>{deviceCounts[d.id] ?? 0}</span>
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+        )}
       </header>
 
       <main className="relative mx-auto w-full max-w-[720px] px-4 pb-16 sm:px-6">
@@ -799,8 +929,20 @@ export function OfferwallWidget({
                   <p className="mt-1 max-w-[280px] text-[13.5px] text-[color:var(--ow-muted)]">
                     {offers.length === 0
                       ? "There are no offers for your country right now. Check back soon."
-                      : "Try another search or category."}
+                      : deviceOffers.length === 0
+                        ? `No offers work on ${DEVICE_CHOICES.find((d) => d.id === device)?.name ?? "this device"} right now.`
+                        : "Try another search or category."}
                   </p>
+                  {offers.length > 0 && deviceOffers.length === 0 && (
+                    <button
+                      type="button"
+                      onClick={() => chooseDevice("all")}
+                      className="mt-4 h-10 rounded-full px-4 text-[13.5px] font-semibold"
+                      style={{ background: accent, color: onAccent }}
+                    >
+                      Show all {offers.length} offers
+                    </button>
+                  )}
                 </div>
               ) : (
                 <ul className="mt-3 divide-y divide-[color:var(--ow-border)] overflow-hidden rounded-2xl border border-[color:var(--ow-border)] bg-[color:var(--ow-card)] shadow-[var(--ow-shadow)]">
@@ -844,6 +986,114 @@ export function OfferwallWidget({
       </main>
 
       {/* Offer details */}
+      <AnimatePresence>
+        {pickerOpen && !loading && !error && (
+          <motion.div
+            className="fixed inset-0 z-50 flex items-end justify-center bg-[color:var(--ow-overlay)] backdrop-blur-[2px] sm:items-center sm:p-6"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setPickerOpen(false)}
+          >
+            <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="ow-device-title"
+              onClick={(e) => e.stopPropagation()}
+              initial={{ y: 40, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={{ y: 40, opacity: 0 }}
+              transition={{ type: "spring", damping: 32, stiffness: 340 }}
+              className="w-full max-w-[420px] rounded-t-[20px] border border-b-0 border-[color:var(--ow-border)] bg-[color:var(--ow-sheet)] px-5 pb-[calc(20px+env(safe-area-inset-bottom))] pt-3 shadow-[0_24px_64px_-24px_rgba(0,0,0,0.45)] sm:rounded-[20px] sm:border-b sm:pt-5"
+            >
+              <div className="flex justify-center pb-2 sm:hidden" aria-hidden="true">
+                <span className="h-1 w-9 rounded-full bg-[color:var(--ow-border)]" />
+              </div>
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <h2 id="ow-device-title" className="text-[18px] font-semibold tracking-[-0.01em]">Which device are you using?</h2>
+                  <p className="mt-1 text-[13.5px] leading-relaxed text-[color:var(--ow-muted)]">
+                    Offers only pay out on the device they were made for, so we&apos;ll show the ones that work on yours.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  aria-label="Close"
+                  onClick={() => setPickerOpen(false)}
+                  className="-mr-1.5 -mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[color:var(--ow-muted)] transition-colors hover:bg-[color:var(--ow-soft)] hover:text-[color:var(--ow-text)]"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+
+              <div role="radiogroup" aria-labelledby="ow-device-title" className="mt-4 space-y-2">
+                {DEVICE_CHOICES.map((d) => {
+                  const Icon = d.icon
+                  const active = pickerChoice === d.id
+                  return (
+                    <button
+                      key={d.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={active}
+                      onClick={() => {
+                        haptic(6)
+                        setPickerChoice(d.id)
+                      }}
+                      className={cn(
+                        "flex w-full items-center gap-3 rounded-xl border px-3.5 py-3 text-left transition-colors",
+                        active ? "" : "border-[color:var(--ow-border)] bg-[color:var(--ow-card)] hover:bg-[color:var(--ow-soft)]",
+                      )}
+                      style={active ? { borderColor: accent, background: tint(accent, dark ? 14 : 6) } : undefined}
+                    >
+                      <span
+                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg"
+                        style={active ? { background: accent, color: onAccent } : { background: soft, color: ink }}
+                      >
+                        <Icon className="h-[18px] w-[18px]" />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="flex items-center gap-2">
+                          <span className="text-[14.5px] font-semibold">{d.name}</span>
+                          {d.id === detected && (
+                            <span className="rounded-md bg-[color:var(--ow-soft)] px-1.5 py-0.5 text-[11px] font-medium text-[color:var(--ow-muted)]">
+                              This device
+                            </span>
+                          )}
+                        </span>
+                        <span className="block text-[12.5px] text-[color:var(--ow-muted)]">
+                          {(deviceCounts[d.id] ?? 0).toLocaleString("en-US")} {deviceCounts[d.id] === 1 ? "offer" : "offers"}
+                        </span>
+                      </span>
+                      <span
+                        aria-hidden="true"
+                        className={cn("flex h-5 w-5 shrink-0 items-center justify-center rounded-full border", active ? "border-transparent" : "border-[color:var(--ow-border)]")}
+                        style={active ? { background: accent, color: onAccent } : undefined}
+                      >
+                        {active && <Check className="h-3 w-3" strokeWidth={3} />}
+                      </span>
+                    </button>
+                  )
+                })}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  chooseDevice(pickerChoice)
+                  setPickerOpen(false)
+                }}
+                className="mt-4 h-12 w-full rounded-xl text-[15px] font-semibold transition-[filter] hover:brightness-105"
+                style={{ background: accent, color: onAccent }}
+              >
+                Show {(deviceCounts[pickerChoice] ?? 0).toLocaleString("en-US")} offers
+              </button>
+              <p className="mt-2.5 text-center text-[12px] text-[color:var(--ow-faint)]">You can switch any time from the bar at the top.</p>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       <AnimatePresence>
         {selectedOffer && (
           <motion.div

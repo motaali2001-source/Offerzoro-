@@ -84,6 +84,8 @@ export function publisherMacros(
     aff_sub4: subs[3],
     aff_sub5: subs[4],
     timestamp: Math.floor((c.createdAt ? c.createdAt.getTime() : Date.now()) / 1000),
+    // Set by the sender with the publisher's secret key (lib/postback/signing.ts).
+    signature: "",
   }
 }
 
@@ -150,9 +152,7 @@ export async function sendTestPublisherPostback(
   if (!template) return { status: 'skipped', url: null, response: 'No publisher postback URL' }
 
   const stamp = Date.now()
-  const url = buildPostbackUrl(
-    template,
-    publisherMacros(
+  const macros = publisherMacros(
       {
         id: 0,
         clickId: `test${stamp}`,
@@ -174,7 +174,9 @@ export async function sendTestPublisherPostback(
         sub5: "test_sub5",
       },
       aff,
-    ),
-  )
+    )
+  const { getPublisherSecret, postbackSignature } = await import("@/lib/postback/signing")
+  macros.signature = postbackSignature(String(macros.user_id), String(macros.payout), String(macros.transaction_id), await getPublisherSecret(aff.id))
+  const url = buildPostbackUrl(template, macros)
   return sendPostback(url)
 }

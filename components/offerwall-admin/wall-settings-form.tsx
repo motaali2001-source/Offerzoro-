@@ -10,7 +10,8 @@ import { Switch } from "@/components/ui/switch"
 import { Panel } from "@/components/shared/ui-kit"
 import { updateOfferwallSettings, type WallDetail } from "@/app/actions/offerwall-console"
 
-const REWARD_MACROS = ["{user_id}", "{user_reward}", "{points}", "{click_id}", "{offer_id}", "{offer_name}", "{payout}", "{txn_id}", "{status}", "{currency}"]
+import { REWARD_MACROS as REWARD_MACRO_DOCS } from "@/lib/postback/macros"
+const REWARD_MACROS = REWARD_MACRO_DOCS.map((m) => m.token)
 
 export function WallSettingsForm({ wall }: { wall: WallDetail["wall"] }) {
   const router = useRouter()
@@ -104,7 +105,7 @@ export function WallSettingsForm({ wall }: { wall: WallDetail["wall"] }) {
           </Field>
         </div>
 
-        <Field label="Reward postback URL" hint="We call this on the publisher's server when a user completes an offer, so they can credit the user.">
+        <Field label="Reward postback URL" hint="We call this on the publisher's server when a conversion is approved (status=confirmed) and again if it is reversed (status=rejected).">
           <Input value={form.postbackUrl} onChange={(e) => set("postbackUrl", e.target.value)} placeholder="https://their-app.com/reward?user={user_id}&amount={user_reward}" className="font-mono text-[13px]" />
           <div className="mt-2 flex flex-wrap gap-1.5">
             {REWARD_MACROS.map((m) => (

@@ -1,3 +1,4 @@
+import { queueRewardFor } from "@/lib/postback/reward"
 import { sql, type SQL } from "drizzle-orm"
 import { db } from "@/lib/db"
 import { ensureOpsSchema } from "@/lib/ops/schema"
@@ -246,6 +247,14 @@ export async function runReversal(f: ReversalFilters, reason: string, actor: Aud
     if (pending.length) {
       await tx.execute(sql`update offerwall_click set status = 'rejected' where "clickId" = any(${sql.param(pending.map((r) => String(r.clickId)))}::text[])`)
     }
+    // Offerwall clicks of reversed approved conversions (unless another step of the same click still counts).
+    if (approved.length) {
+      await tx.execute(sql`
+        update offerwall_click w set status = 'rejected'
+        where w."clickId" in (select "clickId" from conversion where id = any(${sql.param(approved.map((r) => n(r.id)))}::int[]))
+          and not exists (select 1 from conversion c where c."clickId" = w."clickId" and c.status in ('approved', 'pending'))
+      `)
+    }
 
     const items = [
       ...approved.map((r) => ({ id: n(r.id), prev: "approved", amount: n(r.payout), cb: n(r.cb_id) })),
@@ -270,8 +279,11 @@ export async function runReversal(f: ReversalFilters, reason: string, actor: Aud
         "revenue" = (select coalesce(sum(coalesce(revenue::numeric, payout::numeric, 0)), 0) from conversion where id = any(${sql.param(items.map((i) => i.id))}::int[]))
       where id = ${batchId}
     `)
-    return { batchId, count: items.length, amount: Math.round(amount * 100) / 100, publishers: perAff.size }
+    return { batchId, count: items.length, amount: Math.round(amount * 100) / 100, publishers: perAff.size, approvedIds: approved.map((r) => n(r.id)) }
   })
+
+  // Users on offerwalls who were credited for these get the reward taken back.
+  await queueRewardFor(result.approvedIds, "rejected")
 
   clearLevelCache()
   await logAudit(

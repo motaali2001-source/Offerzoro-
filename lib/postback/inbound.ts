@@ -630,6 +630,11 @@ function rewardMacros(p: Params, row: WallRow, payout: number, points: number, s
     sub1: row.click.subId1 || "",
     sub2: row.click.subId2 || "",
     sub3: row.click.subId3 || "",
+    sub4: row.click.subId4 || "",
+    sub5: row.click.subId5 || "",
+    subid: row.click.subId1 || "",
+    event_id: isMilestone(p, row.offerData) ? p.eventId || "" : "",
+    event_name: isMilestone(p, row.offerData) ? p.eventName || "" : "",
   }
 }
 
@@ -753,7 +758,9 @@ async function record(p: Params, m: Match, plan: PostbackPlan): Promise<{ id: nu
 
     // The postbacks this conversion owes, queued with it.
     const jobIds: number[] = []
-    if (m.kind === "offerwall-click" || m.kind === "end-user") {
+    // The user is credited once OfferZoro approves the conversion: now when
+    // approval is automatic, otherwise when an admin approves it.
+    if ((m.kind === "offerwall-click" || m.kind === "end-user") && plan.status === "approved") {
       jobIds.push(
         await queuePostback(
           {

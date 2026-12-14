@@ -1,4 +1,5 @@
 "use server"
+import { queueRewardFor } from "@/lib/postback/reward"
 
 import { requirePermission } from "@/lib/ops/access"
 import { revalidatePath } from "next/cache"
@@ -89,6 +90,7 @@ export async function reverseConversion(conversionId: number, reason: string) {
     return r
   })
   if (!done.ok) return { error: "Only approved conversions can be reversed" as const }
+  await queueRewardFor([conversionId], "rejected")
   revalidatePath("/dashboard/conversions")
   revalidatePath("/dashboard")
   return { ok: true as const, amount: done.amount }

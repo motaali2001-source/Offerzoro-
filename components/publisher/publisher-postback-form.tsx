@@ -8,6 +8,7 @@ import { toast } from "sonner"
 import { Loader2, Save, Webhook, TestTube, CheckCircle2, AlertCircle, Copy } from "lucide-react"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog"
 import { PUBLISHER_MACROS as MACROS } from "@/lib/postback/macros"
+import { PostbackSecretKey } from "@/components/publisher/postback-secret-key"
 
 
 export function PublisherPostbackForm({ currentUrl }: { currentUrl?: string | null }) {
@@ -100,6 +101,8 @@ export function PublisherPostbackForm({ currentUrl }: { currentUrl?: string | nu
           ))}
         </div>
       </div>
+
+      <PostbackSecretKey />
 
       <div className="flex flex-col gap-2 border-t border-white/[0.07] pt-5 sm:flex-row sm:items-center sm:justify-between">
         <p className="flex items-center gap-2 text-[12.5px] text-white/45">

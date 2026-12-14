@@ -1,5 +1,7 @@
 "use client"
 
+import { REWARD_MACROS } from "@/lib/postback/macros"
+import { PostbackSecretKey } from "@/components/publisher/postback-secret-key"
 import { LocalTime } from "@/components/shared/local-time"
 import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
@@ -557,19 +559,10 @@ fetch('${origin}/api/offerwall/rewards?api_key=${offerwall.apiKey}&user_id=YOUR_
               <div>
                 <CardLabel>Macros</CardLabel>
                 <dl className="mt-3 overflow-hidden rounded-2xl border border-white/[0.07]">
-                  {[
-                    { macro: "{click_id}", desc: "Unique click identifier" },
-                    { macro: "{user_id}", desc: "Your end-user's ID (the value you put in the embed URL)" },
-                    { macro: "{offer_id}", desc: "Offer ID" },
-                    { macro: "{offer_name}", desc: "Offer name" },
-                    { macro: "{user_reward}", desc: `Reward to credit the user, in ${settings.currencyName || "Points"} (NOT dollars)` },
-                    { macro: "{points}", desc: `Alias of {user_reward} — the same ${(settings.currencyName || "Points").toLowerCase()} amount` },
-                    { macro: "{payout}", desc: "Your net payout for this conversion, in dollars" },
-                    { macro: "{currency}", desc: `Your reward unit name (e.g. ${settings.currencyName || "Points"})` },
-                    { macro: "{status}", desc: "Conversion status (e.g. 'confirmed')" },
-                    { macro: "{txn_id}", desc: "Transaction ID (also available as {transaction_id})" },
-                    { macro: "{sub1}", desc: "Your passthrough sub ID (also {sub2}, {sub3})" },
-                  ].map((item, i) => (
+                  {REWARD_MACROS.map((m) => ({
+                    macro: m.token,
+                    desc: m.token === "{currency}" ? `Your currency name: ${settings.currencyName || "Points"}` : m.desc,
+                  })).map((item, i) => (
                     <div key={item.macro} className={cn("grid grid-cols-[minmax(0,130px)_minmax(0,1fr)] gap-3 px-4 py-2.5", i > 0 && "border-t border-white/[0.06]")}>
                       <dt>
                         <button type="button" onClick={() => copyToClipboard(item.macro, item.macro)} className="font-mono text-[12.5px] font-medium text-[#C2B6FF] hover:text-white">
@@ -584,15 +577,17 @@ fetch('${origin}/api/offerwall/rewards?api_key=${offerwall.apiKey}&user_id=YOUR_
               <div className="rounded-2xl bg-white/[0.03] p-4">
                 <p className="text-[13px] font-medium text-white">Example</p>
                 <code className="mt-2 block break-all font-mono text-[12px] text-white/60">
-                  {"https://yoursite.com/api/credit?user_id={user_id}&reward={user_reward}&currency={currency}&txn={transaction_id}&status={status}"}
+                  {"https://yoursite.com/api/credit?user_id={user_id}&reward={user_reward}&txn={transaction_id}&status={status}&sig={signature}"}
                 </code>
                 <p className="mt-3 text-[12.5px] leading-relaxed text-white/45">
-                  We call it once per conversion with the macros filled in.{" "}
+                  We call it when a conversion is approved (status=confirmed), and again with status=rejected if it is later reversed, so take the reward back then.
+                  Answer with any 2xx code, also for a transaction you already handled; anything else is retried.{" "}
                   <span className="text-white/70">
                     {"{user_reward}"} is a {(settings.currencyName || "Points").toLowerCase()} amount, not dollars
                   </span>: credit it as it is.
                 </p>
               </div>
+              <PostbackSecretKey />
               <div className="rounded-2xl border border-white/[0.07] p-4">
                 <p className="text-[14px] font-medium text-white">Test your postback</p>
                 <p className="mt-0.5 text-[12.5px] text-white/45">Sends a real request to the saved URL with sample values. It doesn&apos;t create a conversion or reward.</p>

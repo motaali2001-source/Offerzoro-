@@ -6,6 +6,30 @@ import { Copy, Check, ChevronRight, Book, Code, Webhook, Settings, Shield, HelpC
 import { SiteHeader } from '@/components/home/site-header'
 import { SiteFooter } from '@/components/marketing/site-footer'
 import { Button } from '@/components/ui/button'
+import { PUBLISHER_MACROS, REWARD_MACROS, type MacroDoc } from '@/lib/postback/macros'
+
+function MacroTable({ rows }: { rows: MacroDoc[] }) {
+  return (
+    <div className="mt-4 overflow-x-auto">
+      <table className="w-full text-sm border rounded-lg overflow-hidden">
+        <thead className="bg-oz-ink/[0.05]">
+          <tr>
+            <th className="text-left p-3 font-semibold">Macro</th>
+            <th className="text-left p-3 font-semibold">Value</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y">
+          {rows.map((m) => (
+            <tr key={m.token}>
+              <td className="p-3 align-top whitespace-nowrap"><code className="bg-oz-ink/[0.05] px-1 rounded">{m.token}</code></td>
+              <td className="p-3">{m.desc}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
 
 export default function DocsPage() {
   const [copiedCode, setCopiedCode] = useState<string | null>(null)
@@ -67,16 +91,16 @@ export default function DocsPage() {
               </a>
               <a href="#add-placement" className="flex items-center gap-2 px-3 py-2 text-sm rounded-lg hover:bg-muted transition-colors">
                 <Settings className="h-4 w-4" />
-                Add your Placement
+                Create your offerwall
               </a>
               <a href="#integration" className="flex items-center gap-2 px-3 py-2 text-sm rounded-lg hover:bg-muted transition-colors">
                 <Code className="h-4 w-4" />
-                Website Integration
+                Show the offerwall
               </a>
               <a href="#api-reference" className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-oz-brand-ink transition-colors hover:bg-oz-brand-soft"><Brackets className="h-4 w-4" /> API Reference</a>
               <a href="#postback" className="flex items-center gap-2 px-3 py-2 text-sm rounded-lg hover:bg-muted transition-colors">
                 <Webhook className="h-4 w-4" />
-                Postback Setup
+                Postbacks
               </a>
               <a href="#security" className="flex items-center gap-2 px-3 py-2 text-sm rounded-lg hover:bg-muted transition-colors">
                 <Shield className="h-4 w-4" />
@@ -95,7 +119,7 @@ export default function DocsPage() {
             <section id="introduction" className="mb-12">
               <h1 className="mb-4 text-[32px] font-semibold tracking-[-0.035em] sm:text-4xl">Introduction to OfferZoro</h1>
               <p className="text-lg text-muted-foreground mb-6">
-                Welcome to the OfferZoro documentation. Here you will find all required information to integrate our offerwall into your website or app in just a few minutes.
+                Welcome to the OfferZoro documentation. Everything here matches how OfferZoro works today: the offerwall link, the public API, both postbacks and their signature.
               </p>
               <div className="bg-oz-brand-soft border border-oz-brand-line rounded-lg p-4 mb-6">
                 <p className="text-oz-brand-ink">
@@ -118,243 +142,181 @@ export default function DocsPage() {
 
             {/* Add Placement */}
             <section id="add-placement" className="mb-12">
-              <h2 className="text-[28px] font-semibold tracking-[-0.035em] mb-4">Add your Placement</h2>
+              <h2 className="text-[28px] font-semibold tracking-[-0.035em] mb-4">Create your offerwall</h2>
               <p className="text-muted-foreground mb-6">
-                In order to integrate our OfferZoro Offerwall, first you have to add your app/website placement. Once you have your placement approved, you will have an <strong>API KEY</strong> and a <strong>SECRET KEY</strong> that you will need to integrate our Offerwall.
+                Each offerwall (placement) has its own <strong>API key</strong>, reward currency and reward postback URL. Your account also has one{' '}
+                <strong>secret key</strong> that signs every postback we send you.
               </p>
-
-              <h3 className="text-[19px] font-semibold tracking-[-0.02em] mb-4">Steps to add your placement</h3>
               <ol className="space-y-4 mb-6">
-                <li className="flex gap-4">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-500 text-white font-semibold text-sm">1</span>
-                  <div>
-                    <p className="font-medium">Login or Signup your account with OfferZoro</p>
-                    <div className="flex gap-2 mt-2">
-                      <Link href="/sign-up">
-                        <Button size="sm" variant="outline">Sign Up</Button>
-                      </Link>
-                      <Link href="/sign-in">
-                        <Button size="sm" variant="outline">Login</Button>
-                      </Link>
+                {[
+                  ['Sign up or log in', 'Create your publisher account.'],
+                  ['Open Publisher → Offerwall', 'Create an offerwall: name, currency name (e.g. Coins), how many coins per $1, and the share of your earning that goes to the user.'],
+                  ['Add your reward postback URL', 'Offerwall → Postback. This is how your server learns which user to credit. Your secret key is on the same page.'],
+                  ['Go live', 'Copy the link or iframe from Offerwall → Embed. If your account needs a review, the wall goes live as soon as our team approves it.'],
+                ].map(([title, body], i) => (
+                  <li key={title} className="flex gap-4">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-500 text-white font-semibold text-sm">{i + 1}</span>
+                    <div>
+                      <p className="font-medium">{title}</p>
+                      <p className="text-sm text-muted-foreground mt-1">{body}</p>
                     </div>
-                  </div>
-                </li>
-                <li className="flex gap-4">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-500 text-white font-semibold text-sm">2</span>
-                  <div>
-                    <p className="font-medium">Go to your Publisher Dashboard and click on &quot;Placements&quot;</p>
-                  </div>
-                </li>
-                <li className="flex gap-4">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-500 text-white font-semibold text-sm">3</span>
-                  <div>
-                    <p className="font-medium">Click &quot;Create Placement&quot; and fill up the form</p>
-                  </div>
-                </li>
-                <li className="flex gap-4">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-500 text-white font-semibold text-sm">4</span>
-                  <div>
-                    <p className="font-medium">Allow us up to 24 hours to check your placement request</p>
-                    <p className="text-sm text-muted-foreground mt-1">
-                      Within 24 hours, your account will be approved by our team. After that, make sure to add your postback and reward configs (Exchange Rate, Currency Name, etc.)
-                    </p>
-                  </div>
-                </li>
+                  </li>
+                ))}
               </ol>
-
-              <div className="bg-oz-warn-soft border border-oz-warn-line rounded-lg p-4">
-                <p className="text-oz-warn">
-                  <strong>After approval:</strong> You can either use iFrame or Offers API to access our offers. We advise you to use iFrame if you run a simple Rewarding Platform, otherwise go with Offers API.
-                </p>
-              </div>
             </section>
 
             {/* Website Integration */}
             <section id="integration" className="mb-12">
-              <h2 className="text-[28px] font-semibold tracking-[-0.035em] mb-4">Website Integration</h2>
+              <h2 className="text-[28px] font-semibold tracking-[-0.035em] mb-4">Show the offerwall</h2>
               <p className="text-muted-foreground mb-6">
-                If you are looking to integrate the offerwall into your website, either open the offerwall in a new tab or show the offerwall in an iframe.
+                Open the wall in a new tab, or embed it in an iframe or a WebView in your app. Pass your own ID for the user so we can tell you whom to reward.
               </p>
-
-              <h3 className="text-[19px] font-semibold tracking-[-0.02em] mb-3">JavaScript Integration</h3>
-              <p className="text-muted-foreground mb-3">
-                Open the offerwall in a new browser tab:
-              </p>
-              <CodeBlock 
-                id="js-integration"
-                code={`window.open("https://offerzoro.com/offerwall/[API_KEY]/[USER_ID]")`}
-              />
-
-              <h3 className="text-[19px] font-semibold tracking-[-0.02em] mb-3 mt-8">iFrame Integration</h3>
-              <p className="text-muted-foreground mb-3">
-                Embed the offerwall directly in your page:
-              </p>
-              <CodeBlock 
+              <h3 className="text-[19px] font-semibold tracking-[-0.02em] mb-3">Link</h3>
+              <CodeBlock id="js-integration" code={`https://offerzoro.com/offerwall/[API_KEY]/[USER_ID]`} />
+              <h3 className="text-[19px] font-semibold tracking-[-0.02em] mb-3 mt-8">iFrame</h3>
+              <CodeBlock
                 id="iframe-integration"
                 language="html"
-                code={`<iframe 
-  src="https://offerzoro.com/offerwall/[API_KEY]/[USER_ID]"
+                code={`<iframe
+  src="https://offerzoro.com/offerwall/[API_KEY]/[USER_ID]?sub1=[SUB1]"
   width="100%"
-  height="600"
-  frameborder="0"
-  scrolling="yes">
+  height="700"
+  frameborder="0">
 </iframe>`}
               />
-
               <div className="bg-oz-ink/[0.05] rounded-lg p-4 mt-6">
-                <h4 className="font-semibold mb-2">Parameters</h4><CodeBlock id="publisher-click-id" code={`https://offerzoro.com/track/click?offer_id=OFFER_ID&click_id=YOUR_TRACKER_CLICK_ID`} />
+                <h4 className="font-semibold mb-2">Parameters</h4>
                 <ul className="space-y-2 text-sm">
-                  <li><code className="bg-oz-soft-3 px-1 rounded">[API_KEY]</code> - Your unique API key from the Publisher Dashboard</li>
-                  <li><code className="bg-oz-soft-3 px-1 rounded">[USER_ID]</code> - The unique identifier of the user viewing the offerwall</li>
+                  <li><code className="bg-oz-soft-3 px-1 rounded">[API_KEY]</code> Your offerwall&apos;s API key (Offerwall → Embed)</li>
+                  <li><code className="bg-oz-soft-3 px-1 rounded">[USER_ID]</code> Your user&apos;s ID. It comes back as <code>{'{user_id}'}</code> in the reward postback</li>
+                  <li><code className="bg-oz-soft-3 px-1 rounded">sub1</code> … <code className="bg-oz-soft-3 px-1 rounded">sub5</code> Optional values of your own; they come back as <code>{'{sub1}'}</code> … <code>{'{sub5}'}</code> (<code>subid</code> works as sub1)</li>
+                  <li><code className="bg-oz-soft-3 px-1 rounded">country</code> Optional 2-letter country, only to preview another country&apos;s offers. We detect the user&apos;s country ourselves</li>
                 </ul>
               </div>
-
-              <h3 className="text-[19px] font-semibold tracking-[-0.02em] mb-3 mt-8">Optional Parameters</h3>
-              <p className="text-muted-foreground mb-3">
-                You can pass additional parameters to customize the offerwall experience:
+              <p className="text-sm text-muted-foreground mt-4">
+                Each time the wall opens, users are asked which device they are on (the one we detect is preselected), and they can switch from the bar at the top.
+                Offers that don&apos;t work on that device are hidden, so users don&apos;t start offers that can&apos;t pay out.
               </p>
-              <CodeBlock 
-                id="optional-params"
-                code={`https://offerzoro.com/offerwall/[API_KEY]/[USER_ID]?subid=[SUBID]&country=[COUNTRY]`}
-              />
-
-              <div className="bg-oz-ink/[0.05] rounded-lg p-4 mt-4">
-                <ul className="space-y-2 text-sm">
-                  <li><code className="bg-oz-soft-3 px-1 rounded">subid</code> - Custom tracking parameter for your analytics</li>
-                  <li><code className="bg-oz-soft-3 px-1 rounded">country</code> - Filter offers by country (ISO 3166-1 alpha-2)</li>
-                </ul>
-              </div>
             </section>
 
             {/* API Reference */}
-            <section id="api-reference" className="mb-12"><div className="mb-6 rounded-2xl bg-ink p-6 text-white shadow-xl portal-glow"><p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-300">Publisher API reference</p><h2 className="mt-2 text-3xl font-semibold tracking-tight">Integrate, observe, and troubleshoot every event</h2><p className="mt-2 max-w-2xl text-sm leading-6 text-slate-300">All endpoints use your publisher credentials. Keep API keys server-side, validate status codes, and treat transaction IDs as idempotency keys.</p></div><div className="space-y-4"><div className="rounded-xl border border-oz-ink/[0.07] bg-oz-surface p-5 shadow-sm"><div className="flex flex-wrap items-center gap-2"><span className="rounded-md bg-oz-good-soft px-2 py-1 text-xs font-semibold text-oz-good">GET</span><code className="font-mono text-sm text-ink">/api/offerwall/offers</code><span className="rounded-md bg-oz-brand-soft px-2 py-1 text-xs font-semibold text-oz-brand-ink">200 · 401 · 500</span></div><p className="mt-2 text-sm text-oz-muted">Returns available offers for a publisher placement.</p><CodeBlock id="api-offers" code={`fetch("/api/offerwall/offers?apiKey=YOUR_API_KEY")\n  .then((response) => response.json())`} /></div><div className="rounded-xl border border-oz-ink/[0.07] bg-oz-surface p-5 shadow-sm"><div className="flex flex-wrap items-center gap-2"><span className="rounded-md bg-oz-good-soft px-2 py-1 text-xs font-semibold text-oz-good">GET</span><code className="font-mono text-sm text-ink">/api/publisher/stats</code><span className="rounded-md bg-oz-brand-soft px-2 py-1 text-xs font-semibold text-oz-brand-ink">200 · 401 · 500</span></div><p className="mt-2 text-sm text-oz-muted">Returns clicks, conversions, earnings, approval rate, and date-range performance.</p><CodeBlock id="api-stats" code={`GET /api/publisher/stats?startDate=2026-01-01&endDate=2026-01-31&status=approved&country=US`} /></div><div className="rounded-xl border border-oz-ink/[0.07] bg-oz-surface p-5 shadow-sm"><div className="flex flex-wrap items-center gap-2"><span className="rounded-md bg-oz-good-soft px-2 py-1 text-xs font-semibold text-oz-good">GET</span><code className="font-mono text-sm text-ink">/api/publisher/payment-data</code><span className="rounded-md bg-oz-brand-soft px-2 py-1 text-xs font-semibold text-oz-brand-ink">200 · 401 · 500</span></div><p className="mt-2 text-sm text-oz-muted">Returns balances, payout schedule, payment methods, and payment history.</p></div><div className="rounded-xl border border-oz-brand-line bg-oz-brand-soft p-5"><div className="flex flex-wrap items-center gap-2"><span className="rounded-md bg-brand-700 px-2 py-1 text-xs font-semibold text-white">POST</span><code className="font-mono text-sm text-ink">/api/track/postback</code><span className="rounded-md bg-oz-surface px-2 py-1 text-xs font-semibold text-oz-brand-ink">200 · 400 · 409 · 500</span></div><p className="mt-2 text-sm text-oz-ink/70">Receives conversion events and records postback delivery. Use transaction_id to prevent duplicate credits.</p><CodeBlock id="api-postback" code={`POST /api/track/postback\nContent-Type: application/json\n\n{\n  "transaction_id": "txn_123",\n  "click_id": "click_456",\n  "payout": 4.25,\n  "status": "approved",\n  "signature": "HMAC_SIGNATURE"\n}`} /></div><div className="rounded-xl border border-oz-ink/[0.07] bg-oz-surface p-5 shadow-sm"><div className="flex flex-wrap items-center gap-2"><span className="rounded-md bg-oz-good-soft px-2 py-1 text-xs font-semibold text-oz-good">GET</span><code className="font-mono text-sm text-ink">/api/track/click</code><span className="rounded-md bg-oz-brand-soft px-2 py-1 text-xs font-semibold text-oz-brand-ink">302 · 400 · 404</span></div><p className="mt-2 text-sm text-oz-muted">Creates a click record and redirects the visitor to the configured offer destination.</p></div><div className="rounded-xl border border-oz-ink/[0.07] bg-oz-surface p-5 shadow-sm"><div className="flex flex-wrap items-center gap-2"><span className="rounded-md bg-oz-good-soft px-2 py-1 text-xs font-semibold text-oz-good">GET</span><code className="font-mono text-sm text-ink">/api/publisher/payment-data</code><span className="rounded-md bg-oz-brand-soft px-2 py-1 text-xs font-semibold text-oz-brand-ink">200 · 401 · 500</span></div><p className="mt-2 text-sm text-oz-muted">Use this endpoint to populate your payment center and verify payout readiness.</p></div></div></section>
+            <section id="api-reference" className="mb-12">
+              <div className="mb-6 rounded-2xl bg-ink p-6 text-white shadow-xl portal-glow">
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-300">API reference</p>
+                <h2 className="mt-2 text-3xl font-semibold tracking-tight">Build your own wall</h2>
+                <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-300">
+                  These public endpoints take your offerwall&apos;s <code>api_key</code>. Rewards in the answers are already in your currency.
+                </p>
+              </div>
+              <div className="space-y-4">
+                {[
+                  { path: '/api/offerwall/offers', codes: '200 · 400 · 404', body: "Offers for your wall, for the visitor's country, with the reward in your currency (points) and per step for multi-step offers, plus your wall's settings (config).", example: 'GET https://offerzoro.com/api/offerwall/offers?api_key=YOUR_API_KEY' },
+                  { path: '/api/offerwall/balance', codes: '200 · 400 · 404', body: "A user's credited balance (approved conversions) and points still waiting for approval.", example: 'GET https://offerzoro.com/api/offerwall/balance?api_key=YOUR_API_KEY&user_id=USER_ID' },
+                  { path: '/api/offerwall/rewards', codes: '200 · 400 · 404', body: "A user's reward history: credited, pending (waiting for approval), reversed, or started but not completed.", example: 'GET https://offerzoro.com/api/offerwall/rewards?api_key=YOUR_API_KEY&user_id=USER_ID' },
+                ].map((ep) => (
+                  <div key={ep.path} className="rounded-xl border border-oz-ink/[0.07] bg-oz-surface p-5 shadow-sm">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="rounded-md bg-oz-good-soft px-2 py-1 text-xs font-semibold text-oz-good">GET</span>
+                      <code className="font-mono text-sm text-ink">{ep.path}</code>
+                      <span className="rounded-md bg-oz-brand-soft px-2 py-1 text-xs font-semibold text-oz-brand-ink">{ep.codes}</span>
+                    </div>
+                    <p className="mt-2 mb-3 text-sm text-oz-muted">{ep.body}</p>
+                    <CodeBlock id={`api-${ep.path}`} code={ep.example} />
+                  </div>
+                ))}
+                <div className="rounded-xl border border-oz-ink/[0.07] bg-oz-surface p-5 shadow-sm">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="rounded-md bg-oz-good-soft px-2 py-1 text-xs font-semibold text-oz-good">GET</span>
+                    <code className="font-mono text-sm text-ink">/api/track/click</code>
+                    <span className="rounded-md bg-oz-brand-soft px-2 py-1 text-xs font-semibold text-oz-brand-ink">302 · 400 · 404</span>
+                  </div>
+                  <p className="mt-2 mb-3 text-sm text-oz-muted">
+                    Tracking link for single offers (Publisher → Offers). Records the click and sends the visitor to the offer. Pass your tracker&apos;s click ID as <code>click_id</code>; it comes back as <code>{'{click_id}'}</code> in your conversion postback.
+                  </p>
+                  <CodeBlock id="api-click" code={`https://offerzoro.com/api/track/click?aff_id=YOUR_PUBLISHER_ID&offer_id=OFFER_ID&click_id=YOUR_CLICK_ID&sub1=...&sub5=...`} />
+                </div>
+              </div>
+            </section>
 
             {/* Postback Setup */}
             <section id="postback" className="mb-12">
-              <h2 className="text-[28px] font-semibold tracking-[-0.035em] mb-4">Postback Setup</h2>
+              <h2 className="text-[28px] font-semibold tracking-[-0.035em] mb-4">Postbacks</h2>
               <p className="text-muted-foreground mb-6">
-                Configure your server-to-server postback URL to receive conversion notifications and reward your users automatically.
+                We call your server with a GET request. Put the macros you need anywhere in your URL; we fill every one of them (empty when there is no value) and URL-encode the values.
+                Macros work as <code>{'{macro}'}</code> or <code>[macro]</code>.
               </p>
 
-              <h3 className="text-[19px] font-semibold tracking-[-0.02em] mb-3">Postback URL Format</h3>
+              <h3 className="text-[19px] font-semibold tracking-[-0.02em] mb-3">1. Reward postback (offerwalls)</h3>
               <p className="text-muted-foreground mb-3">
-                We will send a GET request to your postback URL with the following parameters:
+                Set it in Publisher → Offerwall → Postback. We send <code>status=confirmed</code> when a conversion is approved: credit <code>{'{user_reward}'}</code> to <code>{'{user_id}'}</code>.
+                Conversions that wait for review are sent when they are approved. If a credited conversion is reversed later, we send it again with <code>status=rejected</code>: take that reward back.
               </p>
-              <CodeBlock 
+              <CodeBlock
                 id="postback-url"
-                code={`https://yoursite.com/postback?user_id={user_id}&click_id={publisher_click_id}&payout={payout}&offer_id={offer_id}&transaction_id={transaction_id}&signature={signature}`}
+                code={`https://yoursite.com/reward?user_id={user_id}&amount={user_reward}&txn={transaction_id}&status={status}&payout={payout}&sig={signature}`}
               />
+              <MacroTable rows={REWARD_MACROS} />
 
-              <h3 className="text-[19px] font-semibold tracking-[-0.02em] mb-3 mt-8">Available Macros</h3>
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm border rounded-lg overflow-hidden">
-                  <thead className="bg-oz-ink/[0.05]">
-                    <tr>
-                      <th className="text-left p-3 font-semibold">Macro</th>
-                      <th className="text-left p-3 font-semibold">Description</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y">
-                    <tr>
-                      <td className="p-3"><code className="bg-oz-ink/[0.05] px-1 rounded">{'{user_id}'}</code></td>
-                      <td className="p-3">The user ID you passed in the offerwall URL</td>
-                    </tr>
-                    <tr>
-                      <td className="p-3"><code className="bg-oz-ink/[0.05] px-1 rounded">{'{publisher_click_id}'}</code></td>
-                      <td className="p-3">Your original click ID passed on the tracking link, echoed back for reconciliation</td>
-                    </tr>
-                    <tr>
-                      <td className="p-3"><code className="bg-oz-ink/[0.05] px-1 rounded">{'{payout}'}</code></td>
-                      <td className="p-3">The payout amount for this conversion</td>
-                    </tr>
-                    <tr>
-                      <td className="p-3"><code className="bg-oz-ink/[0.05] px-1 rounded">{'{offer_id}'}</code></td>
-                      <td className="p-3">The unique offer identifier</td>
-                    </tr>
-                    <tr>
-                      <td className="p-3"><code className="bg-oz-ink/[0.05] px-1 rounded">{'{offer_name}'}</code></td>
-                      <td className="p-3">The name of the completed offer</td>
-                    </tr>
-                    <tr>
-                      <td className="p-3"><code className="bg-oz-ink/[0.05] px-1 rounded">{'{transaction_id}'}</code></td>
-                      <td className="p-3">Unique transaction ID for this conversion</td>
-                    </tr>
-                    <tr>
-                      <td className="p-3"><code className="bg-oz-ink/[0.05] px-1 rounded">{'{subid}'}</code></td>
-                      <td className="p-3">Your custom subid if provided</td>
-                    </tr>
-                    <tr>
-                      <td className="p-3"><code className="bg-oz-ink/[0.05] px-1 rounded">{'{signature}'}</code></td>
-                      <td className="p-3">HMAC signature for security verification</td>
-                    </tr>
-                    <tr>
-                      <td className="p-3"><code className="bg-oz-ink/[0.05] px-1 rounded">{'{ip}'}</code></td>
-                      <td className="p-3">User&apos;s IP address</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-
-              <h3 className="text-[19px] font-semibold tracking-[-0.02em] mb-3 mt-8">Response Codes</h3>
+              <h3 className="text-[19px] font-semibold tracking-[-0.02em] mb-3 mt-10">2. Conversion postback (tracking links)</h3>
               <p className="text-muted-foreground mb-3">
-                Your server should respond with one of the following:
+                Set it in Publisher → Postbacks. We send it once per approved conversion, e.g. to your tracker. If your URL has no macros and no <code>?</code>, we add the main values as query parameters.
               </p>
-              <ul className="space-y-2 text-sm">
-                <li><code className="bg-oz-good-soft text-oz-good px-2 py-1 rounded">200 OK</code> - Conversion processed successfully</li>
-                <li><code className="bg-oz-bad-soft text-oz-bad px-2 py-1 rounded">400 Bad Request</code> - Invalid parameters</li>
-                <li><code className="bg-oz-bad-soft text-oz-bad px-2 py-1 rounded">409 Conflict</code> - Duplicate transaction</li>
-              </ul>
-            </section>
+              <CodeBlock
+                id="postback-url-publisher"
+                code={`https://tracker.com/postback?cid={click_id}&payout={payout}&txid={transaction_id}&s1={sub1}`}
+              />
+              <MacroTable rows={PUBLISHER_MACROS} />
 
-            <section className="mb-12 rounded-2xl border border-oz-ink/[0.07] bg-oz-surface p-6 shadow-sm"><h2 className="text-[24px] font-semibold tracking-[-0.03em] text-ink">API status and delivery rules</h2><div className="mt-4 grid gap-3 sm:grid-cols-2"><div className="rounded-lg bg-oz-good-soft p-4"><p className="font-semibold text-oz-good">200 / 302</p><p className="mt-1 text-sm text-oz-good/70">Request accepted or click redirect completed.</p></div><div className="rounded-lg bg-oz-warn-soft p-4"><p className="font-semibold text-oz-warn">400 / 401 / 404</p><p className="mt-1 text-sm text-oz-warn/70">Validate parameters, credentials, endpoint, and placement state.</p></div><div className="rounded-lg bg-oz-bad-soft p-4"><p className="font-semibold text-oz-bad">409</p><p className="mt-1 text-sm text-oz-bad/70">Duplicate transaction. Do not credit the user twice.</p></div><div className="rounded-lg bg-oz-ink/[0.05] p-4"><p className="font-semibold text-oz-ink">500</p><p className="mt-1 text-sm text-oz-muted">Retry with exponential backoff and inspect the response log.</p></div></div><div className="mt-5 rounded-lg border border-oz-brand-line bg-oz-brand-soft p-4 text-sm text-oz-ink"><strong>Postback troubleshooting:</strong> confirm HTTPS, verify the signature, preserve transaction IDs, return a 2xx response quickly, and review the dedicated Publisher Postbacks workspace for the resolved URL and response details.</div></section>
+              <h3 className="text-[19px] font-semibold tracking-[-0.02em] mb-3 mt-10">How to answer</h3>
+              <ul className="space-y-2 text-sm">
+                <li><code className="bg-oz-good-soft text-oz-good px-2 py-1 rounded">2xx</code> Received. Answer 2xx also for a transaction you already handled (don&apos;t credit it twice).</li>
+                <li><code className="bg-oz-bad-soft text-oz-bad px-2 py-1 rounded">anything else</code> or no answer within 10 seconds: we try again after 1, 5, 15 and 60 minutes, then 3, 8 and 24 hours.</li>
+              </ul>
+              <div className="mt-5 rounded-lg border border-oz-brand-line bg-oz-brand-soft p-4 text-sm text-oz-ink">
+                <strong>Avoid double credit:</strong> store <code>{'{transaction_id}'}</code> (reward postbacks) or <code>{'{conversion_id}'}</code> and ignore one you have seen with the same status.
+                Use <strong>Send test</strong> on either postback page to call your URL with sample values (<code>status=test</code>); a test never creates a conversion.
+                Every call we make, with your server&apos;s answer, is listed on those pages.
+              </div>
+            </section>
 
             {/* Security */}
             <section id="security" className="mb-12">
               <h2 className="text-[28px] font-semibold tracking-[-0.035em] mb-4">Security</h2>
               <p className="text-muted-foreground mb-6">
-                Verify postback authenticity using the signature parameter to prevent fraud.
+                Add <code>{'{signature}'}</code> to your URL and check it before crediting anyone. Your secret key is on Publisher → Postbacks and Offerwall → Postback (one key for both).
               </p>
-
-              <h3 className="text-[19px] font-semibold tracking-[-0.02em] mb-3">Signature Verification</h3>
+              <h3 className="text-[19px] font-semibold tracking-[-0.02em] mb-3">How it is made</h3>
               <p className="text-muted-foreground mb-3">
-                The signature is generated using HMAC-SHA256 with your Secret Key:
+                <code>signature = HMAC-SHA256(user_id + payout + transaction_id, secret key)</code> as lowercase hex, using the three values exactly as we sent them
+                (payout with 4 decimals, e.g. <code>1.2500</code>). For tracking-link conversions <code>user_id</code> is empty.
               </p>
-              <CodeBlock 
+              <CodeBlock
                 id="signature-verify"
-                code={`// PHP Example
-$secret_key = "YOUR_SECRET_KEY";
-$string_to_sign = $user_id . $payout . $transaction_id;
-$expected_signature = hash_hmac('sha256', $string_to_sign, $secret_key);
-
-if ($signature === $expected_signature) {
-    // Valid postback - process the conversion
-} else {
-    // Invalid signature - reject the request
+                code={`// PHP
+$secret = "YOUR_SECRET_KEY";
+$expected = hash_hmac('sha256', $_GET['user_id'] . $_GET['payout'] . $_GET['txn'], $secret);
+if (!hash_equals($expected, $_GET['sig'])) {
+    http_response_code(403); // not from OfferZoro
+    exit;
 }`}
               />
-
-              <CodeBlock 
-                id="signature-verify-node"
-                code={`// Node.js Example
-const crypto = require('crypto');
-
-const secretKey = "YOUR_SECRET_KEY";
-const stringToSign = user_id + payout + transaction_id;
-const expectedSignature = crypto
-  .createHmac('sha256', secretKey)
-  .update(stringToSign)
-  .digest('hex');
-
-if (signature === expectedSignature) {
-  // Valid postback - process the conversion
-} else {
-  // Invalid signature - reject the request
+              <div className="mt-4">
+                <CodeBlock
+                  id="signature-verify-node"
+                  code={`// Node.js
+const crypto = require("crypto")
+const { user_id, payout, txn, sig } = req.query
+const expected = crypto.createHmac("sha256", process.env.OFFERZORO_SECRET)
+  .update(\`\${user_id}\${payout}\${txn}\`)
+  .digest("hex")
+if (!sig || !crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(String(sig)))) {
+  return res.status(403).end()
 }`}
-              />
-
+                />
+              </div>
               <div className="bg-oz-bad-soft border border-oz-bad-line rounded-lg p-4 mt-6">
                 <p className="text-oz-bad">
-                  <strong>Important:</strong> Always verify the signature before crediting users. Never expose your Secret Key in client-side code.
+                  <strong>Keep the secret key on your server.</strong> If it leaks, make a new one on the Postbacks page; the old one stops working right away.
                 </p>
               </div>
             </section>
@@ -362,32 +324,19 @@ if (signature === expectedSignature) {
             {/* FAQ */}
             <section id="faq" className="mb-12">
               <h2 className="text-[28px] font-semibold tracking-[-0.035em] mb-4">Frequently Asked Questions</h2>
-              
               <div className="space-y-4">
-                <div className="border rounded-lg p-4">
-                  <h4 className="font-semibold mb-2">How long does placement approval take?</h4>
-                  <p className="text-muted-foreground text-sm">
-                    Placement approval typically takes up to 24 hours. You will receive an email notification once your placement is approved.
-                  </p>
-                </div>
-                <div className="border rounded-lg p-4">
-                  <h4 className="font-semibold mb-2">What is the minimum payout threshold?</h4>
-                  <p className="text-muted-foreground text-sm">
-                    The minimum payout threshold is $50. Payments are processed on a NET-30 basis.
-                  </p>
-                </div>
-                <div className="border rounded-lg p-4">
-                  <h4 className="font-semibold mb-2">Can I use OfferZoro on mobile apps?</h4>
-                  <p className="text-muted-foreground text-sm">
-                    Yes! You can integrate our offerwall into iOS and Android apps using a WebView component with the same iframe/URL integration method.
-                  </p>
-                </div>
-                <div className="border rounded-lg p-4">
-                  <h4 className="font-semibold mb-2">How do I test the integration?</h4>
-                  <p className="text-muted-foreground text-sm">
-                    Enable &quot;Test Mode&quot; in your placement settings to receive test postbacks without real conversions.
-                  </p>
-                </div>
+                {[
+                  ['When is my user credited?', "When the conversion is approved. Most are approved right away; some wait for a review, and the user sees them as waiting for approval on the wall's My rewards tab until then."],
+                  ['How much does the user get?', 'Your earning × the share you give users × your coins per $1 (plus any boost you run). That number is {user_reward}; credit it as it is, it is never dollars.'],
+                  ['When do I get paid?', 'Your Payments page shows the minimum for each payment method, the payout schedule and how long new earnings are held before they can be paid.'],
+                  ['Can I use OfferZoro in a mobile app?', 'Yes. Open the offerwall link in a WebView or the browser. Offers open in a new tab so app-store links work.'],
+                  ['How do I test my integration?', 'Use Send test on the postback page. It calls your URL with sample values and status=test, and shows your server’s answer.'],
+                ].map(([q, a]) => (
+                  <div key={q} className="border rounded-lg p-4">
+                    <h4 className="font-semibold mb-2">{q}</h4>
+                    <p className="text-muted-foreground text-sm">{a}</p>
+                  </div>
+                ))}
               </div>
             </section>
 

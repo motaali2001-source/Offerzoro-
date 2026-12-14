@@ -191,6 +191,8 @@ export async function testOfferwallPostback(id: number) {
   const userReward = wallPoints(payout, wall)
   const transactionId = `test_${Date.now()}`
 
+  const { getPublisherSecret, postbackSignature } = await import("@/lib/postback/signing")
+  const payoutText = payout.toFixed(4)
   const result = await deliverOfferwallPostback(wall.postbackUrl, {
     click_id: click?.clickId || "test_click_123",
     offer_id: latestClick?.offer?.id || 0,
@@ -199,13 +201,23 @@ export async function testOfferwallPostback(id: number) {
     user_reward: userReward,
     points: userReward,
     currency: wall.currencyName || "Points",
-    payout: payout.toFixed(2),
+    payout: payoutText,
     status: "test",
     txn_id: transactionId,
     transaction_id: transactionId,
     sub1: click?.subId1 || "test_sub1",
     sub2: click?.subId2 || "test_sub2",
     sub3: click?.subId3 || "test_sub3",
+    sub4: click?.subId4 || "test_sub4",
+    sub5: click?.subId5 || "test_sub5",
+    subid: click?.subId1 || "test_sub1",
+    event_id: "",
+    event_name: "",
+    country: click?.country || "US",
+    ip: click?.ipAddress || "203.0.113.10",
+    conversion_id: 0,
+    timestamp: Math.floor(Date.now() / 1000),
+    signature: postbackSignature(testUserId, payoutText, transactionId, await getPublisherSecret(affiliateId)),
   })
 
   return {
@@ -435,36 +447,19 @@ export async function getOfferwallOffers(apiKey: string, country?: string) {
 
 // Get user balance and stats for offerwall
 export async function getOfferwallUserBalance(apiKey: string, externalUserId: string) {
-  const wall = await getOfferwallByApiKey(apiKey)
-  if (!wall) return { error: "Invalid API key" }
-  
-  // Get user's completed clicks (conversions)
-  const userClicks = await db
-    .select()
-    .from(offerwallClick)
-    .where(and(
-      eq(offerwallClick.offerwallId, wall.id),
-      eq(offerwallClick.externalUserId, externalUserId)
-    ))
-  
-  // Converted, or converted and then approved by an admin: both are earned.
-  const completedClicks = userClicks.filter(c => c.status === 'converted' || c.status === 'approved')
-  const pendingClicks = userClicks.filter(c => c.status === 'clicked')
-  
-  const totalEarned = completedClicks.reduce((sum, c) => sum + (c.pointsAwarded || 0), 0)
-  const pendingPoints = pendingClicks.reduce((sum, c) => sum + (c.pointsAwarded || 0), 0)
-  
+  const status = await getUserRewardStatus(apiKey, externalUserId)
+  if ('error' in status && status.error) return { error: status.error }
   return {
-    balance: totalEarned,
-    pending: pendingPoints,
-    completedOffers: completedClicks.length,
-    pendingOffers: pendingClicks.length,
-    recentActivity: userClicks.slice(0, 10).map(c => ({
-      offerId: c.offerId,
-      points: c.pointsAwarded,
-      status: c.status,
-      createdAt: c.createdAt,
-    }))
+    balance: status.totalPoints,
+    pending: status.pendingPoints,
+    completedOffers: status.completedOffers,
+    pendingOffers: status.pendingOffers,
+    recentActivity: status.rewards.slice(0, 10).map((r) => ({
+      offerId: r.offerId,
+      points: r.pointsAwarded,
+      status: r.status,
+      createdAt: r.createdAt,
+    })),
   }
 }
 
@@ -569,40 +564,67 @@ export async function trackOfferwallClick(
   }
 }
 
+/**
+ * A user's rewards on one offerwall, from the conversions themselves, so it
+ * always matches the reward postbacks the publisher received:
+ *  - credited: approved (the "confirmed" postback was sent)
+ *  - pending:  completed, waiting for approval (nothing sent yet)
+ *  - reversed: rejected or taken back (a "rejected" postback if it had been credited)
+ *  - started:  opened but not completed yet
+ */
+export type RewardState = 'credited' | 'pending' | 'reversed' | 'started'
+
 export async function getUserRewardStatus(apiKey: string, externalUserId: string) {
   const wall = await getOfferwallByApiKey(apiKey)
-  if (!wall) return { error: "Invalid API key", rewards: [] }
-  
-  const clicks = await db
-    .select({
-      id: offerwallClick.id,
-      offerId: offerwallClick.offerId,
-      status: offerwallClick.status,
-      pointsAwarded: offerwallClick.pointsAwarded,
-      createdAt: offerwallClick.createdAt,
-      convertedAt: offerwallClick.convertedAt,
-      offerName: offer.name,
-      offerImage: offer.image,
-    })
-    .from(offerwallClick)
-    .innerJoin(offer, eq(offerwallClick.offerId, offer.id))
-    .where(
-      and(
-        eq(offerwallClick.offerwallId, wall.id),
-        eq(offerwallClick.externalUserId, externalUserId)
-      )
-    )
-    .orderBy(desc(offerwallClick.createdAt))
-  
-  const earned = (status: string) => status === 'converted' || status === 'approved'
-  const totalPoints = clicks
-    .filter(c => earned(c.status))
-    .reduce((sum, c) => sum + (c.pointsAwarded || 0), 0)
-  
+  if (!wall) return { error: "Invalid API key", rewards: [], totalPoints: 0, pendingPoints: 0, pendingOffers: 0, completedOffers: 0 }
+
+  const res = await db.execute(sql`
+    select w."id", w."offerId", w."createdAt", w."convertedAt", w."pointsAwarded",
+      o."name" as "offerName", o."image" as "offerImage",
+      coalesce(sum(case when c.status = 'approved' then c."userReward"::numeric end), 0) as credited,
+      coalesce(sum(case when c.status = 'pending' then c."userReward"::numeric end), 0) as pending,
+      coalesce(sum(case when c.status in ('rejected', 'chargeback') then c."userReward"::numeric end), 0) as reversed,
+      count(c.id) filter (where c.status = 'approved')::int as n_approved,
+      count(c.id) filter (where c.status = 'pending')::int as n_pending,
+      count(c.id)::int as n_all
+    from "offerwall_click" w
+    join "offer" o on o."id" = w."offerId"
+    left join "conversion" c on c."clickId" = w."clickId"
+    where w."offerwallId" = ${wall.id} and w."externalUserId" = ${externalUserId}
+    group by w."id", o."name", o."image"
+    order by w."createdAt" desc
+    limit 200
+  `)
+  const num = (v: unknown) => Math.round(Number(v ?? 0) || 0)
+  // Raw rows give "timestamp without time zone" as text; it is UTC (as drizzle reads it).
+  const when = (v: unknown): Date | null => {
+    if (!v) return null
+    if (v instanceof Date) return v
+    const t = String(v)
+    return new Date(/[zZ]|[+-]\d\d:?\d\d$/.test(t) ? t : `${t.replace(" ", "T")}Z`)
+  }
+  const rewards = (res.rows as Record<string, unknown>[]).map((r) => {
+    const nAll = Number(r.n_all), nApproved = Number(r.n_approved), nPending = Number(r.n_pending)
+    const state: RewardState = nApproved > 0 ? 'credited' : nPending > 0 ? 'pending' : nAll > 0 ? 'reversed' : 'started'
+    const points = state === 'credited' ? num(r.credited) : state === 'pending' ? num(r.pending) : state === 'reversed' ? num(r.reversed) : num(r.pointsAwarded)
+    return {
+      id: Number(r.id),
+      offerId: Number(r.offerId),
+      status: state,
+      pointsAwarded: points,
+      /** Points of further steps of the same offer still waiting for approval. */
+      pendingPoints: state === 'credited' ? num(r.pending) : 0,
+      createdAt: when(r.createdAt) as Date,
+      convertedAt: when(r.convertedAt),
+      offerName: String(r.offerName ?? ''),
+      offerImage: (r.offerImage as string | null) ?? null,
+    }
+  })
   return {
-    rewards: clicks,
-    totalPoints,
-    pendingOffers: clicks.filter(c => c.status === 'clicked').length,
-    completedOffers: clicks.filter(c => earned(c.status)).length,
+    rewards,
+    totalPoints: rewards.reduce((s, r) => s + (r.status === 'credited' ? r.pointsAwarded : 0), 0),
+    pendingPoints: rewards.reduce((s, r) => s + (r.status === 'pending' ? r.pointsAwarded : r.pendingPoints), 0),
+    pendingOffers: rewards.filter((r) => r.status === 'pending').length,
+    completedOffers: rewards.filter((r) => r.status === 'credited').length,
   }
 }

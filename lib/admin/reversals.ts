@@ -27,6 +27,13 @@ export async function reverseApproved(
     .returning({ id: conversion.id, payout: conversion.payout, affiliateId: conversion.affiliateId, offerId: conversion.offerId, userId: conversion.userId })
   if (!row) return { ok: false }
 
+  // The offerwall click stops counting for the user, unless another step of it still does.
+  await tx.execute(sql`
+    update offerwall_click w set status = 'rejected'
+    where w."clickId" = (select "clickId" from conversion where id = ${row.id})
+      and not exists (select 1 from conversion c where c."clickId" = w."clickId" and c.status in ('approved', 'pending'))
+  `)
+
   const amount = Number.parseFloat(String(row.payout ?? 0)) || 0
   await tx.insert(chargeback).values({
     userId: row.userId,
