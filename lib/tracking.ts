@@ -107,9 +107,22 @@ const ECHO_KEYS = new Set([
 // AdBreak echoes sub1).
 const SOURCE_ECHO_PARAM: Record<string, string> = {}
 
+/**
+ * Traffic Icon (Affise) and offers added by hand use one fixed sub layout,
+ * the same one the missing-postback upload reads from their reports:
+ *   sub1        OfferZoro click ID
+ *   sub2        offerwall user (empty for tracking-link clicks)
+ *   sub3-sub7   the publisher's own sub IDs 1-5
+ * A fixed value the admin put in the offer link for sub3-sub8 is kept.
+ */
+export function usesFixedSubLayout(source: string | null | undefined): boolean {
+  const s = (source || "").trim().toLowerCase()
+  return s === "" || s === "trafficicon" || s === "manual" || s === "internal" || s === "direct"
+}
+
 export interface OutboundContext {
   clickId: string
-  /** The publisher's sub IDs 1-5 (tracking links). Sent on as sub2..sub6. */
+  /** The publisher's sub IDs 1-5 (tracking links). Sent on as sub2..sub6 (sub3..sub7 for Traffic Icon and manual offers). */
   subs?: PublisherSubs
   /** Offerwall end user. Sent on as sub2 (AdBreak convention). */
   endUserId?: string | null
@@ -128,8 +141,9 @@ export interface OutboundContext {
  * The network's own parameters (aff_id, offer_id, pub id ...) are never
  * touched or duplicated, so its own attribution keeps working.
  *
- * The publisher's sub IDs ride along as sub2..sub6 for the network's reports;
- * we never depend on them coming back, because they are stored on the click.
+ * The publisher's sub IDs ride along as sub2..sub6 for the network's reports
+ * (Traffic Icon and manual offers: see usesFixedSubLayout); we never depend
+ * on them coming back, because they are stored on the click.
  */
 export function buildOutboundUrl(offerUrl: string, ctx: OutboundContext): string {
   let url: URL
@@ -137,6 +151,15 @@ export function buildOutboundUrl(offerUrl: string, ctx: OutboundContext): string
     url = new URL(offerUrl.trim())
   } catch {
     return offerUrl
+  }
+
+  // What the offer link itself says for sub2..sub8, before anything is filled.
+  const fixedLayout = usesFixedSubLayout(ctx.source)
+  const linkSubs = new Map<string, string>()
+  if (fixedLayout) {
+    for (const [key, value] of url.searchParams.entries()) {
+      if (/^sub[2-8]$/i.test(key)) linkSubs.set(key.toLowerCase(), value)
+    }
   }
 
   // Template slots in the path, e.g. https://net.com/c/123/{click_id}
@@ -153,6 +176,22 @@ export function buildOutboundUrl(offerUrl: string, ctx: OutboundContext): string
   const sourceKey = (ctx.source || "").toLowerCase()
   const extra = SOURCE_ECHO_PARAM[sourceKey]
   if (extra) url.searchParams.set(extra, ctx.clickId)
+
+  if (fixedLayout) {
+    // sub2 is only ever the offerwall user; sub3-sub7 the publisher's subs.
+    // A slot the link left empty or as a template is not given our click ID.
+    for (let i = 2; i <= 8; i++) {
+      const key = `sub${i}`
+      for (const k of Array.from(url.searchParams.keys())) if (k.toLowerCase() === key && k !== key) url.searchParams.delete(k)
+      const own = linkSubs.get(key)
+      const fixed = own !== undefined && own.trim() !== "" && !isPlaceholderValue(own) ? own : null
+      const ours = i === 2 ? ctx.endUserId || null : i <= 7 ? ctx.subs?.[i - 3] || null : null
+      const value = i === 2 ? ours ?? fixed : fixed ?? ours
+      if (value) url.searchParams.set(key, value)
+      else url.searchParams.delete(key)
+    }
+    return url.toString()
+  }
 
   if (ctx.endUserId) url.searchParams.set("sub2", ctx.endUserId)
   ctx.subs?.forEach((v, i) => {

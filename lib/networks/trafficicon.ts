@@ -13,8 +13,9 @@ import { categoryOf, countriesOf, devicesOf, keyHint, normalizeIps } from "@/lib
  *           /3.0/partner/offers. Each offer has an int id, title, link
  *           (https://…/click?pid=…&offer_id=…), logo, payments per goal
  *           (revenue = our payout, currency), countries and OS.
- *  Clicks   Our click ID goes in sub1 (and click_id); the publisher's sub IDs
- *           ride along as sub2–sub6 (Affise has sub1–sub8).
+ *  Clicks   Our click ID goes in sub1 (and click_id), the offerwall user in
+ *           sub2, the publisher's sub IDs in sub3–sub7 (Affise has
+ *           sub1–sub8). Missing-postback uploads read reports the same way.
  *  Postback Affise has no click ID macro for affiliates, so the click ID
  *           comes back as {sub1}. {offerid}, {goal}, {sum}, {currency},
  *           {status} (1 approved, 2 pending, 3 declined, 5 approved on hold),
