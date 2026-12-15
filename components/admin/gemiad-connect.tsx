@@ -139,7 +139,7 @@ export function GemiAdPanel({ n, onEdit, postback }: { n: NetworkEntry; onEdit: 
       <div className="mt-4 rounded-2xl bg-[#F7F5FF] p-4 ring-1 ring-inset ring-[#4C2EE6]/10">
         <p className="text-[14px] font-semibold text-ink">Connect GemiAd to pull its offers</p>
         <p className="mt-1 text-[12.5px] leading-relaxed text-muted-foreground">
-          You need the placement ID and its API key from the GemiAd dashboard. OfferZoro fetches the offers and keeps them in sync every day (GemiAd allows 5
+          You need the placement ID and its API key from the GemiAd dashboard. OfferZoro fetches the offers and keeps them in sync every 30 minutes (GemiAd allows 5
           requests a minute, so Test once and then Connect).
         </p>
         <Button size="sm" className="mt-3" onClick={onEdit}>

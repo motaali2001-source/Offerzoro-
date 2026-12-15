@@ -1,19 +1,22 @@
 import { NextRequest, NextResponse } from "next/server"
 import { isCronOrAdmin } from "@/lib/cron-auth"
-import { getPausedSources } from "@/lib/network-control"
-import { syncAllNetworks } from "@/lib/networks/registry"
+import { isAdminRequest } from "@/lib/cron-auth"
+import { syncOffersIfDue } from "@/lib/networks/auto-sync"
 
 export const maxDuration = 60
 
-// Daily sync (vercel.json cron) and the admin "Sync offers" button: every
-// connected network (AdBreak Media, Torox) that isn't paused.
+// Every 30 minutes (vercel.json cron) and the admin "Sync offers" button:
+// every connected network that isn't paused. Offerwalls also start it when
+// the last sync is over 30 minutes old (lib/networks/auto-sync.ts).
 // GET /api/sync-offers
 export async function GET(request: NextRequest) {
   if (!(await isCronOrAdmin(request))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
   try {
-    const results = await syncAllNetworks(await getPausedSources())
+    const run = await syncOffersIfDue((await isAdminRequest()) ? "admin" : "schedule", { force: true })
+    if (!run.ran) return NextResponse.json({ success: true, synced: 0, updated: 0, results: [], warnings: ["A sync started a few seconds ago. Try again in a moment."] })
+    const results = run.results
     const n = (r: unknown, ...keys: string[]) => keys.reduce((s, k) => s + (Number((r as Record<string, unknown> | undefined)?.[k]) || 0), 0)
     const synced = results.reduce((s, r) => s + n(r.result, "synced", "created"), 0)
     const updated = results.reduce((s, r) => s + n(r.result, "updated"), 0)

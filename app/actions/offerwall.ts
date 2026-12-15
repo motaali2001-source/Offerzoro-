@@ -10,6 +10,7 @@ import { after } from "next/server"
 import { auth } from "@/lib/auth"
 import { headers } from "next/headers"
 import { revalidatePath } from "next/cache"
+import { syncOffersSoonIfDue } from "@/lib/networks/auto-sync"
 import { nanoid } from "nanoid"
 import { getDefaultPublisherCutPercent } from "@/lib/settings"
 import { money4, publisherPayout, wallPoints } from "@/lib/payout-rules"
@@ -344,6 +345,8 @@ function liveOffersForWalls(): Promise<LiveOfferRow[]> {
 export async function getOfferwallOffers(apiKey: string, country?: string) {
   const wall = await getOfferwallByApiKey(apiKey)
   if (!wall) return { error: "Invalid API key", offers: [] }
+  // Keep network offers fresh: a sync runs after this answer if the last one is over 30 minutes old.
+  syncOffersSoonIfDue()
 
   // Everything below only needs the wall, so it is fetched side by side.
   const [[aff], allOffers, rules, boost, defaultCut] = await Promise.all([

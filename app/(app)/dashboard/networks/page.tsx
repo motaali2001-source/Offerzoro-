@@ -4,12 +4,38 @@ import { Suspense } from "react"
 import { NetworkHub } from "@/components/admin/network-hub"
 import { Skeleton } from "@/components/ui/skeleton"
 import { getNetworkHub } from "@/app/actions/network-hub"
+import { getAutoSyncStatus, SYNC_EVERY_MINUTES } from "@/lib/networks/auto-sync"
+import { RefreshCw } from "lucide-react"
 
 export const dynamic = "force-dynamic"
 
+function ago(iso: string) {
+  const min = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000))
+  if (min < 1) return "just now"
+  if (min < 60) return `${min} min ago`
+  const h = Math.round(min / 60)
+  return h < 48 ? `${h} h ago` : `${Math.round(h / 24)} days ago`
+}
+
 async function HubData() {
-  const hub = await getNetworkHub()
-  return <NetworkHub entries={hub.entries} totals={hub.totals} />
+  const [hub, auto] = await Promise.all([getNetworkHub(), getAutoSyncStatus()])
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-2xl bg-white px-4 py-3 text-[13.5px] text-[#5F6479] ring-1 ring-[#0F1222]/[0.06]">
+        <RefreshCw className="h-4 w-4 text-[#4C2EE6]" />
+        <span className="font-semibold text-[#0F1222]">Offers sync automatically every {SYNC_EVERY_MINUTES} minutes.</span>
+        {auto ? (
+          <span>
+            Last run {ago(auto.at)}: {auto.synced} new, {auto.updated} updated
+            {auto.errors.length ? <span className="text-rose-600"> · {auto.errors.join(" · ")}</span> : null}
+          </span>
+        ) : (
+          <span>The first automatic run hasn&apos;t happened yet.</span>
+        )}
+      </div>
+      <NetworkHub entries={hub.entries} totals={hub.totals} />
+    </div>
+  )
 }
 
 export default function NetworksPage() {
@@ -19,7 +45,7 @@ export default function NetworksPage() {
         eyebrow="Offers & traffic"
         icon={Network}
         title="Networks"
-        description="Where OfferZoro's offers come from: AdBreak Media, Torox, Traffic Icon, Lootably and GemiAd. Connect a network, sync its offers or add Traffic Icon offers by hand, pause it (its offers leave every wall and the daily sync skips it), or copy its postback URL."
+        description="Where OfferZoro's offers come from: AdBreak Media, Torox, Traffic Icon, Lootably and GemiAd. Connect a network, sync its offers or add Traffic Icon offers by hand, pause it (its offers leave every wall and the automatic sync skips it), or copy its postback URL."
       />
 
       <Suspense fallback={<Skeleton className="h-[520px] rounded-2xl" />}>

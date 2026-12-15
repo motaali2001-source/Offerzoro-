@@ -241,7 +241,7 @@ export function ToroxPanel({ n, onEdit }: { n: NetworkEntry; onEdit: () => void 
       <div className="mt-4 rounded-2xl bg-[#F7F5FF] p-4 ring-1 ring-inset ring-[#4C2EE6]/10">
         <p className="text-[14px] font-semibold text-ink">Connect Torox to pull its offers</p>
         <p className="mt-1 text-[12.5px] leading-relaxed text-muted-foreground">
-          You need your Publisher ID, and the App ID and App Key of an App Placement. OfferZoro fetches the offers, keeps them in sync every day and checks
+          You need your Publisher ID, and the App ID and App Key of an App Placement. OfferZoro fetches the offers, keeps them in sync every 30 minutes and checks
           every postback&apos;s signature.
         </p>
         <Button size="sm" className="mt-3" onClick={onEdit}>

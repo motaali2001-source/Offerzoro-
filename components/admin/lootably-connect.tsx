@@ -151,7 +151,7 @@ export function LootablyPanel({ n, onEdit, postback, webhook }: { n: NetworkEntr
         <p className="text-[14px] font-semibold text-ink">Connect Lootably to pull its offers</p>
         <p className="mt-1 text-[12.5px] leading-relaxed text-muted-foreground">
           You need the API key and placement ID from Lootably&apos;s Offers API page, and the placement&apos;s Postback Secret. OfferZoro fetches the offers, keeps them
-          in sync every day and checks every postback&apos;s hash.
+          in sync every 30 minutes and checks every postback&apos;s hash.
         </p>
         <Button size="sm" className="mt-3" onClick={onEdit}>
           <PlugZap /> Connect Lootably
