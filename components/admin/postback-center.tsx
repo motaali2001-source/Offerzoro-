@@ -63,6 +63,8 @@ const OUTCOME: Record<string, { label: string; className: string }> = {
   unmatched: { label: "Unmatched", className: "bg-orange-50 text-orange-800 ring-orange-200" },
   blocked: { label: "Blocked user", className: "bg-rose-50 text-rose-700 ring-rose-200" },
   repaired: { label: "Repaired", className: "bg-sky-50 text-sky-700 ring-sky-200" },
+  approved: { label: "Approved", className: "bg-violet-50 text-violet-700 ring-violet-200" },
+  resent: { label: "Re-sent", className: "bg-sky-50 text-sky-700 ring-sky-200" },
   ignored: { label: "Ignored", className: "bg-[#F5F2FF] text-[#5F6479] ring-[#0F1222]/10" },
   "auth-failed": { label: "Wrong token", className: "bg-rose-50 text-rose-700 ring-rose-200" },
   invalid: { label: "Rejected", className: "bg-rose-50 text-rose-700 ring-rose-200" },

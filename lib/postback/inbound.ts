@@ -36,7 +36,7 @@ import { levelBonusFor, withLevelBonus } from "@/lib/programs/levels"
 import { blockLabel, findBlock as findTrafficBlock } from "@/lib/fraud/blocks"
 import { ensureOpsSchema } from "@/lib/ops/schema"
 
-export type PostbackSource = "global" | "track" | "offerwall" | "network" | "test" | "replay"
+export type PostbackSource = "global" | "track" | "offerwall" | "network" | "test" | "replay" | "upload"
 
 export interface PostbackContext {
   source: PostbackSource
@@ -46,6 +46,12 @@ export interface PostbackContext {
   callerIp?: string | null
   /** Work out what would happen, write nothing, send nothing. */
   dryRun?: boolean
+  /**
+   * Overrides the Settings approval mode for matched conversions: "auto"
+   * approves them on arrival and sends their postbacks, "manual" keeps them
+   * pending. Used by the missing-postback upload, where the admin decides.
+   */
+  approval?: "auto" | "manual"
 }
 
 export type Outcome =
@@ -444,14 +450,14 @@ async function existingConversion(
   return row ?? null
 }
 
-async function makePlan(p: Params, m: Match): Promise<PostbackPlan> {
+async function makePlan(p: Params, m: Match, ctx: PostbackContext): Promise<PostbackPlan> {
   // The same cut publishers see on the offer: the offer's own cut, else the
   // platform default from Settings.
   const defaultCut = await getDefaultPublisherCutPercent()
   // Instant (default): an exactly matched conversion is approved on arrival
   // and the publisher's postback fires. Manual: it waits for an admin.
   // Conversions matched only by publisher ID, or not at all, always wait.
-  const approval = await getConversionApprovalMode()
+  const approval = ctx.approval ?? (await getConversionApprovalMode())
 
   let offerData: OfferRow | undefined
   let aff: AffRow | undefined
@@ -913,7 +919,7 @@ export async function processPostback(sp: URLSearchParams, ctx: PostbackContext)
     await ensureNumericPublisherIds()
     await ensureOutboundTable()
     const m = await match(p, ctx)
-    plan = await makePlan(p, m)
+    plan = await makePlan(p, m, ctx)
     const matchText = describeMatch(plan)
 
     if (ctx.dryRun) {

@@ -30,6 +30,7 @@ import {
   UsersRound,
   Wallet,
   Webhook,
+  FileUp,
   X,
 } from "lucide-react"
 import { toast } from "sonner"
@@ -83,6 +84,7 @@ const GROUPS: { title: string; items: Item[] }[] = [
       { href: "/dashboard/networks", label: "Networks", icon: Network, badge: "networkErrors", area: "networks" },
       { href: "/dashboard/conversions", label: "Conversions", icon: CheckCircle, badge: "pendingConversions", area: "conversions" },
       { href: "/dashboard/postbacks", label: "Postbacks", icon: Webhook, badge: "failedPostbacks", area: "postbacks" },
+      { href: "/dashboard/missing-postbacks", label: "Missing postbacks", icon: FileUp, area: "postbacks" },
     ],
   },
   {

@@ -113,6 +113,7 @@ export const PATH_AREAS: [string, Area][] = [
   ["/dashboard/networks", "networks"],
   ["/dashboard/conversions", "conversions"],
   ["/dashboard/postbacks", "postbacks"],
+  ["/dashboard/missing-postbacks", "postbacks"],
   ["/dashboard/payouts", "payouts"],
   ["/dashboard/invoices", "payouts"],
   ["/dashboard/fraud", "fraud"],
