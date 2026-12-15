@@ -5,7 +5,7 @@ import { syncOffersIfDue } from "@/lib/networks/auto-sync"
 
 export const maxDuration = 60
 
-// Every 30 minutes (vercel.json cron) and the admin "Sync offers" button:
+// Daily (vercel.json cron; Hobby plan), an outside scheduler every 30 minutes, and the admin "Sync offers" button:
 // every connected network that isn't paused. Offerwalls also start it when
 // the last sync is over 30 minutes old (lib/networks/auto-sync.ts).
 // GET /api/sync-offers

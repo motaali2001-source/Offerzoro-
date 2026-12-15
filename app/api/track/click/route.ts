@@ -1,3 +1,4 @@
+import { syncOffersSoonIfDue } from "@/lib/networks/auto-sync"
 import { db } from '@/lib/db'
 import { isLiveOffer } from '@/lib/live-offers'
 import { offer, affiliateOffer } from '@/lib/db/schema'
@@ -20,6 +21,7 @@ export const dynamic = 'force-dynamic'
  * click ID and their sub IDs.
  */
 export async function GET(request: NextRequest) {
+  syncOffersSoonIfDue()
   try {
     const sp = request.nextUrl.searchParams
     const affId = (sp.get('aff_id') || sp.get('aff') || '').trim()

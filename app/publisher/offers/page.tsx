@@ -1,9 +1,12 @@
 import { redirect } from "next/navigation"
 import { getAvailableOffers, getMyOffers, getPublisherProfile } from "@/app/actions/publisher"
 import { OffersList } from "@/components/publisher/offers-list"
+import { syncOffersSoonIfDue } from "@/lib/networks/auto-sync"
 import { Screen } from "@/components/publisher/studio"
 
 export default async function BrowseOffersPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+  // Network offers refresh in the background when the last sync is over 30 minutes old.
+  syncOffersSoonIfDue()
   const profile = await getPublisherProfile()
   if (!profile || profile.status !== "active") redirect("/publisher")
 

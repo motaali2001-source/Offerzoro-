@@ -6,10 +6,13 @@ import { getPausedSources } from "@/lib/network-control"
 import { syncAllNetworks } from "@/lib/networks/registry"
 
 // Offers from every connected network are refreshed every 30 minutes, so all
-// offerwalls show current offers, payouts and countries. Two things start it:
-//  - the scheduler (vercel.json → /api/sync-offers), and
-//  - any offerwall being opened when the last sync is over 30 minutes old
-//    (runs after the wall has answered, so users never wait for it).
+// offerwalls show current offers, payouts and countries. What starts it:
+//  - an offerwall loading, a tracking-link click or the publisher Offers page,
+//    when the last sync is over 30 minutes old (it runs after the answer has
+//    gone out, so nobody waits for it);
+//  - /api/sync-offers: the daily Vercel cron (Vercel's Hobby plan allows only
+//    daily crons), the admin Sync offers button, or an outside scheduler
+//    calling it every 30 minutes with the CRON_SECRET as a Bearer token.
 // Only one sync runs at a time: whoever claims the slot first runs it.
 
 export const SYNC_EVERY_MINUTES = 30
@@ -73,7 +76,7 @@ let lastCheck = 0
 export function syncOffersSoonIfDue() {
   if (Date.now() - lastCheck < 60_000) return
   lastCheck = Date.now()
-  const run = () => syncOffersIfDue("offerwall").then(() => undefined, (e) => console.error("[auto-sync]", e))
+  const run = () => syncOffersIfDue("activity").then(() => undefined, (e) => console.error("[auto-sync]", e))
   try {
     after(run)
   } catch {
