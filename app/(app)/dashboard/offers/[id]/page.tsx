@@ -76,7 +76,7 @@ export default async function OfferPage({ params }: { params: Promise<{ id: stri
         }
       >
         <HeroStats>
-          <HeroStat label="AdBreak pays" value={formatMoney(o.gross)} hint={`Publishers earn ${formatMoney(o.publisherNet)}`} />
+          <HeroStat label={o.source && networkShort(o.source) !== "Direct" ? `${networkShort(o.source)} pays` : "Offer pays"} value={formatMoney(o.gross)} hint={`Publishers earn ${formatMoney(o.publisherNet)}`} />
           <HeroStat label="Revenue · 30 days" value={formatMoney(m.revenue)} hint={`Your margin ${formatMoney(m.margin)}`} tone="good" />
           <HeroStat
             label="Approved · 30 days"

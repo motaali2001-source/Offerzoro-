@@ -1,11 +1,13 @@
 "use client"
 
 import { useState, useEffect, useCallback, useRef } from "react"
+import Link from "next/link"
+import { useRouter } from "next/navigation"
 import { networkName, networkShort } from "@/lib/networks/labels"
 import { AddTrafficIconOffer, TrafficIconOfferDialog } from "@/components/admin/trafficicon-offer-dialog"
 import Image from "next/image"
 import { toast } from "sonner"
-import { Search, RefreshCw, Trash2, Pause, Play, ImageIcon, Globe, DollarSign, MoreHorizontal, X, Upload, ListChecks, Info, Pencil, Gift, Network } from "lucide-react"
+import { Search, RefreshCw, Trash2, Pause, Play, ImageIcon, Globe, DollarSign, MoreHorizontal, X, Upload, ListChecks, Info, Pencil, Gift, Network, ArrowUpRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Card } from "@/components/ui/card"
@@ -62,6 +64,7 @@ interface Pagination {
 }
 
 export default function OffersPage() {
+  const router = useRouter()
   const [offers, setOffers] = useState<Offer[]>([])
   const [stats, setStats] = useState<Stats>({ total: 0, active: 0, paused: 0, external: 0, converting30: 0 })
   const [pagination, setPagination] = useState<Pagination>({ page: 1, limit: 50, total: 0, totalPages: 0 })
@@ -330,7 +333,16 @@ export default function OffersPage() {
               </thead>
               <tbody className="divide-y divide-[#0F1222]/[0.05]">
                 {filteredOffers.map((offer) => (
-                  <tr key={offer.id} className="transition-colors hover:bg-[#F7F8FA]">
+                  <tr
+                    key={offer.id}
+                    // Tapping anywhere on the row opens the offer's page; the
+                    // checkbox, the name link and the ⋯ menu keep their own job.
+                    onClick={(e) => {
+                      if ((e.target as HTMLElement).closest("a, button, input, label, [role=menuitem], [role=menu]")) return
+                      router.push(`/dashboard/offers/${offer.id}`)
+                    }}
+                    className="cursor-pointer transition-colors hover:bg-[#F7F8FA]"
+                  >
                     <td className="px-3 py-3">
                       <input
                         type="checkbox"
@@ -343,7 +355,12 @@ export default function OffersPage() {
                       <div className="flex items-center gap-3">
                         <OfferIcon src={offer.image} name={offer.name} className="h-10 w-10 shrink-0 rounded-xl text-sm" />
                         <div className="min-w-0">
-                          <p className="max-w-[240px] truncate text-[14px] font-semibold">{offer.name}</p>
+                          <Link
+                            href={`/dashboard/offers/${offer.id}`}
+                            className="block max-w-[240px] truncate text-[14px] font-semibold text-[#0F1222] underline-offset-2 hover:text-[#5B3DF5] hover:underline"
+                          >
+                            {offer.name}
+                          </Link>
                           <p className="text-[12px] text-[#5F6479]">#{offer.id}</p>
                         </div>
                       </div>
@@ -385,11 +402,17 @@ export default function OffersPage() {
                     <td className="px-3 py-3">
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon">
+                          <Button variant="ghost" size="icon" aria-label={`Actions for ${offer.name}`}>
                             <MoreHorizontal className="h-4 w-4" />
                           </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
+                          <DropdownMenuItem asChild>
+                            <Link href={`/dashboard/offers/${offer.id}`}>
+                              <ArrowUpRight className="mr-2 h-4 w-4" />
+                              Open offer page
+                            </Link>
+                          </DropdownMenuItem>
                           <DropdownMenuItem onClick={() => setEditOffer(offer)}>
                             <Pencil className="mr-2 h-4 w-4" />
                             Edit Offer
