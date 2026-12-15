@@ -153,6 +153,21 @@ export function OfferwallDashboard({ offerwall, stats, review = null, rules, set
   })();
 </scr` + `ipt>`
 
+  const unitName = settings.currencyName || "Points"
+  // What a user gets for each $1 an offer pays you, after the wall fee.
+  const perDollar = Math.round(settings.pointsPerDollar * (1 - settings.publisherCutPercent / 100) * (settings.userPayoutPercent / 100) * 100) / 100
+  const offersApiExample = `// Offers for one user, rewards already in ${unitName}
+fetch('${origin}/api/v1/offers?api_key=${offerwall.apiKey}&user_id=YOUR_USER_ID&device=android')
+  .then(res => res.json())
+  .then(data => {
+    for (const offer of data.offers) {
+      // offer.payout_usd: what you earn
+      // offer.points:     what your user gets (${unitName})
+      // offer.click_url:  open it on the user's device to start the offer
+      console.log(offer.name, offer.points, '${unitName.toLowerCase()}')
+    }
+  });`
+
   const apiExample = `// Fetch user rewards status
 fetch('${origin}/api/offerwall/rewards?api_key=${offerwall.apiKey}&user_id=YOUR_USER_ID')
   .then(res => res.json())
@@ -253,7 +268,8 @@ fetch('${origin}/api/offerwall/rewards?api_key=${offerwall.apiKey}&user_id=YOUR_
               </span>
             </div>
             <p className="mt-2 text-[14.5px] text-white/55">
-              $1 = {settings.pointsPerDollar.toLocaleString("en-US")} {settings.currencyName || "Points"} · users get {settings.userPayoutPercent}% of your earnings
+              Users get {perDollar.toLocaleString("en-US")} {unitName} for each $1 you earn ({settings.userPayoutPercent}% of your earnings, at $1 ={" "}
+              {settings.pointsPerDollar.toLocaleString("en-US")} {unitName})
             </p>
           </div>
           <Button asChild variant="frost" className="h-10 w-fit rounded-full px-4">
@@ -334,7 +350,7 @@ fetch('${origin}/api/offerwall/rewards?api_key=${offerwall.apiKey}&user_id=YOUR_
           { label: "Views", value: (stats?.totalImpressions || 0).toLocaleString("en-US") },
           { label: "Clicks", value: (stats?.totalClicks || 0).toLocaleString("en-US"), note: `${ctr.toFixed(1)}% of views` },
           { label: "Conversions", value: (stats?.totalConversions || 0).toLocaleString("en-US"), tone: "good" },
-          { label: `${settings.currencyName || "Points"} per $1`, value: settings.pointsPerDollar.toLocaleString("en-US"), tone: "brand" },
+          { label: `User gets per $1`, value: `${perDollar.toLocaleString("en-US")} ${unitName}`, note: `${settings.userPayoutPercent}% at $1 = ${settings.pointsPerDollar.toLocaleString("en-US")}`, tone: "brand" },
         ]}
       />
 
@@ -389,7 +405,7 @@ fetch('${origin}/api/offerwall/rewards?api_key=${offerwall.apiKey}&user_id=YOUR_
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="ow-rate">{settings.currencyName || "Points"} per $1</Label>
+                  <Label htmlFor="ow-rate">Exchange rate ({settings.currencyName || "Points"} per $1)</Label>
                   <Input
                     id="ow-rate"
                     type="number"
@@ -417,7 +433,7 @@ fetch('${origin}/api/offerwall/rewards?api_key=${offerwall.apiKey}&user_id=YOUR_
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="ow-share">User reward (%)</Label>
+                  <Label htmlFor="ow-share">User share of your earnings (%)</Label>
                   <Input
                     id="ow-share"
                     type="number"
@@ -434,7 +450,8 @@ fetch('${origin}/api/offerwall/rewards?api_key=${offerwall.apiKey}&user_id=YOUR_
                 {settings.publisherCutPercent > 0
                   ? ` After the ${settings.publisherCutPercent}% wall fee you earn $${exampleEarned.toFixed(2)}.`
                   : " With no wall fee you keep all of it."}{" "}
-                Your users get {settings.userPayoutPercent}% of that: {exampleReward.toLocaleString("en-US")} {settings.currencyName || "Points"}.
+                Your users get {settings.userPayoutPercent}% of that at $1 = {settings.pointsPerDollar.toLocaleString("en-US")}: {exampleReward.toLocaleString("en-US")}{" "}
+                {settings.currencyName || "Points"}. That is {perDollar.toLocaleString("en-US")} {settings.currencyName || "Points"} for each $1 an offer pays you.
               </p>
               <div className="space-y-2">
                 <Label>Accent colour</Label>
@@ -519,6 +536,50 @@ fetch('${origin}/api/offerwall/rewards?api_key=${offerwall.apiKey}&user_id=YOUR_
                 </p>
                 <pre className="mt-3 max-h-72 overflow-auto rounded-2xl border border-white/[0.06] bg-[#05060A] p-4 font-mono text-[12px] leading-relaxed text-white/75">
                   <code>{snippet.code}</code>
+                </pre>
+              </Surface>
+
+              <Surface className="p-5 sm:p-6">
+                <div className="flex items-center justify-between gap-3">
+                  <CardLabel>Offers API</CardLabel>
+                  <button type="button" onClick={() => copyToClipboard(offersApiExample, "Offers API example")} className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12.5px] font-medium text-[#C2B6FF] hover:bg-white/[0.05]">
+                    <Copy className="h-3.5 w-3.5" /> Copy
+                  </button>
+                </div>
+                <p className="mt-1.5 text-[13px] leading-relaxed text-white/50">
+                  Build your own offer list. Every offer comes with what you earn and what your user gets, already worked out with this wall&apos;s settings.
+                </p>
+                <div className="mt-3 flex items-center gap-2 rounded-2xl border border-white/[0.08] bg-white/[0.03] p-1.5 pl-4">
+                  <code className="min-w-0 flex-1 truncate font-mono text-[12.5px] text-white/85">GET {origin}/api/v1/offers?api_key={offerwall.apiKey}&amp;user_id=YOUR_USER_ID</code>
+                  <Button
+                    variant="frost"
+                    size="icon-sm"
+                    className="h-9 w-9 shrink-0 rounded-full"
+                    onClick={() => copyToClipboard(`${origin}/api/v1/offers?api_key=${offerwall.apiKey}&user_id=YOUR_USER_ID`, "Offers API URL")}
+                    aria-label="Copy Offers API URL"
+                  >
+                    <Copy />
+                  </Button>
+                </div>
+                <dl className="mt-3 divide-y divide-white/[0.06] rounded-2xl border border-white/[0.07] bg-black/20 text-[13px]">
+                  {[
+                    ["payout_usd", "What you earn on the offer, in US dollars."],
+                    [
+                      "points",
+                      `What your user gets: payout_usd × ${settings.userPayoutPercent}% × ${settings.pointsPerDollar.toLocaleString("en-US")}. An offer paying you $1.00 gives ${Math.round(settings.pointsPerDollar * (settings.userPayoutPercent / 100)).toLocaleString("en-US")} ${unitName}. The same number your wall shows and your postback sends.`,
+                    ],
+                    ["steps", "For offers paid per step: each step's name and points."],
+                    ["click_url", "Open it on the user's own device (browser or WebView) when they start the offer. The click is recorded with their device, then they go to the offer."],
+                    ["Optional", "&country=US, &device=android | ios | desktop, &category=Gaming. sub1 to sub5 on click_url come back in your postback."],
+                  ].map(([k, v]) => (
+                    <div key={k} className="grid grid-cols-[96px_minmax(0,1fr)] gap-3 px-4 py-2.5">
+                      <dt className="font-mono text-[12px] text-white/80">{k}</dt>
+                      <dd className="text-white/55">{v}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <pre className="mt-3 overflow-auto rounded-2xl border border-white/[0.06] bg-[#05060A] p-4 font-mono text-[12px] leading-relaxed text-white/75">
+                  <code>{offersApiExample}</code>
                 </pre>
               </Surface>
 

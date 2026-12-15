@@ -81,6 +81,8 @@ export function OfferwallSetup({ rules, defaultRate = 100 }: { rules: WallRules;
   const unit = form.currencyName || "Points"
   const userShare = ((100 - form.publisherCutPercent) * DEFAULT_USER_SHARE) / 100
   const example = Math.round(2 * form.pointsPerDollar * (userShare / 100))
+  // What a user gets for each $1 you earn: the rate times their share.
+  const perDollar = Math.round(form.pointsPerDollar * (userShare / 100) * 100) / 100
   const rateOk = form.pointsPerDollar >= rules.minRate && form.pointsPerDollar <= rules.maxRate
   const presets = [100, 500, 1000, 5000].filter((r) => r >= rules.minRate && r <= rules.maxRate)
 
@@ -172,13 +174,14 @@ export function OfferwallSetup({ rules, defaultRate = 100 }: { rules: WallRules;
                 <Input value={form.currencyName} onChange={(e) => set({ currencyName: e.target.value })} placeholder="Or type your own" maxLength={20} className="mt-2" />
               </Field>
               <Field
-                label={`${unit} per $1 you earn`}
+                label={`Exchange rate: ${unit} per $1`}
                 htmlFor="ow-rate"
                 hint={
                   rateOk ? (
                     <>
-                      An offer paying you <b className="text-white/80">$2.00</b> gives your user <b className="text-white/80">{example.toLocaleString("en-US")} {unit}</b> ({userShare}% of your earnings
-                      go to them; you can change that later).
+                      Your users get {userShare}% of your earnings at this rate: <b className="text-white/80">{perDollar.toLocaleString("en-US")} {unit}</b> for each $1 you earn. An
+                      offer paying you <b className="text-white/80">$2.00</b> gives your user <b className="text-white/80">{example.toLocaleString("en-US")} {unit}</b>. You can change the
+                      share later.
                     </>
                   ) : (
                     <span className="text-[#FF8080]">
@@ -275,8 +278,8 @@ export function OfferwallSetup({ rules, defaultRate = 100 }: { rules: WallRules;
                 {[
                   ["Name", form.name],
                   ["Shown on", PLACES.find((p) => p.key === place)?.label ?? "Website"],
-                  ["Currency", `${unit}, ${form.pointsPerDollar.toLocaleString("en-US")} per $1`],
-                  ["Users get", `${userShare}% of what you earn`],
+                  ["Exchange rate", `$1 = ${form.pointsPerDollar.toLocaleString("en-US")} ${unit}`],
+                  ["Users get", `${userShare}% of what you earn = ${perDollar.toLocaleString("en-US")} ${unit} per $1`],
                   ["Look", `${LOOKS.find((l) => l.color.toLowerCase() === form.primaryColor.toLowerCase() && l.theme === form.theme)?.name ?? "Custom"} · ${form.theme}`],
                 ].map(([k, v]) => (
                   <div key={k} className="flex justify-between gap-4 px-4 py-2.5">

@@ -447,6 +447,7 @@ export async function getOfferwallOffers(apiKey: string, country?: string) {
       primaryColor: wall.primaryColor,
       theme: wall.theme,
       pointsPerDollar: wall.pointsPerDollar,
+      userPayoutPercent,
       currencyName: wall.currencyName,
       country: visitorCountry || null,
       boost: boost ? { multiplier: boost.multiplier, label: boost.label, endsAt: boost.endsAt } : null,
