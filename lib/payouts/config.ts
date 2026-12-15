@@ -100,6 +100,12 @@ export interface PayoutSettings {
   minimum: number
   /** Create payouts automatically on schedule days. */
   autoCreate: boolean
+  /**
+   * The next payout date picked on the calendar (YYYY-MM-DD, India time), or
+   * null to follow the schedule. Schedule days before it are skipped; after
+   * it, payouts follow the schedule again.
+   */
+  nextDate: string | null
   methods: Record<MethodKey, MethodConfig>
 }
 
@@ -110,6 +116,7 @@ export const DEFAULT_PAYOUT_SETTINGS: PayoutSettings = {
   holdDays: 15,
   minimum: 10,
   autoCreate: true,
+  nextDate: null,
   methods: {
     paypal: { enabled: true, minimum: 50, feeFixed: 0, feePercent: 0 },
     upi: { enabled: true, minimum: 10, feeFixed: 0, feePercent: 0 },
@@ -145,8 +152,17 @@ export function normalizeSettings(input: Partial<PayoutSettings> | null | undefi
     holdDays: Math.round(clamp(s.holdDays, 0, 90, d.holdDays)),
     minimum: Math.round(clamp(s.minimum, 0, 100000, d.minimum) * 100) / 100,
     autoCreate: typeof s.autoCreate === "boolean" ? s.autoCreate : d.autoCreate,
+    nextDate: validYmd(s.nextDate) ? s.nextDate : null,
     methods,
   }
+}
+
+/** A real calendar date written as YYYY-MM-DD. */
+export function validYmd(v: unknown): v is string {
+  if (typeof v !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return false
+  const [y, m, d] = v.split("-").map(Number)
+  const t = new Date(Date.UTC(y, m - 1, d))
+  return t.getUTCFullYear() === y && t.getUTCMonth() === m - 1 && t.getUTCDate() === d
 }
 
 export function methodMinimum(s: PayoutSettings, method: MethodKey): number {
@@ -173,9 +189,28 @@ function partsOf(ymd: string) {
   return { y, m, d, dow: new Date(Date.UTC(y, m - 1, d)).getUTCDay() }
 }
 
-export function isRunDay(s: PayoutSettings, ymd: string): boolean {
+/** A day the repeating schedule (days of the month or weekday) pays on. */
+export function isScheduleDay(s: PayoutSettings, ymd: string): boolean {
   const p = partsOf(ymd)
   return s.frequency === "weekly" ? p.dow === s.weekday : s.monthDays.includes(p.d)
+}
+
+/**
+ * A payout day: the date picked on the calendar, or a schedule day. Schedule
+ * days before a picked date are skipped (the picked date is the next payout).
+ */
+export function isRunDay(s: PayoutSettings, ymd: string): boolean {
+  if (s.nextDate) {
+    if (ymd === s.nextDate) return true
+    if (ymd < s.nextDate) return false
+  }
+  return isScheduleDay(s, ymd)
+}
+
+/** `ymd` moved by `days` (YYYY-MM-DD). */
+export function addDays(ymd: string, days: number): string {
+  const p = partsOf(ymd)
+  return new Date(Date.UTC(p.y, p.m - 1, p.d) + days * 86400000).toISOString().slice(0, 10)
 }
 
 /** The next payout date on or after `from` (YYYY-MM-DD, India time). */

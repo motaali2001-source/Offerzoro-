@@ -3,12 +3,24 @@
 import { useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
-import { CalendarClock, Loader2, Save, Wallet } from "lucide-react"
+import { CalendarClock, ChevronLeft, ChevronRight, Loader2, Save, Wallet } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Panel } from "@/components/shared/ui-kit"
 import { savePayoutSettingsAction } from "@/app/actions/payouts-admin"
-import { METHOD_INFO, METHODS, nextRunDate, formatRunDate, scheduleLabel, WEEKDAYS, normalizeSettings, type PayoutSettings } from "@/lib/payouts/config"
+import {
+  addDays,
+  formatRunDate,
+  isScheduleDay,
+  METHOD_INFO,
+  METHODS,
+  nextRunDate,
+  normalizeSettings,
+  scheduleLabel,
+  todayInTz,
+  WEEKDAYS,
+  type PayoutSettings,
+} from "@/lib/payouts/config"
 import { cn } from "@/lib/utils"
 
 function Switch({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: string }) {
@@ -27,6 +39,140 @@ function Switch({ checked, onChange, label }: { checked: boolean; onChange: (v: 
 }
 
 const numField = "h-9 w-24 text-right tabular-nums"
+
+/**
+ * Pick the next payout date on a calendar. The picked date replaces the
+ * schedule's next date; schedule days before it are skipped, and after it
+ * payouts follow the schedule again. Picking the schedule's own next date,
+ * or the picked date again, goes back to the schedule.
+ */
+function NextPayoutCalendar({ settings, onPick, disabled }: { settings: PayoutSettings; onPick: (ymd: string | null) => void; disabled: boolean }) {
+  const today = todayInTz()
+  const first = addDays(today, 1)
+  const last = addDays(today, 366)
+  const next = nextRunDate(settings)
+  const scheduleNext = nextRunDate({ ...settings, nextDate: null })
+  const picked = settings.nextDate && settings.nextDate >= today ? settings.nextDate : null
+  const [view, setView] = useState(() => next.slice(0, 7))
+  // When the next payout moves to another month, show that month.
+  const [shownNext, setShownNext] = useState(next)
+  if (shownNext !== next) {
+    setShownNext(next)
+    setView(next.slice(0, 7))
+  }
+  const [y, m] = view.split("-").map(Number)
+  const daysInMonth = new Date(Date.UTC(y, m, 0)).getUTCDate()
+  const lead = new Date(Date.UTC(y, m - 1, 1)).getUTCDay()
+  const cells: (string | null)[] = [
+    ...Array.from({ length: lead }, () => null),
+    ...Array.from({ length: daysInMonth }, (_, i) => `${view}-${String(i + 1).padStart(2, "0")}`),
+  ]
+  const monthName = new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" })
+  const shift = (n: number) => setView(new Date(Date.UTC(y, m - 1 + n, 1)).toISOString().slice(0, 7))
+
+  return (
+    <div className="grid gap-5 rounded-xl border border-[#E4E7EE] p-4 md:grid-cols-[minmax(0,300px)_minmax(0,1fr)]">
+      <div>
+        <div className="flex items-center justify-between">
+          <button
+            type="button"
+            onClick={() => shift(-1)}
+            disabled={view <= today.slice(0, 7)}
+            aria-label="Previous month"
+            className="flex h-8 w-8 items-center justify-center rounded-lg text-[#3D4152] hover:bg-[#F7F8FA] disabled:opacity-30"
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </button>
+          <p className="text-[14px] font-semibold text-[#0F1222]" aria-live="polite">
+            {monthName}
+          </p>
+          <button
+            type="button"
+            onClick={() => shift(1)}
+            disabled={view >= last.slice(0, 7)}
+            aria-label="Next month"
+            className="flex h-8 w-8 items-center justify-center rounded-lg text-[#3D4152] hover:bg-[#F7F8FA] disabled:opacity-30"
+          >
+            <ChevronRight className="h-4 w-4" />
+          </button>
+        </div>
+        <div className="mt-2 grid grid-cols-7 gap-1 text-center text-[11.5px] font-medium text-[#8A8FA3]" aria-hidden>
+          {WEEKDAYS.map((w) => (
+            <span key={w}>{w.slice(0, 2)}</span>
+          ))}
+        </div>
+        <div className="mt-1 grid grid-cols-7 gap-1" role="group" aria-label={`Payout dates in ${monthName}`}>
+          {cells.map((ymd, i) => {
+            if (!ymd) return <span key={`b${i}`} />
+            const isNext = ymd === next
+            const scheduleDay = isScheduleDay(settings, ymd)
+            const skipped = scheduleDay && !!picked && ymd < picked && ymd >= today
+            const out = ymd < first || ymd > last
+            const isToday = ymd === today
+            const label = `${formatRunDate(ymd)}${isNext ? ", next payout" : skipped ? ", schedule day skipped" : scheduleDay ? ", schedule day" : ""}`
+            return (
+              <button
+                key={ymd}
+                type="button"
+                disabled={disabled || out}
+                aria-label={label}
+                aria-pressed={isNext}
+                title={skipped ? `Skipped: the next payout is on ${formatRunDate(picked!)}` : undefined}
+                onClick={() => onPick(ymd === picked || ymd === scheduleNext ? null : ymd)}
+                className={cn(
+                  "relative flex h-9 flex-col items-center justify-center rounded-lg text-[13px] tabular-nums transition-colors",
+                  isNext
+                    ? "bg-[#5B3DF5] font-semibold text-white"
+                    : out
+                      ? "text-[#C3C7D2]"
+                      : "text-[#0F1222] hover:bg-[#F1EEFF]",
+                  isToday && !isNext && "ring-1 ring-inset ring-[#0F1222]/25",
+                  skipped && "text-[#8A8FA3] line-through",
+                )}
+              >
+                {Number(ymd.slice(8))}
+                {scheduleDay && !isNext && (
+                  <span aria-hidden className={cn("absolute bottom-1 h-1 w-1 rounded-full", skipped || out ? "bg-[#C3C7D2]" : "bg-[#5B3DF5]")} />
+                )}
+              </button>
+            )
+          })}
+        </div>
+        <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-[#5F6479]">
+          <span className="inline-flex items-center gap-1.5">
+            <span aria-hidden className="h-3 w-3 rounded bg-[#5B3DF5]" /> Next payout
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[#5B3DF5]" /> Schedule day
+          </span>
+        </div>
+      </div>
+
+      <div className="flex min-w-0 flex-col justify-center gap-2">
+        <p className="text-[12.5px] font-medium text-[#5F6479]">Next payout</p>
+        <p className="text-[22px] font-semibold leading-tight tracking-[-0.01em] text-[#0F1222]">{formatRunDate(next)}</p>
+        <p className="text-[13px] leading-relaxed text-[#3D4152]">
+          {picked
+            ? `Picked on the calendar. Schedule days before it are skipped; after it, payouts follow the schedule again (${scheduleLabel(settings).toLowerCase()}).`
+            : `From the schedule: ${scheduleLabel(settings).toLowerCase()}. Pick any date on the calendar to move the next payout.`}
+        </p>
+        {picked && (
+          <div>
+            <Button type="button" variant="outline" size="sm" disabled={disabled} onClick={() => onPick(null)}>
+              Follow the schedule ({formatRunDate(scheduleNext)})
+            </Button>
+          </div>
+        )}
+        {!settings.autoCreate && (
+          <p className="text-[12.5px] font-medium text-[#B45309]">Automatic payouts are off, so nothing is created on this date by itself. Press Run on the Payouts tab.</p>
+        )}
+        <p className="text-[12px] text-[#8A8FA3]">
+          Payouts are created at about 11:45 India time on the day. To pay out today, press Run on the Payouts tab. Publishers see the new date once you save.
+        </p>
+      </div>
+    </div>
+  )
+}
 
 export function PayoutSettingsForm({ initial, canEdit }: { initial: PayoutSettings; canEdit: boolean }) {
   const router = useRouter()
@@ -51,7 +197,7 @@ export function PayoutSettingsForm({ initial, canEdit }: { initial: PayoutSettin
         })
       }}
     >
-      <Panel icon={CalendarClock} title="Schedule" description={`${scheduleLabel(preview)}, India time. Next payout run: ${formatRunDate(nextRunDate(preview))}.`}>
+      <Panel icon={CalendarClock} title="Schedule" description={`${scheduleLabel(preview)}, India time. Next payout run: ${formatRunDate(nextRunDate(preview))}${preview.nextDate && preview.nextDate >= todayInTz() ? " (picked on the calendar)" : ""}.`}>
         <fieldset disabled={!canEdit} className="space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#F7F8FA] px-4 py-3">
             <span>
@@ -116,6 +262,11 @@ export function PayoutSettingsForm({ initial, canEdit }: { initial: PayoutSettin
               ))}
             </div>
           )}
+
+          <div className="space-y-2">
+            <p className="text-[13px] font-medium text-[#3D4152]">Next payout date</p>
+            <NextPayoutCalendar settings={preview} onPick={(nextDate) => set({ nextDate })} disabled={!canEdit} />
+          </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="block space-y-1.5">

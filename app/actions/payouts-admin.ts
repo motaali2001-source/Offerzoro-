@@ -7,13 +7,17 @@ import { logAudit } from "@/lib/ops/audit"
 import { getAdminIdentity, requirePermission, canArea } from "@/lib/ops/access"
 import { ensureOpsSchema } from "@/lib/ops/schema"
 import {
+  addDays,
   detailsLine,
+  formatRunDate,
   maskDetails,
   METHOD_INFO,
   nextRunDate,
   normalizeMethod,
   parseDetails,
   scheduleLabel,
+  todayInTz,
+  validYmd,
   type MethodKey,
   type PayoutSettings,
 } from "@/lib/payouts/config"
@@ -329,8 +333,20 @@ export async function rejectPayoutAction(id: number, reason: string): Promise<{ 
 export async function savePayoutSettingsAction(input: PayoutSettings): Promise<{ ok: true; settings: PayoutSettings } | { error: string }> {
   const me = await requirePermission("payouts.manage")
   const before = await getPayoutSettings()
-  const settings = await savePayoutSettings(input)
+  // A newly picked next payout date must be after today and within a year.
+  // An unchanged one is kept as it is (it may be today: its payout day).
+  const today = todayInTz()
+  let nextDate = validYmd(input?.nextDate) ? input.nextDate : null
+  if (nextDate && nextDate !== before.nextDate) {
+    if (nextDate <= today) return { error: "Pick a date after today. To pay out today, press Run on the Payouts tab." }
+    if (nextDate > addDays(today, 366)) return { error: "Pick a date within the next year." }
+  }
+  if (nextDate && nextDate < today) nextDate = null
+  const settings = await savePayoutSettings({ ...input, nextDate })
   const changes: string[] = []
+  if (before.nextDate !== settings.nextDate) {
+    changes.push(settings.nextDate ? `next payout on ${formatRunDate(settings.nextDate)}` : "next payout back to the schedule")
+  }
   if (scheduleLabel(before) !== scheduleLabel(settings)) changes.push(`schedule ${scheduleLabel(settings).toLowerCase()}`)
   if (before.holdDays !== settings.holdDays) changes.push(`hold ${settings.holdDays} days`)
   if (before.minimum !== settings.minimum) changes.push(`minimum $${settings.minimum}`)
