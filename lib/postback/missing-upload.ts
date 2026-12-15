@@ -23,6 +23,7 @@ import { writePostbackLog } from "@/lib/postback/log"
 import { findEvent, offerEvents } from "@/lib/payout-rules"
 import { ensureConversionColumns } from "@/lib/db/ensure-schema"
 import { looksLikeClickId } from "@/lib/tracking"
+import { normalizeAmount, parseMoney, text } from "@/lib/postback/upload-money"
 
 export const MAX_UPLOAD_ROWS = 5000
 /** Rows per server call, so a big file never runs into a time limit. */
@@ -37,6 +38,8 @@ export interface UploadOptions {
   approve: boolean
   /** Reverse conversions the file marks as reversed or rejected. */
   reverse: boolean
+  /** US dollars per unit of each other currency in the file, e.g. { EUR: 1.17 }. */
+  rates?: Record<string, number>
 }
 
 /** One row of the file, by the columns the admin mapped. */
@@ -49,6 +52,10 @@ export interface UploadRow {
   txid?: string | null
   status?: string | null
   event?: string | null
+  /** Currency of the payout when it has its own column (e.g. Affise "currency"). */
+  currency?: string | null
+  /** The network's comment on the row (e.g. "Cap is reached"). */
+  note?: string | null
 }
 
 export type RowState =
@@ -61,6 +68,7 @@ export type RowState =
   | "rejected-before"
   | "reverse-skipped"
   | "nothing-to-reverse"
+  | "network-pending"
   | "blocked"
   | "not-found"
   | "wrong-wall"
@@ -85,8 +93,12 @@ export interface RowResult {
   offer: string | null
   /** Publisher payout (after margin and level bonus). */
   payout: number | null
-  /** What the network pays OfferZoro. */
+  /** What the network pays OfferZoro (your earnings), in US dollars. */
   revenue: number | null
+  /** The amount as the file wrote it, when it wasn't in US dollars ("10 EUR"). */
+  original: string | null
+  /** The network's comment on the row. */
+  note: string | null
   /** Points the offerwall user gets. */
   points: number | null
   /** Rows with the same key in one file are the same conversion. */
@@ -95,39 +107,19 @@ export interface RowResult {
 
 // ---------------------------------------------------------------- values --
 
-const PLACEHOLDER = /^(-|—|n\/?a|null|none|undefined|\{.*\}|\[.*\])$/i
-
-function text(v: string | null | undefined, max = 200): string | null {
-  if (v === null || v === undefined) return null
-  const t = String(v).trim()
-  if (!t || PLACEHOLDER.test(t)) return null
-  return t.slice(0, max)
-}
-
-/**
- * "$1,234.50", "1.234,50", "0,45", "1.2 USD" -> "1234.5", "1234.5", "0.45", "1.2".
- * Null when there's no number.
- */
-export function normalizeAmount(v: string | null | undefined): number | null {
-  const t = text(v, 40)
-  if (!t) return null
-  let s = t.replace(/[^\d.,-]/g, "")
-  if (!/\d/.test(s)) return null
-  const neg = s.startsWith("-") || /^\(.*\)$/.test(t.trim())
-  s = s.replace(/-/g, "")
-  const dot = s.lastIndexOf(".")
-  const comma = s.lastIndexOf(",")
-  if (dot >= 0 && comma >= 0) {
-    s = comma > dot ? s.replace(/\./g, "").replace(",", ".") : s.replace(/,/g, "")
-  } else if (comma >= 0) {
-    s = /^\d{1,3}(,\d{3})+$/.test(s) ? s.replace(/,/g, "") : s.replace(/,/g, ".")
-  }
-  const n = Number(s)
-  if (!Number.isFinite(n)) return null
-  return (neg ? -1 : 1) * Math.round(n * 10000) / 10000
-}
-
 const REVERSED = /^(rejected?|declined?|reversed?|reversal|charge[_ -]?back|charged[_ -]?back|cancel+ed|cancel|fraud|refund(ed)?|void(ed)?|invalid|deleted?|-1)$/i
+/** Affise (Traffic Icon, CloudTraffic) numbers: 1 approved, 2 pending, 3 declined, 5 approved on hold. */
+const AFFISE_DECLINED = /^3$/
+/** Not decided at the network yet: nothing to credit until it is. */
+const NETWORK_PENDING = /^(2|pending|in[_ -]?progress|waiting|processing|on[_ -]?review|under[_ -]?review|not[_ -]?confirmed)$/i
+
+function statusKind(status: string | null): "credit" | "reverse" | "pending" {
+  if (!status) return "credit"
+  const t = status.trim()
+  if (REVERSED.test(t) || AFFISE_DECLINED.test(t)) return "reverse"
+  if (NETWORK_PENDING.test(t)) return "pending"
+  return "credit"
+}
 
 // ---------------------------------------------------------------- matching --
 
@@ -207,6 +199,7 @@ interface Existing {
   id: number
   status: string
   payout: number
+  revenue: number
   points: number | null
   pubExpected: boolean
   rewardExpected: boolean
@@ -220,7 +213,7 @@ async function existingDetails(ids: number[]): Promise<Map<number, Existing>> {
   await ensureOutboundTable()
   const list = sql.join([...new Set(ids)].map((id) => sql`${id}`), sql`, `)
   const r = await db.execute(sql`
-    select c."id", c."status", c."payout", c."userReward",
+    select c."id", c."status", c."payout", c."revenue", c."userReward",
       coalesce(trim(a."postbackUrl"), '') <> '' as "pubExpected",
       (ow."id" is not null and coalesce(trim(ow."postbackUrl"), '') <> '') as "rewardExpected",
       pj."status" as "pubStatus", pj."attempts" as "pubAttempts", pj."last_http_status" as "pubHttp",
@@ -240,6 +233,7 @@ async function existingDetails(ids: number[]): Promise<Map<number, Existing>> {
       id: Number(row.id),
       status: String(row.status),
       payout: Number(row.payout ?? 0) || 0,
+      revenue: Number(row.revenue ?? 0) || 0,
       points: row.userReward === null || row.userReward === undefined ? null : Math.round(Number(row.userReward) || 0),
       pubExpected: row.pubExpected === true,
       rewardExpected: row.rewardExpected === true,
@@ -279,6 +273,8 @@ interface Prepared {
   /** The postback built for this row, when it needs one (credit / reverse). */
   params?: URLSearchParams
   existing?: Existing
+  /** The file says the network hasn't decided yet. */
+  networkPending?: boolean
 }
 
 function blank(row: UploadRow, state: RowState, message: string, extra: Partial<RowResult> = {}): RowResult {
@@ -294,25 +290,42 @@ function blank(row: UploadRow, state: RowState, message: string, extra: Partial<
     offer: text(row.offer),
     payout: null,
     revenue: null,
+    original: null,
+    note: text(row.note, 200),
     points: null,
     key: null,
     ...extra,
   }
 }
 
-function postbackFor(row: UploadRow, r: Resolved, offerRow: OfferRow | undefined): URLSearchParams {
+/** The amount in US dollars, or why it couldn't be converted. */
+function dollars(row: UploadRow, opts: UploadOptions): { usd: number | null; original: string | null; missingRate: string | null; negative: boolean } {
+  const m = parseMoney(row.payout, row.currency)
+  if (m.amount === null) return { usd: null, original: null, missingRate: null, negative: false }
+  const negative = m.amount < 0
+  const amount = Math.abs(m.amount)
+  if (m.currency === "USD") return { usd: amount, original: null, missingRate: null, negative }
+  const original = `${amount.toLocaleString("en-US", { maximumFractionDigits: 4 })} ${m.currency}`
+  const rate = opts.rates?.[m.currency]
+  if (!rate || !Number.isFinite(rate) || rate <= 0) return { usd: null, original, missingRate: m.currency, negative }
+  return { usd: Math.round(amount * rate * 10000) / 10000, original, missingRate: null, negative }
+}
+
+function postbackFor(row: UploadRow, r: Resolved, offerRow: OfferRow | undefined, opts: UploadOptions): URLSearchParams {
   const sp = new URLSearchParams()
   sp.set("click_id", r.clickId)
-  const amount = normalizeAmount(row.payout)
-  if (amount !== null && amount >= 0) sp.set("payout", String(amount))
+  const money = dollars(row, opts)
+  // What the network pays OfferZoro. The publisher's payout is worked out
+  // from it by the usual rules (never above the listed payout, minus margin).
+  if (money.usd !== null) sp.set("payout", String(money.usd))
   const txid = text(row.txid)
   if (txid) sp.set("txid", txid)
   const offerRef = offerRow?.externalId || text(row.offer)
   if (offerRef) sp.set("offer_id", offerRef)
-  let status = text(row.status, 40)
-  // A negative amount with no status is a chargeback line.
-  if (!status && amount !== null && amount < 0) status = "reversed"
-  if (status) sp.set("status", status)
+  const status = text(row.status, 40)
+  // A reversal, or a negative amount with no status: a chargeback line.
+  if (statusKind(status) === "reverse" || (!status && money.negative)) sp.set("status", "reversed")
+  else if (status) sp.set("status", status)
   const event = text(row.event)
   if (event) {
     // The same values the network's own postback handler sends, so an
@@ -323,6 +336,37 @@ function postbackFor(row: UploadRow, r: Resolved, offerRow: OfferRow | undefined
     if (offerEvents(offerRow).length > 1) sp.set("is_multi", "1")
   }
   return sp
+}
+
+/**
+ * Reports often carry a different ID than the postback did (Affise exports
+ * the conversion's actionId; its postback sends the transaction ID). When
+ * the click already has a conversion for this step, the row is that
+ * conversion: its ID is used, so nothing is ever credited twice.
+ */
+async function alignWithExisting(sp: URLSearchParams, clickId: string): Promise<void> {
+  const rows = await db
+    .select({ id: conversion.id, txid: conversion.transactionId })
+    .from(conversion)
+    .where(eq(conversion.clickId, clickId))
+    .orderBy(desc(conversion.id))
+    .limit(50)
+  if (!rows.length) return
+  const ev = sp.get("event_id")
+  const multi = sp.has("is_multi") && !!ev
+  if (multi) {
+    const hit = rows.find((r) => (r.txid ?? "").endsWith(`:${ev}`))
+    if (!hit) return
+    const raw = hit.txid!.slice(0, -(ev!.length + 1))
+    if (raw && raw !== "ev") sp.set("txid", raw)
+    else sp.delete("txid")
+    return
+  }
+  const fileTx = sp.get("txid")
+  if (fileTx && rows.some((r) => r.txid === fileTx)) return
+  const hit = rows[0]
+  if (hit.txid) sp.set("txid", hit.txid)
+  else sp.delete("txid")
 }
 
 function label(name: string | null | undefined, code: string | null | undefined, id: number): string {
@@ -417,7 +461,10 @@ export async function planRows(rows: UploadRow[], opts: UploadOptions): Promise<
       continue
     }
 
-    const params = postbackFor(row, r, offerRow)
+    const params = postbackFor(row, r, offerRow, opts)
+    await alignWithExisting(params, r.clickId)
+    const money = dollars(row, opts)
+    const networkPending = statusKind(text(row.status, 40)) === "pending"
     const res = await processPostback(params, ctx)
     const plan = res.plan
     if (!plan || res.outcome === "error") {
@@ -439,6 +486,7 @@ export async function planRows(rows: UploadRow[], opts: UploadOptions): Promise<
       offer: plan.offer?.name ?? base.offer,
       payout: plan.publisherPayout,
       revenue: plan.grossRevenue,
+      original: money.original,
       points: plan.rewardPoints,
       conversionId: plan.existingConversion?.id ?? null,
       key: plan.existingConversion
@@ -450,14 +498,21 @@ export async function planRows(rows: UploadRow[], opts: UploadOptions): Promise<
 
     if (plan.intent === "reverse") {
       if (!plan.existingConversion) {
-        out.push({ row, result: { ...result, state: "nothing-to-reverse", message: "Marked reversed in the file; OfferZoro never credited it", payout: null, revenue: null, points: null } })
+        out.push({ row, result: { ...result, state: "nothing-to-reverse", message: "Declined or reversed at the network; OfferZoro never credited it", payout: null, revenue: null, points: null } })
       } else {
         out.push({ row, params, result: { ...result, state: opts.reverse ? "reverse" : "reverse-skipped" } })
       }
       continue
     }
     if (plan.existingConversion) {
-      out.push({ row, result: { ...result, state: "delivered" } })
+      out.push({ row, networkPending, result: { ...result, state: "delivered" } })
+      continue
+    }
+    if (networkPending) {
+      out.push({
+        row,
+        result: { ...result, state: "network-pending", message: "Still pending at the network. Upload it again once the network confirms it.", payout: null, points: null },
+      })
       continue
     }
     if (plan.status === "rejected") {
@@ -471,9 +526,10 @@ export async function planRows(rows: UploadRow[], opts: UploadOptions): Promise<
         ...result,
         state: "credit",
         message:
-          plan.status === "approved"
+          (plan.status === "approved"
             ? "Missing on OfferZoro; will be credited, approved and its postbacks sent"
-            : "Missing on OfferZoro; will be credited as pending for your approval",
+            : "Missing on OfferZoro; will be credited as pending for your approval") +
+          (money.missingRate ? `. No ${money.missingRate} rate given, so the offer's listed payout is used` : ""),
       },
     })
   }
@@ -487,9 +543,12 @@ export async function planRows(rows: UploadRow[], opts: UploadOptions): Promise<
     const e = details.get(id)
     if (!e) continue
     p.existing = e
+    const pendingAtNetwork = !!p.networkPending
     p.result.payout = e.payout
     p.result.points = e.points
-    p.result.revenue = null
+    p.result.revenue = e.revenue
+    // What was recorded, not the file's amount.
+    p.result.original = null
     const closed = ["rejected", "chargeback", "reversed"].includes(e.status)
     if (p.result.state === "reverse" || p.result.state === "reverse-skipped") {
       if (closed) {
@@ -510,8 +569,12 @@ export async function planRows(rows: UploadRow[], opts: UploadOptions): Promise<
       p.result.state = "rejected-before"
       p.result.message = "Rejected or reversed earlier; not changed"
     } else if (e.status === "pending") {
-      p.result.state = opts.approve ? "approve" : "pending"
-      p.result.message = opts.approve ? "Recorded earlier but still pending; will be approved and its postbacks sent" : "Recorded earlier, waiting for your approval"
+      p.result.state = opts.approve && !pendingAtNetwork ? "approve" : "pending"
+      p.result.message = pendingAtNetwork
+        ? "Recorded earlier; still pending at the network too, so it stays pending"
+        : opts.approve
+          ? "Recorded earlier but still pending; will be approved and its postbacks sent"
+          : "Recorded earlier, waiting for your approval"
     } else if (e.status === "approved") {
       const missing = owed(e)
       if (missing.length) {

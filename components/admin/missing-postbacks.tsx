@@ -1,18 +1,21 @@
 "use client"
 
-import { useMemo, useRef, useState, type DragEvent } from "react"
+import { useEffect, useMemo, useRef, useState, type DragEvent } from "react"
 import { toast } from "sonner"
-import { AlertTriangle, CheckCircle2, Download, FileSpreadsheet, ListChecks, Search, SlidersHorizontal, UploadCloud } from "lucide-react"
+import { AlertTriangle, BadgeCheck, CheckCircle2, Download, FileSpreadsheet, ListChecks, Search, SlidersHorizontal, UploadCloud } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Panel } from "@/components/shared/ui-kit"
 import { cn } from "@/lib/utils"
 import { formatMoney } from "@/lib/money"
 import { readSheetFile, SheetError, type SheetTable } from "@/lib/sheet/read"
+import { parseMoney } from "@/lib/postback/upload-money"
 import {
   applyUploadRows,
   checkUploadRows,
   detectUploadColumns,
+  getUploadRates,
   logMissingPostbackUpload,
+  saveUploadLayout,
   type ColumnDetection,
   type ColumnMapping,
   type MissingPostbackSetup,
@@ -36,6 +39,7 @@ const STATES: Record<RowState, { label: string; done?: string; group: Group; cla
   "reverse-skipped": { label: "Reversal off", group: "same", className: "bg-oz-soft-2 text-oz-muted ring-oz-line" },
   "nothing-to-reverse": { label: "Nothing to reverse", group: "same", className: "bg-oz-soft-2 text-oz-muted ring-oz-line" },
   repeat: { label: "Repeat row", group: "same", className: "bg-oz-soft-2 text-oz-muted ring-oz-line" },
+  "network-pending": { label: "Pending at network", group: "same", className: "bg-amber-50 text-amber-800 ring-amber-200" },
   blocked: { label: "Blocked", group: "skip", className: "bg-rose-50 text-rose-700 ring-rose-200" },
   "not-found": { label: "No click", group: "skip", className: "bg-orange-50 text-orange-800 ring-orange-200" },
   "wrong-wall": { label: "Other offerwall", group: "skip", className: "bg-orange-50 text-orange-800 ring-orange-200" },
@@ -61,13 +65,15 @@ const FIELDS: { key: keyof ColumnMapping; label: string; hint: string }[] = [
   { key: "click", label: "Click ID", hint: "OfferZoro's click ID. Networks call it Sub ID, User ID or Click ID." },
   { key: "user", label: "Offerwall user ID", hint: "Only needed when a row has no click ID. Used with the offer ID." },
   { key: "offer", label: "Offer ID", hint: "Rows whose click was on a different offer are skipped." },
-  { key: "payout", label: "Payout (USD)", hint: "What the network paid. Not in file: the offer's listed payout." },
-  { key: "txid", label: "Transaction ID", hint: "Stops one conversion from being credited twice." },
-  { key: "status", label: "Status", hint: "Lets rows marked reversed or rejected reverse a conversion." },
+  { key: "payout", label: "Your earnings", hint: "What the network pays you. Publishers get it minus your margin. Not in file: the offer's listed payout." },
+  { key: "currency", label: "Currency", hint: "When the earnings column doesn't say it (\"10 EUR\" does). Not in file: US dollars." },
+  { key: "txid", label: "Transaction ID", hint: "The network's ID for the conversion." },
+  { key: "status", label: "Status", hint: "Pending rows wait; declined or reversed rows can reverse a conversion." },
   { key: "event", label: "Event or goal", hint: "For offers that pay per step." },
+  { key: "note", label: "Network note", hint: "A comment column (\"Cap is reached\"), shown with each row." },
 ]
 
-const EMPTY_MAPPING: ColumnMapping = { click: null, user: null, offer: null, payout: null, txid: null, status: null, event: null }
+const EMPTY_MAPPING: ColumnMapping = { click: null, user: null, offer: null, payout: null, currency: null, txid: null, status: null, event: null, note: null }
 
 type Phase = "pick" | "map" | "checking" | "checked" | "applying" | "done"
 
@@ -128,6 +134,8 @@ export function MissingPostbacks({ setup }: { setup: MissingPostbackSetup }) {
   const [wallId, setWallId] = useState<string>("")
   const [approve, setApprove] = useState(true)
   const [reverse, setReverse] = useState(false)
+  const [rates, setRates] = useState<Record<string, string>>({})
+  const [rateDate, setRateDate] = useState<string | null>(null)
   const [results, setResults] = useState<RowResult[] | null>(null)
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null)
   const [filter, setFilter] = useState<Group | null>(null)
@@ -138,7 +146,12 @@ export function MissingPostbacks({ setup }: { setup: MissingPostbackSetup }) {
   const stopRef = useRef(false)
 
   const busy = reading || phase === "checking" || phase === "applying"
-  const options = { network: network || null, offerwallId: wallId ? Number(wallId) : null, approve, reverse: reverse && mapping.status !== null }
+  const usableRates = Object.fromEntries(
+    Object.entries(rates)
+      .map(([k, v]) => [k, Number(String(v).replace(",", "."))] as const)
+      .filter(([, n]) => Number.isFinite(n) && n > 0),
+  )
+  const options = { network: network || null, offerwallId: wallId ? Number(wallId) : null, approve, reverse: reverse && mapping.status !== null, rates: usableRates }
 
   function resetResults() {
     setResults(null)
@@ -171,6 +184,9 @@ export function MissingPostbacks({ setup }: { setup: MissingPostbackSetup }) {
       setDetection(det)
       setMapping(det.mapping)
       setReverse(false)
+      setRates({})
+      setRateDate(null)
+      if (det.network && setup.networks.some((n) => n.key === det.network)) setNetwork(det.network)
       setPhase("map")
     } catch (error) {
       setFileError(error instanceof SheetError ? error.message : "Couldn't read this file. Upload an Excel (.xlsx) or CSV file.")
@@ -198,10 +214,52 @@ export function MissingPostbacks({ setup }: { setup: MissingPostbackSetup }) {
       txid: at(r, mapping.txid),
       status: at(r, mapping.status),
       event: at(r, mapping.event),
+      currency: at(r, mapping.currency),
+      note: at(r, mapping.note),
     }))
   }, [table, mapping])
 
+  // Currencies other than US dollars in the earnings column: each needs a rate.
+  const currencies = useMemo(() => {
+    const found = new Map<string, number>()
+    if (mapping.payout === null) return [] as { code: string; rows: number }[]
+    for (const r of uploadRows) {
+      const m = parseMoney(r.payout, r.currency)
+      if (m.amount !== null && m.currency !== "USD") found.set(m.currency, (found.get(m.currency) ?? 0) + 1)
+    }
+    return [...found.entries()].map(([code, rows]) => ({ code, rows }))
+  }, [uploadRows, mapping.payout])
+  const currencyKey = currencies.map((c) => c.code).join(",")
+
+  // Prefill today's rates; anything already typed is kept.
+  useEffect(() => {
+    if (!currencyKey) return
+    let alive = true
+    getUploadRates(currencyKey.split(","))
+      .then((r) => {
+        if (!alive) return
+        setRateDate(r.date)
+        setRates((prev) => {
+          const next = { ...prev }
+          for (const [code, v] of Object.entries(r.rates)) if (!next[code]) next[code] = String(v)
+          return next
+        })
+      })
+      .catch(() => {})
+    return () => {
+      alive = false
+    }
+  }, [currencyKey])
+
   const canCheck = !!table && (mapping.click !== null || (mapping.user !== null && mapping.offer !== null))
+
+  // The chosen click column has no OfferZoro clicks at all: say why up front.
+  const noClicks = useMemo(() => {
+    if (!table || !detection || mapping.click === null || mapping.click !== detection.mapping.click) return null
+    if (detection.clickHits.matched > 0 || detection.userHits.matched > 0) return null
+    const samples = [...new Set(table.rows.map((r) => (r[mapping.click!] ?? "").trim()).filter((v) => v && v !== "-"))].slice(0, 3)
+    return { samples }
+  }, [table, detection, mapping.click])
 
   async function check() {
     if (!table || !canCheck) return
@@ -282,6 +340,9 @@ export function MissingPostbacks({ setup }: { setup: MissingPostbackSetup }) {
       reversed && `${reversed} reversed`,
     ].filter(Boolean)
     toast.success(parts.length ? `Done: ${parts.join(", ")}` : "Done. Nothing needed changing.")
+    if (table) {
+      saveUploadLayout({ headers: table.headers.slice(0, 80), mapping: { ...mapping }, network: options.network }).catch(() => {})
+    }
     try {
       await logMissingPostbackUpload({
         fileName: fileName.slice(0, 200),
@@ -303,18 +364,21 @@ export function MissingPostbacks({ setup }: { setup: MissingPostbackSetup }) {
   function exportResults() {
     if (!results) return
     download(`${fileName.replace(/\.[^.]+$/, "") || "upload"}-results.csv`, [
-      ["line", "result", "details", "click_id", "offerwall_user", "publisher", "offerwall", "offer", "payout_usd", "points", "conversion_id"],
+      ["line", "result", "details", "network_note", "click_id", "offerwall_user", "publisher", "offerwall", "offer", "your_earnings_usd", "amount_in_file", "publisher_payout_usd", "points", "conversion_id"],
       ...results.map((r) => {
         const s = STATES[r.state]
         return [
           r.line,
           r.done ? s.done ?? s.label : s.label,
           r.message,
+          r.note ?? "",
           r.clickId ?? "",
           r.endUser ?? "",
           r.publisher ?? "",
           r.wall ?? "",
           r.offer ?? "",
+          r.revenue ?? "",
+          r.original ?? "",
           r.payout ?? "",
           r.points ?? "",
           r.conversionId ?? "",
@@ -326,18 +390,19 @@ export function MissingPostbacks({ setup }: { setup: MissingPostbackSetup }) {
   // ---------------------------------------------------------------- derived --
 
   const counts = useMemo(() => {
-    const c: Record<Group, { n: number; payout: number }> = {
-      credit: { n: 0, payout: 0 },
-      resend: { n: 0, payout: 0 },
-      approve: { n: 0, payout: 0 },
-      reverse: { n: 0, payout: 0 },
-      same: { n: 0, payout: 0 },
-      skip: { n: 0, payout: 0 },
+    const c: Record<Group, { n: number; payout: number; revenue: number }> = {
+      credit: { n: 0, payout: 0, revenue: 0 },
+      resend: { n: 0, payout: 0, revenue: 0 },
+      approve: { n: 0, payout: 0, revenue: 0 },
+      reverse: { n: 0, payout: 0, revenue: 0 },
+      same: { n: 0, payout: 0, revenue: 0 },
+      skip: { n: 0, payout: 0, revenue: 0 },
     }
     for (const r of results ?? []) {
       const g = STATES[r.state].group
       c[g].n++
       c[g].payout += r.payout ?? 0
+      c[g].revenue += r.revenue ?? 0
     }
     return c
   }, [results])
@@ -357,7 +422,7 @@ export function MissingPostbacks({ setup }: { setup: MissingPostbackSetup }) {
   const sampleOf = (col: number) => table?.rows.find((r) => (r[col] ?? "").trim())?.[col]?.trim() ?? ""
 
   const willDo = [
-    counts.credit.n && `credit ${counts.credit.n} (${formatMoney(counts.credit.payout)} to publishers)`,
+    counts.credit.n && `credit ${counts.credit.n} (you earn ${formatMoney(counts.credit.revenue)}, publishers get ${formatMoney(counts.credit.payout)})`,
     counts.approve.n && `approve ${counts.approve.n}`,
     counts.resend.n && `re-send postbacks for ${counts.resend.n}`,
     counts.reverse.n && `reverse ${counts.reverse.n}`,
@@ -444,6 +509,31 @@ export function MissingPostbacks({ setup }: { setup: MissingPostbackSetup }) {
           title="Match the columns"
           description="Filled in from your file. Change any that are wrong; a column that isn't in the report stays on Not in file."
         >
+          {detection?.layout && (
+            <p className="mb-3 flex items-start gap-2 rounded-xl bg-oz-good-soft px-3.5 py-2.5 text-[13px] text-oz-ink">
+              <BadgeCheck className="mt-0.5 h-4 w-4 shrink-0 text-oz-good" aria-hidden />
+              <span>
+                Recognised as <b>{detection.layout.name}</b>
+                {detection.layout.kind === "saved"
+                  ? `, with the columns you used before${detection.layout.savedAt ? ` (${new Date(detection.layout.savedAt).toLocaleDateString("en-IN", { day: "numeric", month: "short" })})` : ""}.`
+                  : "."}
+                {detection.network && setup.networks.some((n) => n.key === detection.network) && (
+                  <> Network set to {setup.networks.find((n) => n.key === detection.network)?.name} from the offers in the file.</>
+                )}
+              </span>
+            </p>
+          )}
+          {noClicks && (
+            <p role="status" className="mb-3 flex items-start gap-2 rounded-xl bg-oz-warn-soft px-3.5 py-2.5 text-[13px] text-oz-ink">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-oz-warn" aria-hidden />
+              <span>
+                None of the IDs in <b>{headers[mapping.click!]}</b> are OfferZoro clicks
+                {noClicks.samples.length ? ` (it has ${noClicks.samples.join(", ")})` : ""}. OfferZoro click IDs are about 20 letters and numbers
+                {detection?.layout?.kind === "builtin" ? ", sent to the network in sub1, with the offerwall user in sub2" : ""}. Conversions tracked
+                outside OfferZoro can&apos;t be credited here; check the column, or use a report of traffic sent through OfferZoro.
+              </span>
+            </p>
+          )}
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {FIELDS.map((f) => {
               const value = mapping[f.key]
@@ -491,6 +581,41 @@ export function MissingPostbacks({ setup }: { setup: MissingPostbackSetup }) {
               )
             })}
           </div>
+
+          {currencies.length > 0 && (
+            <div className="mt-5 rounded-xl border border-oz-line p-4">
+              <p className="text-[13.5px] font-semibold text-oz-ink">Exchange rate</p>
+              <p className="mt-0.5 text-[12.5px] text-oz-muted">
+                Your earnings in this file aren&apos;t in US dollars. OfferZoro pays in dollars, so each amount is converted at this rate before your margin is taken.
+              </p>
+              <div className="mt-3 flex flex-wrap gap-3">
+                {currencies.map((c) => (
+                  <label key={c.code} className="flex items-center gap-2 text-[13.5px] text-oz-ink">
+                    <span className="tabular-nums">1 {c.code} =</span>
+                    <input
+                      inputMode="decimal"
+                      value={rates[c.code] ?? ""}
+                      disabled={busy}
+                      onChange={(e) => {
+                        setRates((r) => ({ ...r, [c.code]: e.target.value }))
+                        resetResults()
+                      }}
+                      placeholder="rate"
+                      aria-label={`US dollars per ${c.code}`}
+                      className="h-9 w-28 rounded-lg border border-oz-line bg-oz-surface px-2.5 text-right text-[13px] tabular-nums"
+                    />
+                    <span>USD</span>
+                    <span className="text-[12px] text-oz-muted">({c.rows.toLocaleString()} rows)</span>
+                  </label>
+                ))}
+              </div>
+              <p className="mt-2 text-[12px] text-oz-muted">
+                {rateDate
+                  ? `European Central Bank rate for ${rateDate}. Change it to the rate your network actually pays you at.`
+                  : "Couldn't fetch today's rate. Type it in, or leave it empty to use each offer's listed US dollar payout."}
+              </p>
+            </div>
+          )}
 
           <div className="mt-5 grid gap-4 border-t border-oz-line pt-5 lg:grid-cols-2">
             <div className="space-y-3">
@@ -669,7 +794,9 @@ export function MissingPostbacks({ setup }: { setup: MissingPostbackSetup }) {
                 >
                   <span className="block text-[12.5px] font-medium text-oz-muted">{finished ? g.done : g.label}</span>
                   <span className="mt-0.5 block text-[22px] font-semibold leading-tight tabular-nums text-oz-ink">{c.n.toLocaleString()}</span>
-                  <span className="block h-4 text-[12px] tabular-nums text-oz-muted">{money ? formatMoney(c.payout) : ""}</span>
+                  <span className="block min-h-4 text-[12px] leading-snug tabular-nums text-oz-muted">
+                    {money ? (g.key === "credit" ? `You ${formatMoney(c.revenue)} · publishers ${formatMoney(c.payout)}` : `${formatMoney(c.payout)} to publishers`) : ""}
+                  </span>
                 </button>
               )
             })}
@@ -698,12 +825,13 @@ export function MissingPostbacks({ setup }: { setup: MissingPostbackSetup }) {
           </div>
 
           <div className="mt-3 overflow-hidden rounded-xl border border-oz-line">
-            <div className="hidden grid-cols-[56px_minmax(0,1.3fr)_minmax(0,1.2fr)_minmax(0,1fr)_96px_minmax(0,1.6fr)] gap-3 bg-oz-soft px-3.5 py-2 text-[12px] font-semibold text-oz-muted md:grid">
+            <div className="hidden grid-cols-[48px_minmax(0,1.2fr)_minmax(0,1.1fr)_minmax(0,1fr)_88px_96px_minmax(0,1.6fr)] gap-3 bg-oz-soft px-3.5 py-2 text-[12px] font-semibold text-oz-muted md:grid">
               <span>Line</span>
               <span>Click or user</span>
               <span>Publisher and offerwall</span>
               <span>Offer</span>
-              <span className="text-right">Payout</span>
+              <span className="text-right">You earn</span>
+              <span className="text-right">Publisher gets</span>
               <span>Result</span>
             </div>
             {visible.length === 0 ? (
@@ -715,7 +843,7 @@ export function MissingPostbacks({ setup }: { setup: MissingPostbackSetup }) {
                   return (
                     <li
                       key={r.line}
-                      className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 px-3.5 py-2.5 text-[13px] md:grid-cols-[56px_minmax(0,1.3fr)_minmax(0,1.2fr)_minmax(0,1fr)_96px_minmax(0,1.6fr)] md:items-center"
+                      className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 px-3.5 py-2.5 text-[13px] md:grid-cols-[48px_minmax(0,1.2fr)_minmax(0,1.1fr)_minmax(0,1fr)_88px_96px_minmax(0,1.6fr)] md:items-center"
                     >
                       <span className="tabular-nums text-oz-muted">{r.line}</span>
                       <span className="min-w-0">
@@ -728,6 +856,12 @@ export function MissingPostbacks({ setup }: { setup: MissingPostbackSetup }) {
                       </span>
                       <span className="col-start-2 min-w-0 truncate text-oz-body md:col-start-auto">{r.offer ?? "—"}</span>
                       <span className="col-start-2 tabular-nums text-oz-ink md:col-start-auto md:text-right">
+                        <span className="text-[12px] text-oz-muted md:hidden">You earn </span>
+                        {r.revenue !== null ? formatMoney(r.revenue) : "—"}
+                        {r.original && <span className="block text-[12px] text-oz-muted">{r.original}</span>}
+                      </span>
+                      <span className="col-start-2 tabular-nums text-oz-ink md:col-start-auto md:text-right">
+                        <span className="text-[12px] text-oz-muted md:hidden">Publisher gets </span>
                         {r.payout !== null ? formatMoney(r.payout) : "—"}
                         {r.points !== null && r.points > 0 && <span className="block text-[12px] text-oz-muted">{r.points.toLocaleString()} pts</span>}
                       </span>
@@ -737,6 +871,7 @@ export function MissingPostbacks({ setup }: { setup: MissingPostbackSetup }) {
                           {r.done ? s.done ?? s.label : s.label}
                         </span>
                         <span className="mt-0.5 block text-[12.5px] leading-snug text-oz-muted">{r.message}</span>
+                        {r.note && <span className="mt-0.5 block text-[12px] leading-snug text-oz-body">Network: {r.note}</span>}
                       </span>
                     </li>
                   )
@@ -823,6 +958,8 @@ function errorRow(r: UploadRow, message: string): RowResult {
     offer: r.offer ?? null,
     payout: null,
     revenue: null,
+    original: null,
+    note: r.note ?? null,
     points: null,
     key: null,
   }
