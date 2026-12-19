@@ -1,20 +1,10 @@
+import type { CSSProperties, ReactNode } from "react"
 import Link from "next/link"
 import { redirect } from "next/navigation"
-import {
-  ArrowUpRight,
-  CalendarClock,
-  CheckCircle2,
-  Clock3,
-  FileText,
-  Hourglass,
-  Landmark,
-  PauseCircle,
-  Receipt,
-  ShieldCheck,
-  Wallet,
-} from "lucide-react"
-import { EmptyNote, Label, MetricStrip, Screen, ScreenHeader, SegmentedLinks, Surface, SurfaceHead } from "@/components/publisher/studio"
+import { ArrowUpRight, CalendarClock, Check, ChevronRight, FileText, Hourglass, PauseCircle, Receipt, ShieldCheck } from "lucide-react"
+import { EmptyNote, Screen, ScreenHeader, SegmentedLinks } from "@/components/publisher/studio"
 import { MethodCard } from "@/components/publisher/payout-method-editor"
+import { OfferZoroLogo } from "@/components/shared/offerzoro-logo"
 import { loadPublisherWallet, type PublisherWallet, type WalletPayout } from "@/lib/payouts/publisher"
 import { formatRunDate, todayInTz } from "@/lib/payouts/config"
 import { invoicesForPublisher, periodLabel, type InvoiceRow } from "@/lib/invoices/core"
@@ -23,32 +13,33 @@ import { cn } from "@/lib/utils"
 
 export const dynamic = "force-dynamic"
 export const metadata = {
-  title: "Payments | OfferZoro Publisher",
-  description: "Your next payout, invoices, payout method and payout history",
+  title: "Wallet | OfferZoro Publisher",
+  description: "Your next payout, the money on its way to you, invoices, payout method and payout history",
 }
 
 const money = (v: number) => `$${v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 const short = (v: number) => (v >= 1000 ? `$${(v / 1000).toFixed(v >= 10000 ? 0 : 1)}k` : `$${Math.round(v)}`)
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
+const ymd = (s: string) => new Date(Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)))
 
 const PAYOUT_STATUS: Record<string, { label: string; tone: string }> = {
-  pending: { label: "Being sent", tone: "bg-[#F6C454]/15 text-[#F6C454]" },
-  approved: { label: "Being sent", tone: "bg-[#F6C454]/15 text-[#F6C454]" },
-  processing: { label: "Being sent", tone: "bg-[#F6C454]/15 text-[#F6C454]" },
-  completed: { label: "Paid", tone: "bg-[#3DDC97]/15 text-[#3DDC97]" },
-  rejected: { label: "Returned", tone: "bg-[#FF8080]/15 text-[#FF8080]" },
+  pending: { label: "Being sent", tone: "bg-[#5AC8FA]/15 text-[#8FDBFF]" },
+  approved: { label: "Being sent", tone: "bg-[#5AC8FA]/15 text-[#8FDBFF]" },
+  processing: { label: "Being sent", tone: "bg-[#5AC8FA]/15 text-[#8FDBFF]" },
+  completed: { label: "Paid", tone: "bg-[#3DDC97]/15 text-[#4BE0A0]" },
+  rejected: { label: "Returned", tone: "bg-[#FF8080]/15 text-[#FF9C9C]" },
   cancelled: { label: "Cancelled", tone: "bg-white/10 text-white/60" },
-  failed: { label: "Failed", tone: "bg-[#FF8080]/15 text-[#FF8080]" },
+  failed: { label: "Failed", tone: "bg-[#FF8080]/15 text-[#FF9C9C]" },
 }
 const INVOICE_STATUS: Record<string, { label: string; tone: string }> = {
-  issued: { label: "Open", tone: "bg-[#F6C454]/15 text-[#F6C454]" },
-  paid: { label: "Paid", tone: "bg-[#3DDC97]/15 text-[#3DDC97]" },
+  issued: { label: "Open", tone: "bg-[#F5C33B]/15 text-[#F9DA86]" },
+  paid: { label: "Paid", tone: "bg-[#3DDC97]/15 text-[#4BE0A0]" },
 }
 
 type Tab = "overview" | "history" | "invoices" | "method"
 const TABS: { key: Tab; label: string }[] = [
   { key: "overview", label: "Overview" },
-  { key: "history", label: "History" },
+  { key: "history", label: "Payments" },
   { key: "invoices", label: "Invoices" },
   { key: "method", label: "Method" },
 ]
@@ -57,11 +48,9 @@ const href = (t: Tab, extra = "") => `/publisher/payments${t === "overview" ? (e
 /** Keeps a bar's hover label inside the card at the chart's edges. */
 const tipSide = (i: number, n: number) => (i < 2 ? "left-0" : i >= n - 2 ? "right-0" : "left-1/2 -translate-x-1/2")
 
-function daysUntil(ymd: string) {
+function daysUntil(s: string) {
   const today = todayInTz()
-  const a = Date.UTC(+today.slice(0, 4), +today.slice(5, 7) - 1, +today.slice(8, 10))
-  const b = Date.UTC(+ymd.slice(0, 4), +ymd.slice(5, 7) - 1, +ymd.slice(8, 10))
-  return Math.round((b - a) / 86400000)
+  return Math.round((ymd(s).getTime() - ymd(today).getTime()) / 86400000)
 }
 
 export default async function PaymentsPage({ searchParams }: { searchParams: Promise<{ tab?: string; status?: string }> }) {
@@ -78,7 +67,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
   return (
     <Screen>
       <ScreenHeader
-        note="Payments"
+        note="Wallet"
         title="Your money"
         subtitle={`Paid automatically ${w.schedule.label.toLowerCase()}, for earnings older than ${w.schedule.holdDays} days. Nothing to request.`}
         actions={
@@ -106,190 +95,312 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
   )
 }
 
+/* ------------------------------------------------------------------- pieces */
+
+function Panel({ children, className }: { children: ReactNode; className?: string }) {
+  return <section className={cn("rounded-[22px] bg-[#0B1C15] ring-1 ring-inset ring-white/[0.06]", className)}>{children}</section>
+}
+
+function Heading({ title, aside, className }: { title: ReactNode; aside?: ReactNode; className?: string }) {
+  return (
+    <div className={cn("flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1", className)}>
+      <h2 className="font-display text-[28px] leading-none text-white sm:text-[32px]">{title}</h2>
+      {aside}
+    </div>
+  )
+}
+
+function Pill({ tone, children }: { tone: string; children: ReactNode }) {
+  return <span className={cn("inline-flex rounded-full px-2.5 py-0.5 text-[12px] font-semibold", tone)}>{children}</span>
+}
+
+/** A torn-off calendar date: short month over the day number. */
+function DateTile({ date, className }: { date: Date; className?: string }) {
+  return (
+    <span className={cn("flex w-[52px] shrink-0 flex-col overflow-hidden rounded-[12px] bg-[#10261D] text-center ring-1 ring-inset ring-white/[0.06]", className)}>
+      <span className="bg-[#F5C33B] py-0.5 text-[11px] font-bold text-[#0A1A13]">{date.toLocaleDateString("en-US", { month: "short" })}</span>
+      <span className="py-1 font-display text-[24px] leading-[1.1] text-white">{date.getDate()}</span>
+    </span>
+  )
+}
+
 /* ------------------------------------------------------------------ overview */
 
 function Overview({ w, invoices }: { w: PublisherWallet; invoices: InvoiceRow[] }) {
-  const runIn = daysUntil(w.schedule.nextRun)
-  const p = w.schedule.nextRun
-  const runDate = new Date(Date.UTC(+p.slice(0, 4), +p.slice(5, 7) - 1, +p.slice(8, 10)))
-  const progress = w.minimum > 0 ? Math.min(100, (w.estimate.amount / w.minimum) * 100) : 100
-  const amount = w.estimate.ready ? w.estimate.net : w.estimate.amount
-
-  // Where every dollar is right now, in the order it moves.
-  const stages = [
-    { key: "review", label: "Waiting for approval", note: "Conversions the advertiser hasn't confirmed", value: w.pendingApproval, color: "#B9A77A" },
-    { key: "hold", label: `In the ${w.schedule.holdDays}-day hold`, note: "Approved, getting old enough to pay", value: w.maturing, color: "#F6C454" },
-    { key: "ready", label: "Ready for the next payout", note: w.estimate.ready ? `Goes out ${formatRunDate(w.schedule.nextRun)}` : "Waiting for the minimum or your method", value: w.payable, color: "#F5C33B" },
-    { key: "sending", label: "Being sent", note: w.inPayout > 0 ? "Arrives in 1–3 business days" : "Nothing right now", value: w.inPayout, color: "#5AC8FA" },
-    { key: "paid", label: "Paid to you", note: "All time", value: w.paidOut, color: "#3DDC97" },
-  ]
-  const biggest = Math.max(...stages.map((s) => s.value), 1)
-
-  // The next two weeks of earnings leaving the hold.
-  const soon = w.maturingSoon.slice(0, 14)
-  const soonMax = Math.max(...soon.map((s) => s.amount), 1)
-  const openInvoices = invoices.filter((i) => i.status === "issued")
-  const latestInvoice = invoices[0]
-  const lastPaid = w.payouts.find((x) => x.status === "completed")
-
   return (
     <>
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
-        <Surface className="overflow-hidden">
-          <div aria-hidden="true" className="pointer-events-none absolute -left-20 -top-24 h-72 w-72 rounded-full bg-[radial-gradient(closest-side,rgba(245,195,59,0.32),transparent)]" />
-          <div className="relative flex flex-row items-start gap-4 p-5 sm:gap-6 sm:p-7">
-            <div className="flex h-[108px] w-[78px] shrink-0 flex-col overflow-hidden rounded-2xl border border-white/10 bg-black/30 text-center sm:h-[132px] sm:w-[104px]">
-              <span className="bg-pz py-1.5 text-[12px] font-semibold uppercase tracking-[0.12em] text-[#0A1A13]">
-                {runDate.toLocaleDateString("en-US", { month: "short", timeZone: "UTC" })}
-              </span>
-              <span className="flex flex-1 flex-col items-center justify-center py-3">
-                <span className="font-display text-[32px] font-semibold leading-none tracking-[-0.04em] text-white sm:text-[40px]">{runDate.getUTCDate()}</span>
-                <span className="mt-1.5 text-[12px] text-white/50">{runIn <= 0 ? "Today" : runIn === 1 ? "Tomorrow" : `In ${runIn} days`}</span>
-              </span>
-            </div>
-            <div className="min-w-0 flex-1">
-              <Label>Next payout</Label>
-              <p className="mt-2 truncate font-display text-[32px] font-semibold leading-none tracking-[-0.04em] text-white tabular-nums sm:text-[50px]">{money(amount)}</p>
-              {w.estimate.ready ? (
-                <p className="mt-3 flex items-start gap-2 text-[14px] text-[#3DDC97]">
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" /> On track: {w.method?.label} to {w.method?.destination}
-                  {w.estimate.fee > 0 ? ` (${money(w.estimate.fee)} fee)` : ""}
-                </p>
-              ) : (
-                <p className="mt-3 flex items-start gap-2 text-[14px] text-white/65">
-                  <Clock3 className="mt-0.5 h-4 w-4 shrink-0 text-[#F6C454]" /> {w.estimate.reason}
-                </p>
-              )}
-              <div className="mt-5">
-                <div className="h-2 overflow-hidden rounded-full bg-white/[0.07]">
-                  <div className="h-full rounded-full bg-[linear-gradient(90deg,#F5C33B,#3DDC97)]" style={{ width: `${Math.max(progress, w.estimate.amount > 0 ? 4 : 0)}%` }} />
-                </div>
-                <p className="mt-1.5 flex justify-between text-[12.5px] text-white/45">
-                  <span>{money(w.estimate.amount)} ready</span>
-                  <span>{w.method?.label ?? "Payout"} minimum {money(w.minimum)}</span>
-                </p>
-              </div>
-              <div className="mt-5 flex flex-wrap gap-2">
-                <Link href={href("invoices")} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white px-4 text-[13.5px] font-semibold text-[#07080C] hover:bg-white/90">
-                  <FileText className="h-4 w-4" /> Invoices{openInvoices.length ? ` (${openInvoices.length} open)` : ""}
-                </Link>
-                <Link href={href("method")} className="inline-flex h-9 items-center gap-1.5 rounded-full border border-white/12 px-4 text-[13.5px] font-medium text-white/80 hover:bg-white/[0.06]">
-                  <Wallet className="h-4 w-4" /> {w.method ? "Change method" : "Add a payout method"}
-                </Link>
-              </div>
-            </div>
-          </div>
-          <dl className="relative grid grid-cols-2 border-t border-white/[0.07] sm:grid-cols-4">
-            {[
-              ["Balance", money(w.balance), "text-white"],
-              [`In the ${w.schedule.holdDays}-day hold`, money(w.maturing), "text-white/70"],
-              [w.estimate.fee > 0 ? `${w.method?.label ?? "Method"} fee` : "Fee", w.estimate.fee > 0 ? `− ${money(w.estimate.fee)}` : "None", "text-white/70"],
-              ["You get", money(w.estimate.net), "text-pz-soft"],
-            ].map(([k, v, tone], i) => (
-              <div key={k} className={cn("min-w-0 px-5 py-4 sm:px-7", i % 2 === 1 && "border-l border-white/[0.07]", i >= 2 && "border-t border-white/[0.07] sm:border-t-0", i === 2 && "sm:border-l")}>
-                <dt className="truncate text-[12px] text-white/45">{k}</dt>
-                <dd className={cn("mt-1 truncate font-display text-[17px] font-semibold tabular-nums", tone)}>{v}</dd>
-              </div>
-            ))}
-          </dl>
-        </Surface>
-
-        <Surface className="p-5 sm:p-6">
-          <SurfaceHead label="Where your money is" title={`${money(w.balance + w.pendingApproval + w.inPayout)} on its way to you`} />
-          <ol className="relative mt-5 space-y-4">
-            <span aria-hidden="true" className="absolute bottom-2 left-[7px] top-2 w-px bg-white/10" />
-            {stages.map((s) => (
-              <li key={s.key} className="relative flex gap-3.5">
-                <span className="relative z-10 mt-1 h-[15px] w-[15px] shrink-0 rounded-full border-[3px] border-[#0A1812]" style={{ background: s.color }} />
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-baseline justify-between gap-3">
-                    <p className="truncate text-[14px] font-medium text-white">{s.label}</p>
-                    <p className="shrink-0 font-display text-[15.5px] font-semibold tabular-nums text-white">{money(s.value)}</p>
-                  </div>
-                  <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-white/[0.05]">
-                    <div className="h-full rounded-full" style={{ width: `${s.value > 0 ? Math.max(3, (s.value / biggest) * 100) : 0}%`, background: s.color }} />
-                  </div>
-                  <p className="mt-1 text-[12px] text-white/40">{s.note}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </Surface>
-      </div>
-
-      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-        <Surface className="p-5 sm:p-6">
-          <SurfaceHead label="Leaving the hold" title={soon.length ? `${money(w.maturing)} over the next ${w.schedule.holdDays} days` : "Nothing in the hold right now"} />
-          {soon.length ? (
-            <div className="mt-5 flex h-[150px] items-end gap-1.5" role="list" aria-label="Earnings becoming payable by day">
-              {soon.map((s, i) => {
-                const d = new Date(`${s.date}T00:00:00Z`)
-                return (
-                  <div key={s.date} role="listitem" className="group relative flex h-full min-w-0 flex-1 flex-col justify-end" aria-label={`${formatRunDate(s.date)}: ${money(s.amount)}`}>
-                    <span className={cn("pointer-events-none absolute -top-1 z-10 -translate-y-full whitespace-nowrap rounded-lg border border-white/10 bg-[#11231B] px-2 py-1 text-[11.5px] text-white opacity-0 transition-opacity group-hover:opacity-100", tipSide(i, soon.length))}>
-                      {formatRunDate(s.date)} · {money(s.amount)}
-                    </span>
-                    <span className="block rounded-t-[4px] bg-[#F6C454]/80 transition-colors group-hover:bg-[#F6C454]" style={{ height: `${Math.max(4, (s.amount / soonMax) * 118)}px` }} />
-                    <span className="mt-1.5 block truncate text-center text-[10.5px] text-white/40">{d.getUTCDate()}</span>
-                  </div>
-                )
-              })}
-            </div>
-          ) : (
-            <p className="mt-4 text-[13.5px] text-white/50">New approved earnings wait {w.schedule.holdDays} days so advertisers can confirm them, then join your next payout.</p>
-          )}
-        </Surface>
-
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-1">
-          <Surface className="p-5">
-            <SurfaceHead label="Latest invoice" action={invoices.length > 0 ? <Link href={href("invoices")} className="text-[13px] font-medium text-pz-soft hover:text-white">All</Link> : undefined} />
-            {latestInvoice ? (
-              <Link href={`/invoice/${latestInvoice.id}`} className="mt-3 flex items-center gap-3 rounded-xl p-1 -m-1 hover:bg-white/[0.03]">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-pz/15 text-pz-soft">
-                  <FileText className="h-5 w-5" />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[14px] font-medium text-white">{periodLabel(latestInvoice.periodStart, latestInvoice.periodEnd)}</span>
-                  <span className="block truncate text-[12px] text-white/45">{latestInvoice.number}</span>
-                </span>
-                <span className="text-right">
-                  <span className="block font-display text-[15.5px] font-semibold tabular-nums text-white">{money(latestInvoice.total)}</span>
-                  <span className={cn("mt-0.5 inline-block rounded-full px-2 py-px text-[11px] font-medium", INVOICE_STATUS[latestInvoice.status]?.tone)}>{INVOICE_STATUS[latestInvoice.status]?.label}</span>
-                </span>
-              </Link>
-            ) : (
-              <p className="mt-3 text-[13.5px] text-white/50">Invoices for each month appear here once OfferZoro issues them.</p>
-            )}
-          </Surface>
-          <Surface className="p-5">
-            <SurfaceHead label="Last payment" action={w.payouts.length > 0 ? <Link href={href("history")} className="text-[13px] font-medium text-pz-soft hover:text-white">History</Link> : undefined} />
-            {lastPaid ? (
-              <div className="mt-3 flex items-center gap-3">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#3DDC97]/12 text-[#3DDC97]">
-                  <CheckCircle2 className="h-5 w-5" />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[14px] font-medium text-white">{day(lastPaid.processedAt ?? lastPaid.createdAt)}</span>
-                  <span className="block truncate text-[12px] text-white/45">
-                    {[lastPaid.method, lastPaid.destination].filter((x, i, a) => x && a.indexOf(x) === i).join(" · ")}
-                  </span>
-                </span>
-                <Link href={`/receipt/payout/${lastPaid.id}`} target="_blank" className="text-right">
-                  <span className="block font-display text-[15.5px] font-semibold tabular-nums text-white">{money(lastPaid.net)}</span>
-                  <span className="text-[11.5px] font-medium text-pz-soft">Receipt</span>
-                </Link>
-              </div>
-            ) : (
-              <p className="mt-3 text-[13.5px] text-white/50">Your first payout goes out on a payout day once you reach {money(w.minimum)}.</p>
-            )}
-          </Surface>
-        </div>
+      <Cheque w={w} openInvoices={invoices.filter((i) => i.status === "issued").length} />
+      <OnItsWay w={w} />
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+        <Unlocking w={w} />
+        <PaidToYou w={w} invoices={invoices} />
       </div>
     </>
   )
 }
 
+/** The next payout, printed as a cheque with a tear-off stub for the date. */
+function Cheque({ w, openInvoices }: { w: PublisherWallet; openInvoices: number }) {
+  const run = ymd(w.schedule.nextRun)
+  const runIn = daysUntil(w.schedule.nextRun)
+  const when = runIn <= 0 ? "Today" : runIn === 1 ? "Tomorrow" : `In ${runIn} days`
+  const ready = w.estimate.ready
+  const amount = ready ? w.estimate.net : w.estimate.amount
+  const progress = w.minimum > 0 ? Math.min(100, (w.estimate.amount / w.minimum) * 100) : 100
+  const longDate = run.toLocaleDateString("en-US", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
+  const cents = Math.round(amount * 100).toString().padStart(9, "0")
+  const micr = `${String(w.affiliateId).padStart(6, "0")}  ${w.schedule.nextRun.replaceAll("-", "")}  ${cents}`
+
+  return (
+    <div className="z-lift">
+      <section aria-label="Your next payout" className="z-cheque grid grid-cols-1 overflow-hidden rounded-[26px] sm:grid-cols-[minmax(0,1fr)_236px]">
+        <div className="z-guilloche relative min-w-0 bg-[#F5C33B] px-5 pb-6 pt-5 text-[#0A1A13] sm:px-9 sm:pb-7 sm:pt-7">
+          <div className="flex items-start justify-between gap-4">
+            <p className="flex items-center gap-2 whitespace-nowrap text-[14px] font-bold">
+              <OfferZoroLogo className="h-[18px] w-[20px] text-[#0A1A13]" /> OfferZoro payout
+            </p>
+            <p className="whitespace-nowrap text-right text-[13px] font-medium text-[#0A1A13]/70">
+              <span className="sm:hidden">{run.toLocaleDateString("en-US", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" })}</span>
+              <span className="hidden sm:inline">{longDate}</span>
+            </p>
+          </div>
+
+          <p className="mt-6 text-[13px] text-[#0A1A13]/65">Pay to</p>
+          <p className="mt-0.5 truncate border-b border-dashed border-[#0A1A13]/30 pb-1.5 text-[19px] font-bold sm:text-[22px]">{w.name || w.email}</p>
+
+          <p className="mt-5 font-display text-[72px] leading-[0.85] tabular-nums sm:text-[112px]">{money(amount)}</p>
+
+          <p className="mt-4 text-[15px] font-medium">
+            {w.method ? (
+              <>
+                By {w.method.label} to <span className="font-semibold">{w.method.destination}</span>
+                {w.estimate.fee > 0 ? <span className="text-[#0A1A13]/65">, after a {money(w.estimate.fee)} fee</span> : <span className="text-[#0A1A13]/65">, no fee</span>}
+              </>
+            ) : (
+              "No payout method yet"
+            )}
+          </p>
+
+          {ready ? (
+            <p className="mt-2 flex items-center gap-1.5 text-[14px] font-semibold text-[#0F5A3A]">
+              <Check className="h-4 w-4" strokeWidth={3} /> Minimum of {money(w.minimum)} reached. It goes out by itself.
+            </p>
+          ) : (
+            <div className="mt-3 max-w-[460px]">
+              <div className="h-2 overflow-hidden rounded-full bg-[#0A1A13]/12">
+                <div className="h-full rounded-full bg-[#0A1A13]" style={{ width: `${Math.max(progress, w.estimate.amount > 0 ? 3 : 0)}%` }} />
+              </div>
+              <p className="mt-1.5 text-[13.5px] text-[#0A1A13]/75">{w.estimate.reason ?? `${money(w.estimate.amount)} of the ${money(w.minimum)} minimum`}</p>
+            </div>
+          )}
+
+          <p aria-hidden="true" className="mt-6 hidden font-mono text-[11.5px] tracking-[0.22em] text-[#0A1A13]/40 sm:block">
+            {micr}
+          </p>
+        </div>
+
+        <div className="relative flex h-[128px] items-center justify-between gap-4 border-t-2 border-dashed border-[#F5C33B]/40 bg-[#10261D] px-5 text-white sm:h-auto sm:flex-col sm:items-start sm:justify-between sm:border-l-2 sm:border-t-0 sm:px-6 sm:py-7">
+          <div className="flex min-w-0 items-end gap-3 sm:block">
+            <p className="hidden text-[13px] text-white/55 sm:block">Payout day</p>
+            <p className="font-display text-[60px] leading-[0.85] text-[#F5C33B] sm:mt-2 sm:text-[96px]">{run.getUTCDate()}</p>
+            <div className="pb-1 sm:pb-0">
+              <p className="whitespace-nowrap text-[15px] font-semibold sm:mt-2">{run.toLocaleDateString("en-US", { month: "long", timeZone: "UTC" })}</p>
+              <p className="whitespace-nowrap text-[13.5px] text-white/55">
+                <span className="hidden sm:inline">{run.toLocaleDateString("en-US", { weekday: "long", timeZone: "UTC" })}, {when.toLowerCase()}</span>
+                <span className="sm:hidden">{when}</span>
+              </p>
+            </div>
+          </div>
+          <div className="flex shrink-0 flex-col gap-2 sm:w-full">
+            <Link
+              href={href(w.method ? "invoices" : "method")}
+              className="inline-flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-[#F5C33B] px-4 text-[13px] font-semibold text-[#0A1A13] transition-colors hover:bg-[#FFD45E] sm:h-10 sm:text-[13.5px]"
+            >
+              {w.method ? (
+                <>
+                  <FileText className="h-4 w-4" /> Invoices{openInvoices ? ` (${openInvoices} open)` : ""}
+                </>
+              ) : (
+                "Add a payout method"
+              )}
+            </Link>
+            {w.method && (
+              <Link href={href("method")} className="inline-flex h-9 items-center justify-center whitespace-nowrap rounded-full px-4 text-[13px] font-medium text-white/75 sm:h-10 sm:text-[13.5px] ring-1 ring-inset ring-white/15 transition-colors hover:bg-white/[0.06] hover:text-white">
+                Change method
+              </Link>
+            )}
+          </div>
+        </div>
+      </section>
+    </div>
+  )
+}
+
+/** Every dollar not yet paid, in the order it moves towards you. */
+function OnItsWay({ w }: { w: PublisherWallet }) {
+  const stages = [
+    { key: "review", label: "Waiting for approval", note: "The advertiser is confirming these", value: w.pendingApproval, color: "#8FA89A" },
+    { key: "hold", label: `In the ${w.schedule.holdDays}-day hold`, note: "Approved, unlocking day by day", value: w.maturing, color: "#C9951A" },
+    {
+      key: "ready",
+      label: `Ready for ${formatRunDate(w.schedule.nextRun).replace(/,? \d{4}$/, "")}`,
+      note: w.estimate.ready ? "Goes out with your next payout" : "Waiting for the minimum or your method",
+      value: w.payable,
+      color: "#F5C33B",
+    },
+    { key: "sending", label: "Being sent", note: w.inPayout > 0 ? "Arrives in 1 to 3 business days" : "Nothing right now", value: w.inPayout, color: "#5AC8FA" },
+  ]
+  const total = stages.reduce((t, s) => t + s.value, 0)
+  const shown = stages.filter((s) => s.value > 0)
+
+  return (
+    <Panel className="p-5 sm:p-7">
+      <Heading
+        title="On its way to you"
+        aside={
+          <p className="font-display text-[28px] leading-none tabular-nums text-white sm:text-[32px]">
+            {money(total)}
+          </p>
+        }
+      />
+      <div className="mt-5 flex h-3 gap-[2px] overflow-hidden rounded-full bg-white/[0.05]" role="img" aria-label={stages.map((s) => `${s.label}: ${money(s.value)}`).join(", ")}>
+        {shown.map((s) => (
+          <span key={s.key} className="h-full first:rounded-l-full last:rounded-r-full" style={{ width: `${Math.max(1.5, (s.value / Math.max(total, 1)) * 100)}%`, background: s.color }} />
+        ))}
+      </div>
+      <ol className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4 lg:gap-0">
+        {stages.map((s, i) => (
+          <li key={s.key} className={cn("relative flex gap-3 lg:px-6 lg:first:pl-0", i > 0 && "lg:border-l lg:border-white/[0.07]")}>
+            <span className="mt-1.5 h-3 w-3 shrink-0 rounded-full" style={{ background: s.color }} />
+            <div className="min-w-0">
+              <p className="text-[14px] font-medium text-white/80">{s.label}</p>
+              <p className={cn("mt-1 font-display text-[34px] leading-none tabular-nums", s.value > 0 ? "text-white" : "text-white/35")}>{money(s.value)}</p>
+              <p className="mt-1.5 text-[12.5px] text-white/45">{s.note}</p>
+            </div>
+            {i < stages.length - 1 && <ChevronRight aria-hidden="true" className="absolute -right-2 top-8 z-10 hidden h-4 w-4 rounded-full bg-[#0B1C15] text-white/30 lg:block" />}
+          </li>
+        ))}
+      </ol>
+    </Panel>
+  )
+}
+
+/** Earnings leaving the hold, one tear-off day at a time. */
+function Unlocking({ w }: { w: PublisherWallet }) {
+  const soon = w.maturingSoon.slice(0, 14)
+  const top = Math.max(...soon.map((s) => s.amount), 1)
+  return (
+    <Panel className="p-5 sm:p-6">
+      <Heading title="Unlocking soon" />
+      <p className="mt-2 text-[13.5px] text-white/55">
+        {soon.length
+          ? `${money(w.maturing)} leaves the ${w.schedule.holdDays}-day hold on these days and joins your next payout.`
+          : `New approved earnings wait ${w.schedule.holdDays} days so advertisers can confirm them, then join your next payout.`}
+      </p>
+      {soon.length > 0 && (
+        <ol className="mt-5 grid grid-cols-3 gap-2 sm:grid-cols-[repeat(auto-fill,minmax(104px,1fr))]" aria-label="Earnings unlocking by day">
+          {soon.map((s) => {
+            const d = ymd(s.date)
+            return (
+              <li key={s.date} className="flex min-w-0 flex-col overflow-hidden rounded-[14px] bg-[#10261D] ring-1 ring-inset ring-white/[0.05]" aria-label={`${formatRunDate(s.date)}: ${money(s.amount)}`}>
+                <span className="px-3 pt-2.5 text-[12px] text-white/50">{d.toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" })}</span>
+                <span className="px-3 font-display text-[36px] leading-[0.95] text-white">{d.getUTCDate()}</span>
+                <span className="px-3 text-[12px] text-white/40">{d.toLocaleDateString("en-US", { month: "short", timeZone: "UTC" })}</span>
+                <span className="mt-auto truncate px-3 pb-2.5 pt-4 font-display text-[18px] leading-none tabular-nums text-[#F5C33B]">+{money(s.amount)}</span>
+                <span className="h-[5px] bg-[#F5C33B]" style={{ width: `${Math.max(8, (s.amount / top) * 100)}%` }} />
+              </li>
+            )
+          })}
+        </ol>
+      )}
+    </Panel>
+  )
+}
+
+function PaidToYou({ w, invoices }: { w: PublisherWallet; invoices: InvoiceRow[] }) {
+  const paid = w.payouts.filter((p) => p.status === "completed")
+  const first = paid[paid.length - 1]
+  const recent = w.payouts.slice(0, 3)
+  const latest = invoices[0]
+  return (
+    <Panel className="flex flex-col p-5 sm:p-6">
+      <Heading
+        title="Paid to you"
+        aside={
+          w.payouts.length > 0 ? (
+            <Link href={href("history")} className="text-[13.5px] font-semibold text-pz-soft hover:text-white">
+              All payments
+            </Link>
+          ) : undefined
+        }
+      />
+      <p className="mt-4 font-display text-[56px] leading-[0.9] tabular-nums text-[#4BE0A0]">{money(w.paidOut)}</p>
+      <p className="mt-2 text-[13.5px] text-white/55">
+        {paid.length
+          ? `In ${paid.length} payment${paid.length === 1 ? "" : "s"} since ${new Date(first.processedAt ?? first.createdAt).toLocaleDateString("en-US", { month: "long", year: "numeric" })}`
+          : `Your first payout goes out on a payout day once you reach ${money(w.minimum)}.`}
+      </p>
+      {recent.length > 0 && (
+        <ul className="mt-5 divide-y divide-white/[0.06] border-y border-white/[0.06]">
+          {recent.map((p) => {
+            const st = PAYOUT_STATUS[p.status] ?? PAYOUT_STATUS.cancelled
+            return (
+              <li key={p.id} className="flex items-center gap-3 py-3">
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[14px] font-medium text-white">{day(p.processedAt ?? p.createdAt)}</span>
+                  <span className="block truncate text-[12.5px] text-white/45">{p.method}</span>
+                </span>
+                {p.status !== "completed" && <Pill tone={st.tone}>{st.label}</Pill>}
+                <span className="font-display text-[19px] tabular-nums text-white">{money(p.net)}</span>
+                {p.status === "completed" ? (
+                  <Link href={`/receipt/payout/${p.id}`} target="_blank" aria-label={`Receipt for payout ${p.id}`} className="flex h-8 w-8 items-center justify-center rounded-full text-pz-soft hover:bg-white/[0.06]">
+                    <Receipt className="h-4 w-4" />
+                  </Link>
+                ) : (
+                  <span className="w-8" />
+                )}
+              </li>
+            )
+          })}
+        </ul>
+      )}
+      {latest && (
+        <Link href={`/invoice/${latest.id}`} className="mt-4 flex items-center gap-3 rounded-2xl bg-white/[0.04] px-4 py-3 transition-colors hover:bg-white/[0.07]">
+          <FileText className="h-5 w-5 shrink-0 text-pz-soft" />
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-[14px] font-medium text-white">Invoice for {periodLabel(latest.periodStart, latest.periodEnd)}</span>
+            <span className="mt-0.5 flex items-center gap-2 text-[12px] text-white/45">
+              <Pill tone={(INVOICE_STATUS[latest.status] ?? INVOICE_STATUS.issued).tone}>{(INVOICE_STATUS[latest.status] ?? INVOICE_STATUS.issued).label}</Pill>
+              <span className="truncate">{latest.number}</span>
+            </span>
+          </span>
+          <span className="font-display text-[19px] tabular-nums text-white">{money(latest.total)}</span>
+        </Link>
+      )}
+    </Panel>
+  )
+}
+
 /* ------------------------------------------------------------------- history */
+
+function BigFigure({ label, value, tone = "text-white", facts }: { label: string; value: string; tone?: string; facts: [string, string][] }) {
+  return (
+    <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
+      <div>
+        <p className="text-[14px] text-white/55">{label}</p>
+        <p className={cn("mt-1 font-display text-[64px] leading-[0.9] tabular-nums sm:text-[88px]", tone)}>{value}</p>
+      </div>
+      <dl className="flex flex-wrap gap-x-10 gap-y-4 pb-1">
+        {facts.map(([k, v]) => (
+          <div key={k}>
+            <dt className="text-[13px] text-white/50">{k}</dt>
+            <dd className="mt-1 font-display text-[28px] leading-none tabular-nums text-white">{v}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  )
+}
 
 function History({ w, status, settles }: { w: PublisherWallet; status?: string; settles: Map<number, string[]> }) {
   const filters = [
@@ -323,43 +434,47 @@ function History({ w, status, settles }: { w: PublisherWallet; status?: string; 
 
   return (
     <>
-      <MetricStrip
-        items={[
-          { label: "Paid out", value: money(w.paidOut), tone: "good", note: `${paid.length} payment${paid.length === 1 ? "" : "s"}` },
-          { label: `Paid in ${year}`, value: money(thisYear), note: "After fees" },
-          { label: "Being sent", value: money(w.inPayout), note: w.inPayout > 0 ? "Arriving soon" : "Nothing right now" },
-          { label: "Fees", value: money(fees), note: fees > 0 ? "Charged by payment rails" : "None so far" },
+      <BigFigure
+        label="Paid to you, all time"
+        value={money(w.paidOut)}
+        tone="text-[#4BE0A0]"
+        facts={[
+          [`Paid in ${year}`, money(thisYear)],
+          ["Being sent", money(w.inPayout)],
+          ["Fees", fees > 0 ? money(fees) : "None"],
         ]}
       />
 
-      <Surface className="p-5 sm:p-6">
-        <SurfaceHead label="Paid per month" title="The last 12 months" />
-        <div className="mt-6 flex h-[170px] items-end gap-2" role="list" aria-label="Amount paid per month">
+      <Panel className="p-5 sm:p-6">
+        <Heading title="Paid per month" aside={<p className="text-[13px] text-white/45">The last 12 months, after fees</p>} />
+        <div className="mt-7 flex h-[180px] items-end gap-1.5 sm:gap-2.5" role="list" aria-label="Amount paid per month">
           {months.map((m, i) => (
             <div key={m.key} role="listitem" aria-label={`${m.label}: ${money(m.value)}`} className="group relative flex h-full min-w-0 flex-1 flex-col justify-end">
-              {m.value > 0 && <span className="mb-1 hidden truncate text-center text-[10.5px] tabular-nums text-white/50 sm:block">{short(m.value)}</span>}
+              {m.value > 0 && <span className="mb-1.5 hidden truncate text-center font-display text-[13px] tabular-nums text-white/70 sm:block">{short(m.value)}</span>}
               <span className={cn("pointer-events-none absolute top-0 z-10 -translate-y-full whitespace-nowrap rounded-lg border border-white/10 bg-[#11231B] px-2 py-1 text-[11.5px] text-white opacity-0 transition-opacity group-hover:opacity-100", tipSide(i, months.length))}>
                 {m.label}: {money(m.value)}
               </span>
               <span
-                className={cn("block rounded-t-[4px] transition-colors", m.value > 0 ? "bg-[#3DDC97]/75 group-hover:bg-[#3DDC97]" : "bg-white/[0.06]")}
-                style={{ height: `${m.value > 0 ? Math.max(4, (m.value / top) * 128) : 2}px` }}
+                className={cn("block rounded-t-[4px] transition-colors", m.value > 0 ? "bg-[#F5C33B] group-hover:bg-[#FFD45E]" : "bg-white/[0.06]")}
+                style={{ height: `${m.value > 0 ? Math.max(4, (m.value / top) * 132) : 2}px` }}
               />
-              <span className="mt-1.5 block truncate text-center text-[10.5px] text-white/40">{m.label}</span>
+              <span className="mt-2 block truncate text-center text-[11px] text-white/45">{m.label}</span>
             </div>
           ))}
         </div>
-      </Surface>
+      </Panel>
 
-      <Surface className="overflow-hidden">
-        <div className="flex flex-wrap items-center justify-between gap-3 px-5 pt-5 sm:px-6">
-          <SurfaceHead label="Payments" title={`${list.length} payout${list.length === 1 ? "" : "s"}`} />
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="font-display text-[28px] leading-none text-white sm:text-[32px]">
+            {list.length} payout{list.length === 1 ? "" : "s"}
+          </h2>
           <div className="flex flex-wrap gap-1.5">
             {filters.map((f) => (
               <Link
                 key={f.key || "all"}
                 href={href("history", f.key ? `status=${f.key}` : "")}
-                className={cn("rounded-full px-3 py-1 text-[12.5px] font-medium transition-colors", active === f.key ? "bg-white text-[#07080C]" : "bg-white/[0.05] text-white/60 hover:text-white")}
+                className={cn("rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition-colors", active === f.key ? "bg-[#F5C33B] text-[#0A1A13]" : "bg-white/[0.05] text-white/60 hover:text-white")}
               >
                 {f.label}
               </Link>
@@ -367,46 +482,44 @@ function History({ w, status, settles }: { w: PublisherWallet; status?: string; 
           </div>
         </div>
         {list.length === 0 ? (
-          <EmptyNote icon={Receipt} title={w.payouts.length ? "Nothing here" : "No payouts yet"} text={w.payouts.length ? "Try another filter." : `Your first payout is created on a payout day once you reach ${money(w.minimum)} in earnings older than ${w.schedule.holdDays} days.`} />
+          <Panel>
+            <EmptyNote icon={Receipt} title={w.payouts.length ? "Nothing here" : "No payouts yet"} text={w.payouts.length ? "Try another filter." : `Your first payout is created on a payout day once you reach ${money(w.minimum)} in earnings older than ${w.schedule.holdDays} days.`} />
+          </Panel>
         ) : (
-          <ul className="mt-4 divide-y divide-white/[0.06] border-t border-white/[0.06]">
+          <ul className="space-y-2.5">
             {list.map((p) => {
               const st = PAYOUT_STATUS[p.status] ?? PAYOUT_STATUS.cancelled
               const inv = settles.get(p.id)
+              const facts = [`Payout #${p.id}`, p.reference ? `Ref ${p.reference}` : "", inv?.length ? `Settles ${inv.join(", ")}` : "", p.status === "rejected" && p.reason ? p.reason : ""].filter(Boolean)
               return (
-                <li key={p.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3.5 sm:px-6">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/[0.05] text-white/60">
-                    {p.status === "completed" ? <CheckCircle2 className="h-4 w-4 text-[#3DDC97]" /> : p.status === "rejected" ? <Hourglass className="h-4 w-4 text-[#FF8080]" /> : <Clock3 className="h-4 w-4 text-[#F6C454]" />}
-                  </span>
-                  <span className="min-w-0 flex-1 basis-48">
-                    <span className="block text-[14px] font-medium text-white">
-                      {day(p.processedAt ?? p.createdAt)} <span className="font-normal text-white/45">· {[p.method, p.destination].filter((x, i, a) => x && a.indexOf(x) === i).join(" ")}</span>
+                <li key={p.id} className="z-ticket grid grid-cols-[minmax(0,1fr)_auto] rounded-[18px] bg-[#0B1C15]" style={{ "--z-stub": "136px" } as CSSProperties}>
+                  <div className="flex min-w-0 items-center gap-3.5 px-4 py-3.5 sm:px-5">
+                    <DateTile date={new Date(p.processedAt ?? p.createdAt)} />
+                    <span className="min-w-0">
+                      <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                        <span className="text-[15px] font-semibold text-white">{p.method}</span>
+                        <Pill tone={st.tone}>{st.label}</Pill>
+                      </span>
+                      {p.destination && p.destination !== p.method && <span className="mt-0.5 block truncate text-[13px] text-white/55">to {p.destination}</span>}
+                      <span className="mt-0.5 block truncate text-[12px] text-white/40">{facts.join(", ")}</span>
                     </span>
-                    <span className="block text-[12.5px] text-white/45">
-                      Payout #{p.id}
-                      {p.reference ? ` · Ref ${p.reference}` : ""}
-                      {inv?.length ? ` · Settles ${inv.join(", ")}` : ""}
-                      {p.status === "rejected" && p.reason ? ` · ${p.reason}` : ""}
-                    </span>
-                  </span>
-                  <span className={cn("rounded-full px-2.5 py-0.5 text-[12px] font-medium", st.tone)}>{st.label}</span>
-                  <span className="w-28 text-right">
-                    <span className="block font-display text-[16px] font-semibold tabular-nums text-white">{money(p.net)}</span>
-                    {p.fee > 0 && <span className="block text-[11.5px] text-white/40">fee {money(p.fee)}</span>}
-                  </span>
-                  {p.status === "completed" ? (
-                    <Link href={`/receipt/payout/${p.id}`} target="_blank" className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[12.5px] font-medium text-pz-soft hover:bg-white/[0.05]">
-                      <Receipt className="h-3.5 w-3.5" /> Receipt
-                    </Link>
-                  ) : (
-                    <span className="w-[82px]" />
-                  )}
+                  </div>
+                  <div className="flex w-[136px] flex-col items-end justify-center gap-1 border-l-2 border-dashed border-[#06120D] bg-[#10261D] px-4 py-3">
+                    <span className="font-display text-[24px] leading-none tabular-nums text-white">{money(p.net)}</span>
+                    {p.status === "completed" ? (
+                      <Link href={`/receipt/payout/${p.id}`} target="_blank" className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-pz-soft hover:text-white">
+                        <Receipt className="h-3.5 w-3.5" /> Receipt
+                      </Link>
+                    ) : (
+                      p.fee > 0 && <span className="text-[11.5px] text-white/45">fee {money(p.fee)}</span>
+                    )}
+                  </div>
                 </li>
               )
             })}
           </ul>
         )}
-      </Surface>
+      </section>
     </>
   )
 }
@@ -418,45 +531,54 @@ function Invoices({ invoices, holdDays }: { invoices: InvoiceRow[]; holdDays: nu
   const paid = invoices.filter((i) => i.status === "paid")
   return (
     <>
-      <MetricStrip
-        items={[
-          { label: "Open", value: money(open.reduce((t, i) => t + i.total, 0)), tone: open.length ? "warn" : undefined, note: `${open.length} invoice${open.length === 1 ? "" : "s"}, paid with your payouts` },
-          { label: "Paid", value: money(paid.reduce((t, i) => t + i.total, 0)), tone: "good", note: `${paid.length} invoice${paid.length === 1 ? "" : "s"}` },
-          { label: "Conversions invoiced", value: invoices.reduce((t, i) => t + i.conversions, 0).toLocaleString("en-US"), note: "Approved only" },
+      <BigFigure
+        label={open.length ? `Open, paid with your next payouts` : "Nothing open"}
+        value={money(open.reduce((t, i) => t + i.total, 0))}
+        tone="text-[#F5C33B]"
+        facts={[
+          ["Paid invoices", money(paid.reduce((t, i) => t + i.total, 0))],
+          ["Conversions invoiced", invoices.reduce((t, i) => t + i.conversions, 0).toLocaleString("en-US")],
         ]}
       />
-      <Surface className="overflow-hidden">
-        <div className="px-5 pt-5 sm:px-6">
-          <SurfaceHead label="Invoices" title="Your statements from OfferZoro" />
-          <p className="mt-1.5 max-w-[620px] text-[13.5px] text-white/50">
+      <section className="space-y-4">
+        <div>
+          <h2 className="font-display text-[28px] leading-none text-white sm:text-[32px]">Your statements from OfferZoro</h2>
+          <p className="mt-2 max-w-[640px] text-[13.5px] text-white/55">
             Each invoice lists what you earned for a month (or for one offer). Open invoices are paid automatically with your next payout once the earnings are {holdDays} days old.
           </p>
         </div>
         {invoices.length === 0 ? (
-          <EmptyNote icon={FileText} title="No invoices yet" text="Invoices appear here when OfferZoro issues them, usually at the start of the month. You'll get a notification and an email." />
+          <Panel>
+            <EmptyNote icon={FileText} title="No invoices yet" text="Invoices appear here when OfferZoro issues them, usually at the start of the month. You'll get a notification and an email." />
+          </Panel>
         ) : (
-          <ul className="mt-4 divide-y divide-white/[0.06] border-t border-white/[0.06]">
+          <ul className="space-y-2.5">
             {invoices.map((i) => {
               const st = INVOICE_STATUS[i.status] ?? INVOICE_STATUS.issued
               return (
                 <li key={i.id}>
-                  <Link href={`/invoice/${i.id}`} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3.5 transition-colors hover:bg-white/[0.025] sm:px-6">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-pz/15 text-pz-soft">
-                      <FileText className="h-4 w-4" />
-                    </span>
-                    <span className="min-w-0 flex-1 basis-48">
-                      <span className="block text-[14px] font-medium text-white">
-                        {periodLabel(i.periodStart, i.periodEnd)} <span className="font-normal text-white/45">· {i.offerName ?? "All offers"}</span>
+                  <Link href={`/invoice/${i.id}`} className="z-ticket grid grid-cols-[minmax(0,1fr)_auto] rounded-[18px] bg-[#0B1C15] transition-colors hover:bg-[#0E2219]" style={{ "--z-stub": "136px" } as CSSProperties}>
+                    <span className="flex min-w-0 items-center gap-3.5 px-4 py-3.5 sm:px-5">
+                      <span className="flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-[12px] bg-[#F5C33B]/12 text-[#F5C33B]">
+                        <FileText className="h-5 w-5" />
                       </span>
-                      <span className="block text-[12.5px] text-white/45">
-                        {i.number} · {i.conversions.toLocaleString("en-US")} conversions
-                        {i.status === "paid" && i.paidAt ? ` · paid ${day(i.paidAt)}` : ""}
+                      <span className="min-w-0">
+                        <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                          <span className="text-[15px] font-semibold text-white">{periodLabel(i.periodStart, i.periodEnd)}</span>
+                          <Pill tone={st.tone}>{st.label}</Pill>
+                        </span>
+                        <span className="mt-0.5 block truncate text-[13px] text-white/55">{i.offerName ?? "All offers"}, {i.conversions.toLocaleString("en-US")} conversions</span>
+                        <span className="mt-0.5 block truncate text-[12px] text-white/40">
+                          {i.number}
+                          {i.status === "paid" && i.paidAt ? `, paid ${day(i.paidAt)}` : ""}
+                        </span>
                       </span>
                     </span>
-                    <span className={cn("rounded-full px-2.5 py-0.5 text-[12px] font-medium", st.tone)}>{st.label}</span>
-                    <span className="w-28 text-right font-display text-[16px] font-semibold tabular-nums text-white">{money(i.total)}</span>
-                    <span className="inline-flex items-center gap-1 text-[12.5px] font-medium text-pz-soft">
-                      View <ArrowUpRight className="h-3.5 w-3.5" />
+                    <span className="flex w-[136px] flex-col items-end justify-center gap-1 border-l-2 border-dashed border-[#06120D] bg-[#10261D] px-4 py-3">
+                      <span className="font-display text-[24px] leading-none tabular-nums text-white">{money(i.total)}</span>
+                      <span className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-pz-soft">
+                        View <ArrowUpRight className="h-3.5 w-3.5" />
+                      </span>
                     </span>
                   </Link>
                 </li>
@@ -464,7 +586,7 @@ function Invoices({ invoices, holdDays }: { invoices: InvoiceRow[]; holdDays: nu
             })}
           </ul>
         )}
-      </Surface>
+      </section>
     </>
   )
 }
@@ -473,47 +595,44 @@ function Invoices({ invoices, holdDays }: { invoices: InvoiceRow[]; holdDays: nu
 
 function Method({ w }: { w: PublisherWallet }) {
   return (
-    <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
-      <Surface className="p-5 sm:p-6">
-        <SurfaceHead label="Payout method" title={w.method ? "Where we send your money" : "Add where we should send your money"} className="mb-5" />
-        <MethodCard methods={w.methods} current={w.method} />
-        <p className="mt-5 flex items-start gap-2.5 text-[13px] text-white/50">
-          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#3DDC97]" /> For your safety, changing payout details needs a code from your email, and new details wait 24 hours before money is sent to them.
+    <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+      <section className="space-y-4">
+        <h2 className="font-display text-[28px] leading-none text-white sm:text-[32px]">{w.method ? "Where we send your money" : "Add where we should send your money"}</h2>
+        <MethodCard methods={w.methods} current={w.method} look="card" />
+        <p className="flex max-w-[460px] items-start gap-2.5 text-[13px] text-white/55">
+          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#4BE0A0]" /> For your safety, changing payout details needs a code from your email, and new details wait 24 hours before money is sent to them.
         </p>
-      </Surface>
+      </section>
 
       <div className="space-y-5">
-        <Surface className="overflow-hidden">
-          <div className="px-5 pt-5 sm:px-6">
-            <SurfaceHead label="Methods and fees" />
-          </div>
-          <ul className="mt-3 divide-y divide-white/[0.06] border-t border-white/[0.06]">
+        <Panel className="overflow-hidden">
+          <Heading title="Methods and fees" className="px-5 pt-5 sm:px-6" />
+          <ul className="mt-4 divide-y divide-white/[0.06] border-t border-white/[0.06]">
             {w.methods.map((m) => (
-              <li key={m.key} className={cn("flex items-start gap-3 px-5 py-3.5 sm:px-6", w.method?.key === m.key && "bg-pz/[0.07]")}>
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/[0.05] text-white/70">
-                  <Landmark className="h-4 w-4" />
-                </span>
+              <li key={m.key} className={cn("flex items-center gap-3 px-5 py-3.5 sm:px-6", w.method?.key === m.key && "bg-[#F5C33B]/[0.07]")}>
                 <span className="min-w-0 flex-1">
-                  <span className="flex items-center gap-2 text-[14px] font-medium text-white">
+                  <span className="flex items-center gap-2 text-[14.5px] font-semibold text-white">
                     {m.label}
-                    {w.method?.key === m.key && <span className="rounded-full bg-pz/20 px-2 py-px text-[11px] font-semibold text-pz-soft">Yours</span>}
+                    {w.method?.key === m.key && <Pill tone="bg-[#F5C33B] text-[#0A1A13]">Yours</Pill>}
                   </span>
-                  <span className="block text-[12.5px] text-white/45">{m.blurb}</span>
+                  <span className="block text-[12.5px] text-white/50">{m.blurb}</span>
                 </span>
-                <span className="shrink-0 text-right text-[12.5px]">
-                  <span className="block font-medium text-white">Min ${m.minimum}</span>
-                  <span className="block text-white/45">{m.feeFixed > 0 || m.feePercent > 0 ? [m.feePercent > 0 ? `${m.feePercent}%` : "", m.feeFixed > 0 ? `$${m.feeFixed}` : ""].filter(Boolean).join(" + ") + " fee" : "No fee"}</span>
+                <span className="shrink-0 text-right">
+                  <span className="block font-display text-[18px] leading-none tabular-nums text-white">${m.minimum} min</span>
+                  <span className="mt-1 block text-[12px] text-white/50">
+                    {m.feeFixed > 0 || m.feePercent > 0 ? [m.feePercent > 0 ? `${m.feePercent}%` : "", m.feeFixed > 0 ? `$${m.feeFixed}` : ""].filter(Boolean).join(" + ") + " fee" : "No fee"}
+                  </span>
                 </span>
               </li>
             ))}
           </ul>
-        </Surface>
+        </Panel>
 
-        <Surface className="p-5 sm:p-6">
-          <SurfaceHead label="How payouts work" title={w.schedule.label} />
+        <Panel className="p-5 sm:p-6">
+          <Heading title={w.schedule.label} />
           <ul className="mt-4 space-y-3 text-[13.5px] text-white/65">
             <li className="flex gap-3">
-              <CalendarClock className="mt-0.5 h-4 w-4 shrink-0 text-pz-soft" /> Payouts are created automatically on each payout day (India time) and usually arrive within 1–3 business days.
+              <CalendarClock className="mt-0.5 h-4 w-4 shrink-0 text-pz-soft" /> Payouts are created automatically on each payout day (India time) and usually arrive within 1 to 3 business days.
             </li>
             <li className="flex gap-3">
               <Hourglass className="mt-0.5 h-4 w-4 shrink-0 text-pz-soft" /> Earnings join a payout once their conversion is {w.schedule.holdDays} days old, so advertisers can confirm them.
@@ -522,7 +641,7 @@ function Method({ w }: { w: PublisherWallet }) {
               <FileText className="mt-0.5 h-4 w-4 shrink-0 text-pz-soft" /> You get an invoice for each month and an email when each payment is sent, with a receipt.
             </li>
           </ul>
-        </Surface>
+        </Panel>
       </div>
     </div>
   )

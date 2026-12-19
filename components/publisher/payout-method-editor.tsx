@@ -188,15 +188,48 @@ export function PayoutMethodEditor({
 export function MethodCard({
   methods,
   current,
+  look = "row",
 }: {
   methods: WalletMethodOption[]
   current: { key: MethodKey; label: string; destination: string; details: Record<string, string>; changedAt: string | null; waiting: boolean } | null
+  /** "card": the method drawn as a payout card (Wallet page). */
+  look?: "row" | "card"
 }) {
   const [editing, setEditing] = useState(!current)
   const Icon = current ? ICONS[current.key] : Wallet
   // Until the page refreshes with the saved method, keep showing the editor.
   if (editing || !current) {
-    return <PayoutMethodEditor methods={methods} current={current} onDone={() => setEditing(false)} />
+    const editor = <PayoutMethodEditor methods={methods} current={current} onDone={() => setEditing(false)} />
+    return look === "card" ? <div className="rounded-[22px] bg-[#0B1C15] p-5 ring-1 ring-inset ring-white/[0.06] sm:p-6">{editor}</div> : editor
+  }
+  if (look === "card") {
+    return (
+      <div className="space-y-3">
+        <div className="z-guilloche-gold relative flex aspect-[1.6/1] w-full max-w-[440px] flex-col justify-between overflow-hidden rounded-[24px] bg-[#0F3B2B] p-6 text-white shadow-[0_24px_50px_-24px_rgba(0,0,0,0.7)] ring-1 ring-inset ring-white/10 sm:p-7">
+          <div className="flex items-start justify-between gap-4">
+            <span className="text-[13px] font-medium text-white/65">OfferZoro payouts</span>
+            <Icon className="h-6 w-6 text-[#F5C33B]" />
+          </div>
+          <span aria-hidden="true" className="h-9 w-12 rounded-[7px] bg-[linear-gradient(135deg,#F9DA86,#C9951A)] shadow-[inset_0_0_0_1px_rgba(10,26,19,0.2)]" />
+          <div>
+            <p className="truncate font-mono text-[16px] tracking-[0.06em] text-white/90 sm:text-[18px]">{current.destination}</p>
+            <div className="mt-3 flex items-end justify-between gap-3">
+              <span className="font-display text-[34px] leading-none text-[#F5C33B]">{current.label}</span>
+              <button
+                type="button"
+                onClick={() => setEditing(true)}
+                className="h-10 rounded-full bg-white/10 px-4 text-[13.5px] font-semibold text-white transition hover:bg-white/20"
+              >
+                Change
+              </button>
+            </div>
+          </div>
+        </div>
+        {current.waiting && (
+          <span className="inline-block rounded-full bg-[#F6C454]/15 px-2.5 py-1 text-[12px] font-medium text-[#F6C454]">New details: 24-hour security wait</span>
+        )}
+      </div>
+    )
   }
   return (
     <div className="flex flex-wrap items-center gap-4">

@@ -782,3 +782,38 @@
     radial-gradient(circle 4px at 0 50%, #0000 96%, #000) left / 51% 100% no-repeat,
     radial-gradient(circle 4px at 100% 50%, #0000 96%, #000) right / 51% 100% no-repeat;
 }
+
+/* Wallet: the next payout is printed as a cheque with a tear-off stub. Fine
+   guilloche rings on the paper; notches where the stub tears off (below the
+   cheque on phones, on its right from 640px). */
+.z-guilloche {
+  background-image:
+    repeating-radial-gradient(circle at -12% 135%, transparent 0 11px, rgba(10, 26, 19, 0.065) 11px 12px),
+    repeating-radial-gradient(circle at 112% -35%, transparent 0 15px, rgba(10, 26, 19, 0.05) 15px 16px);
+}
+.z-guilloche-gold {
+  background-image:
+    repeating-radial-gradient(circle at 115% 120%, transparent 0 13px, rgba(245, 195, 59, 0.07) 13px 14px),
+    repeating-radial-gradient(circle at -20% -30%, transparent 0 17px, rgba(245, 195, 59, 0.05) 17px 18px);
+}
+.z-cheque {
+  --z-stub: 128px;
+  --z-notch: 11px;
+  -webkit-mask:
+    radial-gradient(circle var(--z-notch) at 0 calc(100% - var(--z-stub)), #0000 97%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--z-notch) at 100% calc(100% - var(--z-stub)), #0000 97%, #000) right / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle var(--z-notch) at 0 calc(100% - var(--z-stub)), #0000 97%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--z-notch) at 100% calc(100% - var(--z-stub)), #0000 97%, #000) right / 51% 100% no-repeat;
+}
+@media (min-width: 640px) {
+  .z-cheque {
+    --z-stub: 236px;
+    -webkit-mask:
+      radial-gradient(circle var(--z-notch) at calc(100% - var(--z-stub)) 0, #0000 97%, #000) top / 100% 51% no-repeat,
+      radial-gradient(circle var(--z-notch) at calc(100% - var(--z-stub)) 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+    mask:
+      radial-gradient(circle var(--z-notch) at calc(100% - var(--z-stub)) 0, #0000 97%, #000) top / 100% 51% no-repeat,
+      radial-gradient(circle var(--z-notch) at calc(100% - var(--z-stub)) 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+  }
+}
