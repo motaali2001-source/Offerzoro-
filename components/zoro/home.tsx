@@ -122,12 +122,11 @@ export function Scoreboard({ data }: { data: LandingData }) {
     items.push({ value: `${r.value}${r.plus ? "+" : ""}`, label: "offers live today" })
   }
   if (data.stats?.countries) items.push({ value: String(data.stats.countries), label: "countries with offers" })
-  if (data.stats?.networks) items.push({ value: String(data.stats.networks), label: "ad networks in one wall" })
   if (data.payouts) items.push({ value: `$${data.payouts.minimum}`, label: "lowest payout" })
   if (!items.length) return null
   return (
     <section aria-label="OfferZoro in numbers" className="border-y border-white/[0.06] bg-[#081710]">
-      <dl className="mx-auto grid max-w-[1200px] grid-cols-2 gap-x-6 gap-y-8 px-5 py-10 sm:px-8 lg:grid-cols-4">
+      <dl className={cn("mx-auto grid max-w-[1200px] grid-cols-2 gap-x-6 gap-y-8 px-5 py-10 sm:px-8", items.length === 3 ? "sm:grid-cols-3" : "lg:grid-cols-4")}>
         {items.map((it) => (
           <div key={it.label} className="flex flex-col gap-3">
             <dd className="order-1">
