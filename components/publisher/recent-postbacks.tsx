@@ -66,7 +66,7 @@ export async function RecentPostbacks() {
                           <ChevronDown className="h-4 w-4 shrink-0 text-white/35 transition-transform group-open:rotate-180" />
                         </summary>
                         <div className="space-y-2 px-4 pb-4 sm:px-5">
-                          <div className="rounded-2xl bg-[#05060A] p-3">
+                          <div className="rounded-2xl bg-[#06120D] p-3">
                             <p className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-white/40">Resolved URL</p>
                             <p className="mt-1 break-all font-mono text-[12px] leading-5 text-white/75">{postback.url || "No resolved URL recorded"}</p>
                           </div>
@@ -74,7 +74,7 @@ export async function RecentPostbacks() {
                             <span className="text-white/35">Your server replied:</span> {postback.response || "—"}
                           </p>
                           {postback.url && (
-                            <a href={postback.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#C2B6FF] hover:text-white">
+                            <a href={postback.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-[13px] font-medium text-pz-soft hover:text-white">
                               <ExternalLink className="h-3.5 w-3.5" /> Open URL
                             </a>
                           )}

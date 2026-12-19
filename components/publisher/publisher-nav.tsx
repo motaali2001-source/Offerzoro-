@@ -107,7 +107,7 @@ function Avatar({ name, className }: { name: string; className?: string }) {
     <span
       aria-hidden="true"
       className={cn(
-        "flex items-center justify-center rounded-full bg-[linear-gradient(145deg,#8E73FF,#4B2FE0)] font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.3)]",
+        "flex items-center justify-center rounded-full bg-[linear-gradient(145deg,#F5C33B,#C9951A)] font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.3)]",
         className,
       )}
     >
@@ -146,7 +146,7 @@ export function PublisherNav({ name, email, publisherId, balance: initialBalance
 
   return (
     <>
-      <header className="sticky top-0 z-50 border-b border-white/[0.06] bg-[#05060A]/80 backdrop-blur-xl supports-[backdrop-filter]:bg-[#05060A]/60">
+      <header className="sticky top-0 z-50 border-b border-white/[0.06] bg-[#06120D]/80 backdrop-blur-xl supports-[backdrop-filter]:bg-[#06120D]/60">
         <div className="mx-auto flex h-16 w-full max-w-[1180px] items-center gap-3 px-4 sm:px-6">
           <Link href="/publisher" aria-label="Publisher home" className="shrink-0">
             <BrandLockup tone="light" />
@@ -161,13 +161,15 @@ export function PublisherNav({ name, email, publisherId, balance: initialBalance
                   href={tab.href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "flex items-center gap-2 rounded-full px-3.5 py-2 text-[14px] font-medium transition-colors",
-                    active ? "bg-white/[0.08] text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]" : "text-white/55 hover:text-white",
+                    "relative flex h-16 items-center gap-2 px-3 text-[14.5px] font-medium transition-colors",
+                    active
+                      ? "text-white after:absolute after:inset-x-3 after:bottom-0 after:h-[3px] after:rounded-t-full after:bg-[#F5C33B]"
+                      : "text-white/55 hover:text-white",
                     // Rewards is also in the account menu; its tab only shows on wide screens.
                     tab === REWARDS && "hidden xl:flex",
                   )}
                 >
-                  <TabIcon icon={tab.icon} className={cn("h-[17px] w-[17px]", active ? "text-[#B2A4FF]" : "text-white/40")} />
+                  <TabIcon icon={tab.icon} className={cn("h-[17px] w-[17px]", active ? "text-[#F9DA86]" : "text-white/40")} />
                   {tab.label}
                 </Link>
               )
@@ -182,10 +184,10 @@ export function PublisherNav({ name, email, publisherId, balance: initialBalance
               className="hidden items-center gap-2 rounded-full border border-white/[0.08] bg-white/[0.04] py-1 pl-1 pr-3 text-[13px] text-white/80 transition-colors hover:border-white/[0.16] hover:text-white sm:flex"
               aria-label={`Wallet: ${formatMoney(balance)} available`}
             >
-              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#7C5CFF]/20 text-[#C2B6FF]">
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-pz/20 text-pz-soft">
                 <Wallet className="h-3.5 w-3.5" />
               </span>
-              <span className="font-semibold tabular-nums text-white">{formatMoney(balance)}</span>
+              <span className="font-display text-[19px] leading-none tabular-nums text-[#F5C33B]">{formatMoney(balance)}</span>
             </Link>
 
             {/* Computer: dropdown */}
@@ -201,7 +203,7 @@ export function PublisherNav({ name, email, publisherId, balance: initialBalance
                     <ChevronDown className="h-4 w-4" />
                   </button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-[280px] rounded-2xl border-white/10 bg-[#11121A] p-2">
+                <DropdownMenuContent align="end" className="w-[280px] rounded-2xl border-white/10 bg-[#0D1D16] p-2">
                   <div className="p-2">
                     <AccountCard name={name} email={email} publisherId={publisherId} />
                   </div>
@@ -239,7 +241,7 @@ export function PublisherNav({ name, email, publisherId, balance: initialBalance
                   <Avatar name={name} className="h-9 w-9 text-[14px] ring-2 ring-white/10" />
                 </button>
               </SheetTrigger>
-              <SheetContent side="bottom" className="gap-0 rounded-t-[28px] border-white/10 bg-[#0E0F17] px-5 pb-[max(20px,env(safe-area-inset-bottom))] pt-3 lg:hidden">
+              <SheetContent side="bottom" className="gap-0 rounded-t-[28px] border-white/10 bg-[#0A1912] px-5 pb-[max(20px,env(safe-area-inset-bottom))] pt-3 lg:hidden">
                 <span aria-hidden="true" className="mx-auto mb-4 h-1 w-10 rounded-full bg-white/15" />
                 <SheetTitle className="sr-only">Account</SheetTitle>
                 <AccountCard name={name} email={email} publisherId={publisherId} />
@@ -250,7 +252,7 @@ export function PublisherNav({ name, email, publisherId, balance: initialBalance
                       href={l.href}
                       className="flex items-center gap-2.5 rounded-2xl border border-white/[0.07] bg-white/[0.03] px-3.5 py-3 text-[14px] font-medium text-white/85"
                     >
-                      <l.icon className="h-[18px] w-[18px] text-[#B2A4FF]" />
+                      <l.icon className="h-[18px] w-[18px] text-[#F9DA86]" />
                       {l.label}
                     </Link>
                   ))}
@@ -258,7 +260,7 @@ export function PublisherNav({ name, email, publisherId, balance: initialBalance
                     href={SUPPORT_HREF}
                     className="flex items-center gap-2.5 rounded-2xl border border-white/[0.07] bg-white/[0.03] px-3.5 py-3 text-[14px] font-medium text-white/85"
                   >
-                    <LifeBuoy className="h-[18px] w-[18px] text-[#B2A4FF]" />
+                    <LifeBuoy className="h-[18px] w-[18px] text-[#F9DA86]" />
                     Support
                   </a>
                 </div>
@@ -282,7 +284,7 @@ export function PublisherNav({ name, email, publisherId, balance: initialBalance
         className="fixed inset-x-3 z-50 lg:hidden"
         style={{ bottom: "max(10px, env(safe-area-inset-bottom))" }}
       >
-        <div className="mx-auto grid max-w-[460px] grid-cols-5 gap-1 rounded-[26px] border border-white/10 bg-[#0E0F17]/90 p-1.5 shadow-[0_24px_50px_-14px_rgba(0,0,0,0.95),inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-xl">
+        <div className="mx-auto grid max-w-[460px] grid-cols-5 gap-1 rounded-[26px] border border-white/10 bg-[#0A1912]/90 p-1.5 shadow-[0_24px_50px_-14px_rgba(0,0,0,0.95),inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-xl">
           {TABS.map((tab) => {
             const active = tab.match(pathname)
             return (
@@ -295,7 +297,7 @@ export function PublisherNav({ name, email, publisherId, balance: initialBalance
                   active ? "bg-white/[0.08] text-white" : "text-white/45 active:text-white/80",
                 )}
               >
-                <TabIcon icon={tab.icon} className={cn("h-[19px] w-[19px]", active && "text-[#B2A4FF]")} />
+                <TabIcon icon={tab.icon} className={cn("h-[19px] w-[19px]", active && "text-[#F9DA86]")} />
                 {tab.short ?? tab.label}
               </Link>
             )

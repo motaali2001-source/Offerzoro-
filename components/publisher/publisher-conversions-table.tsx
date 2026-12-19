@@ -270,7 +270,7 @@ export function PublisherConversionsTable({
               onChange={(e) => updateFilter('offerName', e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
               aria-label="Search by offer name"
-              className="h-11 w-full rounded-full border border-white/10 bg-white/[0.04] pl-11 pr-24 text-[15px] text-white outline-none placeholder:text-white/35 focus:border-[#8C70FF] focus:ring-4 focus:ring-[#7C5CFF]/20 md:text-[14px]"
+              className="h-11 w-full rounded-full border border-white/10 bg-white/[0.04] pl-11 pr-24 text-[15px] text-white outline-none placeholder:text-white/35 focus:border-pz focus:ring-4 focus:ring-pz/20 md:text-[14px]"
             />
             <button
               type="button"
@@ -287,13 +287,13 @@ export function PublisherConversionsTable({
             aria-label="More filters"
             className={cn(
               'relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full border transition-colors sm:w-auto sm:gap-2 sm:px-4',
-              activeFilters > 0 ? 'border-[#7C5CFF]/50 bg-[#7C5CFF]/15 text-white' : 'border-white/10 bg-white/[0.04] text-white/70 hover:text-white',
+              activeFilters > 0 ? 'border-pz/50 bg-pz/15 text-white' : 'border-white/10 bg-white/[0.04] text-white/70 hover:text-white',
             )}
           >
             <SlidersHorizontal className="h-4 w-4" />
             <span className="hidden text-[13px] font-medium sm:inline">Filters</span>
             {activeFilters > 0 && (
-              <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#7C5CFF] px-1 text-[11px] font-semibold text-white sm:static">
+              <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-pz px-1 text-[11px] font-semibold text-[#0A1A13] sm:static">
                 {activeFilters}
               </span>
             )}
@@ -327,7 +327,7 @@ export function PublisherConversionsTable({
                   )}
                 >
                   {tab.label}
-                  {isActive && <span className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-[linear-gradient(90deg,#8C70FF,#5FD4FF)]" />}
+                  {isActive && <span className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-[linear-gradient(90deg,#F5C33B,#4BE0A0)]" />}
                 </button>
               )
             })}
@@ -336,7 +336,7 @@ export function PublisherConversionsTable({
       </div>
 
       <Sheet open={showFilters} onOpenChange={setShowFilters}>
-        <SheetContent side="right" className="w-full gap-0 border-white/10 bg-[#0E0F17] p-0 sm:max-w-[440px]">
+        <SheetContent side="right" className="w-full gap-0 border-white/10 bg-[#0A1912] p-0 sm:max-w-[440px]">
           <div className="border-b border-white/[0.07] px-6 pb-4 pt-6">
             <SheetTitle className="font-display text-[20px] font-semibold tracking-[-0.03em] text-white">Find conversions</SheetTitle>
             <SheetDescription className="mt-1 text-[13px] text-white/50">Look up a click, a transaction, a sub ID or a date range.</SheetDescription>
@@ -358,7 +358,7 @@ export function PublisherConversionsTable({
                   id="pf-postback"
                   value={filters.postbackStatus || ''}
                   onChange={(e) => updateFilter('postbackStatus', e.target.value)}
-                  className="h-10 w-full rounded-lg border border-white/10 bg-white/[0.04] px-3 text-base text-white outline-none focus:border-[#8C70FF] focus:ring-4 focus:ring-[#7C5CFF]/20 md:text-[14px]"
+                  className="h-10 w-full rounded-lg border border-white/10 bg-white/[0.04] px-3 text-base text-white outline-none focus:border-pz focus:ring-4 focus:ring-pz/20 md:text-[14px]"
                 >
                   <option value="">All postbacks</option>
                   <option value="sent">Sent</option>
@@ -397,7 +397,7 @@ export function PublisherConversionsTable({
           {hasSearched ? ' match your search' : ''}
         </span>
         {hasSearched && (
-          <button type="button" onClick={handleReset} className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[13px] font-medium text-[#C2B6FF] hover:bg-white/[0.05]">
+          <button type="button" onClick={handleReset} className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[13px] font-medium text-pz-soft hover:bg-white/[0.05]">
             <X className="h-3.5 w-3.5" /> Clear search
           </button>
         )}

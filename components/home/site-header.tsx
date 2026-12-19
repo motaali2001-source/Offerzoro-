@@ -18,6 +18,8 @@ import {
   X,
 } from "lucide-react"
 import { BrandLockup } from "@/components/home/brand"
+import { FestiveRibbon } from "@/components/zoro/festive"
+import { isFestive } from "@/lib/season"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
@@ -105,11 +107,13 @@ export function SiteHeader() {
   }
 
   return (
+    <>
+    {isFestive() && <FestiveRibbon />}
     <header
       className={cn(
         "sticky top-0 z-50 w-full border-b transition-[background-color,border-color] duration-200",
         scrolled || open
-          ? "border-white/[0.07] bg-[#05060A]/80 backdrop-blur-xl supports-[backdrop-filter]:bg-[#05060A]/65"
+          ? "border-white/[0.07] bg-[#06120D]/80 backdrop-blur-xl supports-[backdrop-filter]:bg-[#06120D]/65"
           : "border-transparent bg-transparent",
       )}
     >
@@ -145,14 +149,14 @@ export function SiteHeader() {
                     if (!e.currentTarget.contains(e.relatedTarget as Node)) setMenu(null)
                   }}
                 >
-                  <div className="w-[384px] rounded-2xl border border-white/10 bg-[#0D0E16]/95 p-2 shadow-[0_30px_80px_-24px_rgba(0,0,0,0.9)] backdrop-blur-xl">
+                  <div className="w-[384px] rounded-2xl border border-white/10 bg-[#0B1A13]/95 p-2 shadow-[0_30px_80px_-24px_rgba(0,0,0,0.9)] backdrop-blur-xl">
                     {group.items.map((item) => (
                       <Link
                         key={item.title}
                         href={item.href}
                         className="flex items-start gap-3 rounded-xl p-3 transition-colors hover:bg-white/[0.05]"
                       >
-                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#7C5CFF]/15 text-[#B2A4FF] ring-1 ring-inset ring-[#7C5CFF]/25">
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-pz/15 text-[#F9DA86] ring-1 ring-inset ring-pz/25">
                           <item.icon className="h-[18px] w-[18px]" />
                         </span>
                         <span className="min-w-0">
@@ -164,7 +168,7 @@ export function SiteHeader() {
                     {group.footer && (
                       <Link
                         href={group.footer.href}
-                        className="mt-1 flex items-center justify-between rounded-xl bg-white/[0.04] px-3 py-2.5 text-[13.5px] font-medium text-[#C2B6FF] transition-colors hover:bg-white/[0.07]"
+                        className="mt-1 flex items-center justify-between rounded-xl bg-white/[0.04] px-3 py-2.5 text-[13.5px] font-medium text-pz-soft transition-colors hover:bg-white/[0.07]"
                       >
                         {group.footer.label}
                         <ArrowRight className="h-4 w-4" />
@@ -206,14 +210,14 @@ export function SiteHeader() {
       </div>
 
       {open && (
-        <div id="site-mobile-menu" className="h-[calc(100dvh-64px)] overflow-y-auto border-t border-white/[0.07] bg-[#05060A] px-5 pb-10 pt-3 sm:h-[calc(100dvh-72px)] lg:hidden">
+        <div id="site-mobile-menu" className="h-[calc(100dvh-64px)] overflow-y-auto border-t border-white/[0.07] bg-[#06120D] px-5 pb-10 pt-3 sm:h-[calc(100dvh-72px)] lg:hidden">
           {MENUS.map((group) => (
             <div key={group.label} className="border-b border-white/[0.07] py-3">
               <p className="px-1 text-[12px] font-semibold uppercase tracking-[0.14em] text-white/40">{group.label}</p>
               <div className="mt-1.5">
                 {group.items.map((item) => (
                   <Link key={item.title} href={item.href} className="flex items-center gap-3 rounded-xl px-1 py-2.5">
-                    <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#7C5CFF]/15 text-[#B2A4FF]">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-pz/15 text-[#F9DA86]">
                       <item.icon className="h-4 w-4" />
                     </span>
                     <span className="text-[15.5px] font-medium text-white">{item.title}</span>
@@ -241,5 +245,6 @@ export function SiteHeader() {
         </div>
       )}
     </header>
+    </>
   )
 }

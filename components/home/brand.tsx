@@ -18,7 +18,7 @@ export function BrandLockup({ tone = "light", className }: { tone?: "light" | "d
   const onDark = tone === "light"
   return (
     <span className={cn("inline-flex items-center gap-[7px]", className)} aria-label="OfferZoro">
-      <OfferZoroLogo className={cn("h-[26px] w-[29px]", onDark ? "text-[#9D8BFF]" : "text-oz-brand-text")} />
+      <OfferZoroLogo className={cn("h-[26px] w-[29px]", onDark ? "text-[#F5C33B]" : "text-oz-brand-text")} />
       <span
         aria-hidden="true"
         className={cn("font-sans text-[23px] font-bold leading-none tracking-[-0.05em]", onDark ? "text-white" : "text-oz-ink")}

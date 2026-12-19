@@ -1,20 +1,8 @@
 import type { Metadata } from "next"
 import { SiteHeader } from "@/components/home/site-header"
-import {
-  BuiltIn,
-  ContactBand,
-  FAQ_ITEMS,
-  Faq,
-  FeaturedOffers,
-  Hero,
-  HowItWorks,
-  LiveOffers,
-  Products,
-  SiteFooter,
-  UseCases,
-} from "@/components/home/landing"
-import { PartnerStrip } from "@/components/marketing/partner-strip"
-import { SpotlightTracker } from "@/components/home/spotlight"
+import { SiteFooter } from "@/components/marketing/site-footer"
+import { Audiences, ClosingBand, FAQ_ITEMS, Faq, Hero, HowItWorks, LiveOffers, Payouts, Scoreboard } from "@/components/zoro/home"
+import { isFestive } from "@/lib/season"
 import { getLandingData } from "@/lib/landing-data"
 import { MIDNIGHT_VIEWPORT } from "@/lib/midnight"
 
@@ -73,27 +61,22 @@ export default async function HomePage() {
     ],
   }
 
+  const festive = isFestive()
   return (
-    <div className="site midnight min-h-screen bg-oz-canvas font-sans text-oz-ink antialiased">
+    <div className="site midnight min-h-screen bg-[#06120D] font-sans text-oz-ink antialiased">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <noscript>
-        <style>{"[data-reveal]{opacity:1!important;transform:none!important}"}</style>
-      </noscript>
       <SiteHeader />
       <main>
-        <Hero data={data} />
-        <PartnerStrip />
-        <LiveOffers offers={data.offers} />
-        <Products offers={data.offers} />
-        <FeaturedOffers data={data} />
+        <Hero data={data} festive={festive} />
+        <Scoreboard data={data} />
         <HowItWorks />
-        <BuiltIn data={data} />
-        <UseCases />
+        <Audiences data={data} />
+        <LiveOffers data={data} />
+        <Payouts data={data} />
         <Faq />
-        <ContactBand />
+        <ClosingBand festive={festive} />
       </main>
       <SiteFooter />
-      <SpotlightTracker />
     </div>
   )
 }

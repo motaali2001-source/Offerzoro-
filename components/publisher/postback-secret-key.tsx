@@ -41,13 +41,13 @@ export function PostbackSecretKey({ className = "" }: { className?: string }) {
   return (
     <div className={`rounded-2xl border border-white/[0.08] bg-white/[0.03] p-4 ${className}`}>
       <div className="flex items-start gap-3">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#7C5CFF]/15 text-[#C2B6FF]">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-pz/15 text-pz-soft">
           <KeyRound className="h-4 w-4" />
         </span>
         <div className="min-w-0 flex-1">
           <p className="text-[14px] font-semibold text-white">Secret key</p>
           <p className="mt-0.5 text-[12.5px] leading-relaxed text-white/55">
-            Add <code className="font-mono text-[#C2B6FF]">{"{signature}"}</code> to your postback URL and check it on your server:{" "}
+            Add <code className="font-mono text-pz-soft">{"{signature}"}</code> to your postback URL and check it on your server:{" "}
             <code className="font-mono text-white/75">HMAC-SHA256(user_id + payout + transaction_id, secret key)</code>, as hex, using the
             values exactly as sent. Keep this key private.
           </p>

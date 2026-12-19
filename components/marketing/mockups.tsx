@@ -27,7 +27,7 @@ const SAMPLE_ART: Record<string, string> = Object.fromEntries(SAMPLE_OFFERS.map(
 const fmt = (n: number) => n.toLocaleString("en-US")
 
 const CARD =
-  "rounded-2xl border border-white/[0.09] bg-[#11121B]/90 shadow-[0_30px_60px_-24px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.04)] backdrop-blur-xl"
+  "rounded-2xl border border-white/[0.09] bg-[#0D1E16]/90 shadow-[0_30px_60px_-24px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.04)] backdrop-blur-xl"
 
 /* ------------------------------------------------------------------ */
 /* Phone with an OfferZoro offerwall (the dark wall theme)            */
@@ -35,7 +35,7 @@ const CARD =
 
 export function PhoneOfferwall({
   offers,
-  accent = "#6F52FF",
+  accent = "#F5C33B",
   wallName = "Rewards",
   currency = "Coins",
   className,
@@ -53,7 +53,7 @@ export function PhoneOfferwall({
   const ink = accentInk(accent, true)
   return (
     <div className={cn("relative w-[288px] sm:w-[300px]", className)}>
-      <div className="rounded-[46px] bg-gradient-to-b from-[#2A2C38] to-[#14151C] p-[7px] shadow-[0_60px_100px_-40px_rgba(0,0,0,0.95),0_0_0_1px_rgba(255,255,255,0.1),inset_0_1px_0_rgba(255,255,255,0.12)]">
+      <div className="rounded-[46px] bg-gradient-to-b from-[#2A2C38] to-[#10221A] p-[7px] shadow-[0_60px_100px_-40px_rgba(0,0,0,0.95),0_0_0_1px_rgba(255,255,255,0.1),inset_0_1px_0_rgba(255,255,255,0.12)]">
         <div className="relative h-[592px] overflow-hidden rounded-[39px] bg-[#07080D]">
           <div
             aria-hidden="true"
@@ -174,7 +174,7 @@ export function PhoneOfferwall({
 export function GameCard({
   offer,
   className,
-  accent = "#6F52FF",
+  accent = "#F5C33B",
 }: {
   offer?: LandingOffer | null
   className?: string
@@ -184,7 +184,7 @@ export function GameCard({
   const keyArt = offer ? null : "/images/samples/galaxy-merge-art.svg"
   return (
     <div className={cn(CARD, "w-[290px] overflow-hidden", className)}>
-      <div className="relative aspect-[16/9] overflow-hidden bg-[#1B1450]">
+      <div className="relative aspect-[16/9] overflow-hidden bg-[#0E2E22]">
         {keyArt ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={keyArt} alt="" className="absolute inset-0 h-full w-full object-cover" />
@@ -343,8 +343,8 @@ export function ChartCard({ className, title = "Conversions", value = "2,841", d
         {[0.25, 0.5, 0.75].map((g) => (
           <line key={g} x1="0" x2={w} y1={h * g} y2={h * g} stroke="white" strokeOpacity="0.07" strokeWidth="1" />
         ))}
-        <path d={`${line} L${w},${h} L0,${h} Z`} fill="#7C5CFF" opacity="0.16" />
-        <path d={line} fill="none" stroke="#9D8BFF" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+        <path d={`${line} L${w},${h} L0,${h} Z`} fill="#F5C33B" opacity="0.16" />
+        <path d={line} fill="none" stroke="#F5C33B" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
       </svg>
     </div>
   )
@@ -352,7 +352,7 @@ export function ChartCard({ className, title = "Conversions", value = "2,841", d
 
 export function CodeCard({ className }: { className?: string }) {
   return (
-    <div className={cn("rounded-2xl bg-[#0D0E16] p-5 font-mono text-[12.5px] leading-[1.75] text-white/80 [overflow-wrap:anywhere] shadow-[0_30px_60px_-30px_rgba(0,0,0,0.9)] ring-1 ring-white/[0.08]", className)}>
+    <div className={cn("rounded-2xl bg-[#0B1A13] p-5 font-mono text-[12.5px] leading-[1.75] text-white/80 [overflow-wrap:anywhere] shadow-[0_30px_60px_-30px_rgba(0,0,0,0.9)] ring-1 ring-white/[0.08]", className)}>
       <div className="mb-3 flex gap-1.5" aria-hidden="true">
         <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
         <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
@@ -362,14 +362,14 @@ export function CodeCard({ className }: { className?: string }) {
         <span className="text-[#F9A8D4]">&lt;iframe</span>
       </p>
       <p className="pl-4">
-        <span className="text-[#C4B5FD]">src</span>=<span className="text-[#86EFAC]">&quot;https://offerzoro.com/offerwall/</span>
+        <span className="text-[#F9DA86]">src</span>=<span className="text-[#86EFAC]">&quot;https://offerzoro.com/offerwall/</span>
         <span className="text-[#FCD34D]">{"{API_KEY}"}</span>
         <span className="text-[#86EFAC]">/</span>
         <span className="text-[#FCD34D]">{"{USER_ID}"}</span>
         <span className="text-[#86EFAC]">&quot;</span>
       </p>
       <p className="pl-4">
-        <span className="text-[#C4B5FD]">width</span>=<span className="text-[#86EFAC]">&quot;100%&quot;</span> <span className="text-[#C4B5FD]">height</span>=
+        <span className="text-[#F9DA86]">width</span>=<span className="text-[#86EFAC]">&quot;100%&quot;</span> <span className="text-[#F9DA86]">height</span>=
         <span className="text-[#86EFAC]">&quot;100%&quot;</span>
       </p>
       <p>

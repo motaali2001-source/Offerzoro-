@@ -4,6 +4,8 @@ import { isLiveOffer } from "@/lib/live-offers"
 import { db } from "@/lib/db"
 import { offer } from "@/lib/db/schema"
 import { hasDatabase } from "@/lib/db/url"
+import { getPayoutSettings } from "@/lib/payouts/store"
+import { formatRunDate, METHOD_INFO, nextRunDate, scheduleLabel, type MethodKey } from "@/lib/payouts/config"
 import {
   getDefaultPointsPerDollar,
   getDefaultPublisherCutPercent,
@@ -41,15 +43,29 @@ export type LandingStats = {
   topCountries: string[]
 }
 
+export type LandingPayouts = {
+  /** Lowest minimum across the payout methods that are switched on, in USD. */
+  minimum: number
+  /** "Every 28th of the month", from Payout settings. */
+  schedule: string
+  /** "Mon, Dec 28": the next payout day (a date picked on the calendar wins). */
+  nextRun: string
+  /** Payout methods that are switched on, e.g. ["PayPal", "Bank transfer"]. */
+  methods: string[]
+}
+
 export type LandingData = {
   offers: LandingOffer[]
   stats: LandingStats | null
+  payouts: LandingPayouts | null
+  /** Coins per $1 that the reward figures on the page assume. */
+  pointsPerDollar: number | null
 }
 
 /** Default share of the publisher's payout that a new wall gives to users. */
 const DEFAULT_USER_PAYOUT_PERCENT = 80
 
-const EMPTY: LandingData = { offers: [], stats: null }
+const EMPTY: LandingData = { offers: [], stats: null, payouts: null, pointsPerDollar: null }
 
 const CATEGORY_LABELS: Record<string, string> = {
   game: "Gaming",
@@ -245,13 +261,27 @@ async function loadStats(): Promise<LandingStats> {
   }
 }
 
+async function loadPayouts(): Promise<LandingPayouts> {
+  const s = await getPayoutSettings()
+  const on = (Object.keys(s.methods) as MethodKey[]).filter((k) => s.methods[k]?.enabled)
+  const minimum = on.length ? Math.min(...on.map((k) => Number(s.methods[k].minimum) || s.minimum)) : s.minimum
+  return {
+    minimum,
+    schedule: scheduleLabel(s),
+    nextRun: formatRunDate(nextRunDate(s)),
+    methods: on.map((k) => METHOD_INFO[k].short),
+  }
+}
+
 export async function getLandingData(): Promise<LandingData> {
   if (!hasDatabase()) return EMPTY
   await ensureBaseSchema()
 
-  const [offers, stats] = await Promise.allSettled([
+  const [offers, stats, payouts, rate] = await Promise.allSettled([
     withTimeout(loadOffers(), 8000),
     withTimeout(loadStats(), 8000),
+    withTimeout(loadPayouts(), 8000),
+    withTimeout(getDefaultPointsPerDollar(), 8000),
   ])
 
   if (offers.status === "rejected") console.error("[home] live offers unavailable:", offers.reason)
@@ -260,6 +290,8 @@ export async function getLandingData(): Promise<LandingData> {
   return {
     offers: offers.status === "fulfilled" ? offers.value : [],
     stats: stats.status === "fulfilled" ? stats.value : null,
+    payouts: payouts.status === "fulfilled" ? payouts.value : null,
+    pointsPerDollar: rate.status === "fulfilled" ? rate.value : null,
   }
 }
 

@@ -23,6 +23,8 @@ import { cn } from "@/lib/utils"
 import { loadPublisherWallet } from "@/lib/payouts/publisher"
 import { formatRunDate } from "@/lib/payouts/config"
 import { liveAnnouncements } from "@/lib/ops/announcements"
+import { getChristmasWalls } from "@/app/actions/christmas-boost"
+import { ChristmasBoostCard } from "@/components/publisher/christmas-boost"
 import { getLevelsConfig, levelStatus } from "@/lib/programs/levels"
 import { findReferrer, getReferralConfig, REF_COOKIE, referralCode, referralSnapshot } from "@/lib/programs/referrals"
 import { isCountryCode } from "@/lib/countries"
@@ -132,7 +134,7 @@ export default async function PublisherPage() {
       return null
     }),
   ])
-  const [wallet, news, level, invite, quality] = await Promise.all([
+  const [wallet, news, level, invite, quality, christmas] = await Promise.all([
     loadPublisherWallet(session.user.id).catch(() => null),
     liveAnnouncements(true).catch(() => []),
     levelStatus(profile.id).catch((e) => {
@@ -145,6 +147,10 @@ export default async function PublisherPage() {
     }),
     qualityReport(profile.id).catch((e) => {
       console.error("[publisher home] quality:", e)
+      return null
+    }),
+    getChristmasWalls().catch((e) => {
+      console.error("[publisher home] christmas boost:", e)
       return null
     }),
   ])
@@ -219,10 +225,10 @@ export default async function PublisherPage() {
           key={n.id}
           className={cn(
             "flex items-start gap-3 rounded-2xl border px-4 py-3.5",
-            n.tone === "warning" ? "border-[#F6C454]/25 bg-[#F6C454]/[0.08]" : n.tone === "success" ? "border-[#3DDC97]/25 bg-[#3DDC97]/[0.07]" : "border-[#8C70FF]/25 bg-[#8C70FF]/[0.08]",
+            n.tone === "warning" ? "border-[#F6C454]/25 bg-[#F6C454]/[0.08]" : n.tone === "success" ? "border-[#3DDC97]/25 bg-[#3DDC97]/[0.07]" : "border-pz/25 bg-pz/[0.08]",
           )}
         >
-          <Megaphone className={cn("mt-0.5 h-5 w-5 shrink-0", n.tone === "warning" ? "text-[#F6C454]" : n.tone === "success" ? "text-[#3DDC97]" : "text-[#C2B6FF]")} />
+          <Megaphone className={cn("mt-0.5 h-5 w-5 shrink-0", n.tone === "warning" ? "text-[#F6C454]" : n.tone === "success" ? "text-[#3DDC97]" : "text-pz-soft")} />
           <div className="min-w-0">
             <p className="text-[14.5px] font-semibold text-white">{n.title}</p>
             <p className="mt-0.5 whitespace-pre-wrap text-[13.5px] leading-relaxed text-white/65">{n.body}</p>
@@ -230,12 +236,14 @@ export default async function PublisherPage() {
         </div>
       ))}
 
+      {christmas?.festive && <ChristmasBoostCard walls={christmas.walls} endsAt={christmas.endsAt} />}
+
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:gap-5">
         {/* Wallet */}
-        <section aria-label="Wallet" className="mn-edge relative overflow-hidden rounded-[26px] bg-[#0C0D15] p-6 sm:p-7 lg:col-span-7">
+        <section aria-label="Wallet" className="mn-edge relative overflow-hidden rounded-[26px] bg-[#09170F] p-6 sm:p-7 lg:col-span-7">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -right-32 -top-40 h-[440px] w-[520px] rounded-full bg-[radial-gradient(closest-side,rgba(124,92,255,0.42),transparent)]"
+            className="pointer-events-none absolute -right-32 -top-40 h-[440px] w-[520px] rounded-full bg-[radial-gradient(closest-side,rgba(245,195,59,0.42),transparent)]"
           />
           <div
             aria-hidden="true"
@@ -254,7 +262,7 @@ export default async function PublisherPage() {
             </p>
             <div className="mt-6">
               <div className="h-2 overflow-hidden rounded-full bg-white/[0.08]">
-                <div className="h-full rounded-full bg-[linear-gradient(90deg,#8C70FF,#5FD4FF)]" style={{ width: `${Math.max(progress, 2)}%` }} />
+                <div className="h-full rounded-full bg-[linear-gradient(90deg,#F5C33B,#4BE0A0)]" style={{ width: `${Math.max(progress, 2)}%` }} />
               </div>
               <p className="mt-2 text-[13px] text-white/55">
                 {onTrack
@@ -348,14 +356,14 @@ export default async function PublisherPage() {
                     q.done
                       ? "border-[#10B981]/20 bg-[#10B981]/[0.05]"
                       : next
-                        ? "border-[#7C5CFF]/45 bg-[#7C5CFF]/[0.09] shadow-[0_12px_30px_-18px_rgba(124,92,255,0.8)]"
+                        ? "border-pz/45 bg-pz/[0.09] shadow-[0_12px_30px_-18px_rgba(245,195,59,0.8)]"
                         : "border-white/[0.07] bg-white/[0.02]",
                   )}
                 >
                   <span
                     className={cn(
                       "flex h-7 w-7 items-center justify-center rounded-full text-[12px] font-semibold",
-                      q.done ? "bg-[#10B981] text-[#04120C]" : next ? "bg-[#7C5CFF] text-white" : "bg-white/[0.07] text-white/55",
+                      q.done ? "bg-[#10B981] text-[#04120C]" : next ? "bg-pz text-[#0A1A13]" : "bg-white/[0.07] text-white/55",
                     )}
                   >
                     {q.done ? <Check className="h-4 w-4" strokeWidth={3} /> : i + 1}
@@ -363,7 +371,7 @@ export default async function PublisherPage() {
                   <p className={cn("mt-3 text-[14px] font-semibold leading-snug", q.done ? "text-white/60" : "text-white")}>{q.title}</p>
                   <p className="mt-1 text-[12.5px] leading-snug text-white/45">{q.text}</p>
                   {!q.done && (
-                    <Link href={q.href} className="mt-auto inline-flex items-center gap-1 pt-3 text-[13px] font-medium text-[#C2B6FF] hover:text-white">
+                    <Link href={q.href} className="mt-auto inline-flex items-center gap-1 pt-3 text-[13px] font-medium text-pz-soft hover:text-white">
                       {q.cta} <span aria-hidden="true">→</span>
                     </Link>
                   )}

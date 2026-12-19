@@ -88,7 +88,7 @@ export function GoalCard({ initial, className }: { initial: GoalOverview; classN
           <div className="relative mt-4">
             <div className="h-2.5 overflow-hidden rounded-full bg-white/[0.07]">
               <div
-                className={cn("h-full rounded-full transition-[width] duration-700", reached ? "bg-[#3DDC97]" : "bg-[linear-gradient(90deg,#8C70FF,#5FD4FF)]")}
+                className={cn("h-full rounded-full transition-[width] duration-700", reached ? "bg-[#3DDC97]" : "bg-[linear-gradient(90deg,#F5C33B,#4BE0A0)]")}
                 style={{ width: `${Math.max(pct, 1.5)}%` }}
               />
             </div>
@@ -145,7 +145,7 @@ export function GoalCard({ initial, className }: { initial: GoalOverview; classN
                 type="button"
                 disabled={saving}
                 onClick={() => save(n)}
-                className="rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1.5 text-[13px] font-medium tabular-nums text-white/80 transition-colors hover:border-[#8C70FF]/60 hover:bg-[#7C5CFF]/15 hover:text-white disabled:opacity-50"
+                className="rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1.5 text-[13px] font-medium tabular-nums text-white/80 transition-colors hover:border-pz/60 hover:bg-pz/15 hover:text-white disabled:opacity-50"
               >
                 {formatMoney(n).replace(".00", "")}
               </button>
@@ -153,7 +153,7 @@ export function GoalCard({ initial, className }: { initial: GoalOverview; classN
             <button
               type="button"
               onClick={() => setOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[13px] font-medium text-[#C2B6FF] hover:text-white"
+              className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[13px] font-medium text-pz-soft hover:text-white"
             >
               <Target className="h-3.5 w-3.5" /> Custom
             </button>
@@ -221,7 +221,7 @@ function GoalDialog({
           input.current?.focus()
           input.current?.select()
         }}
-        className="rounded-[26px] border border-white/10 bg-[#0E0F17] text-white sm:max-w-md"
+        className="rounded-[26px] border border-white/10 bg-[#0A1912] text-white sm:max-w-md"
       >
         <DialogHeader>
           <DialogTitle className="text-white">Monthly earnings goal</DialogTitle>
@@ -244,7 +244,7 @@ function GoalDialog({
                 value={value}
                 onChange={(e) => setValue(e.target.value)}
                 placeholder="500"
-                className="h-14 w-full rounded-2xl border border-white/10 bg-white/[0.04] pl-9 pr-4 font-display text-[24px] font-semibold tabular-nums tracking-[-0.02em] text-white outline-none placeholder:text-white/20 focus:border-[#8C70FF] focus:ring-4 focus:ring-[#7C5CFF]/20"
+                className="h-14 w-full rounded-2xl border border-white/10 bg-white/[0.04] pl-9 pr-4 font-display text-[24px] font-semibold tabular-nums tracking-[-0.02em] text-white outline-none placeholder:text-white/20 focus:border-pz focus:ring-4 focus:ring-pz/20"
               />
             </span>
           </label>
@@ -256,7 +256,7 @@ function GoalDialog({
                 onClick={() => setValue(String(n))}
                 className={cn(
                   "rounded-full border px-3 py-1 text-[13px] tabular-nums transition-colors",
-                  amount === n ? "border-[#8C70FF] bg-[#7C5CFF]/20 text-white" : "border-white/10 bg-white/[0.03] text-white/70 hover:text-white",
+                  amount === n ? "border-pz bg-pz/20 text-white" : "border-white/10 bg-white/[0.03] text-white/70 hover:text-white",
                 )}
               >
                 {formatMoney(n).replace(".00", "")}
@@ -282,7 +282,7 @@ function GoalDialog({
 /* ------------------------------------------------------------------ */
 
 // One violet hue, stepped from the surface up: brighter = more earned.
-const STEPS = ["rgba(255,255,255,0.055)", "#2F2766", "#4B3BAE", "#7C5CFF", "#B9A8FF"]
+const STEPS = ["rgba(255,255,255,0.055)", "#123A2B", "#A87C12", "#F5C33B", "#F9DA86"]
 
 export function EarningsCalendar({ calendar, className }: { calendar: GoalOverview["calendar"]; className?: string }) {
   const grid = useRef<HTMLDivElement>(null)
@@ -384,7 +384,7 @@ export function EarningsCalendar({ calendar, className }: { calendar: GoalOvervi
                     onBlur={() => setTip(null)}
                     className={cn(
                       "aspect-square rounded-[3px] outline-none transition-transform hover:scale-110 focus-visible:ring-2 focus-visible:ring-white/80 sm:rounded-[4px]",
-                      d.date === today && "ring-1 ring-white/60 ring-offset-1 ring-offset-[#0C0D15]",
+                      d.date === today && "ring-1 ring-white/60 ring-offset-1 ring-offset-[#09170F]",
                     )}
                     style={{ background: STEPS[lv] }}
                   />
@@ -396,7 +396,7 @@ export function EarningsCalendar({ calendar, className }: { calendar: GoalOvervi
           {tip && tipDay && (
             <div
               role="tooltip"
-              className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-[calc(100%+8px)] whitespace-nowrap rounded-xl border border-white/10 bg-[#161827] px-3 py-2 text-[12px] shadow-[0_14px_30px_-12px_rgba(0,0,0,0.9)]"
+              className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-[calc(100%+8px)] whitespace-nowrap rounded-xl border border-white/10 bg-[#132820] px-3 py-2 text-[12px] shadow-[0_14px_30px_-12px_rgba(0,0,0,0.9)]"
               style={{ left: Math.min(Math.max(tip.x, 70), (grid.current?.clientWidth ?? 0) - 70), top: tip.y }}
             >
               <p className="font-semibold tabular-nums text-white">{tipDay.earnings > 0 ? formatMoney(tipDay.earnings) : "No earnings"}</p>

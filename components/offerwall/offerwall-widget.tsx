@@ -132,8 +132,8 @@ function RewardPill({
   return (
     <span
       className={cn(
-        "ow-reward inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg font-semibold tabular-nums",
-        size === "sm" ? "h-7 px-2 text-[12.5px]" : "h-8 px-2.5 text-[13.5px]",
+        "ow-reward ow-stub inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-[7px] font-[family-name:var(--font-zoro-display)] font-extrabold tabular-nums",
+        size === "sm" ? "h-7 px-2.5 text-[16px]" : "h-9 px-3 text-[19px]",
       )}
       style={{ background: accent, color: onAccent }}
     >
@@ -634,7 +634,10 @@ export function OfferwallWidget({
 
   return (
     <div
-      className={cn(themeClass, "relative min-h-screen overflow-x-clip bg-[color:var(--ow-bg)] font-sans text-[color:var(--ow-text)] antialiased")}
+      className={cn(
+        themeClass,
+        "relative min-h-screen overflow-x-clip bg-[color:var(--ow-bg)] font-sans text-[color:var(--ow-text)] antialiased [--font-brand-sans:var(--font-zoro-sans)]",
+      )}
       style={rootStyle}
     >
       <div aria-hidden="true" className="ow-glow pointer-events-none absolute inset-x-0 top-0 h-[360px]" />
@@ -650,7 +653,7 @@ export function OfferwallWidget({
                 <Gift className="h-[18px] w-[18px]" />
               </span>
               <div className="min-w-0">
-                <p className="truncate text-[15px] font-semibold leading-tight">{config?.name || "Rewards"}</p>
+                <p className="truncate font-[family-name:var(--font-zoro-display)] text-[21px] font-extrabold leading-none">{config?.name || "Rewards"}</p>
                 <p className="truncate text-[12px] leading-tight text-[color:var(--ow-muted)]">Complete offers, earn {currency}</p>
               </div>
             </div>
@@ -661,7 +664,7 @@ export function OfferwallWidget({
               <span className="flex h-7 w-7 items-center justify-center rounded-full" style={{ background: soft, color: ink }}>
                 <CurrencyToken className="h-4 w-4" />
               </span>
-              <span className="text-[14.5px] font-semibold tabular-nums">{userBalance.toLocaleString("en-US")}</span>
+              <span className="font-[family-name:var(--font-zoro-display)] text-[19px] font-extrabold leading-none tabular-nums">{userBalance.toLocaleString("en-US")}</span>
               <span className="hidden text-[12.5px] text-[color:var(--ow-muted)] min-[360px]:inline">{currency}</span>
             </div>
           </div>
@@ -764,24 +767,40 @@ export function OfferwallWidget({
               </div>
             )}
 
-            {config?.boost && (
-              <div
-                className="mt-4 flex items-center gap-3 rounded-xl border px-3.5 py-3"
-                style={{ borderColor: tint(accent, 32), background: tint(accent, dark ? 14 : 7) }}
-              >
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg" style={{ background: accent, color: onAccent }}>
-                  <Zap className="h-4 w-4" />
-                </span>
-                <div className="min-w-0">
-                  <p className="truncate text-[14px] font-semibold">
-                    {config.boost.label || `${config.boost.multiplier}x ${currency} on every offer`}
-                  </p>
-                  <p className="truncate text-[12.5px] text-[color:var(--ow-muted)]">
-                    Ends {new Date(config.boost.endsAt).toLocaleString(undefined, { weekday: "short", hour: "numeric", minute: "2-digit" })} · rewards below include the boost
-                  </p>
+            {config?.boost &&
+              (/christmas/i.test(config.boost.label || "") ? (
+                <div className="relative mt-4 overflow-hidden rounded-[14px] bg-[#0F3B2B] text-white">
+                  <div aria-hidden className="h-1.5 bg-[repeating-linear-gradient(135deg,#C62833_0_12px,#F4FAF6_12px_24px)]" />
+                  <div className="flex items-center gap-3 px-3.5 py-3">
+                    <span className="font-[family-name:var(--font-zoro-display)] text-[34px] font-extrabold leading-none text-[#F5C33B]">{config.boost.multiplier}×</span>
+                    <div className="min-w-0">
+                      <p className="text-[14.5px] font-semibold leading-snug">Christmas boost is on</p>
+                      <p className="text-[12.5px] leading-snug text-[#CFE2D6]">
+                        Every offer pays {config.boost.multiplier}× {currency} until{" "}
+                        {new Date(new Date(config.boost.endsAt).getTime() - 1).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })}. Rewards below
+                        include it.
+                      </p>
+                    </div>
+                  </div>
                 </div>
-              </div>
-            )}
+              ) : (
+                <div
+                  className="mt-4 flex items-center gap-3 rounded-xl border px-3.5 py-3"
+                  style={{ borderColor: tint(accent, 32), background: tint(accent, dark ? 14 : 7) }}
+                >
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg" style={{ background: accent, color: onAccent }}>
+                    <Zap className="h-4 w-4" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="truncate text-[14px] font-semibold">
+                      {config.boost.label || `${config.boost.multiplier}x ${currency} on every offer`}
+                    </p>
+                    <p className="truncate text-[12.5px] text-[color:var(--ow-muted)]">
+                      Ends {new Date(config.boost.endsAt).toLocaleString(undefined, { weekday: "short", hour: "numeric", minute: "2-digit" })}. Rewards below include the boost.
+                    </p>
+                  </div>
+                </div>
+              ))}
 
             {/* Search and categories */}
             <div className="relative mt-4">
@@ -837,7 +856,7 @@ export function OfferwallWidget({
 
             {showTop && (
               <section className="mt-6" aria-label={hasFeatured ? "Featured offers" : "Top offers"}>
-                <h2 className="text-[16px] font-semibold tracking-[-0.01em]">{hasFeatured ? "Featured" : "Top offers"}</h2>
+                <h2 className="font-[family-name:var(--font-zoro-display)] text-[26px] font-extrabold leading-none">{hasFeatured ? "Featured" : "Top offers"}</h2>
                 <p className="text-[12.5px] text-[color:var(--ow-muted)]">
                   {hasFeatured ? "Hand-picked offers worth a look" : "The best-earning offers right now"}
                 </p>
@@ -896,7 +915,7 @@ export function OfferwallWidget({
 
             <section className="mt-7" aria-label="All offers">
               <div className="flex items-center justify-between gap-3">
-                <h2 className="text-[16px] font-semibold tracking-[-0.01em]">
+                <h2 className="font-[family-name:var(--font-zoro-display)] text-[26px] font-extrabold leading-none">
                   {search ? "Results" : "All offers"}{" "}
                   <span className="font-normal text-[color:var(--ow-faint)]">{filteredOffers.length}</span>
                 </h2>
@@ -945,31 +964,36 @@ export function OfferwallWidget({
                   )}
                 </div>
               ) : (
-                <ul className="mt-3 divide-y divide-[color:var(--ow-border)] overflow-hidden rounded-2xl border border-[color:var(--ow-border)] bg-[color:var(--ow-card)] shadow-[var(--ow-shadow)]">
+                <ul className="mt-3 space-y-2">
                   {filteredOffers.map((offer) => {
                     const steps = offer.conversionEvents?.length || 0
                     return (
-                      <li key={offer.id} className="[content-visibility:auto] [contain-intrinsic-size:auto_74px]">
+                      <li key={offer.id} className="[content-visibility:auto] [contain-intrinsic-size:auto_72px]">
                         <button
                           type="button"
                           onClick={() => handleOfferClick(offer)}
-                          className="flex w-full items-center gap-3 px-3.5 py-3 text-left outline-none transition-colors hover:bg-[color:var(--ow-soft)] focus-visible:bg-[color:var(--ow-soft)]"
+                          className="z-ticket flex w-full items-stretch rounded-[14px] bg-[color:var(--ow-card)] text-left shadow-[inset_0_0_0_1px_var(--ow-border)] outline-none transition-colors [--z-stub:92px] [--z-notch:7px] hover:bg-[color:var(--ow-soft)] focus-visible:bg-[color:var(--ow-soft)]"
                         >
-                          <OfferArt offer={offer} className="h-12 w-12 shrink-0" />
-                          <div className="min-w-0 flex-1">
-                            <p className="truncate text-[14.5px] font-semibold">{offer.name}</p>
-                            <p className="mt-0.5 flex items-center gap-1.5 truncate text-[12.5px] text-[color:var(--ow-muted)]">
-                              <span>{categoryLabel(offer)}</span>
-                              {steps > 1 && (
-                                <>
-                                  <span aria-hidden="true" className="text-[color:var(--ow-faint)]">·</span>
-                                  <span>{steps} steps</span>
-                                </>
-                              )}
-                              <DeviceIcons devices={offer.devices} />
-                            </p>
-                          </div>
-                          <RewardPill points={offer.points} accent={accent} onAccent={onAccent} />
+                          <span className="flex min-w-0 flex-1 items-center gap-3 py-3 pl-3 pr-3">
+                            <OfferArt offer={offer} className="h-12 w-12 shrink-0" />
+                            <span className="min-w-0 flex-1">
+                              <span className="block truncate text-[14.5px] font-semibold">{offer.name}</span>
+                              <span className="mt-0.5 flex items-center gap-1.5 truncate text-[12.5px] text-[color:var(--ow-muted)]">
+                                <span>
+                                  {categoryLabel(offer)}
+                                  {steps > 1 ? `, ${steps} steps` : ""}
+                                </span>
+                                <DeviceIcons devices={offer.devices} />
+                              </span>
+                            </span>
+                          </span>
+                          <span
+                            className="flex w-[92px] shrink-0 flex-col items-center justify-center border-l-2 border-dashed px-1.5 tabular-nums"
+                            style={{ background: accent, color: onAccent, borderColor: "var(--ow-bg)" }}
+                          >
+                            <span className="font-[family-name:var(--font-zoro-display)] text-[22px] font-extrabold leading-none">+{offer.points.toLocaleString("en-US")}</span>
+                            <span className="mt-0.5 max-w-full truncate text-[11px] font-semibold opacity-85">{currency}</span>
+                          </span>
                         </button>
                       </li>
                     )

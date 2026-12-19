@@ -22,6 +22,20 @@ const brandDisplay = localFont({
   display: 'swap',
   variable: '--font-brand-display',
 })
+// The 2026 look (public site, publisher panel, offerwall): Figtree for text,
+// Big Shoulders Display for headlines and every money or coin number.
+const zoroSans = localFont({
+  src: './fonts/Figtree-Latin.woff2',
+  weight: '300 900',
+  display: 'swap',
+  variable: '--font-zoro-sans',
+})
+const zoroDisplay = localFont({
+  src: './fonts/BigShouldersDisplay-Latin.woff2',
+  weight: '100 900',
+  display: 'swap',
+  variable: '--font-zoro-display',
+})
 const brandMono = localFont({
   src: './fonts/GeistMono-Variable.woff2',
   weight: '100 900',
@@ -135,7 +149,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" className={`${brandSans.variable} ${brandDisplay.variable} ${brandMono.variable} bg-background`} suppressHydrationWarning>
+    <html lang="en" className={`${brandSans.variable} ${brandDisplay.variable} ${zoroSans.variable} ${zoroDisplay.variable} ${brandMono.variable} bg-background`} suppressHydrationWarning>
       <body className="font-sans antialiased">
         <ThemeProvider attribute="class" disableTransitionOnChange>
           <ImpersonationBanner />

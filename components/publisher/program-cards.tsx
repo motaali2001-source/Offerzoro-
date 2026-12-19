@@ -80,7 +80,7 @@ export function ProgramCards({
             ) : (
               <p className="text-[12.5px] text-white/45">{invite.blocked ? "Your invite link is off." : "Invites are paused right now."}</p>
             )}
-            <Link href="/publisher/rewards/invite" className="mt-3 inline-flex items-center gap-1 text-[13px] font-medium text-[#C2B6FF] hover:text-white">
+            <Link href="/publisher/rewards/invite" className="mt-3 inline-flex items-center gap-1 text-[13px] font-medium text-pz-soft hover:text-white">
               How it works <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>

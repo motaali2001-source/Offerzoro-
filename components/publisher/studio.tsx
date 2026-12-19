@@ -33,7 +33,7 @@ export function ScreenHeader({
     <header className={cn("flex flex-col gap-4 md:flex-row md:items-end md:justify-between", className)}>
       <div className="min-w-0">
         {note && <p className="text-[13px] text-white/45">{note}</p>}
-        <h1 className={cn("text-balance font-display text-[27px] font-semibold leading-[1.08] tracking-[-0.035em] text-white sm:text-[32px]", note && "mt-1.5")}>
+        <h1 className={cn("text-balance font-display text-[38px] leading-[0.95] text-white sm:text-[48px]", note && "mt-1.5")}>
           {title}
         </h1>
         {subtitle && <p className="mt-2 max-w-[620px] text-pretty text-[14.5px] leading-relaxed text-white/55">{subtitle}</p>}
@@ -99,7 +99,7 @@ export function SurfaceHead({
 /** "See all →" style link. */
 export function MoreLink({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <Link href={href} className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[13px] font-medium text-[#C2B6FF] transition-colors hover:bg-white/[0.05] hover:text-white">
+    <Link href={href} className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[13px] font-medium text-pz-soft transition-colors hover:bg-white/[0.05] hover:text-white">
       {children}
       <span aria-hidden="true">→</span>
     </Link>
@@ -117,7 +117,7 @@ const TONE_TEXT = {
   good: "text-[#3DDC97]",
   warn: "text-[#F6C454]",
   bad: "text-[#FF8080]",
-  brand: "text-[#C2B6FF]",
+  brand: "text-pz-soft",
 } as const
 
 /** One card holding several numbers, split by hairlines (2 per row on phones). */
@@ -190,8 +190,8 @@ export function EmptyNote({
     <div className={cn("flex flex-col items-center px-6 py-10 text-center", className)}>
       {NoteIcon && (
         <span className="relative flex h-14 w-14 items-center justify-center">
-          <span aria-hidden="true" className="absolute inset-0 rounded-full bg-[radial-gradient(closest-side,rgba(124,92,255,0.35),transparent)]" />
-          <span className="relative flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-white/[0.05] text-[#C2B6FF]">
+          <span aria-hidden="true" className="absolute inset-0 rounded-full bg-[radial-gradient(closest-side,rgba(245,195,59,0.35),transparent)]" />
+          <span className="relative flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-white/[0.05] text-pz-soft">
             <NoteIcon className="h-5 w-5" />
           </span>
         </span>
@@ -218,7 +218,7 @@ export function Ring({ value, max, size = 56, children }: { value: number; max: 
             cy={size / 2}
             r={r}
             fill="none"
-            stroke="#A090FF"
+            stroke="#F5C33B"
             strokeWidth="5"
             strokeLinecap="round"
             strokeDasharray={`${c * pct} ${c}`}

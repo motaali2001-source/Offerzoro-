@@ -95,6 +95,10 @@
   --oz-ink-hover: #262A3D;
   --oz-shimmer-a: #F0F1F5;
   --oz-shimmer-b: #E6E8EE;
+
+  /* The publisher panel's accent (gold on pine), one place to change it. */
+  --pz: #B8860B;
+  --pz-soft: #8A6508;
 }
 
 .dark {
@@ -143,85 +147,93 @@
  * menus and toasts (which render outside that element) match.
  */
 :is(.midnight, html:has(.midnight)) {
-  --oz-ink: #F4F5F9;
-  --oz-body: #C8CAD6;
-  --oz-muted: #9A9DAE;
-  --oz-faint: #6E7184;
-  --oz-ghost: #4B4E5D;
-  --oz-line: rgba(255, 255, 255, 0.075);
-  --oz-line-soft: rgba(255, 255, 255, 0.055);
-  --oz-field: rgba(255, 255, 255, 0.11);
-  --oz-field-2: rgba(255, 255, 255, 0.18);
-  --oz-surface: #0B0C12;
-  --oz-raised: #13141C;
-  --oz-canvas: #05060A;
-  --oz-mist: #0B0C12;
-  --oz-soft: rgba(255, 255, 255, 0.03);
-  --oz-soft-2: rgba(255, 255, 255, 0.055);
-  --oz-soft-3: rgba(255, 255, 255, 0.085);
-  --oz-brand: #6F52FF;
-  --oz-brand-hover: #8068FF;
-  --oz-brand-text: #A090FF;
-  --oz-brand-ink: #BBAFFF;
-  --oz-brand-soft: rgba(124, 92, 255, 0.14);
-  --oz-brand-soft-2: rgba(124, 92, 255, 0.22);
-  --oz-brand-line: rgba(140, 115, 255, 0.36);
-  --oz-good: #3DDC97;
-  --oz-good-soft: rgba(16, 185, 129, 0.13);
-  --oz-good-line: rgba(16, 185, 129, 0.32);
-  --oz-warn: #F6C454;
-  --oz-warn-soft: rgba(245, 158, 11, 0.13);
-  --oz-warn-line: rgba(245, 158, 11, 0.32);
-  --oz-bad: #FF8080;
+  /* 2026 look: pine night, coin gold, Figtree and Big Shoulders Display. */
+  --font-brand-sans: var(--font-zoro-sans);
+  --font-brand-display: var(--font-zoro-display);
+  --pz: #F5C33B;
+  --pz-soft: #F9DA86;
+
+  --oz-ink: #F2F7F4;
+  --oz-body: #C9D6CF;
+  --oz-muted: #94A79D;
+  --oz-faint: #687C72;
+  --oz-ghost: #46574E;
+  --oz-line: rgba(220, 255, 236, 0.085);
+  --oz-line-soft: rgba(220, 255, 236, 0.06);
+  --oz-field: rgba(220, 255, 236, 0.12);
+  --oz-field-2: rgba(220, 255, 236, 0.2);
+  --oz-surface: #0B1C15;
+  --oz-raised: #10261D;
+  --oz-canvas: #06120D;
+  --oz-mist: #0B1C15;
+  --oz-soft: rgba(220, 255, 236, 0.035);
+  --oz-soft-2: rgba(220, 255, 236, 0.06);
+  --oz-soft-3: rgba(220, 255, 236, 0.09);
+  --oz-brand: #F5C33B;
+  --oz-brand-hover: #FFD45E;
+  --oz-brand-text: #F7CF5E;
+  --oz-brand-ink: #FBE3A0;
+  --oz-brand-soft: rgba(245, 195, 59, 0.13);
+  --oz-brand-soft-2: rgba(245, 195, 59, 0.22);
+  --oz-brand-line: rgba(245, 195, 59, 0.4);
+  --oz-good: #4BE0A0;
+  --oz-good-soft: rgba(38, 199, 128, 0.14);
+  --oz-good-line: rgba(38, 199, 128, 0.34);
+  --oz-warn: #FFB547;
+  --oz-warn-soft: rgba(255, 159, 28, 0.13);
+  --oz-warn-line: rgba(255, 159, 28, 0.34);
+  --oz-bad: #FF8A80;
   --oz-bad-soft: rgba(239, 68, 68, 0.13);
   --oz-bad-line: rgba(239, 68, 68, 0.34);
-  --oz-info: #6CCBFF;
+  --oz-info: #7DD3FC;
   --oz-info-soft: rgba(14, 165, 233, 0.13);
   --oz-info-line: rgba(14, 165, 233, 0.32);
   --oz-pink: #F68BC4;
   --oz-pink-soft: rgba(236, 72, 153, 0.14);
   --oz-orange: #FDA460;
   --oz-orange-soft: rgba(249, 115, 22, 0.14);
-  --oz-on-ink: #06070B;
+  --oz-on-ink: #06120D;
   --oz-ink-hover: #FFFFFF;
-  --oz-shimmer-a: rgba(255, 255, 255, 0.04);
-  --oz-shimmer-b: rgba(255, 255, 255, 0.09);
+  --oz-shimmer-a: rgba(220, 255, 236, 0.04);
+  --oz-shimmer-b: rgba(220, 255, 236, 0.09);
 
-  --background: #05060A;
-  --foreground: #F4F5F9;
-  --card: #0B0C12;
-  --card-foreground: #F4F5F9;
-  --popover: #13141C;
-  --popover-foreground: #F4F5F9;
-  --primary: #6F52FF;
-  --primary-foreground: #FFFFFF;
-  --secondary: rgba(255, 255, 255, 0.06);
-  --secondary-foreground: #F4F5F9;
-  --muted: rgba(255, 255, 255, 0.05);
-  --muted-foreground: #9A9DAE;
-  --accent: rgba(255, 255, 255, 0.06);
-  --accent-foreground: #F4F5F9;
+  --background: #06120D;
+  --foreground: #F2F7F4;
+  --card: #0B1C15;
+  --card-foreground: #F2F7F4;
+  --popover: #10261D;
+  --popover-foreground: #F2F7F4;
+  --primary: #F5C33B;
+  --primary-foreground: #0A1A13;
+  --secondary: rgba(220, 255, 236, 0.07);
+  --secondary-foreground: #F2F7F4;
+  --muted: rgba(220, 255, 236, 0.055);
+  --muted-foreground: #94A79D;
+  --accent: rgba(220, 255, 236, 0.07);
+  --accent-foreground: #F2F7F4;
   --destructive: #F0595E;
   --destructive-foreground: #FFFFFF;
-  --border: rgba(255, 255, 255, 0.075);
-  --input: rgba(255, 255, 255, 0.11);
-  --ring: #7C5CFF;
-  --chart-1: #8468FF;
-  --sidebar: #08090E;
-  --sidebar-foreground: #F4F5F9;
-  --sidebar-primary: #6F52FF;
-  --sidebar-primary-foreground: #FFFFFF;
-  --sidebar-accent: rgba(124, 92, 255, 0.14);
-  --sidebar-accent-foreground: #F4F5F9;
+  --border: rgba(220, 255, 236, 0.085);
+  --input: rgba(220, 255, 236, 0.12);
+  --ring: #F5C33B;
+  --chart-1: #F5C33B;
+  --sidebar: #081710;
+  --sidebar-foreground: #F2F7F4;
+  --sidebar-primary: #F5C33B;
+  --sidebar-primary-foreground: #0A1A13;
+  --sidebar-accent: rgba(245, 195, 59, 0.13);
+  --sidebar-accent-foreground: #F2F7F4;
   --sidebar-border: rgba(255, 255, 255, 0.07);
-  --sidebar-ring: #7C5CFF;
-  --analytics-surface: #0B0C12;
-  --analytics-grid: rgba(255, 255, 255, 0.07);
-  --analytics-ink: #F4F5F9;
+  --sidebar-ring: #F5C33B;
+  --analytics-surface: #0B1C15;
+  --analytics-grid: rgba(220, 255, 236, 0.07);
+  --analytics-ink: #F2F7F4;
   color-scheme: dark;
 }
 
 @theme inline {
+  --color-pz: var(--pz);
+  --color-pz-soft: var(--pz-soft);
   --font-sans: var(--font-brand-sans), 'DM Sans', system-ui, sans-serif;
   --font-display: var(--font-brand-display), 'Archivo', var(--font-brand-sans), system-ui, sans-serif;
   --font-mono: var(--font-brand-mono), 'Geist Mono', ui-monospace, monospace;
@@ -530,13 +542,13 @@
 :is(.midnight, html:has(.midnight)) .portal-glow {
   background-color: #0D0E17;
   background-image:
-    radial-gradient(70% 130% at 100% 0%, rgba(124, 92, 255, 0.45), transparent 62%),
+    radial-gradient(70% 130% at 100% 0%, rgba(245,195,59, 0.45), transparent 62%),
     radial-gradient(55% 100% at 0% 100%, rgba(95, 212, 255, 0.14), transparent 70%);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
 }
 :is(.midnight, html:has(.midnight)) .mist-panel {
   background:
-    radial-gradient(70% 60% at 85% 0%, rgba(124, 92, 255, 0.2), transparent 70%),
+    radial-gradient(70% 60% at 85% 0%, rgba(245,195,59, 0.2), transparent 70%),
     radial-gradient(60% 50% at 0% 100%, rgba(95, 212, 255, 0.08), transparent 70%),
     linear-gradient(180deg, #0C0D15 0%, #08090E 100%);
 }
@@ -570,10 +582,7 @@
 }
 /* Violet-to-cyan headline accent */
 .mn-text-grad {
-  background-image: linear-gradient(100deg, #C2B6FF 0%, #8C70FF 42%, #5FD4FF 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: #F5C33B;
 }
 /* Frosted glass card */
 .mn-glass {
@@ -594,7 +603,7 @@
   z-index: -1;
   border-radius: inherit;
   padding: 1px;
-  background: linear-gradient(160deg, rgba(168, 152, 255, 0.6), rgba(255, 255, 255, 0.07) 42%, rgba(95, 212, 255, 0.38));
+  background: linear-gradient(160deg, rgba(245, 195, 59, 0.55), rgba(220, 255, 236, 0.07) 42%, rgba(75, 224, 160, 0.32));
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
@@ -610,7 +619,7 @@
 @media (hover: hover) and (pointer: fine) {
   .group:hover .mn-outline-num {
     -webkit-text-stroke-color: transparent;
-    background-image: linear-gradient(100deg, #C2B6FF 0%, #8C70FF 50%, #5FD4FF 100%);
+    background-image: linear-gradient(100deg, #F9DA86 0%, #F5C33B 50%, #4BE0A0 100%);
     -webkit-background-clip: text;
     background-clip: text;
   }
@@ -618,7 +627,7 @@
 
 /* "growth": the gradient drifts slowly through the word */
 .mn-text-shine {
-  background-image: linear-gradient(100deg, #C2B6FF 0%, #8C70FF 22%, #5FD4FF 44%, #8C70FF 66%, #C2B6FF 88%, #8C70FF 100%);
+  background-image: linear-gradient(100deg, #F9DA86 0%, #F5C33B 22%, #4BE0A0 44%, #F5C33B 66%, #F9DA86 88%, #F5C33B 100%);
   background-size: 220% 100%;
   -webkit-background-clip: text;
   background-clip: text;
@@ -677,6 +686,15 @@
   .mn-faq::details-content { transition: none; }
 }
 
+
+/* 2026 look: Big Shoulders Display is condensed, so it runs heavier and
+   without the tight tracking the old wide face needed. */
+:is(.midnight, html:has(.midnight)) .font-display {
+  font-weight: 800;
+  letter-spacing: 0.005em;
+  font-feature-settings: "tnum" 1, "lnum" 1;
+}
+
 /* Swipe rows on phones: no visible scrollbar */
 .mn-swipe { scrollbar-width: none; }
 .mn-swipe::-webkit-scrollbar { display: none; }
@@ -684,8 +702,8 @@
 /* Publisher dashboard: a quiet violet glow at the top of the page */
 .midnight.portal-shell {
   background-image:
-    radial-gradient(900px 420px at 78% -160px, rgba(124, 92, 255, 0.16), transparent 70%),
-    radial-gradient(700px 380px at 10% -220px, rgba(95, 212, 255, 0.06), transparent 70%);
+    radial-gradient(900px 420px at 78% -160px, rgba(245, 195, 59, 0.09), transparent 70%),
+    radial-gradient(700px 380px at 10% -220px, rgba(38, 199, 128, 0.08), transparent 70%);
   background-repeat: no-repeat;
 }
 
@@ -695,8 +713,8 @@
 }
 .mn-orbit-icon { animation: mn-orbit-float 6s ease-in-out infinite; }
 @keyframes mn-core-pulse {
-  0%, 100% { box-shadow: 0 0 0 1px rgba(255,255,255,.25) inset, 0 30px 80px -10px rgba(124,92,255,.9), 0 0 120px 20px rgba(124,92,255,.32); }
-  50% { box-shadow: 0 0 0 1px rgba(255,255,255,.25) inset, 0 30px 90px -10px rgba(124,92,255,1), 0 0 150px 30px rgba(124,92,255,.42); }
+  0%, 100% { box-shadow: 0 0 0 1px rgba(255,255,255,.25) inset, 0 30px 80px -10px rgba(245,195,59,.9), 0 0 120px 20px rgba(245,195,59,.32); }
+  50% { box-shadow: 0 0 0 1px rgba(255,255,255,.25) inset, 0 30px 90px -10px rgba(245,195,59,1), 0 0 150px 30px rgba(245,195,59,.42); }
 }
 .mn-core { animation: mn-core-pulse 5s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) {
@@ -705,7 +723,7 @@
 
 /* Midnight: the violet primary button gets a soft glow */
 :is(.midnight, html:has(.midnight)) [data-slot="button"]:is([data-variant="default"], [data-variant="fun"]) {
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 8px 24px -10px rgba(111, 82, 255, 0.85);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 8px 24px -12px rgba(245, 195, 59, 0.7);
 }
 
 /* Offerwall: a soft glow in the wall's own accent colour behind the top bar,
@@ -715,4 +733,52 @@
 }
 .ow-dark .ow-reward {
   box-shadow: 0 8px 22px -10px var(--ow-accent), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+/* ---------------------------------------------------------------- 2026 look --
+   Prize tickets: a notch cut top and bottom where the reward stub starts.
+   The mask also clips shadows, so depth comes from drop-shadow on a parent. */
+.z-ticket {
+  --z-stub: 88px;
+  --z-notch: 8px;
+  -webkit-mask:
+    radial-gradient(circle var(--z-notch) at calc(100% - var(--z-stub)) 0, #0000 97%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle var(--z-notch) at calc(100% - var(--z-stub)) 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+  mask:
+    radial-gradient(circle var(--z-notch) at calc(100% - var(--z-stub)) 0, #0000 97%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle var(--z-notch) at calc(100% - var(--z-stub)) 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+}
+.z-lift { filter: drop-shadow(0 12px 18px rgba(4, 18, 12, 0.18)); }
+
+/* Christmas: tickets hang from a garland and sway; a little snow in the hero. */
+@keyframes z-sway {
+  0%, 100% { transform: rotate(-2.2deg); }
+  50% { transform: rotate(2.2deg); }
+}
+.z-hang { transform-origin: 50% 0; animation: z-sway 6s ease-in-out infinite; }
+@keyframes z-snow {
+  from { transform: translate3d(0, -12px, 0); opacity: 0; }
+  10% { opacity: 0.9; }
+  to { transform: translate3d(18px, var(--z-fall, 560px), 0); opacity: 0; }
+}
+.z-flake {
+  position: absolute;
+  top: 0;
+  border-radius: 9999px;
+  background: #F4FAF6;
+  animation: z-snow linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .z-hang, .z-flake { animation: none; }
+  .z-flake { display: none; }
+}
+
+/* Offerwall reward pill as a small ticket: a notch cut into each end. */
+.ow-stub {
+  -webkit-mask:
+    radial-gradient(circle 4px at 0 50%, #0000 96%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 4px at 100% 50%, #0000 96%, #000) right / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle 4px at 0 50%, #0000 96%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 4px at 100% 50%, #0000 96%, #000) right / 51% 100% no-repeat;
 }

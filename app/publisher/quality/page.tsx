@@ -51,7 +51,7 @@ export default async function QualityPage() {
     <Screen>
       <ReportsHeader active="/publisher/quality" />
 
-      <section className="mn-edge relative overflow-hidden rounded-[26px] bg-[#0C0D15] p-6 sm:p-8">
+      <section className="mn-edge relative overflow-hidden rounded-[26px] bg-[#09170F] p-6 sm:p-8">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -right-28 -top-36 h-[400px] w-[500px] rounded-full"
@@ -179,7 +179,7 @@ export default async function QualityPage() {
 
       <Surface className="p-5 sm:p-6">
         <p className="flex items-start gap-3 text-[13.5px] leading-relaxed text-white/60">
-          <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#C2B6FF]" />
+          <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-pz-soft" />
           <span>
             Advertisers pay for real people who really complete offers. Clean traffic keeps your conversions approved, helps you reach higher levels, and gets
             you better offers. Median time from click to conversion: <b className="font-semibold text-white">{m.medianSeconds}</b>.

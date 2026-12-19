@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils"
 const ICONS: Record<MethodKey, typeof Wallet> = { paypal: Wallet, upi: Smartphone, bank: Building2, usdt: Coins }
 
 const input =
-  "h-11 w-full rounded-xl border border-white/[0.1] bg-white/[0.04] px-3.5 text-[14.5px] text-white placeholder:text-white/30 outline-none transition focus:border-[#8C70FF] focus:ring-[3px] focus:ring-[#8C70FF]/20"
+  "h-11 w-full rounded-xl border border-white/[0.1] bg-white/[0.04] px-3.5 text-[14.5px] text-white placeholder:text-white/30 outline-none transition focus:border-pz focus:ring-[3px] focus:ring-pz/20"
 
 function feeText(m: WalletMethodOption) {
   if (!m.feeFixed && !m.feePercent) return "No fee"
@@ -67,8 +67,8 @@ export function PayoutMethodEditor({
           })
         }}
       >
-        <div className="flex items-start gap-3 rounded-2xl border border-[#8C70FF]/25 bg-[#8C70FF]/[0.08] p-4">
-          <Mail className="mt-0.5 h-5 w-5 shrink-0 text-[#C2B6FF]" />
+        <div className="flex items-start gap-3 rounded-2xl border border-pz/25 bg-pz/[0.08] p-4">
+          <Mail className="mt-0.5 h-5 w-5 shrink-0 text-pz-soft" />
           <p className="text-[13.5px] leading-relaxed text-white/75">
             We emailed a 6-digit code to <b className="font-semibold text-white">{sentTo}</b>. Enter it to confirm your new {info.label} details.
           </p>
@@ -128,15 +128,15 @@ export function PayoutMethodEditor({
               aria-pressed={on}
               className={cn(
                 "relative rounded-2xl border p-3 text-left transition-all",
-                on ? "border-[#8C70FF] bg-[#8C70FF]/[0.12] shadow-[0_0_0_1px_#8C70FF]" : "border-white/[0.08] bg-white/[0.03] hover:border-white/20",
+                on ? "border-pz bg-pz/[0.12] shadow-[0_0_0_1px_#F5C33B]" : "border-white/[0.08] bg-white/[0.03] hover:border-white/20",
               )}
             >
               {on && (
-                <span className="absolute right-2.5 top-2.5 flex h-5 w-5 items-center justify-center rounded-full bg-[#8C70FF] text-white">
+                <span className="absolute right-2.5 top-2.5 flex h-5 w-5 items-center justify-center rounded-full bg-pz text-[#0A1A13]">
                   <Check className="h-3 w-3" />
                 </span>
               )}
-              <Icon className={cn("h-5 w-5", on ? "text-[#C2B6FF]" : "text-white/50")} />
+              <Icon className={cn("h-5 w-5", on ? "text-pz-soft" : "text-white/50")} />
               <span className="mt-2 block text-[14px] font-semibold text-white">{METHOD_INFO[m.key].short}</span>
               <span className="block text-[11.5px] text-white/45">
                 Min ${m.minimum} · {feeText(m)}
@@ -155,7 +155,7 @@ export function PayoutMethodEditor({
             {f.options ? (
               <select value={values[f.key] ?? f.options[0]} onChange={(e) => setValues((v) => ({ ...v, [f.key]: e.target.value }))} className={cn(input, "appearance-none")}>
                 {f.options.map((o) => (
-                  <option key={o} value={o} className="bg-[#0B0C12]">
+                  <option key={o} value={o} className="bg-[#0B1C15]">
                     {o}
                   </option>
                 ))}
@@ -200,7 +200,7 @@ export function MethodCard({
   }
   return (
     <div className="flex flex-wrap items-center gap-4">
-      <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[linear-gradient(135deg,#7C5CFF,#4C2EE6)] text-white shadow-[0_10px_24px_-10px_rgba(124,92,255,0.8)]">
+      <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[linear-gradient(135deg,#F5C33B,#C9951A)] text-white shadow-[0_10px_24px_-10px_rgba(245,195,59,0.8)]">
         <Icon className="h-5 w-5" />
       </span>
       <span className="min-w-0 flex-1">

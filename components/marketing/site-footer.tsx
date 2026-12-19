@@ -41,16 +41,10 @@ const COLUMNS: { title: string; links: { label: string; href: string }[] }[] = [
 
 export function SiteFooter() {
   return (
-    <footer className="relative overflow-hidden border-t border-white/[0.07] bg-[#05060A]">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-0 h-[360px] w-[900px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(124,92,255,0.16),transparent)]"
-      />
+    <footer className="relative overflow-hidden border-t border-white/[0.07] bg-[#06120D]">
       <div className="relative mx-auto max-w-[1200px] px-5 pb-10 pt-16 sm:px-8 sm:pt-20">
         <div className="flex flex-col gap-8 border-b border-white/[0.07] pb-12 lg:flex-row lg:items-end lg:justify-between">
-          <p className="max-w-[600px] text-balance font-display text-[30px] font-semibold leading-[1.08] tracking-[-0.035em] text-white sm:text-[40px]">
-            Rewards that work for <span className="mn-text-grad">everyone</span>.
-          </p>
+          <p className="max-w-[600px] text-balance font-display text-[40px] leading-[0.95] text-white sm:text-[56px]">Rewards that work for everyone.</p>
           <div className="flex flex-wrap gap-2">
             {SOLUTIONS.map((s) => (
               <Link
@@ -69,7 +63,7 @@ export function SiteFooter() {
           <div className="col-span-2 md:col-span-1">
             <BrandLockup tone="light" />
             <p className="mt-4 max-w-[240px] text-[14px] leading-relaxed text-white/50">The rewarded offerwall marketplace for apps and websites.</p>
-            <a href={`mailto:${SUPPORT_EMAIL}`} className="mt-3 inline-block text-[14px] font-medium text-[#C2B6FF] hover:underline">
+            <a href={`mailto:${SUPPORT_EMAIL}`} className="mt-3 inline-block text-[14px] font-medium text-pz-soft hover:underline">
               {SUPPORT_EMAIL}
             </a>
           </div>

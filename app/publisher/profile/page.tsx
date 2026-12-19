@@ -55,10 +55,10 @@ export default async function PublisherProfilePage({ searchParams }: { searchPar
             <div className="relative px-5 pb-5 pt-6 sm:px-6">
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute -right-16 -top-24 h-64 w-72 rounded-full bg-[radial-gradient(closest-side,rgba(124,92,255,0.35),transparent)]"
+                className="pointer-events-none absolute -right-16 -top-24 h-64 w-72 rounded-full bg-[radial-gradient(closest-side,rgba(245,195,59,0.35),transparent)]"
               />
               <div className="relative flex items-center gap-4">
-                <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(145deg,#8E73FF,#4B2FE0)] font-display text-[24px] font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.3)]">
+                <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(145deg,#F5C33B,#C9951A)] font-display text-[24px] font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.3)]">
                   {profile.name?.charAt(0).toUpperCase() || "P"}
                 </span>
                 <div className="min-w-0">
@@ -116,7 +116,7 @@ export default async function PublisherProfilePage({ searchParams }: { searchPar
               { href: "/publisher/support", icon: LifeBuoy, title: "Support", text: "Chat with our team" },
             ].map((l) => (
               <Link key={l.href} href={l.href} className="group flex items-center gap-3 rounded-2xl px-3 py-3 transition-colors hover:bg-white/[0.04]">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#7C5CFF]/15 text-[#C2B6FF]">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-pz/15 text-pz-soft">
                   <l.icon className="h-[18px] w-[18px]" />
                 </span>
                 <span className="min-w-0 flex-1">

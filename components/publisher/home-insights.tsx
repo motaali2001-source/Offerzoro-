@@ -129,7 +129,7 @@ export function PerformanceCard({ initial, className }: { initial?: HomeMetrics;
               onClick={() => setKey(k.key)}
               className={cn(
                 "rounded-full px-3 py-1.5 text-[12.5px] font-medium transition-colors sm:px-3.5",
-                key === k.key ? "bg-[#7C5CFF] text-white shadow-[0_6px_18px_-8px_rgba(124,92,255,0.9)]" : "text-white/55 hover:text-white",
+                key === k.key ? "bg-pz text-[#0A1A13] shadow-[0_6px_18px_-8px_rgba(245,195,59,0.9)]" : "text-white/55 hover:text-white",
               )}
             >
               {k.label}
@@ -142,8 +142,8 @@ export function PerformanceCard({ initial, className }: { initial?: HomeMetrics;
           <AreaChart data={data} margin={{ top: 6, right: 6, bottom: 0, left: 0 }}>
             <defs>
               <linearGradient id="home-area" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#8C70FF" stopOpacity={0.45} />
-                <stop offset="100%" stopColor="#8C70FF" stopOpacity={0} />
+                <stop offset="0%" stopColor="#F5C33B" stopOpacity={0.45} />
+                <stop offset="100%" stopColor="#F5C33B" stopOpacity={0} />
               </linearGradient>
             </defs>
             <XAxis
@@ -164,13 +164,13 @@ export function PerformanceCard({ initial, className }: { initial?: HomeMetrics;
             />
             <Tooltip
               cursor={{ stroke: "rgba(255,255,255,0.18)" }}
-              contentStyle={{ borderRadius: 14, border: "1px solid rgba(255,255,255,0.1)", background: "#13141C", color: "#F4F5F9", fontSize: 13 }}
+              contentStyle={{ borderRadius: 14, border: "1px solid rgba(255,255,255,0.1)", background: "#10261D", color: "#F4F5F9", fontSize: 13 }}
               labelStyle={{ color: "rgba(255,255,255,0.55)" }}
               itemStyle={{ color: "#F4F5F9" }}
               labelFormatter={(l) => dayLabel(String(l))}
               formatter={(v: number) => [key === "earnings" ? formatMoney(v) : v.toLocaleString("en-US"), KEYS.find((k) => k.key === key)?.label]}
             />
-            <Area type="monotone" dataKey={key} stroke="#A090FF" strokeWidth={2.4} fill="url(#home-area)" dot={false} isAnimationActive={false} activeDot={{ r: 4, fill: "#fff", stroke: "#8C70FF", strokeWidth: 2 }} />
+            <Area type="monotone" dataKey={key} stroke="#F5C33B" strokeWidth={2.4} fill="url(#home-area)" dot={false} isAnimationActive={false} activeDot={{ r: 4, fill: "#fff", stroke: "#F5C33B", strokeWidth: 2 }} />
           </AreaChart>
         </ResponsiveContainer>
       </div>

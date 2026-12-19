@@ -33,7 +33,7 @@ export default async function RewardsPage() {
         <Surface className="p-5 text-[14px] text-white/70 sm:p-6">Levels are paused right now. Your earnings are not affected; bonuses start again when levels are back.</Surface>
       )}
 
-      <section className="mn-edge relative overflow-hidden rounded-[26px] bg-[#0C0D15] p-6 sm:p-8">
+      <section className="mn-edge relative overflow-hidden rounded-[26px] bg-[#09170F] p-6 sm:p-8">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -right-24 -top-32 h-[420px] w-[520px] rounded-full"
@@ -139,7 +139,7 @@ export default async function RewardsPage() {
             { icon: Wallet, title: "Paid with your earnings", text: "The bonus is part of each conversion, so it shows in your reports and goes out with your normal payouts." },
           ].map((x) => (
             <li key={x.title} className="flex gap-3">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#8C70FF]/15 text-[#C2B6FF]">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-pz/15 text-pz-soft">
                 <x.icon className="h-[18px] w-[18px]" />
               </span>
               <div>

@@ -29,9 +29,9 @@ const buttonVariants = cva(
         dark: 'bg-oz-ink text-oz-on-ink shadow-[0_1px_2px_rgba(16,24,40,0.12)] hover:bg-oz-ink-hover',
         glass: 'bg-white/[0.08] text-white ring-1 ring-inset ring-white/15 hover:bg-white/[0.14]',
         white: 'bg-white text-[#0F1222] shadow-[0_1px_2px_rgba(16,24,40,0.1)] hover:bg-white/90',
-        // Midnight calls to action: a white pill with a violet glow, and a frosted one beside it.
+        // Midnight calls to action: a coin-gold pill, and a frosted one beside it.
         bright:
-          'bg-white text-[#07080C] shadow-[0_0_0_1px_rgba(255,255,255,0.2),0_10px_30px_-10px_rgba(124,92,255,0.85)] hover:bg-white/90 hover:shadow-[0_0_0_1px_rgba(255,255,255,0.3),0_14px_40px_-10px_rgba(124,92,255,1)]',
+          'bg-[#F5C33B] text-[#0A1A13] shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_10px_26px_-12px_rgba(245,195,59,0.75)] hover:bg-[#FFD45E]',
         frost:
           'border border-white/[0.1] bg-white/[0.06] text-white backdrop-blur-md hover:border-white/[0.16] hover:bg-white/[0.1]',
       },

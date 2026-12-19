@@ -54,7 +54,7 @@ function Bubble({ m }: { m: Message }) {
       <div
         className={cn(
           "max-w-[85%] whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2.5 text-[14px] leading-relaxed",
-          mine ? "rounded-br-md bg-[linear-gradient(135deg,#7C5CFF,#5B3DF5)] text-white" : "rounded-bl-md border border-white/[0.08] bg-white/[0.06] text-white/90",
+          mine ? "rounded-br-md bg-[linear-gradient(135deg,#F5C33B,#E0A920)] text-white" : "rounded-bl-md border border-white/[0.08] bg-white/[0.06] text-white/90",
         )}
       >
         {m.body}
@@ -198,7 +198,7 @@ export function SupportChat({ variant = "widget", openId, onUnread }: { variant?
           </div>
         ) : null}
         <div className="border-t border-white/[0.07] p-3">
-          <div className="flex items-end gap-2 rounded-2xl border border-white/[0.1] bg-white/[0.04] p-1.5 focus-within:border-[#8C70FF]">
+          <div className="flex items-end gap-2 rounded-2xl border border-white/[0.1] bg-white/[0.04] p-1.5 focus-within:border-pz">
             <textarea
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
@@ -263,7 +263,7 @@ export function SupportChat({ variant = "widget", openId, onUnread }: { variant?
                     setTopic(x.key)
                     setSubject("")
                   }}
-                  className="flex w-full items-center gap-3 rounded-2xl border border-white/[0.08] bg-white/[0.03] px-4 py-3 text-left transition hover:border-[#8C70FF]/50 hover:bg-white/[0.05]"
+                  className="flex w-full items-center gap-3 rounded-2xl border border-white/[0.08] bg-white/[0.03] px-4 py-3 text-left transition hover:border-pz/50 hover:bg-white/[0.05]"
                 >
                   <span className="min-w-0 flex-1">
                     <span className="block text-[14.5px] font-semibold text-white">{x.label}</span>
@@ -296,7 +296,7 @@ export function SupportChat({ variant = "widget", openId, onUnread }: { variant?
                       <summary className="cursor-pointer list-none text-[14px] font-medium text-white">{qa.q}</summary>
                       <p className="mt-2 text-[13px] leading-relaxed text-white/60">{qa.a}</p>
                       {qa.href && (
-                        <Link href={qa.href} className="mt-2 inline-block text-[13px] font-medium text-[#C2B6FF] hover:underline">
+                        <Link href={qa.href} className="mt-2 inline-block text-[13px] font-medium text-pz-soft hover:underline">
                           {qa.link} →
                         </Link>
                       )}
@@ -310,7 +310,7 @@ export function SupportChat({ variant = "widget", openId, onUnread }: { variant?
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
                   placeholder="Short title (optional)"
-                  className="h-11 w-full rounded-xl border border-white/[0.1] bg-white/[0.04] px-3.5 text-[14px] text-white outline-none placeholder:text-white/30 focus:border-[#8C70FF]"
+                  className="h-11 w-full rounded-xl border border-white/[0.1] bg-white/[0.04] px-3.5 text-[14px] text-white outline-none placeholder:text-white/30 focus:border-pz"
                 />
                 <textarea
                   value={draft}
@@ -318,7 +318,7 @@ export function SupportChat({ variant = "widget", openId, onUnread }: { variant?
                   rows={5}
                   required
                   placeholder={t.key === "tracking" ? "Which offer, when, and your click ID if you have it…" : "Tell us what's going on…"}
-                  className="w-full resize-none rounded-xl border border-white/[0.1] bg-white/[0.04] px-3.5 py-3 text-[14px] text-white outline-none placeholder:text-white/30 focus:border-[#8C70FF]"
+                  className="w-full resize-none rounded-xl border border-white/[0.1] bg-white/[0.04] px-3.5 py-3 text-[14px] text-white outline-none placeholder:text-white/30 focus:border-pz"
                 />
               </div>
               <button
@@ -355,7 +355,7 @@ export function SupportChat({ variant = "widget", openId, onUnread }: { variant?
           </div>
         ) : list.length === 0 ? (
           <div className="px-6 py-12 text-center">
-            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-white/10 bg-white/[0.05] text-[#C2B6FF]">
+            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-white/10 bg-white/[0.05] text-pz-soft">
               <Headphones className="h-5 w-5" />
             </span>
             <p className="mt-3 text-[15px] font-semibold text-white">How can we help?</p>
@@ -369,7 +369,7 @@ export function SupportChat({ variant = "widget", openId, onUnread }: { variant?
             {list.map((c) => (
               <li key={c.id}>
                 <button type="button" onClick={() => open(c.id)} className="flex w-full items-start gap-3 px-4 py-3.5 text-left hover:bg-white/[0.03]">
-                  <span className={cn("mt-1.5 h-2 w-2 shrink-0 rounded-full", c.publisherUnread > 0 ? "bg-[#8C70FF]" : "bg-transparent")} />
+                  <span className={cn("mt-1.5 h-2 w-2 shrink-0 rounded-full", c.publisherUnread > 0 ? "bg-pz" : "bg-transparent")} />
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center justify-between gap-2">
                       <span className={cn("truncate text-[14px]", c.publisherUnread > 0 ? "font-semibold text-white" : "font-medium text-white/85")}>{c.subject}</span>
@@ -422,7 +422,7 @@ export function SupportWidget() {
   return (
     <>
       {open && (
-        <div className="fixed inset-0 z-[80] flex flex-col bg-[#07080C] pt-[env(safe-area-inset-top)] lg:inset-auto lg:bottom-24 lg:right-6 lg:h-[620px] lg:max-h-[calc(100dvh-8rem)] lg:w-[390px] lg:overflow-hidden lg:rounded-[24px] lg:border lg:border-white/[0.1] lg:bg-[#0B0C12] lg:pt-0 lg:shadow-[0_30px_80px_-20px_rgba(0,0,0,0.8)]">
+        <div className="fixed inset-0 z-[80] flex flex-col bg-[#07080C] pt-[env(safe-area-inset-top)] lg:inset-auto lg:bottom-24 lg:right-6 lg:h-[620px] lg:max-h-[calc(100dvh-8rem)] lg:w-[390px] lg:overflow-hidden lg:rounded-[24px] lg:border lg:border-white/[0.1] lg:bg-[#0B1C15] lg:pt-0 lg:shadow-[0_30px_80px_-20px_rgba(0,0,0,0.8)]">
           <button
             type="button"
             onClick={() => setOpen(false)}
@@ -439,8 +439,8 @@ export function SupportWidget() {
         onClick={() => setOpen((v) => !v)}
         aria-label={open ? "Close support chat" : "Open support chat"}
         className={cn(
-          "fixed bottom-[96px] right-4 z-[81] flex h-14 w-14 items-center justify-center rounded-full text-white shadow-[0_16px_40px_-12px_rgba(124,92,255,0.8)] transition-transform hover:scale-105 lg:bottom-6 lg:right-6",
-          "bg-[linear-gradient(135deg,#8C70FF,#5B3DF5)]",
+          "fixed bottom-[96px] right-4 z-[81] flex h-14 w-14 items-center justify-center rounded-full text-white shadow-[0_16px_40px_-12px_rgba(245,195,59,0.8)] transition-transform hover:scale-105 lg:bottom-6 lg:right-6",
+          "bg-[linear-gradient(135deg,#F5C33B,#E0A920)]",
           open && "max-lg:hidden",
         )}
       >

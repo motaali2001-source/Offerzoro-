@@ -23,7 +23,7 @@ export function LegalShell({
       <section className="relative isolate overflow-hidden border-b border-white/[0.07] px-5 pb-14 sm:pb-20">
         <div
           aria-hidden="true"
-          className="mn-aurora left-1/2 top-[-300px] -z-10 h-[560px] w-[900px] -translate-x-1/2 bg-[radial-gradient(closest-side,rgba(124,92,255,0.42),transparent)]"
+          className="mn-aurora left-1/2 top-[-300px] -z-10 h-[560px] w-[900px] -translate-x-1/2 bg-[radial-gradient(closest-side,rgba(245,195,59,0.42),transparent)]"
         />
         <div aria-hidden="true" className="grid-fade absolute inset-x-0 top-0 -z-10 h-[420px]" />
         <div aria-hidden="true" className="mn-grain -z-10" />

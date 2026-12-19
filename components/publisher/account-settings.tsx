@@ -85,10 +85,10 @@ export function ContactsForm({ initial }: { initial: { telegram: string; skype: 
                 onClick={() => toggle(t.key)}
                 className={cn(
                   "inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[13px] font-medium transition-colors",
-                  on ? "border-[#8C70FF] bg-[#8C70FF]/15 text-white" : "border-white/[0.1] bg-white/[0.03] text-white/60 hover:border-white/25 hover:text-white",
+                  on ? "border-pz bg-pz/15 text-white" : "border-white/[0.1] bg-white/[0.03] text-white/60 hover:border-white/25 hover:text-white",
                 )}
               >
-                {on && <Check className="h-3.5 w-3.5 text-[#C2B6FF]" />}
+                {on && <Check className="h-3.5 w-3.5 text-pz-soft" />}
                 {t.label}
               </button>
             )

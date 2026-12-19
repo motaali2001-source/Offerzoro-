@@ -157,10 +157,10 @@ export function OffersList({ offers, myOffers, initialQuery = "", summary }: Off
   return (
     <div className="space-y-5">
       {/* Search hero */}
-      <section className="mn-edge relative overflow-hidden rounded-[26px] bg-[#0C0D15] px-5 pb-5 pt-6 sm:px-7 sm:pb-7 sm:pt-8">
+      <section className="mn-edge relative overflow-hidden rounded-[26px] bg-[#09170F] px-5 pb-5 pt-6 sm:px-7 sm:pb-7 sm:pt-8">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-24 -top-36 h-[380px] w-[560px] rounded-full bg-[radial-gradient(closest-side,rgba(124,92,255,0.36),transparent)]"
+          className="pointer-events-none absolute -right-24 -top-36 h-[380px] w-[560px] rounded-full bg-[radial-gradient(closest-side,rgba(245,195,59,0.36),transparent)]"
         />
         <div aria-hidden="true" className="mn-grain" />
         <div className="relative">
@@ -201,7 +201,7 @@ export function OffersList({ offers, myOffers, initialQuery = "", summary }: Off
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               aria-label="Search offers"
-              className="h-14 w-full rounded-full border border-white/10 bg-white/[0.05] pl-12 pr-12 text-[16px] text-white outline-none transition-[border-color,box-shadow,background-color] placeholder:text-white/35 focus:border-[#8C70FF] focus:bg-white/[0.07] focus:shadow-[0_0_0_4px_rgba(124,92,255,0.18)] [&::-webkit-search-cancel-button]:hidden"
+              className="h-14 w-full rounded-full border border-white/10 bg-white/[0.05] pl-12 pr-12 text-[16px] text-white outline-none transition-[border-color,box-shadow,background-color] placeholder:text-white/35 focus:border-pz focus:bg-white/[0.07] focus:shadow-[0_0_0_4px_rgba(245,195,59,0.18)] [&::-webkit-search-cancel-button]:hidden"
             />
             {search && (
               <button
@@ -216,9 +216,9 @@ export function OffersList({ offers, myOffers, initialQuery = "", summary }: Off
           </div>
           <Link
             href="/publisher/smart-link"
-            className="group mt-3 flex items-center gap-3 rounded-2xl border border-white/[0.07] bg-white/[0.03] px-3.5 py-2.5 transition-colors hover:border-[#8C70FF]/40 hover:bg-[#7C5CFF]/10"
+            className="group mt-3 flex items-center gap-3 rounded-2xl border border-white/[0.07] bg-white/[0.03] px-3.5 py-2.5 transition-colors hover:border-pz/40 hover:bg-pz/10"
           >
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(135deg,#8C70FF,#5FD4FF)] text-[#07080C]">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(135deg,#F5C33B,#4BE0A0)] text-[#07080C]">
               <Zap className="h-4 w-4" strokeWidth={2.4} />
             </span>
             <span className="min-w-0 flex-1">
@@ -250,7 +250,7 @@ export function OffersList({ offers, myOffers, initialQuery = "", summary }: Off
                     )}
                   >
                     {cat === "all" ? "All offers" : titleCase(cat)}
-                    {on && <span className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-[linear-gradient(90deg,#8C70FF,#5FD4FF)]" />}
+                    {on && <span className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-[linear-gradient(90deg,#F5C33B,#4BE0A0)]" />}
                   </button>
                 )
               })}
@@ -285,7 +285,7 @@ export function OffersList({ offers, myOffers, initialQuery = "", summary }: Off
                   {SORTS[sort]}
                 </button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-48 rounded-2xl border-white/10 bg-[#11121A] p-1.5">
+              <DropdownMenuContent align="end" className="w-48 rounded-2xl border-white/10 bg-[#0D1D16] p-1.5">
                 {(Object.keys(SORTS) as SortKey[]).map((k) => (
                   <DropdownMenuItem
                     key={k}
@@ -293,7 +293,7 @@ export function OffersList({ offers, myOffers, initialQuery = "", summary }: Off
                     className="justify-between rounded-xl px-2.5 py-2 text-[13.5px] text-white/80 focus:bg-white/[0.06] focus:text-white"
                   >
                     {SORTS[k]}
-                    {sort === k && <Check className="h-4 w-4 text-[#B2A4FF]" />}
+                    {sort === k && <Check className="h-4 w-4 text-[#F9DA86]" />}
                   </DropdownMenuItem>
                 ))}
               </DropdownMenuContent>
@@ -306,7 +306,7 @@ export function OffersList({ offers, myOffers, initialQuery = "", summary }: Off
             {filtered.length === 0 ? "Nothing matches yet" : `Showing ${shown.length.toLocaleString("en-US")} of ${filtered.length.toLocaleString("en-US")}`}
           </span>
           {filtersOn && (
-            <button type="button" onClick={reset} className="rounded-full px-2.5 py-1 text-[13px] font-medium text-[#C2B6FF] hover:bg-white/[0.05]">
+            <button type="button" onClick={reset} className="rounded-full px-2.5 py-1 text-[13px] font-medium text-pz-soft hover:bg-white/[0.05]">
               Clear filters
             </button>
           )}
@@ -391,12 +391,12 @@ export function OffersList({ offers, myOffers, initialQuery = "", summary }: Off
 
       {/* Offer details */}
       <Dialog open={!!selected} onOpenChange={(open) => !open && setSelected(null)}>
-        <DialogContent className="max-h-[92dvh] gap-0 overflow-hidden rounded-[26px] border border-white/10 bg-[#0E0F17] p-0 sm:max-w-lg">
+        <DialogContent className="max-h-[92dvh] gap-0 overflow-hidden rounded-[26px] border border-white/10 bg-[#0A1912] p-0 sm:max-w-lg">
           {selected && (
             <>
               <div className="relative overflow-hidden px-6 pb-6 pt-8">
                 <OfferIcon src={selected.image} name={selected.name} className="pointer-events-none absolute inset-0 h-full w-full scale-150 opacity-35 blur-3xl" />
-                <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-[#0E0F17]/30 to-[#0E0F17]" />
+                <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-[#0A1912]/30 to-[#0A1912]" />
                 <div className="relative flex flex-col items-center text-center">
                   <OfferIcon src={selected.image} name={selected.name} className="h-20 w-20 rounded-[22px] text-[26px] shadow-[0_18px_40px_-14px_rgba(0,0,0,0.9)] ring-1 ring-white/20" />
                   <DialogTitle className="mt-4 text-[20px] font-semibold tracking-[-0.02em] text-white">{selected.name}</DialogTitle>
@@ -451,7 +451,7 @@ export function OffersList({ offers, myOffers, initialQuery = "", summary }: Off
                     <ol className="relative mt-3 space-y-3 border-l border-white/10 pl-5">
                       {selected.conversionEvents.map((event, idx) => (
                         <li key={event.id || idx} className="relative flex items-center gap-3">
-                          <span className="absolute -left-[26px] flex h-3 w-3 items-center justify-center rounded-full bg-[#7C5CFF] ring-4 ring-[#0E0F17]" />
+                          <span className="absolute -left-[26px] flex h-3 w-3 items-center justify-center rounded-full bg-pz ring-4 ring-[#0A1912]" />
                           <span className="flex-1 text-[13.5px] text-white/80">{event.action || `Step ${idx + 1}`}</span>
                           {typeof event.payout === "number" && event.payout > 0 && (
                             <span className="text-[13.5px] font-semibold tabular-nums text-[#3DDC97]">{formatMoney(event.payout)}</span>

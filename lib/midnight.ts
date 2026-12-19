@@ -6,6 +6,6 @@ import type { Viewport } from "next"
  * page instead of the light default from the root layout.
  */
 export const MIDNIGHT_VIEWPORT: Viewport = {
-  themeColor: "#05060A",
+  themeColor: "#06120D",
   colorScheme: "dark",
 }

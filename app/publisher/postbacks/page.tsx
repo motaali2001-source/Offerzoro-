@@ -44,7 +44,7 @@ export default async function PublisherPostbacksPage() {
         {STEPS.map(({ icon: Icon, title, text }, i) => (
           <li key={title} className="flex flex-1 items-stretch gap-2">
             <div className="flex flex-1 items-start gap-3 rounded-2xl border border-white/[0.07] bg-white/[0.025] p-3.5">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#7C5CFF]/15 text-[#C2B6FF]">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-pz/15 text-pz-soft">
                 <Icon className="h-4 w-4" />
               </span>
               <span className="min-w-0">
