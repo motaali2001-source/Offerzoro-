@@ -321,7 +321,7 @@ fetch('${origin}/api/offerwall/rewards?api_key=${offerwall.apiKey}&user_id=YOUR_
             <span className="font-display text-[22px] font-semibold tabular-nums text-white">{Math.round((stepsDone / steps.length) * 100)}%</span>
           </div>
           <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/[0.07]">
-            <div className="h-full rounded-full bg-[linear-gradient(90deg,#F5C33B,#4BE0A0)] transition-all" style={{ width: `${(stepsDone / steps.length) * 100}%` }} />
+            <div className="h-full rounded-full bg-[linear-gradient(90deg,#D9C29A,#7BD8A8)] transition-all" style={{ width: `${(stepsDone / steps.length) * 100}%` }} />
           </div>
           <ol className="mt-4 grid grid-cols-2 gap-2 lg:grid-cols-3">
             {steps.map((st) => (
@@ -534,7 +534,7 @@ fetch('${origin}/api/offerwall/rewards?api_key=${offerwall.apiKey}&user_id=YOUR_
                 <p className="mt-1 text-[13px] leading-relaxed text-white/50">
                   {snippet.hint} Add <code className="font-mono text-white/75">?sub1=…</code> (to sub5) and those values come back in your postback.
                 </p>
-                <pre className="mt-3 max-h-72 overflow-auto rounded-2xl border border-white/[0.06] bg-[#06120D] p-4 font-mono text-[12px] leading-relaxed text-white/75">
+                <pre className="mt-3 max-h-72 overflow-auto rounded-2xl border border-white/[0.06] bg-[#000000] p-4 font-mono text-[12px] leading-relaxed text-white/75">
                   <code>{snippet.code}</code>
                 </pre>
               </Surface>
@@ -578,7 +578,7 @@ fetch('${origin}/api/offerwall/rewards?api_key=${offerwall.apiKey}&user_id=YOUR_
                     </div>
                   ))}
                 </dl>
-                <pre className="mt-3 overflow-auto rounded-2xl border border-white/[0.06] bg-[#06120D] p-4 font-mono text-[12px] leading-relaxed text-white/75">
+                <pre className="mt-3 overflow-auto rounded-2xl border border-white/[0.06] bg-[#000000] p-4 font-mono text-[12px] leading-relaxed text-white/75">
                   <code>{offersApiExample}</code>
                 </pre>
               </Surface>
@@ -591,7 +591,7 @@ fetch('${origin}/api/offerwall/rewards?api_key=${offerwall.apiKey}&user_id=YOUR_
                   </button>
                 </div>
                 <p className="mt-1.5 text-[13px] text-white/50">Read a user&apos;s reward status from your backend.</p>
-                <pre className="mt-3 overflow-auto rounded-2xl border border-white/[0.06] bg-[#06120D] p-4 font-mono text-[12px] leading-relaxed text-white/75">
+                <pre className="mt-3 overflow-auto rounded-2xl border border-white/[0.06] bg-[#000000] p-4 font-mono text-[12px] leading-relaxed text-white/75">
                   <code>{apiExample}</code>
                 </pre>
               </Surface>
@@ -668,10 +668,10 @@ fetch('${origin}/api/offerwall/rewards?api_key=${offerwall.apiKey}&user_id=YOUR_
                       <StatusChip status={testResult.status === "sent" ? "sent" : "failed"} />
                     </div>
                     <p className="text-white/55">{testResult.response}</p>
-                    {testResult.url ? <p className="break-all rounded-xl bg-[#06120D] p-2.5 font-mono text-white/60">{testResult.url}</p> : null}
+                    {testResult.url ? <p className="break-all rounded-xl bg-[#000000] p-2.5 font-mono text-white/60">{testResult.url}</p> : null}
                     <div>
                       <p className="mb-1 font-medium text-white/70">Parameters sent</p>
-                      <pre className="max-h-48 overflow-auto rounded-xl bg-[#06120D] p-2.5 font-mono text-white/60">{JSON.stringify(testResult.parameters, null, 2)}</pre>
+                      <pre className="max-h-48 overflow-auto rounded-xl bg-[#000000] p-2.5 font-mono text-white/60">{JSON.stringify(testResult.parameters, null, 2)}</pre>
                     </div>
                   </div>
                 ) : null}

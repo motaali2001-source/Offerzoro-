@@ -22,17 +22,19 @@ const brandDisplay = localFont({
   display: 'swap',
   variable: '--font-brand-display',
 })
-// The 2026 look (public site, publisher panel, offerwall): Figtree for text,
-// Big Shoulders Display for headlines and every money or coin number.
+// The 2026 look, Noir (public site, publisher panel, offerwall): Instrument
+// Sans for text, Instrument Serif for headlines and every money or coin number.
 const zoroSans = localFont({
-  src: './fonts/Figtree-Latin.woff2',
-  weight: '300 900',
+  src: './fonts/InstrumentSans-Latin.woff2',
+  weight: '400 700',
   display: 'swap',
   variable: '--font-zoro-sans',
 })
 const zoroDisplay = localFont({
-  src: './fonts/BigShouldersDisplay-Latin.woff2',
-  weight: '100 900',
+  src: [
+    { path: './fonts/InstrumentSerif-Latin.woff2', weight: '400', style: 'normal' },
+    { path: './fonts/InstrumentSerif-Italic-Latin.woff2', weight: '400', style: 'italic' },
+  ],
   display: 'swap',
   variable: '--font-zoro-display',
 })

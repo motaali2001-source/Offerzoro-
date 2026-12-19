@@ -23,7 +23,7 @@ export function AuthShell({ children, variant = "publisher" }: { children: React
     <main className="site midnight relative isolate min-h-svh overflow-hidden bg-oz-canvas font-sans text-oz-ink lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
       <div
         aria-hidden="true"
-        className="mn-aurora left-[-260px] top-[-300px] -z-10 h-[640px] w-[760px] bg-[radial-gradient(closest-side,rgba(245,195,59,0.34),transparent)]"
+        className="mn-aurora left-[-260px] top-[-300px] -z-10 h-[640px] w-[760px] bg-[radial-gradient(closest-side,rgba(217,194,154,0.34),transparent)]"
       />
       <div
         aria-hidden="true"
@@ -58,14 +58,14 @@ export function AuthShell({ children, variant = "publisher" }: { children: React
       </section>
 
       <section className="hidden p-3 lg:block">
-        <div className="mn-edge relative flex h-full min-h-[680px] flex-col overflow-hidden rounded-[28px] bg-[#08160F] px-12 pt-14">
+        <div className="mn-edge relative flex h-full min-h-[680px] flex-col overflow-hidden rounded-[28px] bg-[#08080A] px-12 pt-14">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -right-40 -top-48 h-[620px] w-[720px] rounded-full bg-[radial-gradient(closest-side,rgba(245,195,59,0.42),transparent)]"
+            className="pointer-events-none absolute -right-40 -top-48 h-[620px] w-[720px] rounded-full bg-[radial-gradient(closest-side,rgba(217,194,154,0.42),transparent)]"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -bottom-56 -left-40 h-[560px] w-[620px] rounded-full bg-[radial-gradient(closest-side,rgba(95,212,255,0.14),transparent)]"
+            className="pointer-events-none absolute -bottom-56 -left-40 h-[560px] w-[620px] rounded-full bg-[radial-gradient(closest-side,rgba(110,18,36,0.28),transparent)]"
           />
           <div aria-hidden="true" className="mn-grain" />
           {admin ? (
@@ -77,7 +77,7 @@ export function AuthShell({ children, variant = "publisher" }: { children: React
               <div className="relative mt-8 grid max-w-[480px] grid-cols-2 gap-2.5">
                 {ADMIN_FEATURES.map(({ label, icon: Icon }) => (
                   <div key={label} className="flex items-center gap-2.5 rounded-xl border border-white/[0.08] bg-white/[0.04] px-3.5 py-3">
-                    <Icon className="h-4 w-4 text-[#F9DA86]" />
+                    <Icon className="h-4 w-4 text-[#F3E6C8]" />
                     <span className="text-[13.5px] font-medium text-white">{label}</span>
                   </div>
                 ))}

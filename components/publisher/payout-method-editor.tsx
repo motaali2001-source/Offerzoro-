@@ -128,11 +128,11 @@ export function PayoutMethodEditor({
               aria-pressed={on}
               className={cn(
                 "relative rounded-2xl border p-3 text-left transition-all",
-                on ? "border-pz bg-pz/[0.12] shadow-[0_0_0_1px_#F5C33B]" : "border-white/[0.08] bg-white/[0.03] hover:border-white/20",
+                on ? "border-pz bg-pz/[0.12] shadow-[0_0_0_1px_#D9C29A]" : "border-white/[0.08] bg-white/[0.03] hover:border-white/20",
               )}
             >
               {on && (
-                <span className="absolute right-2.5 top-2.5 flex h-5 w-5 items-center justify-center rounded-full bg-pz text-[#0A1A13]">
+                <span className="absolute right-2.5 top-2.5 flex h-5 w-5 items-center justify-center rounded-full bg-pz text-[#120F0A]">
                   <Check className="h-3 w-3" />
                 </span>
               )}
@@ -155,7 +155,7 @@ export function PayoutMethodEditor({
             {f.options ? (
               <select value={values[f.key] ?? f.options[0]} onChange={(e) => setValues((v) => ({ ...v, [f.key]: e.target.value }))} className={cn(input, "appearance-none")}>
                 {f.options.map((o) => (
-                  <option key={o} value={o} className="bg-[#0B1C15]">
+                  <option key={o} value={o} className="bg-[#0E0E11]">
                     {o}
                   </option>
                 ))}
@@ -200,21 +200,21 @@ export function MethodCard({
   // Until the page refreshes with the saved method, keep showing the editor.
   if (editing || !current) {
     const editor = <PayoutMethodEditor methods={methods} current={current} onDone={() => setEditing(false)} />
-    return look === "card" ? <div className="rounded-[22px] bg-[#0B1C15] p-5 ring-1 ring-inset ring-white/[0.06] sm:p-6">{editor}</div> : editor
+    return look === "card" ? <div className="rounded-[22px] bg-[#0E0E11] p-5 ring-1 ring-inset ring-white/[0.06] sm:p-6">{editor}</div> : editor
   }
   if (look === "card") {
     return (
       <div className="space-y-3">
-        <div className="z-guilloche-gold relative flex aspect-[1.6/1] w-full max-w-[440px] flex-col justify-between overflow-hidden rounded-[24px] bg-[#0F3B2B] p-6 text-white shadow-[0_24px_50px_-24px_rgba(0,0,0,0.7)] ring-1 ring-inset ring-white/10 sm:p-7">
+        <div className="z-metal flex aspect-[1.6/1] w-full max-w-[440px] flex-col justify-between rounded-[24px] p-6 text-[#F2EEE6] sm:p-7">
           <div className="flex items-start justify-between gap-4">
             <span className="text-[13px] font-medium text-white/65">OfferZoro payouts</span>
-            <Icon className="h-6 w-6 text-[#F5C33B]" />
+            <Icon className="h-6 w-6 text-[#D9C29A]" />
           </div>
-          <span aria-hidden="true" className="h-9 w-12 rounded-[7px] bg-[linear-gradient(135deg,#F9DA86,#C9951A)] shadow-[inset_0_0_0_1px_rgba(10,26,19,0.2)]" />
+          <span aria-hidden="true" className="z-chip" />
           <div>
             <p className="truncate font-mono text-[16px] tracking-[0.06em] text-white/90 sm:text-[18px]">{current.destination}</p>
             <div className="mt-3 flex items-end justify-between gap-3">
-              <span className="font-display text-[34px] leading-none text-[#F5C33B]">{current.label}</span>
+              <span className="font-display text-[40px] leading-none text-[#F3E6C8]">{current.label}</span>
               <button
                 type="button"
                 onClick={() => setEditing(true)}
@@ -233,7 +233,7 @@ export function MethodCard({
   }
   return (
     <div className="flex flex-wrap items-center gap-4">
-      <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[linear-gradient(135deg,#F5C33B,#C9951A)] text-white shadow-[0_10px_24px_-10px_rgba(245,195,59,0.8)]">
+      <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[linear-gradient(135deg,#D9C29A,#A88A5A)] text-white shadow-[0_10px_24px_-10px_rgba(217,194,154,0.8)]">
         <Icon className="h-5 w-5" />
       </span>
       <span className="min-w-0 flex-1">

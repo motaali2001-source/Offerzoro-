@@ -33,7 +33,7 @@ export default async function RewardsPage() {
         <Surface className="p-5 text-[14px] text-white/70 sm:p-6">Levels are paused right now. Your earnings are not affected; bonuses start again when levels are back.</Surface>
       )}
 
-      <section className="mn-edge relative overflow-hidden rounded-[26px] bg-[#09170F] p-6 sm:p-8">
+      <section className="mn-edge relative overflow-hidden rounded-[26px] bg-[#09090B] p-6 sm:p-8">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -right-24 -top-32 h-[420px] w-[520px] rounded-full"

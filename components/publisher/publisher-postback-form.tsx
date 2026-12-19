@@ -76,7 +76,7 @@ export function PublisherPostbackForm({ currentUrl }: { currentUrl?: string | nu
           rows={3}
           spellCheck={false}
           placeholder="https://yourtracker.com/postback?cid={click_id}&payout={payout}&s1={sub1}"
-          className="w-full resize-none rounded-2xl border border-white/10 bg-[#06120D] px-4 py-3.5 font-mono text-[13px] leading-relaxed text-white outline-none placeholder:text-white/25 focus:border-pz focus:ring-4 focus:ring-pz/20"
+          className="w-full resize-none rounded-2xl border border-white/10 bg-[#000000] px-4 py-3.5 font-mono text-[13px] leading-relaxed text-white outline-none placeholder:text-white/25 focus:border-pz focus:ring-4 focus:ring-pz/20"
         />
         <p className="text-[12.5px] leading-relaxed text-white/45">
           We call this URL from our server when a conversion of yours is approved. <code className="font-mono text-white/70">{"{click_id}"}</code> is the click ID
@@ -123,7 +123,7 @@ export function PublisherPostbackForm({ currentUrl }: { currentUrl?: string | nu
 
       {/* Test result */}
       <Dialog open={showTestModal} onOpenChange={setShowTestModal}>
-        <DialogContent className="max-h-[90dvh] max-w-2xl overflow-y-auto rounded-[26px] border border-white/10 bg-[#0A1912]">
+        <DialogContent className="max-h-[90dvh] max-w-2xl overflow-y-auto rounded-[26px] border border-white/10 bg-[#0A0A0C]">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-white">
               {testResult?.success ? (

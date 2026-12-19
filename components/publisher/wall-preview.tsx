@@ -30,7 +30,7 @@ export function WallPreview({
   className?: string
 }) {
   const dark = theme !== "light"
-  const accent = /^#[0-9a-f]{6}$/i.test(color) ? color : "#F5C33B"
+  const accent = /^#[0-9a-f]{6}$/i.test(color) ? color : "#D9C29A"
   const onAccent = textOn(accent)
   const ink = accentInk(accent, dark)
   const unit = currency.trim() || "Points"
@@ -105,7 +105,7 @@ export function WallPreview({
   )
 }
 
-export const SWATCHES = ["#F5C33B", "#EC4899", "#10B981", "#0EA5E9", "#F59E0B", "#EF4444", "#14B8A6", "#F4F5F9"]
+export const SWATCHES = ["#D9C29A", "#EC4899", "#10B981", "#0EA5E9", "#F59E0B", "#EF4444", "#14B8A6", "#F4F5F9"]
 
 /** Colour picker: a row of swatches plus a custom colour. */
 export function ColorField({ value, onChange, id }: { value: string; onChange: (v: string) => void; id?: string }) {
@@ -121,7 +121,7 @@ export function ColorField({ value, onChange, id }: { value: string; onChange: (
             onClick={() => onChange(c)}
             aria-label={`Use colour ${c}`}
             aria-pressed={on}
-            className={cn("flex h-9 w-9 items-center justify-center rounded-full ring-offset-2 ring-offset-[#0B1C15] transition-transform active:scale-95", on && "ring-2 ring-white")}
+            className={cn("flex h-9 w-9 items-center justify-center rounded-full ring-offset-2 ring-offset-[#0E0E11] transition-transform active:scale-95", on && "ring-2 ring-white")}
             style={{ background: c }}
           >
             {on && <Check className="h-4 w-4" style={{ color: textOn(c) }} strokeWidth={3} />}
@@ -132,7 +132,7 @@ export function ColorField({ value, onChange, id }: { value: string; onChange: (
         <input
           id={id}
           type="color"
-          value={/^#[0-9a-f]{6}$/i.test(value) ? value : "#F5C33B"}
+          value={/^#[0-9a-f]{6}$/i.test(value) ? value : "#D9C29A"}
           onChange={(e) => onChange(e.target.value)}
           className="h-7 w-7 cursor-pointer rounded-full border-0 bg-transparent p-0 [&::-webkit-color-swatch]:rounded-full [&::-webkit-color-swatch]:border-0 [&::-webkit-color-swatch-wrapper]:p-0"
           aria-label="Pick a custom colour"

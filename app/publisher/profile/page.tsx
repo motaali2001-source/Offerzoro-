@@ -55,10 +55,10 @@ export default async function PublisherProfilePage({ searchParams }: { searchPar
             <div className="relative px-5 pb-5 pt-6 sm:px-6">
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute -right-16 -top-24 h-64 w-72 rounded-full bg-[radial-gradient(closest-side,rgba(245,195,59,0.35),transparent)]"
+                className="pointer-events-none absolute -right-16 -top-24 h-64 w-72 rounded-full bg-[radial-gradient(closest-side,rgba(217,194,154,0.35),transparent)]"
               />
               <div className="relative flex items-center gap-4">
-                <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(145deg,#F5C33B,#C9951A)] font-display text-[24px] font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.3)]">
+                <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(145deg,#D9C29A,#A88A5A)] font-display text-[24px] font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.3)]">
                   {profile.name?.charAt(0).toUpperCase() || "P"}
                 </span>
                 <div className="min-w-0">

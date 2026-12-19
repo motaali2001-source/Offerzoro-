@@ -14,12 +14,12 @@ import { cn } from "@/lib/utils"
 // illustrations (public/images/samples), not real advertisers. Wherever enough
 // live offers exist, the real ones from the offer feed are shown instead.
 export const SAMPLE_OFFERS: LandingOffer[] = [
-  { id: -1, name: "Galaxy Merge", image: "/images/samples/galaxy-merge.svg", category: "Gaming", type: "CPE", platform: "iOS & Android", points: 2400 },
-  { id: -2, name: "Quick Survey", image: "/images/samples/quick-survey.svg", category: "Surveys", type: "CPA", platform: "Web", points: 150 },
-  { id: -3, name: "Budget Buddy", image: "/images/samples/budget-buddy.svg", category: "Finance", type: "CPA", platform: "iOS & Android", points: 900 },
-  { id: -4, name: "Word Garden", image: "/images/samples/word-garden.svg", category: "Gaming", type: "CPI", platform: "Android", points: 320 },
-  { id: -5, name: "Shop & Save", image: "/images/samples/shop-save.svg", category: "Shopping", type: "CPS", platform: "Web", points: 600 },
-  { id: -6, name: "Fit Tracker", image: "/images/samples/fit-tracker.svg", category: "Apps", type: "CPI", platform: "iOS", points: 450 },
+  { id: -1, name: "Galaxy Merge", image: "/images/samples/galaxy-merge.svg", category: "Gaming", type: "CPE", platform: "iOS & Android", points: 2400, payout: 30.00 },
+  { id: -2, name: "Quick Survey", image: "/images/samples/quick-survey.svg", category: "Surveys", type: "CPA", platform: "Web", points: 150, payout: 1.88 },
+  { id: -3, name: "Budget Buddy", image: "/images/samples/budget-buddy.svg", category: "Finance", type: "CPA", platform: "iOS & Android", points: 900, payout: 11.25 },
+  { id: -4, name: "Word Garden", image: "/images/samples/word-garden.svg", category: "Gaming", type: "CPI", platform: "Android", points: 320, payout: 4.00 },
+  { id: -5, name: "Shop & Save", image: "/images/samples/shop-save.svg", category: "Shopping", type: "CPS", platform: "Web", points: 600, payout: 7.50 },
+  { id: -6, name: "Fit Tracker", image: "/images/samples/fit-tracker.svg", category: "Apps", type: "CPI", platform: "iOS", points: 450, payout: 5.62 },
 ]
 
 const SAMPLE_ART: Record<string, string> = Object.fromEntries(SAMPLE_OFFERS.map((o) => [o.name, o.image]))
@@ -35,7 +35,7 @@ const CARD =
 
 export function PhoneOfferwall({
   offers,
-  accent = "#F5C33B",
+  accent = "#D9C29A",
   wallName = "Rewards",
   currency = "Coins",
   className,
@@ -174,7 +174,7 @@ export function PhoneOfferwall({
 export function GameCard({
   offer,
   className,
-  accent = "#F5C33B",
+  accent = "#D9C29A",
 }: {
   offer?: LandingOffer | null
   className?: string
@@ -184,7 +184,7 @@ export function GameCard({
   const keyArt = offer ? null : "/images/samples/galaxy-merge-art.svg"
   return (
     <div className={cn(CARD, "w-[290px] overflow-hidden", className)}>
-      <div className="relative aspect-[16/9] overflow-hidden bg-[#0E2E22]">
+      <div className="relative aspect-[16/9] overflow-hidden bg-[#19191E]">
         {keyArt ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={keyArt} alt="" className="absolute inset-0 h-full w-full object-cover" />
@@ -343,8 +343,8 @@ export function ChartCard({ className, title = "Conversions", value = "2,841", d
         {[0.25, 0.5, 0.75].map((g) => (
           <line key={g} x1="0" x2={w} y1={h * g} y2={h * g} stroke="white" strokeOpacity="0.07" strokeWidth="1" />
         ))}
-        <path d={`${line} L${w},${h} L0,${h} Z`} fill="#F5C33B" opacity="0.16" />
-        <path d={line} fill="none" stroke="#F5C33B" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+        <path d={`${line} L${w},${h} L0,${h} Z`} fill="#D9C29A" opacity="0.16" />
+        <path d={line} fill="none" stroke="#D9C29A" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
       </svg>
     </div>
   )
@@ -362,14 +362,14 @@ export function CodeCard({ className }: { className?: string }) {
         <span className="text-[#F9A8D4]">&lt;iframe</span>
       </p>
       <p className="pl-4">
-        <span className="text-[#F9DA86]">src</span>=<span className="text-[#86EFAC]">&quot;https://offerzoro.com/offerwall/</span>
+        <span className="text-[#F3E6C8]">src</span>=<span className="text-[#86EFAC]">&quot;https://offerzoro.com/offerwall/</span>
         <span className="text-[#FCD34D]">{"{API_KEY}"}</span>
         <span className="text-[#86EFAC]">/</span>
         <span className="text-[#FCD34D]">{"{USER_ID}"}</span>
         <span className="text-[#86EFAC]">&quot;</span>
       </p>
       <p className="pl-4">
-        <span className="text-[#F9DA86]">width</span>=<span className="text-[#86EFAC]">&quot;100%&quot;</span> <span className="text-[#F9DA86]">height</span>=
+        <span className="text-[#F3E6C8]">width</span>=<span className="text-[#86EFAC]">&quot;100%&quot;</span> <span className="text-[#F3E6C8]">height</span>=
         <span className="text-[#86EFAC]">&quot;100%&quot;</span>
       </p>
       <p>

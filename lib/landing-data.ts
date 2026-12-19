@@ -32,6 +32,8 @@ export type LandingOffer = {
   platform: string
   /** Reward a user would see on a wall that uses the platform defaults. */
   points: number
+  /** What the publisher earns when a user finishes it, in USD after our cut. */
+  payout: number
 }
 
 export type LandingStats = {
@@ -63,7 +65,7 @@ export type LandingData = {
 }
 
 /** Default share of the publisher's payout that a new wall gives to users. */
-const DEFAULT_USER_PAYOUT_PERCENT = 80
+export const DEFAULT_USER_PAYOUT_PERCENT = 80
 
 const EMPTY: LandingData = { offers: [], stats: null, payouts: null, pointsPerDollar: null }
 
@@ -210,6 +212,7 @@ async function loadOffers(): Promise<LandingOffer[]> {
       type: (row.payoutType || "cpa").toUpperCase(),
       platform: platformLabel(row.devices, row.category),
       points: offerwallPointsForUser(net, DEFAULT_USER_PAYOUT_PERCENT, pointsPerDollar),
+      payout: Math.round(net * 100) / 100,
     })
     if (offers.length >= 40) break
   }

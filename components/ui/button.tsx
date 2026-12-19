@@ -31,7 +31,7 @@ const buttonVariants = cva(
         white: 'bg-white text-[#0F1222] shadow-[0_1px_2px_rgba(16,24,40,0.1)] hover:bg-white/90',
         // Midnight calls to action: a coin-gold pill, and a frosted one beside it.
         bright:
-          'bg-[#F5C33B] text-[#0A1A13] shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_10px_26px_-12px_rgba(245,195,59,0.75)] hover:bg-[#FFD45E]',
+          'bg-[#D9C29A] text-[#120F0A] shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_10px_26px_-12px_rgba(217,194,154,0.75)] hover:bg-[#F3E6C8]',
         frost:
           'border border-white/[0.1] bg-white/[0.06] text-white backdrop-blur-md hover:border-white/[0.16] hover:bg-white/[0.1]',
       },

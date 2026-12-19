@@ -63,13 +63,13 @@ export default async function HomePage() {
 
   const festive = isFestive()
   return (
-    <div className="site midnight min-h-screen bg-[#06120D] font-sans text-oz-ink antialiased">
+    <div className="site midnight min-h-screen bg-[#000000] font-sans text-oz-ink antialiased">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <SiteHeader />
       <main>
         <Hero data={data} festive={festive} />
         <Scoreboard data={data} />
-        <HowItWorks />
+        <HowItWorks data={data} />
         <Audiences data={data} />
         <LiveOffers data={data} />
         <Payouts data={data} />

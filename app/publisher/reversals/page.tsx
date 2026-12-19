@@ -44,7 +44,7 @@ export default async function PublisherReversalsPage({ searchParams }: { searchP
               key={r.days}
               href={r.days === 30 ? "/publisher/reversals" : `/publisher/reversals?days=${r.days}`}
               aria-current={r.days === days ? "page" : undefined}
-              className={cn("rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-colors", r.days === days ? "bg-white text-[#08160F]" : "text-white/60 hover:text-white")}
+              className={cn("rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-colors", r.days === days ? "bg-white text-[#08080A]" : "text-white/60 hover:text-white")}
             >
               {r.label}
             </Link>

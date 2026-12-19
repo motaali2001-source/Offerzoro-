@@ -107,7 +107,7 @@ export function NotificationBell() {
         >
           <Icon className={cn("h-[17px] w-[17px]", unread > 0 && "text-white")} />
           {unread > 0 && (
-            <span className="absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#FF5C7A] px-1 text-[10.5px] font-bold leading-none text-white ring-2 ring-[#06120D]">
+            <span className="absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#FF5C7A] px-1 text-[10.5px] font-bold leading-none text-white ring-2 ring-[#000000]">
               {unread > 9 ? "9+" : unread}
             </span>
           )}
@@ -116,7 +116,7 @@ export function NotificationBell() {
       <PopoverContent
         align="end"
         sideOffset={10}
-        className="w-[min(380px,calc(100vw-24px))] overflow-hidden rounded-[22px] border border-white/10 bg-[#0A1912]/95 p-0 text-white shadow-[0_30px_80px_-24px_rgba(0,0,0,0.95)] backdrop-blur-xl"
+        className="w-[min(380px,calc(100vw-24px))] overflow-hidden rounded-[22px] border border-white/10 bg-[#0A0A0C]/95 p-0 text-white shadow-[0_30px_80px_-24px_rgba(0,0,0,0.95)] backdrop-blur-xl"
       >
         <div className="flex items-center justify-between border-b border-white/[0.07] px-4 py-3">
           <p className="text-[14.5px] font-semibold">Notifications</p>
@@ -151,7 +151,7 @@ export function NotificationBell() {
                     {n.image && (n.kind === "offer" || n.kind === "conversion") ? (
                       <span className="relative shrink-0">
                         <OfferIcon src={n.image} name={n.text} className="h-9 w-9 rounded-[10px] text-[12px] ring-1 ring-white/10" />
-                        <span className={cn("absolute -bottom-1 -right-1 flex h-[18px] w-[18px] items-center justify-center rounded-full ring-2 ring-[#0A1912]", TONES[n.tone])}>
+                        <span className={cn("absolute -bottom-1 -right-1 flex h-[18px] w-[18px] items-center justify-center rounded-full ring-2 ring-[#0A0A0C]", TONES[n.tone])}>
                           <KindIcon className="h-3 w-3" />
                         </span>
                       </span>
@@ -167,7 +167,7 @@ export function NotificationBell() {
                       </span>
                       <span className="mt-0.5 line-clamp-2 block text-[12.5px] leading-snug text-white/50">{n.text}</span>
                     </span>
-                    {fresh && <span aria-label="New" className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#F5C33B]" />}
+                    {fresh && <span aria-label="New" className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#D9C29A]" />}
                   </Link>
                 </li>
               )

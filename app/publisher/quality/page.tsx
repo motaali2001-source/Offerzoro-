@@ -51,7 +51,7 @@ export default async function QualityPage() {
     <Screen>
       <ReportsHeader active="/publisher/quality" />
 
-      <section className="mn-edge relative overflow-hidden rounded-[26px] bg-[#09170F] p-6 sm:p-8">
+      <section className="mn-edge relative overflow-hidden rounded-[26px] bg-[#09090B] p-6 sm:p-8">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -right-28 -top-36 h-[400px] w-[500px] rounded-full"

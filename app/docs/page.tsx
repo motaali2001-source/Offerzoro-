@@ -64,7 +64,7 @@ export default function DocsPage() {
       <section className="relative isolate overflow-hidden border-b border-oz-line px-5 pb-14 sm:pb-16">
         <div aria-hidden="true" className="grid-fade absolute inset-x-0 top-0 -z-10 h-[420px]" />
         <div className="mx-auto max-w-6xl pt-12 sm:pt-20">
-          <span className="inline-flex items-center gap-2 text-[13px] font-semibold uppercase tracking-[0.12em] text-oz-brand-text">
+          <span className="inline-flex items-center gap-2 text-[14px] font-medium text-oz-brand-text">
             <Book className="h-4 w-4" />
             Publisher docs
           </span>
@@ -82,7 +82,7 @@ export default function DocsPage() {
           {/* Sidebar */}
           <aside className="hidden lg:block w-64 shrink-0">
             <nav className="sticky top-24 space-y-2">
-              <div className="font-semibold text-sm text-muted-foreground uppercase tracking-wide mb-4">
+              <div className="font-medium text-[13.5px] text-muted-foreground mb-4">
                 Getting Started
               </div>
               <a href="#introduction" className="flex items-center gap-2 px-3 py-2 text-sm rounded-lg hover:bg-muted transition-colors">

@@ -97,8 +97,8 @@
   --oz-shimmer-b: #E6E8EE;
 
   /* The publisher panel's accent (gold on pine), one place to change it. */
-  --pz: #B8860B;
-  --pz-soft: #8A6508;
+  --pz: #A88A5A;
+  --pz-soft: #8A6F45;
 }
 
 .dark {
@@ -147,36 +147,36 @@
  * menus and toasts (which render outside that element) match.
  */
 :is(.midnight, html:has(.midnight)) {
-  /* 2026 look: pine night, coin gold, Figtree and Big Shoulders Display. */
+  /* 2026 look, Noir: black, ivory and champagne; Instrument Sans and Instrument Serif. */
   --font-brand-sans: var(--font-zoro-sans);
   --font-brand-display: var(--font-zoro-display);
-  --pz: #F5C33B;
-  --pz-soft: #F9DA86;
+  --pz: #D9C29A;
+  --pz-soft: #F3E6C8;
 
-  --oz-ink: #F2F7F4;
-  --oz-body: #C9D6CF;
-  --oz-muted: #94A79D;
-  --oz-faint: #687C72;
-  --oz-ghost: #46574E;
-  --oz-line: rgba(220, 255, 236, 0.085);
-  --oz-line-soft: rgba(220, 255, 236, 0.06);
-  --oz-field: rgba(220, 255, 236, 0.12);
-  --oz-field-2: rgba(220, 255, 236, 0.2);
-  --oz-surface: #0B1C15;
-  --oz-raised: #10261D;
-  --oz-canvas: #06120D;
-  --oz-mist: #0B1C15;
-  --oz-soft: rgba(220, 255, 236, 0.035);
-  --oz-soft-2: rgba(220, 255, 236, 0.06);
-  --oz-soft-3: rgba(220, 255, 236, 0.09);
-  --oz-brand: #F5C33B;
-  --oz-brand-hover: #FFD45E;
-  --oz-brand-text: #F7CF5E;
-  --oz-brand-ink: #FBE3A0;
-  --oz-brand-soft: rgba(245, 195, 59, 0.13);
-  --oz-brand-soft-2: rgba(245, 195, 59, 0.22);
-  --oz-brand-line: rgba(245, 195, 59, 0.4);
-  --oz-good: #4BE0A0;
+  --oz-ink: #F2EEE6;
+  --oz-body: #CFC9BE;
+  --oz-muted: #A39E95;
+  --oz-faint: #7E7A72;
+  --oz-ghost: #46433E;
+  --oz-line: rgba(255, 255, 255, 0.085);
+  --oz-line-soft: rgba(255, 255, 255, 0.06);
+  --oz-field: rgba(255, 255, 255, 0.12);
+  --oz-field-2: rgba(255, 255, 255, 0.2);
+  --oz-surface: #0E0E11;
+  --oz-raised: #17171C;
+  --oz-canvas: #000000;
+  --oz-mist: #0E0E11;
+  --oz-soft: rgba(255, 255, 255, 0.035);
+  --oz-soft-2: rgba(255, 255, 255, 0.06);
+  --oz-soft-3: rgba(255, 255, 255, 0.09);
+  --oz-brand: #D9C29A;
+  --oz-brand-hover: #F3E6C8;
+  --oz-brand-text: #E4CFA6;
+  --oz-brand-ink: #F3E6C8;
+  --oz-brand-soft: rgba(217, 194, 154, 0.13);
+  --oz-brand-soft-2: rgba(217, 194, 154, 0.22);
+  --oz-brand-line: rgba(217, 194, 154, 0.4);
+  --oz-good: #7BD8A8;
   --oz-good-soft: rgba(38, 199, 128, 0.14);
   --oz-good-line: rgba(38, 199, 128, 0.34);
   --oz-warn: #FFB547;
@@ -192,42 +192,42 @@
   --oz-pink-soft: rgba(236, 72, 153, 0.14);
   --oz-orange: #FDA460;
   --oz-orange-soft: rgba(249, 115, 22, 0.14);
-  --oz-on-ink: #06120D;
+  --oz-on-ink: #000000;
   --oz-ink-hover: #FFFFFF;
-  --oz-shimmer-a: rgba(220, 255, 236, 0.04);
-  --oz-shimmer-b: rgba(220, 255, 236, 0.09);
+  --oz-shimmer-a: rgba(255, 255, 255, 0.04);
+  --oz-shimmer-b: rgba(255, 255, 255, 0.09);
 
-  --background: #06120D;
-  --foreground: #F2F7F4;
-  --card: #0B1C15;
-  --card-foreground: #F2F7F4;
-  --popover: #10261D;
-  --popover-foreground: #F2F7F4;
-  --primary: #F5C33B;
-  --primary-foreground: #0A1A13;
-  --secondary: rgba(220, 255, 236, 0.07);
-  --secondary-foreground: #F2F7F4;
-  --muted: rgba(220, 255, 236, 0.055);
-  --muted-foreground: #94A79D;
-  --accent: rgba(220, 255, 236, 0.07);
-  --accent-foreground: #F2F7F4;
+  --background: #000000;
+  --foreground: #F2EEE6;
+  --card: #0E0E11;
+  --card-foreground: #F2EEE6;
+  --popover: #17171C;
+  --popover-foreground: #F2EEE6;
+  --primary: #D9C29A;
+  --primary-foreground: #120F0A;
+  --secondary: rgba(255, 255, 255, 0.07);
+  --secondary-foreground: #F2EEE6;
+  --muted: rgba(255, 255, 255, 0.055);
+  --muted-foreground: #A39E95;
+  --accent: rgba(255, 255, 255, 0.07);
+  --accent-foreground: #F2EEE6;
   --destructive: #F0595E;
   --destructive-foreground: #FFFFFF;
-  --border: rgba(220, 255, 236, 0.085);
-  --input: rgba(220, 255, 236, 0.12);
-  --ring: #F5C33B;
-  --chart-1: #F5C33B;
-  --sidebar: #081710;
-  --sidebar-foreground: #F2F7F4;
-  --sidebar-primary: #F5C33B;
-  --sidebar-primary-foreground: #0A1A13;
-  --sidebar-accent: rgba(245, 195, 59, 0.13);
-  --sidebar-accent-foreground: #F2F7F4;
+  --border: rgba(255, 255, 255, 0.085);
+  --input: rgba(255, 255, 255, 0.12);
+  --ring: #D9C29A;
+  --chart-1: #D9C29A;
+  --sidebar: #08080A;
+  --sidebar-foreground: #F2EEE6;
+  --sidebar-primary: #D9C29A;
+  --sidebar-primary-foreground: #120F0A;
+  --sidebar-accent: rgba(217, 194, 154, 0.13);
+  --sidebar-accent-foreground: #F2EEE6;
   --sidebar-border: rgba(255, 255, 255, 0.07);
-  --sidebar-ring: #F5C33B;
-  --analytics-surface: #0B1C15;
-  --analytics-grid: rgba(220, 255, 236, 0.07);
-  --analytics-ink: #F2F7F4;
+  --sidebar-ring: #D9C29A;
+  --analytics-surface: #0E0E11;
+  --analytics-grid: rgba(255, 255, 255, 0.07);
+  --analytics-ink: #F2EEE6;
   color-scheme: dark;
 }
 
@@ -353,6 +353,11 @@
   body {
     @apply bg-background text-foreground antialiased;
     text-rendering: optimizeLegibility;
+  }
+  /* Never fake a bold: Instrument Serif has one weight, and a synthesised
+     bold smears it. Every other face here has real weights. */
+  html {
+    font-synthesis-weight: none;
   }
   h1, h2, h3 {
     font-weight: 600;
@@ -504,19 +509,19 @@
   color-scheme: light;
 }
 .ow-dark {
-  --ow-bg: #07080D;
-  --ow-card: #10121A;
-  --ow-border: rgba(255, 255, 255, 0.075);
-  --ow-text: #F4F5F9;
-  --ow-muted: #A0A4B6;
-  --ow-faint: #6B6F82;
+  --ow-bg: #050506;
+  --ow-card: #0E0E11;
+  --ow-border: rgba(255, 255, 255, 0.08);
+  --ow-text: #F2EEE6;
+  --ow-muted: #A39E95;
+  --ow-faint: #7E7A72;
   --ow-soft: rgba(255, 255, 255, 0.055);
-  --ow-sheet: #0E1017;
-  --ow-overlay: rgba(0, 0, 0, 0.7);
-  --ow-invert-bg: #F4F5F9;
-  --ow-invert-text: #07080D;
+  --ow-sheet: #0E0E11;
+  --ow-overlay: rgba(0, 0, 0, 0.72);
+  --ow-invert-bg: #F2EEE6;
+  --ow-invert-text: #050506;
   --ow-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035);
-  --ow-header: rgba(7, 8, 13, 0.78);
+  --ow-header: rgba(5, 5, 6, 0.8);
   --ow-glow: 26%;
   --ow-good-bg: rgba(16, 185, 129, 0.14);
   --ow-good-text: #3DDC97;
@@ -529,11 +534,12 @@
   color-scheme: dark;
 }
 
-/* Public site: big headings use the expanded display face. */
+/* Public site: big headings use the display face (Noir: Instrument Serif,
+   one weight, never bolded). */
 .site :is(h1, h2) {
   font-family: var(--font-display);
-  font-weight: 600;
-  letter-spacing: -0.03em;
+  font-weight: 400;
+  letter-spacing: -0.012em;
 }
 
 /* ---------- Midnight surfaces ---------- */
@@ -542,14 +548,14 @@
 :is(.midnight, html:has(.midnight)) .portal-glow {
   background-color: #0D0E17;
   background-image:
-    radial-gradient(70% 130% at 100% 0%, rgba(245,195,59, 0.45), transparent 62%),
-    radial-gradient(55% 100% at 0% 100%, rgba(95, 212, 255, 0.14), transparent 70%);
+    radial-gradient(70% 130% at 100% 0%, rgba(217, 194, 154, 0.45), transparent 62%),
+    radial-gradient(55% 100% at 0% 100%, rgba(110, 18, 36, 0.22), transparent 70%);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
 }
 :is(.midnight, html:has(.midnight)) .mist-panel {
   background:
-    radial-gradient(70% 60% at 85% 0%, rgba(245,195,59, 0.2), transparent 70%),
-    radial-gradient(60% 50% at 0% 100%, rgba(95, 212, 255, 0.08), transparent 70%),
+    radial-gradient(70% 60% at 85% 0%, rgba(217, 194, 154, 0.2), transparent 70%),
+    radial-gradient(60% 50% at 0% 100%, rgba(110, 18, 36, 0.16), transparent 70%),
     linear-gradient(180deg, #0C0D15 0%, #08090E 100%);
 }
 :is(.midnight, html:has(.midnight)) .grid-fade {
@@ -582,7 +588,7 @@
 }
 /* Violet-to-cyan headline accent */
 .mn-text-grad {
-  color: #F5C33B;
+  color: #D9C29A;
 }
 /* Frosted glass card */
 .mn-glass {
@@ -603,7 +609,7 @@
   z-index: -1;
   border-radius: inherit;
   padding: 1px;
-  background: linear-gradient(160deg, rgba(245, 195, 59, 0.55), rgba(220, 255, 236, 0.07) 42%, rgba(75, 224, 160, 0.32));
+  background: linear-gradient(160deg, rgba(217, 194, 154, 0.55), rgba(255, 255, 255, 0.07) 42%, rgba(75, 224, 160, 0.32));
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
@@ -619,7 +625,7 @@
 @media (hover: hover) and (pointer: fine) {
   .group:hover .mn-outline-num {
     -webkit-text-stroke-color: transparent;
-    background-image: linear-gradient(100deg, #F9DA86 0%, #F5C33B 50%, #4BE0A0 100%);
+    background-image: linear-gradient(100deg, #F3E6C8 0%, #D9C29A 50%, #7BD8A8 100%);
     -webkit-background-clip: text;
     background-clip: text;
   }
@@ -627,7 +633,7 @@
 
 /* "growth": the gradient drifts slowly through the word */
 .mn-text-shine {
-  background-image: linear-gradient(100deg, #F9DA86 0%, #F5C33B 22%, #4BE0A0 44%, #F5C33B 66%, #F9DA86 88%, #F5C33B 100%);
+  background-image: linear-gradient(100deg, #F3E6C8 0%, #D9C29A 22%, #7BD8A8 44%, #D9C29A 66%, #F3E6C8 88%, #D9C29A 100%);
   background-size: 220% 100%;
   -webkit-background-clip: text;
   background-clip: text;
@@ -687,11 +693,12 @@
 }
 
 
-/* 2026 look: Big Shoulders Display is condensed, so it runs heavier and
-   without the tight tracking the old wide face needed. */
+/* Noir: Instrument Serif comes in one weight, so display text is never
+   bolded (no faux bold), with lining, even-width figures for money. */
 :is(.midnight, html:has(.midnight)) .font-display {
-  font-weight: 800;
-  letter-spacing: 0.005em;
+  font-weight: 400;
+  letter-spacing: -0.005em;
+  font-synthesis: none;
   font-feature-settings: "tnum" 1, "lnum" 1;
 }
 
@@ -702,8 +709,8 @@
 /* Publisher dashboard: a quiet violet glow at the top of the page */
 .midnight.portal-shell {
   background-image:
-    radial-gradient(900px 420px at 78% -160px, rgba(245, 195, 59, 0.09), transparent 70%),
-    radial-gradient(700px 380px at 10% -220px, rgba(38, 199, 128, 0.08), transparent 70%);
+    radial-gradient(900px 420px at 78% -160px, rgba(217, 194, 154, 0.08), transparent 70%),
+    radial-gradient(700px 380px at 10% -220px, rgba(110, 18, 36, 0.16), transparent 70%);
   background-repeat: no-repeat;
 }
 
@@ -713,8 +720,8 @@
 }
 .mn-orbit-icon { animation: mn-orbit-float 6s ease-in-out infinite; }
 @keyframes mn-core-pulse {
-  0%, 100% { box-shadow: 0 0 0 1px rgba(255,255,255,.25) inset, 0 30px 80px -10px rgba(245,195,59,.9), 0 0 120px 20px rgba(245,195,59,.32); }
-  50% { box-shadow: 0 0 0 1px rgba(255,255,255,.25) inset, 0 30px 90px -10px rgba(245,195,59,1), 0 0 150px 30px rgba(245,195,59,.42); }
+  0%, 100% { box-shadow: 0 0 0 1px rgba(255,255,255,.25) inset, 0 30px 80px -10px rgba(217, 194, 154,.9), 0 0 120px 20px rgba(217, 194, 154,.32); }
+  50% { box-shadow: 0 0 0 1px rgba(255,255,255,.25) inset, 0 30px 90px -10px rgba(217, 194, 154,1), 0 0 150px 30px rgba(217, 194, 154,.42); }
 }
 .mn-core { animation: mn-core-pulse 5s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) {
@@ -723,7 +730,7 @@
 
 /* Midnight: the violet primary button gets a soft glow */
 :is(.midnight, html:has(.midnight)) [data-slot="button"]:is([data-variant="default"], [data-variant="fun"]) {
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 8px 24px -12px rgba(245, 195, 59, 0.7);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 8px 24px -12px rgba(217, 194, 154, 0.7);
 }
 
 /* Offerwall: a soft glow in the wall's own accent colour behind the top bar,
@@ -748,7 +755,7 @@
     radial-gradient(circle var(--z-notch) at calc(100% - var(--z-stub)) 0, #0000 97%, #000) top / 100% 51% no-repeat,
     radial-gradient(circle var(--z-notch) at calc(100% - var(--z-stub)) 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
 }
-.z-lift { filter: drop-shadow(0 12px 18px rgba(4, 18, 12, 0.18)); }
+.z-lift { filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.18)); }
 
 /* Christmas: tickets hang from a garland and sway; a little snow in the hero. */
 @keyframes z-sway {
@@ -765,7 +772,8 @@
   position: absolute;
   top: 0;
   border-radius: 9999px;
-  background: #F4FAF6;
+  background: #F3E6C8;
+  box-shadow: 0 0 6px 1px rgba(243, 230, 200, 0.45);
   animation: z-snow linear infinite;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -783,19 +791,8 @@
     radial-gradient(circle 4px at 100% 50%, #0000 96%, #000) right / 51% 100% no-repeat;
 }
 
-/* Wallet: the next payout is printed as a cheque with a tear-off stub. Fine
-   guilloche rings on the paper; notches where the stub tears off (below the
-   cheque on phones, on its right from 640px). */
-.z-guilloche {
-  background-image:
-    repeating-radial-gradient(circle at -12% 135%, transparent 0 11px, rgba(10, 26, 19, 0.065) 11px 12px),
-    repeating-radial-gradient(circle at 112% -35%, transparent 0 15px, rgba(10, 26, 19, 0.05) 15px 16px);
-}
-.z-guilloche-gold {
-  background-image:
-    repeating-radial-gradient(circle at 115% 120%, transparent 0 13px, rgba(245, 195, 59, 0.07) 13px 14px),
-    repeating-radial-gradient(circle at -20% -30%, transparent 0 17px, rgba(245, 195, 59, 0.05) 17px 18px);
-}
+/* Wallet: the next payout card has a tear-off stub for the payout day, with
+   notches where it tears off (below the card on phones, on its right from 640px). */
 .z-cheque {
   --z-stub: 128px;
   --z-notch: 11px;
@@ -817,3 +814,76 @@
       radial-gradient(circle var(--z-notch) at calc(100% - var(--z-stub)) 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
   }
 }
+
+/* ---------------------------------------------------------------- Noir --
+   The metal card: brushed black with a thin holographic edge and a faint
+   sheen. Used for the hero's payout card, the dashboard balance and the
+   Wallet's next payout. */
+.z-metal {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: linear-gradient(155deg, #26262C 0%, #0D0D10 55%, #1C1C21 100%);
+  box-shadow: 0 50px 90px -30px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+.z-metal::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  padding: 1.2px;
+  background: conic-gradient(from 210deg at 50% 50%, #A8E8FF, #C7B8FF, #FFC8E8, #FFEFB0, #B8FFDC, #A8E8FF);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0.7;
+}
+.z-metal::after {
+  content: "";
+  position: absolute;
+  inset: -40%;
+  z-index: -1;
+  background: conic-gradient(from 210deg at 50% 50%, #A8E8FF, #C7B8FF, #FFC8E8, #FFEFB0, #B8FFDC, #A8E8FF);
+  opacity: 0.08;
+  mix-blend-mode: screen;
+  transform: rotate(18deg);
+  pointer-events: none;
+}
+/* The card's chip */
+.z-chip {
+  position: relative;
+  display: block;
+  width: 44px;
+  height: 34px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #F3E6C8, #B99766);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25);
+}
+.z-chip::before {
+  content: "";
+  position: absolute;
+  inset: 9px 0;
+  border-top: 1px solid rgba(0, 0, 0, 0.25);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.25);
+}
+/* Champagne coin */
+.z-coin {
+  display: inline-block;
+  flex: none;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 35% 30%, #FFF6DE 0 14%, #E9D3A8 40%, #B99766 100%);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.25), inset 0 -2px 0 rgba(90, 60, 20, 0.45);
+}
+/* Wine: the Christmas panels */
+.z-wine {
+  background: radial-gradient(120% 100% at 100% 0%, #6E1224 0%, #3A0811 55%, #1A0409 100%);
+  box-shadow: inset 0 0 0 1px rgba(217, 194, 154, 0.22);
+}
+/* Champagne buttons */
+.z-champ {
+  background: linear-gradient(180deg, #F3E6C8, #D9C29A);
+  color: #120F0A;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 12px 30px -12px rgba(217, 194, 154, 0.55);
+}
+.z-champ:hover { filter: brightness(1.05); }

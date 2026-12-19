@@ -26,11 +26,11 @@ const PLACES = [
 const CURRENCIES = ["Coins", "Points", "Gems", "Diamonds", "Credits", "Tokens"]
 
 const LOOKS = [
-  { name: "Midnight", color: "#F5C33B", theme: "dark" },
+  { name: "Midnight", color: "#D9C29A", theme: "dark" },
   { name: "Ocean", color: "#0EA5E9", theme: "dark" },
   { name: "Emerald", color: "#10B981", theme: "dark" },
   { name: "Ember", color: "#F97316", theme: "dark" },
-  { name: "Daylight", color: "#C9951A", theme: "light" },
+  { name: "Daylight", color: "#A88A5A", theme: "light" },
   { name: "Rose", color: "#E11D48", theme: "light" },
 ] as const
 
@@ -74,7 +74,7 @@ export function OfferwallSetup({ rules, defaultRate = 100 }: { rules: WallRules;
     pointsPerDollar: start,
     currencyName: "Coins",
     publisherCutPercent: 0,
-    primaryColor: "#F5C33B",
+    primaryColor: "#D9C29A",
     theme: "dark",
   })
   const set = (patch: Partial<typeof form>) => setForm((f) => ({ ...f, ...patch }))
@@ -115,7 +115,7 @@ export function OfferwallSetup({ rules, defaultRate = 100 }: { rules: WallRules;
                 disabled={i > step}
                 className="group w-full text-left disabled:cursor-default"
               >
-                <span className={cn("block h-1.5 rounded-full transition-colors", i <= step ? "bg-[linear-gradient(90deg,#F5C33B,#4BE0A0)]" : "bg-white/[0.08]")} />
+                <span className={cn("block h-1.5 rounded-full transition-colors", i <= step ? "bg-[linear-gradient(90deg,#D9C29A,#7BD8A8)]" : "bg-white/[0.08]")} />
                 <span className={cn("mt-2 flex items-center gap-1.5 text-[12.5px] font-medium", i === step ? "text-white" : i < step ? "text-white/60 group-hover:text-white" : "text-white/30")}>
                   {i < step ? <Check className="h-3.5 w-3.5 text-[#3DDC97]" /> : <span className="tabular-nums">{i + 1}</span>}
                   {label}
@@ -240,9 +240,9 @@ export function OfferwallSetup({ rules, defaultRate = 100 }: { rules: WallRules;
                       key={l.name}
                       type="button"
                       onClick={() => set({ primaryColor: l.color, theme: l.theme })}
-                      className={cn("overflow-hidden rounded-2xl border text-left transition-all", on ? "border-pz shadow-[0_0_0_1px_#F5C33B]" : "border-white/[0.08] hover:border-white/25")}
+                      className={cn("overflow-hidden rounded-2xl border text-left transition-all", on ? "border-pz shadow-[0_0_0_1px_#D9C29A]" : "border-white/[0.08] hover:border-white/25")}
                     >
-                      <span className={cn("block h-16 p-2.5", l.theme === "dark" ? "bg-[#0A1912]" : "bg-[#F4F5F8]")}>
+                      <span className={cn("block h-16 p-2.5", l.theme === "dark" ? "bg-[#0A0A0C]" : "bg-[#F4F5F8]")}>
                         <span className="block h-2 w-14 rounded-full" style={{ background: l.color }} />
                         <span className={cn("mt-2 block h-1.5 w-20 rounded-full", l.theme === "dark" ? "bg-white/15" : "bg-black/10")} />
                         <span className="mt-1.5 inline-block rounded-md px-2 py-0.5 text-[9px] font-bold text-white" style={{ background: l.color }}>
@@ -326,7 +326,7 @@ export function OfferwallSetup({ rules, defaultRate = 100 }: { rules: WallRules;
                 type="button"
                 onClick={create}
                 disabled={loading}
-                className="flex h-11 items-center gap-2 rounded-full bg-[linear-gradient(135deg,#F5C33B,#E0A920)] px-6 text-[14px] font-semibold text-white shadow-[0_12px_30px_-12px_rgba(245,195,59,0.9)] disabled:opacity-50"
+                className="flex h-11 items-center gap-2 rounded-full bg-[linear-gradient(135deg,#D9C29A,#B99766)] px-6 text-[14px] font-semibold text-white shadow-[0_12px_30px_-12px_rgba(217,194,154,0.9)] disabled:opacity-50"
               >
                 {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />} Create offerwall
               </button>

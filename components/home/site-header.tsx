@@ -113,7 +113,7 @@ export function SiteHeader() {
       className={cn(
         "sticky top-0 z-50 w-full border-b transition-[background-color,border-color] duration-200",
         scrolled || open
-          ? "border-white/[0.07] bg-[#06120D]/80 backdrop-blur-xl supports-[backdrop-filter]:bg-[#06120D]/65"
+          ? "border-white/[0.07] bg-[#000000]/80 backdrop-blur-xl supports-[backdrop-filter]:bg-[#000000]/65"
           : "border-transparent bg-transparent",
       )}
     >
@@ -156,7 +156,7 @@ export function SiteHeader() {
                         href={item.href}
                         className="flex items-start gap-3 rounded-xl p-3 transition-colors hover:bg-white/[0.05]"
                       >
-                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-pz/15 text-[#F9DA86] ring-1 ring-inset ring-pz/25">
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-pz/15 text-[#F3E6C8] ring-1 ring-inset ring-pz/25">
                           <item.icon className="h-[18px] w-[18px]" />
                         </span>
                         <span className="min-w-0">
@@ -210,14 +210,14 @@ export function SiteHeader() {
       </div>
 
       {open && (
-        <div id="site-mobile-menu" className="h-[calc(100dvh-64px)] overflow-y-auto border-t border-white/[0.07] bg-[#06120D] px-5 pb-10 pt-3 sm:h-[calc(100dvh-72px)] lg:hidden">
+        <div id="site-mobile-menu" className="h-[calc(100dvh-64px)] overflow-y-auto border-t border-white/[0.07] bg-[#000000] px-5 pb-10 pt-3 sm:h-[calc(100dvh-72px)] lg:hidden">
           {MENUS.map((group) => (
             <div key={group.label} className="border-b border-white/[0.07] py-3">
               <p className="px-1 text-[12px] font-semibold uppercase tracking-[0.14em] text-white/40">{group.label}</p>
               <div className="mt-1.5">
                 {group.items.map((item) => (
                   <Link key={item.title} href={item.href} className="flex items-center gap-3 rounded-xl px-1 py-2.5">
-                    <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-pz/15 text-[#F9DA86]">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-pz/15 text-[#F3E6C8]">
                       <item.icon className="h-4 w-4" />
                     </span>
                     <span className="text-[15.5px] font-medium text-white">{item.title}</span>

@@ -28,9 +28,9 @@ export default async function InvitePage() {
     <Screen>
       <RewardsHeader active="/publisher/rewards/invite" />
 
-      <section className="mn-edge relative overflow-hidden rounded-[26px] bg-[#09170F] p-6 sm:p-8">
+      <section className="mn-edge relative overflow-hidden rounded-[26px] bg-[#09090B] p-6 sm:p-8">
         <div aria-hidden="true" className="pointer-events-none absolute -right-28 -top-36 h-[420px] w-[520px] rounded-full bg-[radial-gradient(closest-side,rgba(61,220,151,0.25),transparent)]" />
-        <div aria-hidden="true" className="pointer-events-none absolute -bottom-40 -left-24 h-[360px] w-[420px] rounded-full bg-[radial-gradient(closest-side,rgba(245,195,59,0.25),transparent)]" />
+        <div aria-hidden="true" className="pointer-events-none absolute -bottom-40 -left-24 h-[360px] w-[420px] rounded-full bg-[radial-gradient(closest-side,rgba(217,194,154,0.25),transparent)]" />
         <div aria-hidden="true" className="mn-grain" />
         <div className="relative grid gap-7 lg:grid-cols-12 lg:items-center">
           <div className="lg:col-span-6">

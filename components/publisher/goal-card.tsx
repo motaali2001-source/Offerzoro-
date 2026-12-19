@@ -88,7 +88,7 @@ export function GoalCard({ initial, className }: { initial: GoalOverview; classN
           <div className="relative mt-4">
             <div className="h-2.5 overflow-hidden rounded-full bg-white/[0.07]">
               <div
-                className={cn("h-full rounded-full transition-[width] duration-700", reached ? "bg-[#3DDC97]" : "bg-[linear-gradient(90deg,#F5C33B,#4BE0A0)]")}
+                className={cn("h-full rounded-full transition-[width] duration-700", reached ? "bg-[#3DDC97]" : "bg-[linear-gradient(90deg,#D9C29A,#7BD8A8)]")}
                 style={{ width: `${Math.max(pct, 1.5)}%` }}
               />
             </div>
@@ -221,7 +221,7 @@ function GoalDialog({
           input.current?.focus()
           input.current?.select()
         }}
-        className="rounded-[26px] border border-white/10 bg-[#0A1912] text-white sm:max-w-md"
+        className="rounded-[26px] border border-white/10 bg-[#0A0A0C] text-white sm:max-w-md"
       >
         <DialogHeader>
           <DialogTitle className="text-white">Monthly earnings goal</DialogTitle>
@@ -282,7 +282,7 @@ function GoalDialog({
 /* ------------------------------------------------------------------ */
 
 // One violet hue, stepped from the surface up: brighter = more earned.
-const STEPS = ["rgba(255,255,255,0.055)", "#123A2B", "#A87C12", "#F5C33B", "#F9DA86"]
+const STEPS = ["rgba(255,255,255,0.055)", "#1E1E24", "#8A6F45", "#D9C29A", "#F3E6C8"]
 
 export function EarningsCalendar({ calendar, className }: { calendar: GoalOverview["calendar"]; className?: string }) {
   const grid = useRef<HTMLDivElement>(null)
@@ -384,7 +384,7 @@ export function EarningsCalendar({ calendar, className }: { calendar: GoalOvervi
                     onBlur={() => setTip(null)}
                     className={cn(
                       "aspect-square rounded-[3px] outline-none transition-transform hover:scale-110 focus-visible:ring-2 focus-visible:ring-white/80 sm:rounded-[4px]",
-                      d.date === today && "ring-1 ring-white/60 ring-offset-1 ring-offset-[#09170F]",
+                      d.date === today && "ring-1 ring-white/60 ring-offset-1 ring-offset-[#09090B]",
                     )}
                     style={{ background: STEPS[lv] }}
                   />

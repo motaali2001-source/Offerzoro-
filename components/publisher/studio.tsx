@@ -33,7 +33,7 @@ export function ScreenHeader({
     <header className={cn("flex flex-col gap-4 md:flex-row md:items-end md:justify-between", className)}>
       <div className="min-w-0">
         {note && <p className="text-[13px] text-white/45">{note}</p>}
-        <h1 className={cn("text-balance font-display text-[38px] leading-[0.95] text-white sm:text-[48px]", note && "mt-1.5")}>
+        <h1 className={cn("text-balance font-display text-[46px] leading-[0.95] text-[#F2EEE6] sm:text-[64px]", note && "mt-1.5")}>
           {title}
         </h1>
         {subtitle && <p className="mt-2 max-w-[620px] text-pretty text-[14.5px] leading-relaxed text-white/55">{subtitle}</p>}
@@ -68,9 +68,9 @@ export function Surface({
   )
 }
 
-/** Small spaced-capitals label used as a card title. */
+/** Small label used as a card title. */
 export function Label({ children, className }: { children: ReactNode; className?: string }) {
-  return <p className={cn("text-[11.5px] font-semibold uppercase tracking-[0.14em] text-white/45", className)}>{children}</p>
+  return <p className={cn("text-[13px] font-medium text-white/50", className)}>{children}</p>
 }
 
 /** Card header: a label (and optional line under it) with an action on the right. */
@@ -137,7 +137,7 @@ export function MetricStrip({ items, className }: { items: Metric[]; className?:
             )}
           >
             <dt className="truncate text-[12.5px] text-white/50">{m.label}</dt>
-            <dd className={cn("mt-1.5 truncate font-display text-[21px] font-semibold tracking-[-0.03em] tabular-nums sm:text-[24px]", m.tone ? TONE_TEXT[m.tone] : "text-white")}>
+            <dd className={cn("mt-1 truncate font-display text-[28px] leading-none tabular-nums sm:text-[34px]", m.tone ? TONE_TEXT[m.tone] : "text-white")}>
               {m.value}
             </dd>
             {m.note && <dd className="mt-0.5 truncate text-[12px] text-white/40">{m.note}</dd>}
@@ -190,7 +190,7 @@ export function EmptyNote({
     <div className={cn("flex flex-col items-center px-6 py-10 text-center", className)}>
       {NoteIcon && (
         <span className="relative flex h-14 w-14 items-center justify-center">
-          <span aria-hidden="true" className="absolute inset-0 rounded-full bg-[radial-gradient(closest-side,rgba(245,195,59,0.35),transparent)]" />
+          <span aria-hidden="true" className="absolute inset-0 rounded-full bg-[radial-gradient(closest-side,rgba(217,194,154,0.35),transparent)]" />
           <span className="relative flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-white/[0.05] text-pz-soft">
             <NoteIcon className="h-5 w-5" />
           </span>
@@ -218,7 +218,7 @@ export function Ring({ value, max, size = 56, children }: { value: number; max: 
             cy={size / 2}
             r={r}
             fill="none"
-            stroke="#F5C33B"
+            stroke="#D9C29A"
             strokeWidth="5"
             strokeLinecap="round"
             strokeDasharray={`${c * pct} ${c}`}

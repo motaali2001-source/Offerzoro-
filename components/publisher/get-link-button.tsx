@@ -153,10 +153,10 @@ export function GetLinkButton({ offerId, offerName, offerImage, payout, category
       </Button>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="gap-0 overflow-hidden rounded-[26px] border border-white/10 bg-[#0A1912] p-0 sm:max-w-lg">
+        <DialogContent className="gap-0 overflow-hidden rounded-[26px] border border-white/10 bg-[#0A0A0C] p-0 sm:max-w-lg">
           <div className="relative overflow-hidden px-6 pb-5 pt-7">
             <OfferIcon src={offerImage} name={offerName} className="pointer-events-none absolute inset-0 h-full w-full scale-150 opacity-30 blur-3xl" />
-            <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-[#0A1912]/20 to-[#0A1912]" />
+            <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-[#0A0A0C]/20 to-[#0A0A0C]" />
             <DialogHeader className="relative text-left">
               <div className="flex items-center gap-4 pr-8">
                 <OfferIcon src={offerImage} name={offerName} className="h-14 w-14 shrink-0 rounded-2xl text-lg shadow-[0_14px_30px_-12px_rgba(0,0,0,0.9)] ring-1 ring-white/20" />

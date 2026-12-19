@@ -52,7 +52,7 @@ export function OfferwallList({ offerwalls, reviews = {}, maxWalls }: { offerwal
   return (
     <div className="space-y-3">
       {offerwalls.map((wall) => {
-        const color = wall.primaryColor || "#F5C33B"
+        const color = wall.primaryColor || "#D9C29A"
         const ctr = wall.totalImpressions > 0 ? (wall.totalClicks / wall.totalImpressions) * 100 : 0
         return (
           <article
@@ -144,7 +144,7 @@ export function OfferwallList({ offerwalls, reviews = {}, maxWalls }: { offerwal
       )}
 
       <AlertDialog open={!!confirm} onOpenChange={(o) => !o && setConfirm(null)}>
-        <AlertDialogContent className="rounded-[26px] border border-white/10 bg-[#0A1912]">
+        <AlertDialogContent className="rounded-[26px] border border-white/10 bg-[#0A0A0C]">
           <AlertDialogHeader>
             <AlertDialogTitle>Delete “{confirm?.name}”?</AlertDialogTitle>
             <AlertDialogDescription>

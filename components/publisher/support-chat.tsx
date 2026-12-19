@@ -54,7 +54,7 @@ function Bubble({ m }: { m: Message }) {
       <div
         className={cn(
           "max-w-[85%] whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2.5 text-[14px] leading-relaxed",
-          mine ? "rounded-br-md bg-[linear-gradient(135deg,#F5C33B,#E0A920)] text-white" : "rounded-bl-md border border-white/[0.08] bg-white/[0.06] text-white/90",
+          mine ? "rounded-br-md bg-[linear-gradient(135deg,#D9C29A,#B99766)] text-white" : "rounded-bl-md border border-white/[0.08] bg-white/[0.06] text-white/90",
         )}
       >
         {m.body}
@@ -422,7 +422,7 @@ export function SupportWidget() {
   return (
     <>
       {open && (
-        <div className="fixed inset-0 z-[80] flex flex-col bg-[#07080C] pt-[env(safe-area-inset-top)] lg:inset-auto lg:bottom-24 lg:right-6 lg:h-[620px] lg:max-h-[calc(100dvh-8rem)] lg:w-[390px] lg:overflow-hidden lg:rounded-[24px] lg:border lg:border-white/[0.1] lg:bg-[#0B1C15] lg:pt-0 lg:shadow-[0_30px_80px_-20px_rgba(0,0,0,0.8)]">
+        <div className="fixed inset-0 z-[80] flex flex-col bg-[#07080C] pt-[env(safe-area-inset-top)] lg:inset-auto lg:bottom-24 lg:right-6 lg:h-[620px] lg:max-h-[calc(100dvh-8rem)] lg:w-[390px] lg:overflow-hidden lg:rounded-[24px] lg:border lg:border-white/[0.1] lg:bg-[#0E0E11] lg:pt-0 lg:shadow-[0_30px_80px_-20px_rgba(0,0,0,0.8)]">
           <button
             type="button"
             onClick={() => setOpen(false)}
@@ -439,8 +439,8 @@ export function SupportWidget() {
         onClick={() => setOpen((v) => !v)}
         aria-label={open ? "Close support chat" : "Open support chat"}
         className={cn(
-          "fixed bottom-[96px] right-4 z-[81] flex h-14 w-14 items-center justify-center rounded-full text-white shadow-[0_16px_40px_-12px_rgba(245,195,59,0.8)] transition-transform hover:scale-105 lg:bottom-6 lg:right-6",
-          "bg-[linear-gradient(135deg,#F5C33B,#E0A920)]",
+          "fixed bottom-[96px] right-4 z-[81] flex h-14 w-14 items-center justify-center rounded-full text-white shadow-[0_16px_40px_-12px_rgba(217,194,154,0.8)] transition-transform hover:scale-105 lg:bottom-6 lg:right-6",
+          "bg-[linear-gradient(135deg,#D9C29A,#B99766)]",
           open && "max-lg:hidden",
         )}
       >

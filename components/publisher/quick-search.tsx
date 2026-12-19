@@ -202,7 +202,7 @@ export function QuickSearch({ compact = false }: { compact?: boolean }) {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent
           showCloseButton={false}
-          className="top-[10vh] max-w-[calc(100%-1.5rem)] translate-y-0 gap-0 overflow-hidden rounded-[24px] border border-white/10 bg-[#0A1912] p-0 text-white shadow-[0_40px_100px_-30px_rgba(0,0,0,0.95)] sm:top-[14vh] sm:max-w-[620px] sm:p-0"
+          className="top-[10vh] max-w-[calc(100%-1.5rem)] translate-y-0 gap-0 overflow-hidden rounded-[24px] border border-white/10 bg-[#0A0A0C] p-0 text-white shadow-[0_40px_100px_-30px_rgba(0,0,0,0.95)] sm:top-[14vh] sm:max-w-[620px] sm:p-0"
         >
           <DialogTitle className="sr-only">Search the panel</DialogTitle>
           <DialogDescription className="sr-only">Pages, actions, offers and conversions</DialogDescription>

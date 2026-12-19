@@ -47,11 +47,11 @@ export function AccountStateCard({
                   <span
                     className={cn(
                       "block h-1.5 rounded-full",
-                      done ? "bg-pz" : current ? "bg-[linear-gradient(90deg,#F5C33B,rgba(140,112,255,0.15))]" : "bg-white/[0.08]",
+                      done ? "bg-pz" : current ? "bg-[linear-gradient(90deg,#D9C29A,rgba(140,112,255,0.15))]" : "bg-white/[0.08]",
                     )}
                   />
                   <span className={cn("mt-2 flex items-center gap-1 text-[12.5px]", done || current ? "text-white/80" : "text-white/35")}>
-                    {done && <Check className="h-3.5 w-3.5 text-[#F5C33B]" strokeWidth={3} />}
+                    {done && <Check className="h-3.5 w-3.5 text-[#D9C29A]" strokeWidth={3} />}
                     {step}
                   </span>
                 </li>

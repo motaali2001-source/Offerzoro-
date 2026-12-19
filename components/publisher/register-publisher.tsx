@@ -157,7 +157,7 @@ export function RegisterPublisher({ userEmail, userName, defaultCountry = "", in
 
       {/* Card */}
       <div ref={cardRef} className="mn-edge relative scroll-mt-20 overflow-hidden rounded-[28px] bg-[linear-gradient(180deg,rgba(255,255,255,0.06),rgba(255,255,255,0.02))]">
-        <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-28 h-64 w-64 rounded-full bg-[radial-gradient(closest-side,rgba(245,195,59,0.28),transparent)]" />
+        <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-28 h-64 w-64 rounded-full bg-[radial-gradient(closest-side,rgba(217,194,154,0.28),transparent)]" />
         {done ? (
           <Welcome id={done.id} name={form.name} referralRate={referralRate} onOpen={() => finishOnboarding().finally(() => router.refresh())} />
         ) : (
@@ -168,7 +168,7 @@ export function RegisterPublisher({ userEmail, userName, defaultCountry = "", in
             </div>
             <div className="mt-2.5 grid grid-cols-2 gap-1.5" aria-hidden="true">
               {[1, 2].map((n) => (
-                <span key={n} className={cn("h-1.5 rounded-full transition-colors duration-300", n <= step ? "bg-[linear-gradient(90deg,#F5C33B,#4BE0A0)]" : "bg-white/10")} />
+                <span key={n} className={cn("h-1.5 rounded-full transition-colors duration-300", n <= step ? "bg-[linear-gradient(90deg,#D9C29A,#7BD8A8)]" : "bg-white/10")} />
               ))}
             </div>
 
@@ -240,7 +240,7 @@ export function RegisterPublisher({ userEmail, userName, defaultCountry = "", in
                         onClick={() => toggleSource(t.key)}
                         className={cn(
                           "inline-flex h-10 items-center gap-1.5 rounded-full border px-3.5 text-[13.5px] font-medium transition-colors [-webkit-tap-highlight-color:transparent]",
-                          on ? "border-[#F5C33B]/60 bg-pz/20 text-white" : "border-white/10 bg-white/[0.03] text-white/65 hover:border-white/20 hover:text-white",
+                          on ? "border-[#D9C29A]/60 bg-pz/20 text-white" : "border-white/10 bg-white/[0.03] text-white/65 hover:border-white/20 hover:text-white",
                         )}
                       >
                         {on && <Check className="h-3.5 w-3.5 text-pz-soft" />}
@@ -335,7 +335,7 @@ function Welcome({ id, name, referralRate, onOpen }: { id: string; name: string;
     <div className="portal-enter relative p-6 text-center sm:p-8">
       <span className="relative mx-auto flex h-16 w-16 items-center justify-center">
         <span aria-hidden="true" className="absolute inset-0 animate-ping rounded-full bg-[#34D399]/20 [animation-iteration-count:2]" />
-        <span className="relative flex h-16 w-16 items-center justify-center rounded-full bg-[linear-gradient(135deg,#34D399,#4BE0A0)] text-[#06120D] shadow-[0_12px_40px_-10px_rgba(52,211,153,0.6)]">
+        <span className="relative flex h-16 w-16 items-center justify-center rounded-full bg-[linear-gradient(135deg,#34D399,#7BD8A8)] text-[#000000] shadow-[0_12px_40px_-10px_rgba(52,211,153,0.6)]">
           <Check className="h-8 w-8" strokeWidth={3} />
         </span>
       </span>

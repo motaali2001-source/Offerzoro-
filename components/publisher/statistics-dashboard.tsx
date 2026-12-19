@@ -203,12 +203,12 @@ export function StatisticsDashboard() {
               type="button"
               className="flex h-10 items-center gap-2 rounded-full border border-white/10 bg-white/[0.05] pl-3.5 pr-3 text-[13.5px] font-medium text-white hover:bg-white/[0.08]"
             >
-              <Calendar className="h-4 w-4 text-[#F9DA86]" />
+              <Calendar className="h-4 w-4 text-[#F3E6C8]" />
               {rangeLabel}
               <ChevronDown className="h-4 w-4 text-white/45" />
             </button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="start" className="w-52 rounded-2xl border-white/10 bg-[#0D1D16] p-1.5">
+          <DropdownMenuContent align="start" className="w-52 rounded-2xl border-white/10 bg-[#111114] p-1.5">
             {RANGES.map((r) => (
               <DropdownMenuItem
                 key={r.label}
@@ -216,7 +216,7 @@ export function StatisticsDashboard() {
                 className="justify-between rounded-xl px-2.5 py-2 text-[13.5px] text-white/80 focus:bg-white/[0.06] focus:text-white"
               >
                 {r.label}
-                {preset === r.days && <Check className="h-4 w-4 text-[#F9DA86]" />}
+                {preset === r.days && <Check className="h-4 w-4 text-[#F3E6C8]" />}
               </DropdownMenuItem>
             ))}
             <DropdownMenuItem
@@ -242,7 +242,7 @@ export function StatisticsDashboard() {
           >
             <SlidersHorizontal className="h-4 w-4" />
             <span className="hidden sm:inline">Filters</span>
-            {filtersOn && <span className="h-1.5 w-1.5 rounded-full bg-[#F9DA86]" />}
+            {filtersOn && <span className="h-1.5 w-1.5 rounded-full bg-[#F3E6C8]" />}
           </button>
           <button
             type="button"
@@ -265,7 +265,7 @@ export function StatisticsDashboard() {
       </div>
 
       <Sheet open={showFilters} onOpenChange={setShowFilters}>
-        <SheetContent side="right" className="w-full gap-0 border-white/10 bg-[#0A1912] p-0 sm:max-w-[420px]">
+        <SheetContent side="right" className="w-full gap-0 border-white/10 bg-[#0A0A0C] p-0 sm:max-w-[420px]">
           <div className="border-b border-white/[0.07] px-6 pb-4 pt-6">
             <SheetTitle className="font-display text-[20px] font-semibold tracking-[-0.03em] text-white">Refine this report</SheetTitle>
             <SheetDescription className="mt-1 text-[13px] text-white/50">Choose dates, an offer, a country or a status.</SheetDescription>
@@ -361,8 +361,8 @@ export function StatisticsDashboard() {
               <AreaChart data={data.dailyStats} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
                 <defs>
                   <linearGradient id="reportArea" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#F5C33B" stopOpacity={0.42} />
-                    <stop offset="100%" stopColor="#F5C33B" stopOpacity={0} />
+                    <stop offset="0%" stopColor="#D9C29A" stopOpacity={0.42} />
+                    <stop offset="100%" stopColor="#D9C29A" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid vertical={false} stroke="rgba(255,255,255,0.06)" strokeDasharray="3 5" />
@@ -370,13 +370,13 @@ export function StatisticsDashboard() {
                 <YAxis tickLine={false} axisLine={false} width={48} tick={{ fontSize: 11.5, fill: "rgba(255,255,255,0.35)" }} tickFormatter={(v) => `$${v}`} />
                 <Tooltip
                   cursor={{ stroke: "rgba(255,255,255,0.18)" }}
-                  contentStyle={{ borderRadius: 14, border: "1px solid rgba(255,255,255,0.1)", background: "#10261D", color: "#F4F5F9", fontSize: 13 }}
+                  contentStyle={{ borderRadius: 14, border: "1px solid rgba(255,255,255,0.1)", background: "#17171C", color: "#F4F5F9", fontSize: 13 }}
                   labelStyle={{ color: "rgba(255,255,255,0.55)" }}
                   itemStyle={{ color: "#F4F5F9" }}
                   formatter={(value: number) => [`$${value.toFixed(2)}`, "Earnings"]}
                   labelFormatter={(label) => fmtDay(String(label))}
                 />
-                <Area type="monotone" dataKey="payout" stroke="#F5C33B" strokeWidth={2.4} fill="url(#reportArea)" isAnimationActive={false} />
+                <Area type="monotone" dataKey="payout" stroke="#D9C29A" strokeWidth={2.4} fill="url(#reportArea)" isAnimationActive={false} />
               </AreaChart>
             </ResponsiveContainer>
           </div>
@@ -513,7 +513,7 @@ function BreakdownCard({ offers, countries }: { offers: Row[]; countries: Row[] 
             <li key={r.key} className="relative overflow-hidden rounded-2xl border border-white/[0.05] px-3 py-2.5">
               <div
                 aria-hidden="true"
-                className="absolute inset-y-0 left-0 bg-[linear-gradient(90deg,rgba(245,195,59,0.22),rgba(245,195,59,0.04))]"
+                className="absolute inset-y-0 left-0 bg-[linear-gradient(90deg,rgba(217,194,154,0.22),rgba(217,194,154,0.04))]"
                 style={{ width: `${Math.max(4, r.share * 100)}%` }}
               />
               <div className="relative flex items-center gap-3">

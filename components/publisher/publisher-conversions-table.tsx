@@ -293,7 +293,7 @@ export function PublisherConversionsTable({
             <SlidersHorizontal className="h-4 w-4" />
             <span className="hidden text-[13px] font-medium sm:inline">Filters</span>
             {activeFilters > 0 && (
-              <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-pz px-1 text-[11px] font-semibold text-[#0A1A13] sm:static">
+              <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-pz px-1 text-[11px] font-semibold text-[#120F0A] sm:static">
                 {activeFilters}
               </span>
             )}
@@ -327,7 +327,7 @@ export function PublisherConversionsTable({
                   )}
                 >
                   {tab.label}
-                  {isActive && <span className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-[linear-gradient(90deg,#F5C33B,#4BE0A0)]" />}
+                  {isActive && <span className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-[linear-gradient(90deg,#D9C29A,#7BD8A8)]" />}
                 </button>
               )
             })}
@@ -336,7 +336,7 @@ export function PublisherConversionsTable({
       </div>
 
       <Sheet open={showFilters} onOpenChange={setShowFilters}>
-        <SheetContent side="right" className="w-full gap-0 border-white/10 bg-[#0A1912] p-0 sm:max-w-[440px]">
+        <SheetContent side="right" className="w-full gap-0 border-white/10 bg-[#0A0A0C] p-0 sm:max-w-[440px]">
           <div className="border-b border-white/[0.07] px-6 pb-4 pt-6">
             <SheetTitle className="font-display text-[20px] font-semibold tracking-[-0.03em] text-white">Find conversions</SheetTitle>
             <SheetDescription className="mt-1 text-[13px] text-white/50">Look up a click, a transaction, a sub ID or a date range.</SheetDescription>

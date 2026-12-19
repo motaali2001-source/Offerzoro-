@@ -4,7 +4,7 @@ import { useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
 import { setChristmasBoost, type ChristmasWall } from "@/app/actions/christmas-boost"
-import { Snowfall } from "@/components/zoro/festive"
+import { Garland, Snowfall } from "@/components/zoro/festive"
 import { cn } from "@/lib/utils"
 
 const CHOICES: { value: number | null; label: string }[] = [
@@ -45,42 +45,42 @@ export function ChristmasBoostCard({ walls, endsAt }: { walls: ChristmasWall[]; 
   }
 
   return (
-    <section id="christmas-boost" aria-labelledby="xmas-title" className="relative scroll-mt-24 overflow-hidden rounded-[26px] bg-[#0F3B2B] text-white">
-      <div aria-hidden className="h-2 bg-[repeating-linear-gradient(135deg,#C62833_0_14px,#F4FAF6_14px_28px)]" />
+    <section id="christmas-boost" aria-labelledby="xmas-title" className="z-wine relative scroll-mt-24 overflow-hidden rounded-[26px] text-[#F2EEE6]">
+      <Garland className="absolute inset-x-0 top-[-2px] h-auto w-full" width={1200} height={80} swags={4} sag={16} per={4} id="xmas-garland" />
       <Snowfall count={12} height={340} className="left-auto w-[38%]" />
-      <div className="relative grid gap-6 p-6 sm:p-7 lg:grid-cols-[1fr_1.35fr] lg:gap-8">
+      <div className="relative grid gap-6 px-6 pb-6 pt-20 sm:px-7 sm:pb-7 lg:grid-cols-[1fr_1.35fr] lg:gap-8">
         <div>
-          <h2 id="xmas-title" className="font-display text-[40px] leading-[0.95] text-white sm:text-[48px]">
+          <h2 id="xmas-title" className="font-display text-[46px] leading-[0.95] text-[#F3E6C8] sm:text-[56px]">
             Christmas boost
           </h2>
-          <p className="mt-3 max-w-[30rem] text-[14.5px] leading-relaxed text-[#CFE2D6]">
+          <p className="mt-3 max-w-[30rem] text-[14.5px] leading-relaxed text-[#F2EEE6]/85">
             Give your users more coins on every offer until {last}. Christmas week is the busiest on offerwalls, and a bigger reward gets more of them to finish
             offers.
           </p>
-          <p className="mt-3 max-w-[30rem] text-[13px] leading-relaxed text-[#A9C4B5]">
+          <p className="mt-3 max-w-[30rem] text-[13px] leading-relaxed text-[#F2EEE6]/65">
             What you earn stays the same; your app credits the extra coins. It ends by itself, and you can switch it off any time.
           </p>
         </div>
 
         {walls.length === 0 ? (
-          <p className="self-center rounded-2xl bg-black/20 px-4 py-4 text-[14px] text-[#CFE2D6]">Create an offerwall first, then switch the boost on for it here.</p>
+          <p className="self-center rounded-2xl bg-black/30 px-4 py-4 text-[14px] text-[#F2EEE6]/85">Create an offerwall first, then switch the boost on for it here.</p>
         ) : (
           <ul className="space-y-3 self-center">
             {walls.map((w) => {
               const current = state.get(w.id) ?? null
               return (
-                <li key={w.id} className="rounded-2xl bg-black/20 p-4">
+                <li key={w.id} className="rounded-2xl bg-black/30 p-4 shadow-[inset_0_0_0_1px_rgba(217,194,154,0.16)]">
                   <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                     <p className="min-w-0 truncate text-[15px] font-semibold">{w.name}</p>
-                    <p className="text-[13px] text-[#A9C4B5]">
+                    <p className="text-[13px] text-[#F2EEE6]/70">
                       {current ? (
                         <>
-                          <span className="line-through decoration-[#A9C4B5]/60">{fmt(w.perDollar)}</span>{" "}
-                          <b className="font-display text-[18px] text-[#F5C33B]">{fmt(w.perDollar * current)}</b> {w.currency} per $1
+                          <span className="line-through decoration-[#F2EEE6]/50">{fmt(w.perDollar)}</span>{" "}
+                          <b className="font-display text-[22px] text-[#F3E6C8]">{fmt(w.perDollar * current)}</b> {w.currency} per $1
                         </>
                       ) : (
                         <>
-                          <b className="font-display text-[18px] text-white">{fmt(w.perDollar)}</b> {w.currency} per $1
+                          <b className="font-display text-[22px] text-[#F2EEE6]">{fmt(w.perDollar)}</b> {w.currency} per $1
                         </>
                       )}
                     </p>
@@ -100,9 +100,9 @@ export function ChristmasBoostCard({ walls, endsAt }: { walls: ChristmasWall[]; 
                             "h-10 rounded-xl text-[14px] font-semibold transition-colors disabled:opacity-60",
                             on
                               ? c.value
-                                ? "bg-[#F5C33B] text-[#0A1A13]"
+                                ? "bg-[linear-gradient(180deg,#F3E6C8,#D9C29A)] text-[#2A070F]"
                                 : "bg-white/15 text-white"
-                              : "bg-white/[0.06] text-white/75 hover:bg-white/[0.12] hover:text-white",
+                              : "bg-black/30 text-[#F2EEE6]/75 hover:bg-black/45 hover:text-white",
                           )}
                         >
                           {c.label}

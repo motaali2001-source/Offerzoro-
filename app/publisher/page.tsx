@@ -2,6 +2,7 @@ import { formatMoney } from "@/lib/money"
 import { getRequestSession } from "@/lib/session"
 import { redirect } from "next/navigation"
 import Link from "next/link"
+import { OfferZoroLogo } from "@/components/shared/offerzoro-logo"
 import { ArrowRight, BarChart3, Check, Gift, MousePointerClick, Target, Wallet, Megaphone } from "lucide-react"
 import {
   getPublisherConversions,
@@ -240,61 +241,57 @@ export default async function PublisherPage() {
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:gap-5">
         {/* Wallet */}
-        <section aria-label="Wallet" className="mn-edge relative overflow-hidden rounded-[26px] bg-[#09170F] p-6 sm:p-7 lg:col-span-7">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-32 -top-40 h-[440px] w-[520px] rounded-full bg-[radial-gradient(closest-side,rgba(245,195,59,0.42),transparent)]"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -bottom-40 -left-24 h-[360px] w-[420px] rounded-full bg-[radial-gradient(closest-side,rgba(95,212,255,0.12),transparent)]"
-          />
-          <div aria-hidden="true" className="mn-grain" />
-          <div className="relative">
-            <div className="flex items-center justify-between gap-3">
-              <Label>Balance</Label>
-              <span className="shrink-0 whitespace-nowrap rounded-full border border-white/10 bg-white/[0.05] px-2.5 py-1 text-[11.5px] text-white/60">
-                {wallet ? `Next payout ${formatRunDate(wallet.schedule.nextRun)}` : `Min. $${minimum}`}
-              </span>
-            </div>
-            <p className="mt-3 font-display text-[42px] font-semibold leading-none tracking-[-0.045em] tabular-nums text-white sm:text-[52px]">
-              {money(approvedBalance)}
-            </p>
-            <div className="mt-6">
-              <div className="h-2 overflow-hidden rounded-full bg-white/[0.08]">
-                <div className="h-full rounded-full bg-[linear-gradient(90deg,#F5C33B,#4BE0A0)]" style={{ width: `${Math.max(progress, 2)}%` }} />
-              </div>
-              <p className="mt-2 text-[13px] text-white/55">
-                {onTrack
-                  ? `${money(wallet!.estimate.net)} is on its way on ${formatRunDate(wallet!.schedule.nextRun)}. Nothing to request.`
-                  : wallet?.estimate.reason ?? `Payouts go out automatically once you reach ${money(minimum)}.`}
-              </p>
-            </div>
-            <div className="mt-6 flex flex-wrap gap-2">
-              <Button asChild variant="bright" className="h-11 rounded-full px-5 font-semibold">
-                <Link href="/publisher/payments">
-                  <Wallet />
-                  {hasMethod ? "Payments" : "Add payout method"}
-                </Link>
-              </Button>
-              <Button asChild variant="frost" className="h-11 rounded-full px-5">
-                <Link href="/publisher/statistics">
-                  <BarChart3 /> Reports
-                </Link>
-              </Button>
-            </div>
-            <dl className="mt-7 grid grid-cols-2 gap-4 border-t border-white/[0.08] pt-5">
-              <div>
-                <dt className="text-[12.5px] text-white/45">In review</dt>
-                <dd className="mt-1 font-display text-[19px] font-semibold tracking-[-0.03em] tabular-nums text-white">{money(pendingBalance)}</dd>
-              </div>
-              <div>
-                <dt className="text-[12.5px] text-white/45">Earned all time</dt>
-                <dd className="mt-1 font-display text-[19px] font-semibold tracking-[-0.03em] tabular-nums text-white">{money(lifetime)}</dd>
-                <dd className="text-[12px] text-white/35">{totalConversions.toLocaleString("en-US")} conversions</dd>
-              </div>
-            </dl>
+        <section aria-label="Wallet" className="z-metal rounded-[26px] p-6 text-[#F2EEE6] sm:p-7 lg:col-span-7">
+          <div className="flex items-center justify-between gap-3">
+            <span className="inline-flex items-center gap-2 text-[16px] font-semibold tracking-[-0.03em]">
+              <OfferZoroLogo className="h-[16px] w-[18px] text-[#D9C29A]" />
+              offerzoro
+            </span>
+            <span className="z-chip" aria-hidden="true" />
           </div>
+          <div className="mt-7 flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
+            <div>
+              <p className="text-[13px] text-[#A39E95]">Balance</p>
+              <p className="mt-1 font-display text-[60px] leading-none tabular-nums text-[#F3E6C8] sm:text-[76px]">{money(approvedBalance)}</p>
+            </div>
+            <span className="mb-2 shrink-0 whitespace-nowrap rounded-full border border-white/10 bg-white/[0.05] px-3 py-1 text-[12px] text-[#CFC9BE]">
+              {wallet ? `Next payout ${formatRunDate(wallet.schedule.nextRun)}` : `Min. $${minimum}`}
+            </span>
+          </div>
+          <div className="mt-6">
+            <div className="h-[7px] overflow-hidden rounded-full bg-white/[0.08]">
+              <div className="h-full rounded-full bg-[linear-gradient(90deg,#B99766,#F3E6C8)]" style={{ width: `${Math.max(progress, 2)}%` }} />
+            </div>
+            <p className="mt-2.5 text-[13.5px] text-[#A39E95]">
+              {onTrack
+                ? `${money(wallet!.estimate.net)} is on its way on ${formatRunDate(wallet!.schedule.nextRun)}. Nothing to request.`
+                : wallet?.estimate.reason ?? `Payouts go out automatically once you reach ${money(minimum)}.`}
+            </p>
+          </div>
+          <div className="mt-6 flex flex-wrap gap-2">
+            <Button asChild variant="bright" className="h-11 rounded-full px-5 font-semibold">
+              <Link href="/publisher/payments">
+                <Wallet />
+                {hasMethod ? "Wallet" : "Add payout method"}
+              </Link>
+            </Button>
+            <Button asChild variant="frost" className="h-11 rounded-full px-5">
+              <Link href="/publisher/statistics">
+                <BarChart3 /> Reports
+              </Link>
+            </Button>
+          </div>
+          <dl className="mt-7 grid grid-cols-2 gap-4 border-t border-white/[0.08] pt-5">
+            <div>
+              <dt className="text-[12.5px] text-[#A39E95]">In review</dt>
+              <dd className="mt-1 font-display text-[30px] leading-none tabular-nums">{money(pendingBalance)}</dd>
+            </div>
+            <div>
+              <dt className="text-[12.5px] text-[#A39E95]">Earned all time</dt>
+              <dd className="mt-1 font-display text-[30px] leading-none tabular-nums">{money(lifetime)}</dd>
+              <dd className="mt-1 text-[12px] text-[#8E8981]">{totalConversions.toLocaleString("en-US")} conversions</dd>
+            </div>
+          </dl>
         </section>
 
         <TodayCard initial={stats.metrics} className="lg:col-span-5" />
@@ -356,14 +353,14 @@ export default async function PublisherPage() {
                     q.done
                       ? "border-[#10B981]/20 bg-[#10B981]/[0.05]"
                       : next
-                        ? "border-pz/45 bg-pz/[0.09] shadow-[0_12px_30px_-18px_rgba(245,195,59,0.8)]"
+                        ? "border-pz/45 bg-pz/[0.09] shadow-[0_12px_30px_-18px_rgba(217,194,154,0.8)]"
                         : "border-white/[0.07] bg-white/[0.02]",
                   )}
                 >
                   <span
                     className={cn(
                       "flex h-7 w-7 items-center justify-center rounded-full text-[12px] font-semibold",
-                      q.done ? "bg-[#10B981] text-[#04120C]" : next ? "bg-pz text-[#0A1A13]" : "bg-white/[0.07] text-white/55",
+                      q.done ? "bg-[#10B981] text-[#04120C]" : next ? "bg-pz text-[#120F0A]" : "bg-white/[0.07] text-white/55",
                     )}
                   >
                     {q.done ? <Check className="h-4 w-4" strokeWidth={3} /> : i + 1}
