@@ -24,7 +24,7 @@ export default async function NewOfferwallPage() {
   return (
     <Screen>
       <div>
-        <Link href="/publisher/offerwall" className="inline-flex items-center gap-1.5 rounded-full py-1 pr-2 text-[13px] font-medium text-white/50 hover:text-white">
+        <Link href="/publisher/offerwall" className="inline-flex items-center gap-1.5 rounded-full py-1 pr-2 text-[14px] font-medium text-oz-muted hover:text-oz-ink">
           <ArrowLeft className="h-4 w-4" /> Offerwalls
         </Link>
         <ScreenHeader className="mt-2" title="Create your offerwall" subtitle="Four quick steps: name it, set the rewards, pick a look, and you get an embed link." />

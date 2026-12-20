@@ -38,19 +38,19 @@ export default async function PublisherReversalsPage({ searchParams }: { searchP
       <ReportsHeader active="/publisher/reversals" />
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <nav aria-label="Period" className="inline-flex rounded-full border border-white/[0.08] bg-white/[0.03] p-1">
+        <nav aria-label="Period" className="inline-flex rounded-full border border-oz-ink/[0.08] bg-oz-ink/[0.03] p-1">
           {RANGES.map((r) => (
             <Link
               key={r.days}
               href={r.days === 30 ? "/publisher/reversals" : `/publisher/reversals?days=${r.days}`}
               aria-current={r.days === days ? "page" : undefined}
-              className={cn("rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-colors", r.days === days ? "bg-white text-[#08080A]" : "text-white/60 hover:text-white")}
+              className={cn("rounded-full px-3.5 py-1.5 text-[14px] font-medium transition-colors", r.days === days ? "bg-oz-ink text-oz-on-ink" : "text-oz-muted hover:text-oz-ink")}
             >
               {r.label}
             </Link>
           ))}
         </nav>
-        <Link href="/publisher/quality" className="inline-flex items-center gap-1.5 text-[13px] font-medium text-pz-soft hover:text-white">
+        <Link href="/publisher/quality" className="inline-flex items-center gap-1.5 text-[14px] font-medium text-pz-soft hover:text-oz-ink">
           <ShieldCheck className="h-4 w-4" /> How to keep conversions approved
         </Link>
       </div>
@@ -74,20 +74,20 @@ export default async function PublisherReversalsPage({ searchParams }: { searchP
             <div className="px-5 pt-5">
               <Label>Offers with reversals</Label>
             </div>
-            <ul className="mt-3 divide-y divide-white/[0.06]">
+            <ul className="mt-3 divide-y divide-oz-ink/[0.06]">
               {byOffer.rows.map((r) => (
                 <li key={r.key} className="flex items-center gap-4 px-5 py-3">
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[14px] font-medium text-white">{r.label}</p>
-                    <p className="text-[12.5px] text-white/45">
+                    <p className="truncate text-[15px] font-medium text-oz-ink">{r.label}</p>
+                    <p className="text-[13.5px] text-oz-faint">
                       {r.reversed + r.rejected} of {r.conversions} reversed or rejected
                     </p>
                   </div>
-                  <span className="hidden h-1.5 w-24 overflow-hidden rounded-full bg-white/[0.08] sm:block" aria-hidden="true">
-                    <span className={cn("block h-full rounded-full", r.rate >= 30 ? "bg-[#FF8080]" : r.rate >= 15 ? "bg-[#F6C454]" : "bg-white/40")} style={{ width: `${Math.min(r.rate, 100)}%` }} />
+                  <span className="hidden h-1.5 w-24 overflow-hidden rounded-full bg-oz-ink/[0.08] sm:block" aria-hidden="true">
+                    <span className={cn("block h-full rounded-full", r.rate >= 30 ? "bg-oz-bad" : r.rate >= 15 ? "bg-oz-warn" : "bg-oz-ink/40")} style={{ width: `${Math.min(r.rate, 100)}%` }} />
                   </span>
-                  <span className={cn("w-14 text-right text-[13.5px] font-semibold tabular-nums", r.rate >= 30 ? "text-[#FF8080]" : r.rate >= 15 ? "text-[#F6C454]" : "text-white")}>{r.rate}%</span>
-                  <span className="w-20 text-right text-[13.5px] font-semibold tabular-nums text-white">{formatMoney(r.lost)}</span>
+                  <span className={cn("w-14 text-right text-[14.5px] font-semibold tabular-nums", r.rate >= 30 ? "text-oz-bad" : r.rate >= 15 ? "text-oz-warn" : "text-oz-ink")}>{r.rate}%</span>
+                  <span className="w-20 text-right text-[14.5px] font-semibold tabular-nums text-oz-ink">{formatMoney(r.lost)}</span>
                 </li>
               ))}
             </ul>
@@ -96,12 +96,12 @@ export default async function PublisherReversalsPage({ searchParams }: { searchP
           <Surface className="overflow-hidden">
             <div className="flex items-center justify-between px-5 pt-5">
               <Label>Every reversal</Label>
-              <span className="text-[12.5px] text-white/40">{list.length >= 200 ? "Latest 200" : `${list.length} in total`}</span>
+              <span className="text-[13.5px] text-oz-faint">{list.length >= 200 ? "Latest 200" : `${list.length} in total`}</span>
             </div>
             <div className="mt-3 overflow-x-auto">
-              <table className="w-full min-w-[720px] text-[13.5px]">
+              <table className="w-full min-w-[720px] text-[14.5px]">
                 <thead>
-                  <tr className="border-b border-white/[0.06] text-left text-[12px] text-white/45">
+                  <tr className="border-b border-oz-ink/[0.06] text-left text-[13px] text-oz-faint">
                     <th className="px-5 py-2.5 font-medium">Date</th>
                     <th className="px-3 py-2.5 font-medium">Offer</th>
                     <th className="px-3 py-2.5 font-medium">Status</th>
@@ -112,20 +112,20 @@ export default async function PublisherReversalsPage({ searchParams }: { searchP
                 </thead>
                 <tbody>
                   {list.map((r) => (
-                    <tr key={r.id} className="border-b border-white/[0.05] last:border-0">
-                      <td className="whitespace-nowrap px-5 py-3 text-white/55">{new Date(r.date).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</td>
-                      <td className="max-w-[220px] truncate px-3 py-3 text-white">{r.offer}</td>
+                    <tr key={r.id} className="border-b border-oz-ink/[0.05] last:border-0">
+                      <td className="whitespace-nowrap px-5 py-3 text-oz-muted">{new Date(r.date).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</td>
+                      <td className="max-w-[220px] truncate px-3 py-3 text-oz-ink">{r.offer}</td>
                       <td className="px-3 py-3">
-                        <span className={cn("rounded-full px-2 py-0.5 text-[11.5px] font-semibold", r.status === "chargeback" ? "bg-[#FF8080]/12 text-[#FF9C9C]" : "bg-white/[0.07] text-white/70")}>
+                        <span className={cn("rounded-full px-2 py-0.5 text-[12.5px] font-semibold", r.status === "chargeback" ? "bg-oz-bad/12 text-oz-bad" : "bg-oz-ink/[0.07] text-oz-body")}>
                           {r.status === "chargeback" ? "Reversed" : "Rejected"}
                         </span>
                       </td>
                       <td className="max-w-[300px] px-3 py-3">
-                        <span className="line-clamp-2 text-white/80">{r.reason}</span>
-                        <span className="text-[11.5px] text-white/40">by {BY_LABEL[r.by]}</span>
+                        <span className="line-clamp-2 text-oz-body">{r.reason}</span>
+                        <span className="text-[12.5px] text-oz-faint">by {BY_LABEL[r.by]}</span>
                       </td>
-                      <td className="max-w-[140px] truncate px-3 py-3 font-mono text-[12px] text-white/50">{r.subId ?? "—"}</td>
-                      <td className="px-5 py-3 text-right font-semibold tabular-nums text-white">−{formatMoney(r.payout)}</td>
+                      <td className="max-w-[140px] truncate px-3 py-3 font-mono text-[13px] text-oz-muted">{r.subId ?? "—"}</td>
+                      <td className="px-5 py-3 text-right font-semibold tabular-nums text-oz-ink">−{formatMoney(r.payout)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -133,7 +133,7 @@ export default async function PublisherReversalsPage({ searchParams }: { searchP
             </div>
           </Surface>
 
-          <p className="text-[12.5px] leading-relaxed text-white/45">
+          <p className="text-[13.5px] leading-relaxed text-oz-faint">
             Advertisers reverse conversions they find invalid: bots, incentivised or misleading promotion, or users who didn&apos;t really complete the offer. Think one is
             wrong? Ask us in Support with the date and offer.
           </p>

@@ -8,6 +8,7 @@ import { loadAccountExtras } from "@/lib/publisher/account"
 import { getRequestSession } from "@/lib/session"
 import { Label, Ring, Screen, ScreenHeader, Surface } from "@/components/publisher/studio"
 import { cn } from "@/lib/utils"
+import { ThemePicker } from "@/components/publisher/pz-theme"
 
 export const metadata = {
   title: "Profile | OfferZoro Publisher",
@@ -58,34 +59,34 @@ export default async function PublisherProfilePage({ searchParams }: { searchPar
                 className="pointer-events-none absolute -right-16 -top-24 h-64 w-72 rounded-full bg-[radial-gradient(closest-side,rgba(217,194,154,0.35),transparent)]"
               />
               <div className="relative flex items-center gap-4">
-                <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(145deg,#D9C29A,#A88A5A)] font-display text-[24px] font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.3)]">
+                <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(145deg,#D9C29A,#A88A5A)] font-display text-[26px] text-[#1A140A] shadow-[inset_0_1px_0_rgba(255,255,255,0.3)]">
                   {profile.name?.charAt(0).toUpperCase() || "P"}
                 </span>
                 <div className="min-w-0">
-                  <p className="truncate text-[19px] font-semibold tracking-[-0.02em] text-white">{profile.name}</p>
-                  <p className="truncate text-[13px] text-white/50">{profile.email}</p>
+                  <p className="truncate text-[19px] font-semibold tracking-[-0.02em] text-oz-ink">{profile.name}</p>
+                  <p className="truncate text-[14px] text-oz-muted">{profile.email}</p>
                 </div>
               </div>
               <div className="relative mt-5 flex flex-wrap gap-1.5">
-                <span className="rounded-full bg-white/[0.06] px-2.5 py-1 font-mono text-[12px] text-white/70">#{publisherId}</span>
-                <span className="inline-flex items-center gap-1 rounded-full bg-[#10B981]/15 px-2.5 py-1 text-[12px] font-medium capitalize text-[#3DDC97]">
+                <span className="rounded-full bg-oz-ink/[0.06] px-2.5 py-1 font-mono text-[13px] text-oz-body">#{publisherId}</span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-oz-good/15 px-2.5 py-1 text-[13px] font-medium capitalize text-oz-good">
                   <BadgeCheck className="h-3.5 w-3.5" />
                   {profile.status}
                 </span>
-                <span className="inline-flex items-center gap-1 rounded-full bg-white/[0.06] px-2.5 py-1 text-[12px] text-white/60">
+                <span className="inline-flex items-center gap-1 rounded-full bg-oz-ink/[0.06] px-2.5 py-1 text-[13px] text-oz-muted">
                   <Calendar className="h-3.5 w-3.5" />
                   Since {new Date(profile.createdAt).toLocaleDateString("en-US", { year: "numeric", month: "short", timeZone: "UTC" })}
                 </span>
               </div>
             </div>
-            <div className="border-t border-white/[0.06] px-5 py-5 sm:px-6">
+            <div className="border-t border-oz-ink/[0.06] px-5 py-5 sm:px-6">
               <div className="flex items-center gap-4">
                 <Ring value={completed} max={checks.length}>
                   {Math.round((completed / checks.length) * 100)}%
                 </Ring>
                 <div>
-                  <p className="text-[14.5px] font-medium text-white">Profile complete</p>
-                  <p className="text-[12.5px] text-white/45">
+                  <p className="text-[15.5px] font-medium text-oz-ink">Profile complete</p>
+                  <p className="text-[13.5px] text-oz-faint">
                     {completed} of {checks.length} details added
                   </p>
                 </div>
@@ -95,8 +96,8 @@ export default async function PublisherProfilePage({ searchParams }: { searchPar
                   <li
                     key={c.label}
                     className={cn(
-                      "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[12px]",
-                      c.done ? "bg-[#10B981]/[0.12] text-[#3DDC97]" : "bg-white/[0.05] text-white/45",
+                      "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[13px]",
+                      c.done ? "bg-oz-good/[0.12] text-oz-good" : "bg-oz-ink/[0.05] text-oz-faint",
                     )}
                   >
                     {c.done && <Check className="h-3 w-3" strokeWidth={3} />}
@@ -104,6 +105,14 @@ export default async function PublisherProfilePage({ searchParams }: { searchPar
                   </li>
                 ))}
               </ul>
+            </div>
+          </Surface>
+
+          <Surface className="p-5">
+            <Label>Appearance</Label>
+            <p className="mt-1 text-[14px] leading-relaxed text-oz-faint">How the panel looks on this device. You can also switch with the sun and moon button at the top.</p>
+            <div className="mt-4">
+              <ThemePicker />
             </div>
           </Surface>
 
@@ -115,22 +124,22 @@ export default async function PublisherProfilePage({ searchParams }: { searchPar
               { href: "/publisher/postbacks", icon: Webhook, title: "Postbacks", text: "Your URL, tests and delivery log" },
               { href: "/publisher/support", icon: LifeBuoy, title: "Support", text: "Chat with our team" },
             ].map((l) => (
-              <Link key={l.href} href={l.href} className="group flex items-center gap-3 rounded-2xl px-3 py-3 transition-colors hover:bg-white/[0.04]">
+              <Link key={l.href} href={l.href} className="group flex items-center gap-3 rounded-2xl px-3 py-3 transition-colors hover:bg-oz-ink/[0.04]">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-pz/15 text-pz-soft">
                   <l.icon className="h-[18px] w-[18px]" />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[14px] font-medium text-white">{l.title}</span>
-                  <span className="block truncate text-[12.5px] text-white/45">{l.text}</span>
+                  <span className="block text-[15px] font-medium text-oz-ink">{l.title}</span>
+                  <span className="block truncate text-[13.5px] text-oz-faint">{l.text}</span>
                 </span>
-                <ArrowUpRight className="h-4 w-4 shrink-0 text-white/30 transition-colors group-hover:text-white" />
+                <ArrowUpRight className="h-4 w-4 shrink-0 text-oz-faint transition-colors group-hover:text-oz-ink" />
               </Link>
             ))}
           </Surface>
         </div>
 
         <div className="min-w-0 space-y-4 lg:col-span-8">
-          <nav aria-label="Profile sections" className="grid grid-cols-4 gap-1 rounded-full border border-white/[0.08] bg-white/[0.03] p-1 sm:inline-grid sm:w-auto">
+          <nav aria-label="Profile sections" className="grid grid-cols-4 gap-1 rounded-full border border-oz-ink/[0.08] bg-oz-ink/[0.03] p-1 sm:inline-grid sm:w-auto">
             {TABS.map((t) => (
               <Link
                 key={t.id}
@@ -138,8 +147,8 @@ export default async function PublisherProfilePage({ searchParams }: { searchPar
                 scroll={false}
                 aria-current={tab === t.id ? "page" : undefined}
                 className={cn(
-                  "flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-2 py-2 text-[13.5px] font-medium transition-colors sm:px-4",
-                  tab === t.id ? "bg-white text-[#07080C]" : "text-white/60 hover:text-white",
+                  "pz-press flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-2 py-2 text-[14.5px] font-medium sm:px-4",
+                  tab === t.id ? "bg-oz-ink text-oz-on-ink" : "text-oz-muted hover:text-oz-ink",
                 )}
               >
                 <t.icon className="hidden h-4 w-4 sm:block" />

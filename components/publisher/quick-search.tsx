@@ -40,7 +40,7 @@ type Entry = { id: string; label: string; hint?: string; icon: typeof House; key
 const SUPPORT = `mailto:support@offerzoro.com?subject=${encodeURIComponent("OfferZoro publisher support")}`
 
 const itemClass =
-  "flex cursor-pointer select-none items-center gap-3 rounded-xl px-3 py-2.5 text-[14px] text-white/80 outline-none data-[selected=true]:bg-white/[0.07] data-[selected=true]:text-white"
+  "flex cursor-pointer select-none items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] text-oz-body outline-none data-[selected=true]:bg-oz-ink/[0.07] data-[selected=true]:text-oz-ink"
 
 /**
  * Ctrl+K (⌘K on Mac) from anywhere in the panel: jump to a page, run an
@@ -184,55 +184,51 @@ export function QuickSearch({ compact = false }: { compact?: boolean }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        aria-label="Search"
+        aria-label={`Search (${mac ? "⌘K" : "Ctrl K"})`}
+        title={`Search (${mac ? "⌘K" : "Ctrl K"})`}
         className={cn(
-          "flex h-9 shrink-0 items-center gap-2 rounded-full border border-white/[0.08] bg-white/[0.04] text-white/55 transition-colors hover:border-white/[0.16] hover:text-white",
-          compact ? "w-9 justify-center" : "w-9 justify-center xl:w-auto xl:justify-start xl:pl-3 xl:pr-2",
+          "flex h-9 shrink-0 items-center gap-2 rounded-full border border-oz-ink/[0.08] bg-oz-ink/[0.04] text-oz-muted transition-colors hover:border-oz-ink/[0.16] hover:text-oz-ink",
+          "pz-press w-9 justify-center",
         )}
       >
         <Search className="h-[16px] w-[16px]" />
-        {!compact && (
-          <span className="hidden items-center gap-6 text-[13px] xl:flex">
-            Search
-            <kbd className="rounded-md border border-white/10 bg-white/[0.05] px-1.5 py-0.5 font-sans text-[11px] text-white/45">{mac ? "⌘K" : "Ctrl K"}</kbd>
-          </span>
-        )}
+
       </button>
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent
           showCloseButton={false}
-          className="top-[10vh] max-w-[calc(100%-1.5rem)] translate-y-0 gap-0 overflow-hidden rounded-[24px] border border-white/10 bg-[#0A0A0C] p-0 text-white shadow-[0_40px_100px_-30px_rgba(0,0,0,0.95)] sm:top-[14vh] sm:max-w-[620px] sm:p-0"
+          className="top-[10vh] max-w-[calc(100%-1.5rem)] translate-y-0 gap-0 overflow-hidden rounded-[24px] border border-oz-ink/10 bg-oz-surface p-0 text-oz-ink shadow-[0_40px_100px_-30px_rgb(var(--pz-shade)/calc(var(--pz-k)*0.95))] sm:top-[14vh] sm:max-w-[620px] sm:p-0"
         >
           <DialogTitle className="sr-only">Search the panel</DialogTitle>
           <DialogDescription className="sr-only">Pages, actions, offers and conversions</DialogDescription>
           <Cmdk shouldFilter={false} loop className="flex flex-col">
-            <div className="flex items-center gap-3 border-b border-white/[0.07] px-4">
-              {searching ? <Loader2 className="h-5 w-5 shrink-0 animate-spin text-white/40" /> : <Search className="h-5 w-5 shrink-0 text-white/40" />}
+            <div className="flex items-center gap-3 border-b border-oz-ink/[0.07] px-4">
+              {searching ? <Loader2 className="h-5 w-5 shrink-0 animate-spin text-oz-faint" /> : <Search className="h-5 w-5 shrink-0 text-oz-faint" />}
               <Cmdk.Input
                 value={query}
                 onValueChange={setQuery}
                 autoFocus
                 placeholder="Search offers, conversions, pages…"
-                className="h-14 w-full bg-transparent text-[15.5px] text-white outline-none placeholder:text-white/35"
+                className="h-14 w-full bg-transparent text-[16.5px] text-oz-ink outline-none placeholder:text-oz-faint"
               />
-              <kbd className="hidden shrink-0 rounded-md border border-white/10 px-1.5 py-0.5 text-[11px] text-white/40 sm:block">Esc</kbd>
+              <kbd className="hidden shrink-0 rounded-md border border-oz-ink/10 px-1.5 py-0.5 text-[12px] text-oz-faint sm:block">Esc</kbd>
             </div>
-            <Cmdk.List className="max-h-[min(440px,60vh)] overflow-y-auto overscroll-contain p-2 [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:pb-1.5 [&_[cmdk-group-heading]]:pt-3 [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-[0.14em] [&_[cmdk-group-heading]]:text-white/35">
-              {nothing && <div className="px-4 py-10 text-center text-[14px] text-white/45">Nothing matches “{query.trim()}”.</div>}
+            <Cmdk.List className="max-h-[min(440px,60vh)] overflow-y-auto overscroll-contain p-2 [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:pb-1.5 [&_[cmdk-group-heading]]:pt-3 [&_[cmdk-group-heading]]:text-[14px] [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]: [&_[cmdk-group-heading]]: [&_[cmdk-group-heading]]:text-oz-muted">
+              {nothing && <div className="px-4 py-10 text-center text-[15px] text-oz-faint">Nothing matches “{query.trim()}”.</div>}
 
               {results.offers.length > 0 && (
                 <Cmdk.Group heading="Offers">
                   {results.offers.map((o) => (
                     <Cmdk.Item key={`o${o.id}`} value={`offer-${o.id}`} onSelect={() => go(`/publisher/offers?q=${encodeURIComponent(o.name)}`)} className={itemClass}>
-                      <OfferIcon src={o.image} name={o.name} className="h-8 w-8 shrink-0 rounded-[9px] text-[12px] ring-1 ring-white/10" />
+                      <OfferIcon src={o.image} name={o.name} className="h-8 w-8 shrink-0 rounded-[9px] text-[13px] ring-1 ring-oz-ink/10" />
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-white">{o.name}</span>
-                        <span className="block truncate text-[12px] capitalize text-white/40">
+                        <span className="block truncate text-oz-ink">{o.name}</span>
+                        <span className="block truncate text-[13px] capitalize text-oz-faint">
                           {o.category} · #{o.id}
                         </span>
                       </span>
-                      <span className="shrink-0 font-semibold tabular-nums text-[#3DDC97]">{formatMoney(o.payout)}</span>
+                      <span className="shrink-0 font-semibold tabular-nums text-oz-good">{formatMoney(o.payout)}</span>
                     </Cmdk.Item>
                   ))}
                 </Cmdk.Group>
@@ -247,15 +243,15 @@ export function QuickSearch({ compact = false }: { compact?: boolean }) {
                       onSelect={() => go(`/publisher/conversions?${c.transactionId ? `q=${encodeURIComponent(c.transactionId)}&` : ""}open=${c.id}`)}
                       className={itemClass}
                     >
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/[0.05] text-white/55">
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-oz-ink/[0.05] text-oz-muted">
                         <ListChecks className="h-4 w-4" />
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-white">{c.offerName}</span>
-                        <span className="block truncate font-mono text-[11.5px] text-white/40">{c.transactionId || `#${c.id}`}</span>
+                        <span className="block truncate text-oz-ink">{c.offerName}</span>
+                        <span className="block truncate font-mono text-[12.5px] text-oz-faint">{c.transactionId || `#${c.id}`}</span>
                       </span>
                       <StatusChip status={c.status} />
-                      <span className="shrink-0 font-semibold tabular-nums text-white">{formatMoney(c.payout)}</span>
+                      <span className="shrink-0 font-semibold tabular-nums text-oz-ink">{formatMoney(c.payout)}</span>
                     </Cmdk.Item>
                   ))}
                 </Cmdk.Group>
@@ -278,17 +274,17 @@ export function QuickSearch({ compact = false }: { compact?: boolean }) {
                 <Cmdk.Group heading="Go to">
                   {pages.map((p) => (
                     <Cmdk.Item key={p.id} value={p.id} onSelect={p.run} className={itemClass}>
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/[0.05] text-white/55">
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-oz-ink/[0.05] text-oz-muted">
                         <p.icon className="h-4 w-4" />
                       </span>
                       <span className="flex-1">{p.label}</span>
-                      <ArrowRight className="h-4 w-4 text-white/25" />
+                      <ArrowRight className="h-4 w-4 text-oz-ghost" />
                     </Cmdk.Item>
                   ))}
                 </Cmdk.Group>
               )}
             </Cmdk.List>
-            <div className="hidden items-center gap-4 border-t border-white/[0.07] px-4 py-2.5 text-[11.5px] text-white/35 sm:flex">
+            <div className="hidden items-center gap-4 border-t border-oz-ink/[0.07] px-4 py-2.5 text-[12.5px] text-oz-faint sm:flex">
               <span>↑↓ to move</span>
               <span>↵ to open</span>
               <span className="ml-auto">{mac ? "⌘K" : "Ctrl K"} to toggle</span>

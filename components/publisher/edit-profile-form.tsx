@@ -64,7 +64,7 @@ export function EditProfileForm({ profile }: { profile: ProfileData }) {
     <form onSubmit={handleSubmit} className="space-y-4">
       <Surface className="p-5 sm:p-6">
         <CardLabel>About you</CardLabel>
-        <p className="mt-1 text-[13px] text-white/45">Your name and company. Your email comes from your login and can&apos;t be changed here.</p>
+        <p className="mt-1 text-[14px] text-oz-faint">Your name and company. Your email comes from your login and can&apos;t be changed here.</p>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <div className="space-y-2">
             <Label htmlFor="name">Full name *</Label>
@@ -87,7 +87,7 @@ export function EditProfileForm({ profile }: { profile: ProfileData }) {
 
       <Surface className="p-5 sm:p-6">
         <CardLabel>Billing address</CardLabel>
-        <p className="mt-1 text-[13px] text-white/45">Used on statements and for compliance checks.</p>
+        <p className="mt-1 text-[14px] text-oz-faint">Used on statements and for compliance checks.</p>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <div className="space-y-2 sm:col-span-2">
             <Label htmlFor="addressLine1">Address line 1</Label>
@@ -118,7 +118,7 @@ export function EditProfileForm({ profile }: { profile: ProfileData }) {
 
       <Surface className="p-5 sm:p-6">
         <CardLabel>Tax</CardLabel>
-        <p className="mt-1 text-[13px] text-white/45">Optional. Some regions need it before we can pay out.</p>
+        <p className="mt-1 text-[14px] text-oz-faint">Optional. Some regions need it before we can pay out.</p>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <div className="space-y-2">
             <Label htmlFor="taxId">Tax ID / VAT number</Label>
@@ -128,7 +128,7 @@ export function EditProfileForm({ profile }: { profile: ProfileData }) {
       </Surface>
 
       <div className="flex justify-end">
-        <Button type="submit" disabled={loading} variant="bright" className="h-12 w-full rounded-full px-7 text-[15px] font-semibold sm:w-auto">
+        <Button type="submit" disabled={loading} variant="bright" className="h-12 w-full rounded-full px-7 text-[16px] font-semibold sm:w-auto">
           {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
           Save changes
         </Button>

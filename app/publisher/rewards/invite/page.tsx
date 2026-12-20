@@ -28,27 +28,27 @@ export default async function InvitePage() {
     <Screen>
       <RewardsHeader active="/publisher/rewards/invite" />
 
-      <section className="mn-edge relative overflow-hidden rounded-[26px] bg-[#09090B] p-6 sm:p-8">
+      <section className="mn-edge relative overflow-hidden rounded-[26px] bg-oz-surface p-6 sm:p-8">
         <div aria-hidden="true" className="pointer-events-none absolute -right-28 -top-36 h-[420px] w-[520px] rounded-full bg-[radial-gradient(closest-side,rgba(61,220,151,0.25),transparent)]" />
         <div aria-hidden="true" className="pointer-events-none absolute -bottom-40 -left-24 h-[360px] w-[420px] rounded-full bg-[radial-gradient(closest-side,rgba(217,194,154,0.25),transparent)]" />
         <div aria-hidden="true" className="mn-grain" />
         <div className="relative grid gap-7 lg:grid-cols-12 lg:items-center">
           <div className="lg:col-span-6">
             <Label>Invite &amp; earn</Label>
-            <p className="mt-2 font-display text-[30px] font-semibold leading-[1.08] tracking-[-0.04em] text-white sm:text-[38px]">
-              Earn <span className="text-[#3DDC97]">{o.config.rate}%</span> of what every publisher you invite makes
+            <p className="mt-2 text-[30px] font-semibold leading-[1.08] tracking-[-0.015em] text-oz-ink sm:text-[38px]">
+              Earn <span className="text-oz-good">{o.config.rate}%</span> of what every publisher you invite makes
             </p>
-            <p className="mt-3 text-[14.5px] leading-relaxed text-white/60">
+            <p className="mt-3 text-[15.5px] leading-relaxed text-oz-muted">
               {length[0].toUpperCase() + length.slice(1)}, paid by OfferZoro on top of your own earnings. They lose nothing.
             </p>
           </div>
           <div className="lg:col-span-6">
             {o.blocked ? (
-              <p className="flex items-start gap-2.5 rounded-2xl border border-[#FF8080]/25 bg-[#EF4444]/[0.07] p-4 text-[14px] text-white/75">
-                <Ban className="mt-0.5 h-4 w-4 shrink-0 text-[#FF8080]" /> Your invite link is turned off. Contact Support if you think that&apos;s a mistake.
+              <p className="flex items-start gap-2.5 rounded-2xl border border-oz-bad/25 bg-oz-bad/[0.07] p-4 text-[15px] text-oz-body">
+                <Ban className="mt-0.5 h-4 w-4 shrink-0 text-oz-bad" /> Your invite link is turned off. Contact Support if you think that&apos;s a mistake.
               </p>
             ) : !o.config.enabled ? (
-              <p className="rounded-2xl border border-white/[0.08] bg-white/[0.03] p-4 text-[14px] text-white/70">
+              <p className="rounded-2xl border border-oz-ink/[0.08] bg-oz-ink/[0.03] p-4 text-[15px] text-oz-body">
                 Invites are paused right now. Publishers you already invited keep earning for you.
               </p>
             ) : (
@@ -80,12 +80,12 @@ export default async function InvitePage() {
             },
           ].map((x, i) => (
             <li key={x.title} className="flex gap-3">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#3DDC97]/12 font-display text-[15px] font-semibold text-[#3DDC97]">{i + 1}</span>
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-oz-good/12 text-[16px] font-semibold text-oz-good">{i + 1}</span>
               <div>
-                <p className="flex items-center gap-1.5 text-[14px] font-semibold text-white">
-                  <x.icon className="h-4 w-4 text-white/50" /> {x.title}
+                <p className="flex items-center gap-1.5 text-[15px] font-semibold text-oz-ink">
+                  <x.icon className="h-4 w-4 text-oz-muted" /> {x.title}
                 </p>
-                <p className="mt-0.5 text-[13px] leading-relaxed text-white/55">{x.text}</p>
+                <p className="mt-0.5 text-[14px] leading-relaxed text-oz-muted">{x.text}</p>
               </div>
             </li>
           ))}
@@ -97,24 +97,24 @@ export default async function InvitePage() {
         {o.referred.length === 0 ? (
           <EmptyNote icon={Users} title="Your first referral shows up here" text="As soon as someone signs up with your link, you'll see them and what they've earned for you." />
         ) : (
-          <ul className="divide-y divide-white/[0.06] border-t border-white/[0.06]">
+          <ul className="divide-y divide-oz-ink/[0.06] border-t border-oz-ink/[0.06]">
             {o.referred.map((r) => {
               const live = r.referralStatus === "active" && r.status === "active"
               return (
                 <li key={r.id} className="flex items-center gap-3 px-5 py-3.5 sm:px-6">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/[0.06] text-[14px] font-semibold text-white/80">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-oz-ink/[0.06] text-[15px] font-semibold text-oz-body">
                     {r.name.charAt(0).toUpperCase()}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[14px] font-medium text-white">{r.name}</p>
-                    <p className="truncate text-[12.5px] text-white/45">
+                    <p className="truncate text-[15px] font-medium text-oz-ink">{r.name}</p>
+                    <p className="truncate text-[13.5px] text-oz-faint">
                       Joined {date(r.joinedAt)}
                       {r.endsAt && live ? ` · earns for you until ${date(r.endsAt)}` : ""}
                     </p>
                   </div>
                   <div className="text-right">
-                    <p className="font-display text-[15px] font-semibold tabular-nums text-white">{money(r.earnedForYou)}</p>
-                    <p className={cn("text-[12px]", live ? "text-white/40" : "text-white/35")}>
+                    <p className="num text-[16px] font-semibold tabular-nums text-oz-ink">{money(r.earnedForYou)}</p>
+                    <p className={cn("text-[13px]", live ? "text-oz-faint" : "text-oz-faint")}>
                       {!live ? (r.status !== "active" ? "Account inactive" : "Ended") : r.pendingForYou > 0 ? `+${money(r.pendingForYou)} on the way` : "for you"}
                     </p>
                   </div>
@@ -125,7 +125,7 @@ export default async function InvitePage() {
         )}
       </Surface>
 
-      <p className="flex items-start gap-2 px-1 text-[12.5px] leading-relaxed text-white/40">
+      <p className="flex items-start gap-2 px-1 text-[13.5px] leading-relaxed text-oz-faint">
         <Gift className="mt-0.5 h-3.5 w-3.5 shrink-0" />
         Inviting yourself or making accounts for the bonus isn&apos;t allowed, and earnings from conversions that get reversed are taken back. We may stop referrals that look abusive.
       </p>

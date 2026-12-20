@@ -126,29 +126,29 @@ export function RegisterPublisher({ userEmail, userName, defaultCountry = "", in
       {/* Intro */}
       <div>
         {invitedBy ? (
-          <p className="inline-flex items-center gap-2 rounded-full border border-[#34D399]/25 bg-[#34D399]/10 px-3 py-1 text-[12.5px] font-medium text-[#6EE7B7]">
+          <p className="inline-flex items-center gap-2 rounded-full border border-oz-good/25 bg-oz-good/10 px-3 py-1 text-[13.5px] font-medium text-oz-good">
             <Gift className="h-3.5 w-3.5" /> Invited by {invitedBy}
           </p>
         ) : (
-          <p className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-[12.5px] font-medium text-white/60">
+          <p className="inline-flex items-center gap-2 rounded-full border border-oz-ink/10 bg-oz-ink/[0.04] px-3 py-1 text-[13.5px] font-medium text-oz-muted">
             <Sparkles className="h-3.5 w-3.5 text-pz-soft" /> Free publisher account
           </p>
         )}
-        <h1 className="mt-4 text-balance font-display text-[30px] font-semibold leading-[1.05] tracking-[-0.04em] text-white sm:text-[44px]">
+        <h1 className="mt-4 text-balance text-[30px] font-semibold leading-[1.05] tracking-[-0.015em] text-oz-ink sm:text-[44px]">
           Turn your traffic into earnings
         </h1>
-        <p className="mt-3 max-w-[470px] text-pretty text-[15px] leading-relaxed text-white/60 sm:text-[15.5px]">
+        <p className="mt-3 max-w-[470px] text-pretty text-[16px] leading-relaxed text-oz-muted sm:text-[16.5px]">
           Two quick steps and your panel opens: offers, offerwalls, live reports and your wallet.
         </p>
         <ul className="mt-9 hidden space-y-5 lg:block">
           {perks.map(({ icon: Icon, title, text }) => (
             <li key={title} className="flex items-start gap-4">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04] text-pz-soft">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-oz-ink/10 bg-oz-ink/[0.04] text-pz-soft">
                 <Icon className="h-5 w-5" />
               </span>
               <span>
-                <span className="block text-[15px] font-medium text-white">{title}</span>
-                <span className="block text-[13.5px] leading-relaxed text-white/50">{text}</span>
+                <span className="block text-[16px] font-medium text-oz-ink">{title}</span>
+                <span className="block text-[14.5px] leading-relaxed text-oz-muted">{text}</span>
               </span>
             </li>
           ))}
@@ -156,25 +156,25 @@ export function RegisterPublisher({ userEmail, userName, defaultCountry = "", in
       </div>
 
       {/* Card */}
-      <div ref={cardRef} className="mn-edge relative scroll-mt-20 overflow-hidden rounded-[28px] bg-[linear-gradient(180deg,rgba(255,255,255,0.06),rgba(255,255,255,0.02))]">
+      <div ref={cardRef} className="mn-edge relative scroll-mt-20 overflow-hidden rounded-[28px] pz-card">
         <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-28 h-64 w-64 rounded-full bg-[radial-gradient(closest-side,rgba(217,194,154,0.28),transparent)]" />
         {done ? (
           <Welcome id={done.id} name={form.name} referralRate={referralRate} onOpen={() => finishOnboarding().finally(() => router.refresh())} />
         ) : (
           <form onSubmit={submit} className="relative p-5 sm:p-7" noValidate>
             <div className="flex items-center justify-between gap-3">
-              <p className="text-[12.5px] font-medium uppercase tracking-[0.12em] text-white/45">Step {step} of 2</p>
-              <p className="text-[12.5px] text-white/45">{step === 1 ? "About you" : "Your audience"}</p>
+              <p className="text-[14px] font-medium text-oz-muted">Step {step} of 2</p>
+              <p className="text-[13.5px] text-oz-faint">{step === 1 ? "About you" : "Your audience"}</p>
             </div>
             <div className="mt-2.5 grid grid-cols-2 gap-1.5" aria-hidden="true">
               {[1, 2].map((n) => (
-                <span key={n} className={cn("h-1.5 rounded-full transition-colors duration-300", n <= step ? "bg-[linear-gradient(90deg,#D9C29A,#7BD8A8)]" : "bg-white/10")} />
+                <span key={n} className={cn("h-1.5 rounded-full transition-colors duration-300", n <= step ? "bg-[linear-gradient(90deg,#D9C29A,#7BD8A8)]" : "bg-oz-ink/10")} />
               ))}
             </div>
 
             {step === 1 ? (
               <div key="s1" className="portal-enter mt-6 space-y-4">
-                <h2 className="text-[19px] font-semibold tracking-[-0.01em] text-white">Tell us who you are</h2>
+                <h2 className="text-[19px] font-semibold tracking-[-0.015em] text-oz-ink">Tell us who you are</h2>
                 <div className="space-y-1.5">
                   <Label htmlFor="name">Full name</Label>
                   <Input id="name" className="h-12" value={form.name} onChange={(e) => set("name", e.target.value)} placeholder="Your name" required autoComplete="name" />
@@ -183,9 +183,9 @@ export function RegisterPublisher({ userEmail, userName, defaultCountry = "", in
                   <Label htmlFor="email">Email</Label>
                   <div className="relative">
                     <Input id="email" className="h-12 pr-10" value={userEmail} disabled />
-                    <Lock className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-white/35" aria-hidden="true" />
+                    <Lock className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-oz-faint" aria-hidden="true" />
                   </div>
-                  <p className="text-[12px] text-white/40">From your sign-in. Payout codes and notices go here.</p>
+                  <p className="text-[13px] text-oz-faint">From your sign-in. Payout codes and notices go here.</p>
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="country">Country</Label>
@@ -197,8 +197,8 @@ export function RegisterPublisher({ userEmail, userName, defaultCountry = "", in
                       required
                       autoComplete="country"
                       className={cn(
-                        "h-12 w-full appearance-none rounded-lg border border-oz-field bg-oz-surface pl-4 pr-10 text-[15px] outline-none transition-[box-shadow,border-color] focus-visible:border-oz-brand focus-visible:ring-[3px] focus-visible:ring-oz-brand/15",
-                        form.country ? "text-oz-ink" : "text-white/40",
+                        "h-12 w-full appearance-none rounded-lg border border-oz-field bg-oz-surface pl-4 pr-10 text-[16px] outline-none transition-[box-shadow,border-color] focus-visible:border-oz-brand focus-visible:ring-[3px] focus-visible:ring-oz-brand/15",
+                        form.country ? "text-oz-ink" : "text-oz-faint",
                       )}
                     >
                       <option value="" disabled>
@@ -210,24 +210,24 @@ export function RegisterPublisher({ userEmail, userName, defaultCountry = "", in
                         </option>
                       ))}
                     </select>
-                    <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-white/45" aria-hidden="true" />
+                    <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-oz-faint" aria-hidden="true" />
                   </div>
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="company">
-                    Company or brand <span className="font-normal text-white/35">(optional)</span>
+                    Company or brand <span className="font-normal text-oz-faint">(optional)</span>
                   </Label>
                   <Input id="company" className="h-12" value={form.company} onChange={(e) => set("company", e.target.value)} placeholder="Your company or channel name" autoComplete="organization" />
                 </div>
-                <Button type="submit" variant="bright" className="mt-2 h-12 w-full rounded-full text-[15px] font-semibold">
+                <Button type="submit" variant="bright" className="mt-2 h-12 w-full rounded-full text-[16px] font-semibold">
                   Continue <ArrowRight />
                 </Button>
               </div>
             ) : (
               <div key="s2" className="portal-enter mt-6 space-y-5">
                 <div>
-                  <h2 className="text-[19px] font-semibold tracking-[-0.01em] text-white">Where do your users come from?</h2>
-                  <p className="mt-1 text-[13px] text-white/50">Pick all that apply. It helps us match you with offers that convert.</p>
+                  <h2 className="text-[19px] font-semibold tracking-[-0.015em] text-oz-ink">Where do your users come from?</h2>
+                  <p className="mt-1 text-[14px] text-oz-muted">Pick all that apply. It helps us match you with offers that convert.</p>
                 </div>
                 <div className="flex flex-wrap gap-2" role="group" aria-label="Traffic sources">
                   {TRAFFIC_SOURCES.map((t) => {
@@ -239,8 +239,8 @@ export function RegisterPublisher({ userEmail, userName, defaultCountry = "", in
                         aria-pressed={on}
                         onClick={() => toggleSource(t.key)}
                         className={cn(
-                          "inline-flex h-10 items-center gap-1.5 rounded-full border px-3.5 text-[13.5px] font-medium transition-colors [-webkit-tap-highlight-color:transparent]",
-                          on ? "border-[#D9C29A]/60 bg-pz/20 text-white" : "border-white/10 bg-white/[0.03] text-white/65 hover:border-white/20 hover:text-white",
+                          "inline-flex h-10 items-center gap-1.5 rounded-full border px-3.5 text-[14.5px] font-medium transition-colors [-webkit-tap-highlight-color:transparent]",
+                          on ? "border-pz/60 bg-pz/20 text-oz-ink" : "border-oz-ink/10 bg-oz-ink/[0.03] text-oz-body hover:border-oz-ink/20 hover:text-oz-ink",
                         )}
                       >
                         {on && <Check className="h-3.5 w-3.5 text-pz-soft" />}
@@ -251,7 +251,7 @@ export function RegisterPublisher({ userEmail, userName, defaultCountry = "", in
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="website">
-                    Link to your site, app or channel <span className="font-normal text-white/35">(optional)</span>
+                    Link to your site, app or channel <span className="font-normal text-oz-faint">(optional)</span>
                   </Label>
                   <Input
                     id="website"
@@ -267,7 +267,7 @@ export function RegisterPublisher({ userEmail, userName, defaultCountry = "", in
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="contact">
-                    Telegram or WhatsApp <span className="font-normal text-white/35">(optional)</span>
+                    Telegram or WhatsApp <span className="font-normal text-oz-faint">(optional)</span>
                   </Label>
                   <Input
                     id="contact"
@@ -278,24 +278,24 @@ export function RegisterPublisher({ userEmail, userName, defaultCountry = "", in
                     autoCapitalize="none"
                     autoCorrect="off"
                   />
-                  <p className="text-[12px] text-white/40">Only our team sees this, to reach you about payouts and better offers.</p>
+                  <p className="text-[13px] text-oz-faint">Only our team sees this, to reach you about payouts and better offers.</p>
                 </div>
                 <div className="flex items-center gap-2 pt-1">
-                  <Button type="button" variant="ghost" className="h-12 shrink-0 rounded-full px-4 text-white/70 hover:text-white" onClick={() => setStep(1)} disabled={loading}>
+                  <Button type="button" variant="ghost" className="h-12 shrink-0 rounded-full px-4 text-oz-body hover:text-oz-ink" onClick={() => setStep(1)} disabled={loading}>
                     <ArrowLeft /> Back
                   </Button>
-                  <Button type="submit" variant="bright" className="h-12 flex-1 rounded-full text-[15px] font-semibold" disabled={loading}>
+                  <Button type="submit" variant="bright" className="h-12 flex-1 rounded-full text-[16px] font-semibold" disabled={loading}>
                     {loading && <Loader2 className="animate-spin" />}
                     {loading ? "Opening your panel…" : "Open my panel"}
                   </Button>
                 </div>
-                <p className="text-center text-[12px] leading-relaxed text-white/40">
+                <p className="text-center text-[13px] leading-relaxed text-oz-faint">
                   By continuing you agree to our{" "}
-                  <Link href="/terms" className="text-white/60 underline-offset-4 hover:underline">
+                  <Link href="/terms" className="text-oz-muted underline-offset-4 hover:underline">
                     Terms
                   </Link>{" "}
                   and{" "}
-                  <Link href="/privacy" className="text-white/60 underline-offset-4 hover:underline">
+                  <Link href="/privacy" className="text-oz-muted underline-offset-4 hover:underline">
                     Privacy policy
                   </Link>
                   . You can change all of this later in your profile.
@@ -310,9 +310,9 @@ export function RegisterPublisher({ userEmail, userName, defaultCountry = "", in
       {!done && (
         <ul className="grid grid-cols-2 gap-2.5 lg:hidden">
           {perks.slice(0, 4).map(({ icon: Icon, title }) => (
-            <li key={title} className="rounded-2xl border border-white/[0.08] bg-white/[0.03] p-3.5">
+            <li key={title} className="rounded-2xl border border-oz-ink/[0.08] bg-oz-ink/[0.03] p-3.5">
               <Icon className="h-[18px] w-[18px] text-pz-soft" />
-              <p className="mt-2 text-[13px] font-medium leading-snug text-white/85">{title}</p>
+              <p className="mt-2 text-[14px] font-medium leading-snug text-oz-ink">{title}</p>
             </li>
           ))}
         </ul>
@@ -334,28 +334,28 @@ function Welcome({ id, name, referralRate, onOpen }: { id: string; name: string;
   return (
     <div className="portal-enter relative p-6 text-center sm:p-8">
       <span className="relative mx-auto flex h-16 w-16 items-center justify-center">
-        <span aria-hidden="true" className="absolute inset-0 animate-ping rounded-full bg-[#34D399]/20 [animation-iteration-count:2]" />
-        <span className="relative flex h-16 w-16 items-center justify-center rounded-full bg-[linear-gradient(135deg,#34D399,#7BD8A8)] text-[#000000] shadow-[0_12px_40px_-10px_rgba(52,211,153,0.6)]">
+        <span aria-hidden="true" className="absolute inset-0 animate-ping rounded-full bg-oz-good/20 [animation-iteration-count:2]" />
+        <span className="relative flex h-16 w-16 items-center justify-center rounded-full bg-[linear-gradient(135deg,#34D399,#7BD8A8)] text-oz-on-ink shadow-[0_12px_40px_-10px_rgba(52,211,153,0.6)]">
           <Check className="h-8 w-8" strokeWidth={3} />
         </span>
       </span>
-      <h2 className="mt-5 font-display text-[26px] font-semibold tracking-[-0.03em] text-white">You&apos;re in, {first}!</h2>
+      <h2 className="mt-5 font-display text-[30px] tracking-[-0.01em] text-oz-ink">You&apos;re in, {first}!</h2>
       {id && (
-        <p className="mt-1.5 text-[14px] text-white/55">
-          Your publisher ID is <b className="font-semibold text-white">#{id}</b>
+        <p className="mt-1.5 text-[15px] text-oz-muted">
+          Your publisher ID is <b className="font-semibold text-oz-ink">#{id}</b>
         </p>
       )}
       <ol className="mt-6 space-y-3 text-left">
         {steps.map(({ icon: Icon, title, text }, i) => (
-          <li key={title} className="flex items-start gap-3 rounded-2xl border border-white/[0.07] bg-white/[0.03] p-3.5">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/[0.06] text-pz-soft">
+          <li key={title} className="flex items-start gap-3 rounded-2xl border border-oz-ink/[0.07] bg-oz-ink/[0.03] p-3.5">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-oz-ink/[0.06] text-pz-soft">
               <Icon className="h-[18px] w-[18px]" />
             </span>
             <span>
-              <span className="block text-[14px] font-medium text-white">
+              <span className="block text-[15px] font-medium text-oz-ink">
                 {i + 1}. {title}
               </span>
-              <span className="block text-[12.5px] leading-relaxed text-white/50">{text}</span>
+              <span className="block text-[13.5px] leading-relaxed text-oz-muted">{text}</span>
             </span>
           </li>
         ))}
@@ -363,7 +363,7 @@ function Welcome({ id, name, referralRate, onOpen }: { id: string; name: string;
       <Button
         type="button"
         variant="bright"
-        className="mt-6 h-12 w-full rounded-full text-[15px] font-semibold"
+        className="mt-6 h-12 w-full rounded-full text-[16px] font-semibold"
         disabled={opening}
         onClick={() => {
           setOpening(true)

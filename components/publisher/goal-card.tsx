@@ -67,7 +67,7 @@ export function GoalCard({ initial, className }: { initial: GoalOverview; classN
       <div className="flex items-start justify-between gap-3">
         <div>
           <Label>{monthName} goal</Label>
-          <p className="mt-1.5 text-[16px] font-semibold tracking-[-0.015em] text-white">
+          <p className="mt-1.5 text-[17px] font-semibold tracking-[-0.015em] text-oz-ink">
             {goal ? (reached ? "Goal reached" : onPace ? "You're on pace" : "A little behind pace") : "Set a monthly goal"}
           </p>
         </div>
@@ -79,16 +79,16 @@ export function GoalCard({ initial, className }: { initial: GoalOverview; classN
       </div>
 
       <div className="mt-4 flex items-end gap-2">
-        <p className="font-display text-[34px] font-semibold leading-none tracking-[-0.04em] tabular-nums text-white">{formatMoney(monthEarned)}</p>
-        {goal && <p className="pb-1 text-[14px] tabular-nums text-white/45">of {formatMoney(goal)}</p>}
+        <p className="num text-[34px] font-semibold leading-none tracking-[-0.015em] tabular-nums text-oz-ink">{formatMoney(monthEarned)}</p>
+        {goal && <p className="pb-1 text-[15px] tabular-nums text-oz-faint">of {formatMoney(goal)}</p>}
       </div>
 
       {goal ? (
         <>
           <div className="relative mt-4">
-            <div className="h-2.5 overflow-hidden rounded-full bg-white/[0.07]">
+            <div className="h-2.5 overflow-hidden rounded-full bg-oz-ink/[0.07]">
               <div
-                className={cn("h-full rounded-full transition-[width] duration-700", reached ? "bg-[#3DDC97]" : "bg-[linear-gradient(90deg,#D9C29A,#7BD8A8)]")}
+                className={cn("h-full rounded-full transition-[width] duration-700", reached ? "bg-oz-good" : "bg-[linear-gradient(90deg,#D9C29A,#7BD8A8)]")}
                 style={{ width: `${Math.max(pct, 1.5)}%` }}
               />
             </div>
@@ -96,37 +96,37 @@ export function GoalCard({ initial, className }: { initial: GoalOverview; classN
               <span
                 aria-hidden="true"
                 title={`On pace for ${formatMoney(projected)}`}
-                className="absolute -top-1 h-[18px] w-[2px] -translate-x-1/2 rounded-full bg-white/70"
+                className="absolute -top-1 h-[18px] w-[2px] -translate-x-1/2 rounded-full bg-oz-ink/70"
                 style={{ left: `${pacePct}%` }}
               />
             )}
           </div>
-          <div className="mt-2 flex items-center justify-between gap-3 text-[12.5px]">
-            <span className="tabular-nums text-white/55">{Math.floor(pct)}% done</span>
-            <span className="text-white/40">
+          <div className="mt-2 flex items-center justify-between gap-3 text-[13.5px]">
+            <span className="tabular-nums text-oz-muted">{Math.floor(pct)}% done</span>
+            <span className="text-oz-faint">
               Day {dayOfMonth} of {daysInMonth}
             </span>
           </div>
-          <p className="mt-4 flex items-start gap-2 rounded-2xl border border-white/[0.06] bg-white/[0.025] px-3.5 py-3 text-[13px] leading-relaxed text-white/65">
+          <p className="mt-4 flex items-start gap-2 rounded-2xl border border-oz-ink/[0.06] bg-oz-ink/[0.025] px-3.5 py-3 text-[14px] leading-relaxed text-oz-body">
             {reached ? (
               <>
-                <Trophy className="mt-0.5 h-4 w-4 shrink-0 text-[#3DDC97]" />
+                <Trophy className="mt-0.5 h-4 w-4 shrink-0 text-oz-good" />
                 <span>
-                  You beat your goal by <b className="font-semibold text-white">{formatMoney(monthEarned - goal)}</b>. Raise the bar for the rest of the month?
+                  You beat your goal by <b className="font-semibold text-oz-ink">{formatMoney(monthEarned - goal)}</b>. Raise the bar for the rest of the month?
                 </span>
               </>
             ) : onPace ? (
               <>
-                <TrendingUp className="mt-0.5 h-4 w-4 shrink-0 text-[#3DDC97]" />
+                <TrendingUp className="mt-0.5 h-4 w-4 shrink-0 text-oz-good" />
                 <span>
-                  At this rate you&apos;ll finish the month near <b className="font-semibold text-white">{formatMoney(projected)}</b>.
+                  At this rate you&apos;ll finish the month near <b className="font-semibold text-oz-ink">{formatMoney(projected)}</b>.
                 </span>
               </>
             ) : (
               <>
-                <TrendingDown className="mt-0.5 h-4 w-4 shrink-0 text-[#F6C454]" />
+                <TrendingDown className="mt-0.5 h-4 w-4 shrink-0 text-oz-warn" />
                 <span>
-                  On pace for {formatMoney(projected)}. About <b className="font-semibold text-white">{formatMoney(perDay)} a day</b> gets you there
+                  On pace for {formatMoney(projected)}. About <b className="font-semibold text-oz-ink">{formatMoney(perDay)} a day</b> gets you there
                   {daysLeft > 0 ? ` in the ${daysLeft + 1} days left` : " today"}.
                 </span>
               </>
@@ -135,8 +135,8 @@ export function GoalCard({ initial, className }: { initial: GoalOverview; classN
         </>
       ) : (
         <>
-          <p className="mt-2 text-[13px] leading-relaxed text-white/55">
-            Earned so far this month, on pace for <span className="tabular-nums text-white/80">{formatMoney(projected)}</span>. Pick a target and we&apos;ll track your pace every day.
+          <p className="mt-2 text-[14px] leading-relaxed text-oz-muted">
+            Earned so far this month, on pace for <span className="tabular-nums text-oz-body">{formatMoney(projected)}</span>. Pick a target and we&apos;ll track your pace every day.
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
             {ideas.map((n) => (
@@ -145,7 +145,7 @@ export function GoalCard({ initial, className }: { initial: GoalOverview; classN
                 type="button"
                 disabled={saving}
                 onClick={() => save(n)}
-                className="rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1.5 text-[13px] font-medium tabular-nums text-white/80 transition-colors hover:border-pz/60 hover:bg-pz/15 hover:text-white disabled:opacity-50"
+                className="rounded-full border border-oz-ink/10 bg-oz-ink/[0.04] px-3.5 py-1.5 text-[14px] font-medium tabular-nums text-oz-body transition-colors hover:border-pz/60 hover:bg-pz/15 hover:text-oz-ink disabled:opacity-50"
               >
                 {formatMoney(n).replace(".00", "")}
               </button>
@@ -153,7 +153,7 @@ export function GoalCard({ initial, className }: { initial: GoalOverview; classN
             <button
               type="button"
               onClick={() => setOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[13px] font-medium text-pz-soft hover:text-white"
+              className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[14px] font-medium text-pz-soft hover:text-oz-ink"
             >
               <Target className="h-3.5 w-3.5" /> Custom
             </button>
@@ -162,25 +162,25 @@ export function GoalCard({ initial, className }: { initial: GoalOverview; classN
       )}
 
       <div aria-hidden="true" className="min-h-5 flex-1" />
-      <dl className="grid grid-cols-3 gap-3 border-t border-white/[0.07] pt-4">
+      <dl className="grid grid-cols-3 gap-3 border-t border-oz-ink/[0.07] pt-4">
         <div className="min-w-0">
-          <dt className="flex items-center gap-1 text-[12px] text-white/45">
-            <Flame className="h-3.5 w-3.5 text-[#FFB067]" /> Streak
+          <dt className="flex items-center gap-1 text-[13px] text-oz-faint">
+            <Flame className="h-3.5 w-3.5 text-oz-orange" /> Streak
           </dt>
-          <dd className="mt-1 font-display text-[17px] font-semibold tracking-[-0.02em] tabular-nums text-white">
+          <dd className="mt-1 num text-[17px] font-semibold tracking-[-0.015em] tabular-nums text-oz-ink">
             {data.streak} {data.streak === 1 ? "day" : "days"}
           </dd>
         </div>
         <div className="min-w-0">
-          <dt className="text-[12px] text-white/45">Best day</dt>
-          <dd className="mt-1 truncate font-display text-[17px] font-semibold tracking-[-0.02em] tabular-nums text-white">
+          <dt className="text-[13px] text-oz-faint">Best day</dt>
+          <dd className="mt-1 truncate num text-[17px] font-semibold tracking-[-0.015em] tabular-nums text-oz-ink">
             {data.bestDay ? formatMoney(data.bestDay.earnings) : "—"}
           </dd>
-          {data.bestDay && <dd className="truncate text-[11.5px] text-white/35">{fmtDay(data.bestDay.date, { month: "short", day: "numeric" })}</dd>}
+          {data.bestDay && <dd className="truncate text-[12.5px] text-oz-faint">{fmtDay(data.bestDay.date, { month: "short", day: "numeric" })}</dd>}
         </div>
         <div className="min-w-0">
-          <dt className="text-[12px] text-white/45">Last month</dt>
-          <dd className="mt-1 truncate font-display text-[17px] font-semibold tracking-[-0.02em] tabular-nums text-white">{formatMoney(data.lastMonthEarned)}</dd>
+          <dt className="text-[13px] text-oz-faint">Last month</dt>
+          <dd className="mt-1 truncate num text-[17px] font-semibold tracking-[-0.015em] tabular-nums text-oz-ink">{formatMoney(data.lastMonthEarned)}</dd>
         </div>
       </dl>
 
@@ -221,11 +221,11 @@ function GoalDialog({
           input.current?.focus()
           input.current?.select()
         }}
-        className="rounded-[26px] border border-white/10 bg-[#0A0A0C] text-white sm:max-w-md"
+        className="rounded-[26px] border border-oz-ink/10 bg-oz-surface text-oz-ink sm:max-w-md"
       >
         <DialogHeader>
-          <DialogTitle className="text-white">Monthly earnings goal</DialogTitle>
-          <DialogDescription className="text-white/55">Only you see it. We&apos;ll show your pace on Home every day.</DialogDescription>
+          <DialogTitle className="text-oz-ink">Monthly earnings goal</DialogTitle>
+          <DialogDescription className="text-oz-muted">Only you see it. We&apos;ll show your pace on Home every day.</DialogDescription>
         </DialogHeader>
         <form
           onSubmit={(e) => {
@@ -237,14 +237,14 @@ function GoalDialog({
           <label className="block">
             <span className="sr-only">Goal amount in US dollars</span>
             <span className="relative block">
-              <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 font-display text-[22px] font-semibold text-white/40">$</span>
+              <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 num text-[22px] font-semibold text-oz-faint">$</span>
               <input
                 ref={input}
                 inputMode="decimal"
                 value={value}
                 onChange={(e) => setValue(e.target.value)}
                 placeholder="500"
-                className="h-14 w-full rounded-2xl border border-white/10 bg-white/[0.04] pl-9 pr-4 font-display text-[24px] font-semibold tabular-nums tracking-[-0.02em] text-white outline-none placeholder:text-white/20 focus:border-pz focus:ring-4 focus:ring-pz/20"
+                className="h-14 w-full rounded-2xl border border-oz-ink/10 bg-oz-ink/[0.04] pl-9 pr-4 num text-[24px] font-semibold tabular-nums tracking-[-0.015em] text-oz-ink outline-none placeholder:text-oz-ghost focus:border-pz focus:ring-4 focus:ring-pz/20"
               />
             </span>
           </label>
@@ -255,8 +255,8 @@ function GoalDialog({
                 type="button"
                 onClick={() => setValue(String(n))}
                 className={cn(
-                  "rounded-full border px-3 py-1 text-[13px] tabular-nums transition-colors",
-                  amount === n ? "border-pz bg-pz/20 text-white" : "border-white/10 bg-white/[0.03] text-white/70 hover:text-white",
+                  "rounded-full border px-3 py-1 text-[14px] tabular-nums transition-colors",
+                  amount === n ? "border-pz bg-pz/20 text-oz-ink" : "border-oz-ink/10 bg-oz-ink/[0.03] text-oz-body hover:text-oz-ink",
                 )}
               >
                 {formatMoney(n).replace(".00", "")}
@@ -265,7 +265,7 @@ function GoalDialog({
           </div>
           <div className="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:items-center">
             {goal !== null && (
-              <button type="button" disabled={saving} onClick={() => onSave(null)} className="h-10 text-[13.5px] text-white/50 hover:text-[#FF8080] sm:mr-auto">
+              <button type="button" disabled={saving} onClick={() => onSave(null)} className="h-10 text-[14.5px] text-oz-muted hover:text-oz-bad sm:mr-auto">
                 Remove goal
               </button>
             )}
@@ -344,15 +344,15 @@ export function EarningsCalendar({ calendar, className }: { calendar: GoalOvervi
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
         <div>
           <Label>Last 16 weeks</Label>
-          <p className="mt-1.5 text-[16px] font-semibold tracking-[-0.015em] text-white">Earnings calendar</p>
+          <p className="mt-1.5 text-[17px] font-semibold tracking-[-0.015em] text-oz-ink">Earnings calendar</p>
         </div>
-        <p className="pt-0.5 text-right text-[13px] text-white/50">
-          <span className="font-semibold tabular-nums text-white">{formatMoney(total)}</span> · {activeDays} {activeDays === 1 ? "day" : "days"} with earnings
+        <p className="pt-0.5 text-right text-[14px] text-oz-muted">
+          <span className="font-semibold tabular-nums text-oz-ink">{formatMoney(total)}</span> · {activeDays} {activeDays === 1 ? "day" : "days"} with earnings
         </p>
       </div>
 
       <div className="mt-5 flex gap-2">
-        <div aria-hidden="true" className="grid shrink-0 grid-rows-[14px_repeat(7,minmax(0,1fr))] gap-[3px] text-[10.5px] leading-none text-white/35 sm:gap-1">
+        <div aria-hidden="true" className="grid shrink-0 grid-rows-[14px_repeat(7,minmax(0,1fr))] gap-[3px] text-[12px] leading-none text-oz-faint sm:gap-1">
           <span />
           {["Mon", "", "Wed", "", "Fri", "", ""].map((d, i) => (
             <span key={i} className="flex items-center">
@@ -361,7 +361,7 @@ export function EarningsCalendar({ calendar, className }: { calendar: GoalOvervi
           ))}
         </div>
         <div ref={grid} className="relative min-w-0 max-w-[560px] flex-1" onPointerLeave={() => setTip(null)}>
-          <div aria-hidden="true" className="relative h-[14px] text-[10.5px] leading-none text-white/35">
+          <div aria-hidden="true" className="relative h-[14px] text-[12px] leading-none text-oz-faint">
             {months.map((m) => (
               <span key={m.col} className="absolute top-0" style={{ left: `${(m.col / weeks.length) * 100}%` }}>
                 {m.name}
@@ -383,8 +383,8 @@ export function EarningsCalendar({ calendar, className }: { calendar: GoalOvervi
                     onFocus={(e) => show(i, e.currentTarget)}
                     onBlur={() => setTip(null)}
                     className={cn(
-                      "aspect-square rounded-[3px] outline-none transition-transform hover:scale-110 focus-visible:ring-2 focus-visible:ring-white/80 sm:rounded-[4px]",
-                      d.date === today && "ring-1 ring-white/60 ring-offset-1 ring-offset-[#09090B]",
+                      "aspect-square rounded-[3px] outline-none transition-transform hover:scale-110 focus-visible:ring-2 focus-visible:ring-oz-ink/80 sm:rounded-[4px]",
+                      d.date === today && "ring-1 ring-oz-ink/60 ring-offset-1 ring-offset-[#09090B]",
                     )}
                     style={{ background: STEPS[lv] }}
                   />
@@ -396,11 +396,11 @@ export function EarningsCalendar({ calendar, className }: { calendar: GoalOvervi
           {tip && tipDay && (
             <div
               role="tooltip"
-              className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-[calc(100%+8px)] whitespace-nowrap rounded-xl border border-white/10 bg-[#132820] px-3 py-2 text-[12px] shadow-[0_14px_30px_-12px_rgba(0,0,0,0.9)]"
+              className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-[calc(100%+8px)] whitespace-nowrap rounded-xl border border-oz-ink/10 bg-[#132820] px-3 py-2 text-[13px] shadow-[0_14px_30px_-12px_rgb(var(--pz-shade)/calc(var(--pz-k)*0.9))]"
               style={{ left: Math.min(Math.max(tip.x, 70), (grid.current?.clientWidth ?? 0) - 70), top: tip.y }}
             >
-              <p className="font-semibold tabular-nums text-white">{tipDay.earnings > 0 ? formatMoney(tipDay.earnings) : "No earnings"}</p>
-              <p className="text-white/50">
+              <p className="font-semibold tabular-nums text-oz-ink">{tipDay.earnings > 0 ? formatMoney(tipDay.earnings) : "No earnings"}</p>
+              <p className="text-oz-muted">
                 {tipDay.conversions > 0 && `${tipDay.conversions} conversion${tipDay.conversions === 1 ? "" : "s"} · `}
                 {fmtDay(tipDay.date, { weekday: "short", month: "short", day: "numeric" })}
               </p>
@@ -409,7 +409,7 @@ export function EarningsCalendar({ calendar, className }: { calendar: GoalOvervi
         </div>
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-[11.5px] text-white/40">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-[12.5px] text-oz-faint">
         <span className="inline-flex items-center gap-1.5">
           <CalendarDays className="h-3.5 w-3.5" /> Days in UTC, like your reports
         </span>

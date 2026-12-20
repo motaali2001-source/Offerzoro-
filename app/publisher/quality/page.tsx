@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react"
 import { redirect } from "next/navigation"
 import { AlertTriangle, CheckCircle2, Info, ShieldCheck } from "lucide-react"
 import { getPublisherProfile } from "@/app/actions/publisher"
@@ -33,8 +34,8 @@ function ScoreRing({ score, color, early }: { score: number; color: string; earl
         )}
       </svg>
       <span className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="font-display text-[36px] font-semibold leading-none tracking-[-0.04em] tabular-nums text-white">{early ? "—" : score}</span>
-        <span className="mt-1 text-[11.5px] text-white/45">out of 100</span>
+        <span className="num text-[36px] font-semibold leading-none tracking-[-0.015em] tabular-nums text-oz-ink">{early ? "—" : score}</span>
+        <span className="mt-1 text-[12.5px] text-oz-faint">out of 100</span>
       </span>
     </span>
   )
@@ -51,7 +52,7 @@ export default async function QualityPage() {
     <Screen>
       <ReportsHeader active="/publisher/quality" />
 
-      <section className="mn-edge relative overflow-hidden rounded-[26px] bg-[#09090B] p-6 sm:p-8">
+      <section className="mn-edge relative overflow-hidden rounded-[26px] bg-oz-surface p-6 sm:p-8">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -right-28 -top-36 h-[400px] w-[500px] rounded-full"
@@ -64,10 +65,10 @@ export default async function QualityPage() {
           <ScoreRing score={q.score} color={g.color} early={q.early} />
           <div className="min-w-0">
             <Label>Traffic quality · last 30 days</Label>
-            <p className="mt-1.5 font-display text-[32px] font-semibold tracking-[-0.04em]" style={{ color: g.color }}>
+            <p className="pz-tone mt-1.5 text-[32px] font-semibold tracking-[-0.015em]" style={{ "--tone": g.color } as CSSProperties}>
               {g.label}
             </p>
-            <p className="mt-1 max-w-xl text-[14.5px] leading-relaxed text-white/65">{g.text}</p>
+            <p className="mt-1 max-w-xl text-[15.5px] leading-relaxed text-oz-body">{g.text}</p>
           </div>
         </div>
       </section>
@@ -102,8 +103,8 @@ export default async function QualityPage() {
       <Surface className="p-5 sm:p-6">
         <Label>{q.issues.length ? "What to improve" : "Checks"}</Label>
         {q.issues.length === 0 ? (
-          <p className="mt-4 flex items-start gap-3 text-[14px] text-white/70">
-            <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#3DDC97]" />
+          <p className="mt-4 flex items-start gap-3 text-[15px] text-oz-body">
+            <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-oz-good" />
             {q.early
               ? "Nothing to flag yet. As your traffic grows, we check click patterns, conversion speed and reversals for you here."
               : "No problems found: clicks come from many different people, conversions take a normal amount of time, and advertisers rarely reverse them."}
@@ -115,14 +116,14 @@ export default async function QualityPage() {
                 key={i.key}
                 className={cn(
                   "rounded-2xl border p-4",
-                  i.severity === "high" ? "border-[#FF8080]/25 bg-[#EF4444]/[0.06]" : "border-[#F6C454]/25 bg-[#F59E0B]/[0.06]",
+                  i.severity === "high" ? "border-oz-bad/25 bg-oz-bad/[0.06]" : "border-oz-warn/25 bg-oz-warn/[0.06]",
                 )}
               >
-                <p className="flex items-center gap-2 text-[14.5px] font-semibold text-white">
-                  <AlertTriangle className={cn("h-4 w-4", i.severity === "high" ? "text-[#FF8080]" : "text-[#F6C454]")} /> {i.title}
+                <p className="flex items-center gap-2 text-[15.5px] font-semibold text-oz-ink">
+                  <AlertTriangle className={cn("h-4 w-4", i.severity === "high" ? "text-oz-bad" : "text-oz-warn")} /> {i.title}
                 </p>
-                <p className="mt-1 text-[13px] text-white/50">{i.detail}</p>
-                {i.tip && <p className="mt-2 text-[13.5px] leading-relaxed text-white/75">{i.tip}</p>}
+                <p className="mt-1 text-[14px] text-oz-muted">{i.detail}</p>
+                {i.tip && <p className="mt-2 text-[14.5px] leading-relaxed text-oz-body">{i.tip}</p>}
               </li>
             ))}
           </ul>
@@ -147,13 +148,13 @@ export default async function QualityPage() {
             },
           ].map((t) => (
             <Surface key={t.title} className="overflow-hidden">
-              <p className="px-5 pb-3 pt-5 text-[14px] font-semibold text-white sm:px-6">{t.title}</p>
+              <p className="px-5 pb-3 pt-5 text-[15px] font-semibold text-oz-ink sm:px-6">{t.title}</p>
               {t.rows.length === 0 ? (
-                <p className="border-t border-white/[0.06] px-5 py-4 text-[13px] text-white/45 sm:px-6">None.</p>
+                <p className="border-t border-oz-ink/[0.06] px-5 py-4 text-[14px] text-oz-faint sm:px-6">None.</p>
               ) : (
-                <table className="w-full border-t border-white/[0.06] text-[13px]">
+                <table className="w-full border-t border-oz-ink/[0.06] text-[14px]">
                   <thead>
-                    <tr className="text-left text-white/40">
+                    <tr className="text-left text-oz-faint">
                       <th className="px-5 py-2 font-medium sm:px-6">Name</th>
                       <th className="px-2 py-2 text-right font-medium">Reversed</th>
                       <th className="px-2 py-2 text-right font-medium">Rejected</th>
@@ -162,11 +163,11 @@ export default async function QualityPage() {
                   </thead>
                   <tbody>
                     {t.rows.map((r) => (
-                      <tr key={r.name} className="border-t border-white/[0.05] text-white/80">
+                      <tr key={r.name} className="border-t border-oz-ink/[0.05] text-oz-body">
                         <td className="max-w-[180px] truncate px-5 py-2.5 sm:px-6">{r.name}</td>
                         <td className="px-2 py-2.5 text-right tabular-nums">{r.reversed}</td>
                         <td className="px-2 py-2.5 text-right tabular-nums">{r.rejected}</td>
-                        <td className="px-5 py-2.5 text-right tabular-nums text-white/50 sm:px-6">{r.total}</td>
+                        <td className="px-5 py-2.5 text-right tabular-nums text-oz-muted sm:px-6">{r.total}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -178,14 +179,14 @@ export default async function QualityPage() {
       )}
 
       <Surface className="p-5 sm:p-6">
-        <p className="flex items-start gap-3 text-[13.5px] leading-relaxed text-white/60">
+        <p className="flex items-start gap-3 text-[14.5px] leading-relaxed text-oz-muted">
           <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-pz-soft" />
           <span>
             Advertisers pay for real people who really complete offers. Clean traffic keeps your conversions approved, helps you reach higher levels, and gets
-            you better offers. Median time from click to conversion: <b className="font-semibold text-white">{m.medianSeconds}</b>.
+            you better offers. Median time from click to conversion: <b className="font-semibold text-oz-ink">{m.medianSeconds}</b>.
           </span>
         </p>
-        <p className="mt-2 flex items-start gap-3 text-[12.5px] text-white/40">
+        <p className="mt-2 flex items-start gap-3 text-[13.5px] text-oz-faint">
           <Info className="mt-0.5 h-4 w-4 shrink-0" /> Updated live from your last 30 days of clicks and conversions.
         </p>
       </Surface>

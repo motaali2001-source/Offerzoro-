@@ -29,7 +29,7 @@ export function LevelBadge({ index, size = 56, dim = false, className }: { index
         boxShadow: dim ? undefined : `0 10px 30px -10px ${t.glow}, inset 0 2px 0 rgba(255,255,255,0.45), inset 0 -3px 6px rgba(0,0,0,0.25)`,
       }}
     >
-      <span className="absolute inset-[12%] rounded-full border border-white/35" />
+      <span className="absolute inset-[12%] rounded-full border border-oz-ink/35" />
       <Icon className="relative text-[#0E0E11]/75" style={{ width: size * 0.42, height: size * 0.42 }} strokeWidth={2.2} />
     </span>
   )

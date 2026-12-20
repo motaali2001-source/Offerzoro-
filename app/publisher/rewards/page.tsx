@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react"
 import { redirect } from "next/navigation"
 import { Check, Lock, Sparkles, TrendingUp, Wallet } from "lucide-react"
 import { getPublisherProfile } from "@/app/actions/publisher"
@@ -30,10 +31,10 @@ export default async function RewardsPage() {
       <RewardsHeader active="/publisher/rewards" />
 
       {!s.enabled && (
-        <Surface className="p-5 text-[14px] text-white/70 sm:p-6">Levels are paused right now. Your earnings are not affected; bonuses start again when levels are back.</Surface>
+        <Surface className="p-5 text-[15px] text-oz-body sm:p-6">Levels are paused right now. Your earnings are not affected; bonuses start again when levels are back.</Surface>
       )}
 
-      <section className="mn-edge relative overflow-hidden rounded-[26px] bg-[#09090B] p-6 sm:p-8">
+      <section className="mn-edge relative overflow-hidden rounded-[26px] bg-oz-surface p-6 sm:p-8">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -right-24 -top-32 h-[420px] w-[520px] rounded-full"
@@ -45,11 +46,11 @@ export default async function RewardsPage() {
             <LevelBadge index={idx} size={96} />
             <div className="min-w-0">
               <Label>Your level</Label>
-              <p className="mt-1 font-display text-[38px] font-semibold leading-none tracking-[-0.045em] text-white sm:text-[46px]">{s.current.name}</p>
-              <p className="mt-2 text-[15px] font-medium" style={{ color: theme.text }}>
+              <p className="mt-1 font-display text-[46px] leading-none text-oz-ink sm:text-[56px]">{s.current.name}</p>
+              <p className="pz-tone mt-2 text-[16px] font-medium" style={{ "--tone": theme.text } as CSSProperties}>
                 {s.current.bonus > 0 ? `+${s.current.bonus}% on every conversion you earn` : "Reach the next level to start earning a bonus"}
               </p>
-              <p className="mt-1 text-[13px] text-white/45">
+              <p className="mt-1 text-[14px] text-oz-faint">
                 {s.basis === "pinned"
                   ? "Set for you by our team."
                   : s.basis === "last-month"
@@ -61,30 +62,30 @@ export default async function RewardsPage() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-white/[0.08] bg-white/[0.03] p-5 lg:col-span-5">
+          <div className="rounded-2xl border border-oz-ink/[0.08] bg-oz-ink/[0.03] p-5 lg:col-span-5">
             {s.next ? (
               <>
                 <div className="flex items-baseline justify-between gap-3">
-                  <p className="text-[14px] font-semibold text-white">Next: {s.next.name}</p>
-                  <p className="text-[13px] text-white/50">+{s.next.bonus}% bonus</p>
+                  <p className="text-[15px] font-semibold text-oz-ink">Next: {s.next.name}</p>
+                  <p className="text-[14px] text-oz-muted">+{s.next.bonus}% bonus</p>
                 </div>
-                <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-white/[0.08]">
+                <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-oz-ink/[0.08]">
                   <div
-                    className="h-full rounded-full"
+                    className="pz-grow h-full rounded-full"
                     style={{ width: `${Math.max(3, s.progress * 100)}%`, background: `linear-gradient(90deg, ${levelTheme(idx + 1).to}, ${levelTheme(idx + 1).from})` }}
                   />
                 </div>
-                <p className="mt-2.5 text-[13.5px] text-white/65">
-                  <b className="font-semibold text-white">{money(s.toNext)}</b> more in {monthName(0)} and you&apos;re {s.next.name} right away, and through {monthName(1)}.
+                <p className="mt-2.5 text-[14.5px] text-oz-body">
+                  <b className="font-semibold text-oz-ink">{money(s.toNext)}</b> more in {monthName(0)} and you&apos;re {s.next.name} right away, and through {monthName(1)}.
                 </p>
               </>
             ) : (
-              <p className="flex items-center gap-2 text-[14px] text-white/75">
-                <Sparkles className="h-4 w-4 text-[#FFE08A]" /> You&apos;re at the top level. Thank you for being one of our best publishers.
+              <p className="flex items-center gap-2 text-[15px] text-oz-body">
+                <Sparkles className="h-4 w-4 text-oz-warn" /> You&apos;re at the top level. Thank you for being one of our best publishers.
               </p>
             )}
             {s.keepTarget !== null && s.keepTarget > 0 && (
-              <p className="mt-3 border-t border-white/[0.07] pt-3 text-[12.5px] text-white/55">
+              <p className="mt-3 border-t border-oz-ink/[0.07] pt-3 text-[13.5px] text-oz-muted">
                 To keep {s.current.name} in {monthName(1)}, earn {money(s.keepTarget)} more this month.
               </p>
             )}
@@ -112,18 +113,18 @@ export default async function RewardsPage() {
                 key={l.key}
                 className={cn(
                   "relative flex flex-col items-center rounded-2xl border p-5 text-center transition-colors",
-                  current ? "border-white/25 bg-white/[0.06]" : reached ? "border-white/[0.08] bg-white/[0.025]" : "border-white/[0.06] bg-transparent",
+                  current ? "border-oz-ink/25 bg-oz-ink/[0.06]" : reached ? "border-oz-ink/[0.08] bg-oz-ink/[0.025]" : "border-oz-ink/[0.06] bg-transparent",
                 )}
                 style={current ? { boxShadow: `0 18px 40px -24px ${levelTheme(i).glow}` } : undefined}
               >
-                {current && <span className="absolute -top-2.5 rounded-full bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#07080C]">You are here</span>}
+                {current && <span className="absolute -top-2.5 rounded-full bg-oz-ink px-2.5 py-0.5 text-[12px] font-semibold text-oz-on-ink">You are here</span>}
                 <LevelBadge index={i} size={52} dim={!reached} />
-                <p className={cn("mt-3 text-[15px] font-semibold", reached ? "text-white" : "text-white/55")}>{l.name}</p>
-                <p className="mt-0.5 text-[12.5px] text-white/45">{l.min > 0 ? `${money(l.min)}+ a month` : "Everyone starts here"}</p>
-                <p className={cn("mt-3 rounded-full px-2.5 py-1 text-[12.5px] font-semibold", l.bonus > 0 ? "bg-[#3DDC97]/12 text-[#3DDC97]" : "bg-white/[0.06] text-white/45")}>
+                <p className={cn("mt-3 text-[16px] font-semibold", reached ? "text-oz-ink" : "text-oz-muted")}>{l.name}</p>
+                <p className="mt-0.5 text-[13.5px] text-oz-faint">{l.min > 0 ? `${money(l.min)}+ a month` : "Everyone starts here"}</p>
+                <p className={cn("mt-3 rounded-full px-2.5 py-1 text-[13.5px] font-semibold", l.bonus > 0 ? "bg-oz-good/12 text-oz-good" : "bg-oz-ink/[0.06] text-oz-faint")}>
                   {l.bonus > 0 ? `+${l.bonus}% bonus` : "No bonus"}
                 </p>
-                <span className="mt-3 text-white/35">{reached ? <Check className="h-4 w-4 text-[#3DDC97]" /> : <Lock className="h-4 w-4" />}</span>
+                <span className="mt-3 text-oz-faint">{reached ? <Check className="h-4 w-4 text-oz-good" /> : <Lock className="h-4 w-4" />}</span>
               </li>
             )
           })}
@@ -143,8 +144,8 @@ export default async function RewardsPage() {
                 <x.icon className="h-[18px] w-[18px]" />
               </span>
               <div>
-                <p className="text-[14px] font-semibold text-white">{x.title}</p>
-                <p className="mt-0.5 text-[13px] leading-relaxed text-white/55">{x.text}</p>
+                <p className="text-[15px] font-semibold text-oz-ink">{x.title}</p>
+                <p className="mt-0.5 text-[14px] leading-relaxed text-oz-muted">{x.text}</p>
               </div>
             </li>
           ))}

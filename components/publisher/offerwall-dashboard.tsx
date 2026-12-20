@@ -244,30 +244,30 @@ fetch('${origin}/api/offerwall/rewards?api_key=${offerwall.apiKey}&user_id=YOUR_
   return (
     <div className="space-y-6 sm:space-y-7">
       <div>
-        <Link href="/publisher/offerwall" className="inline-flex items-center gap-1.5 rounded-full py-1 pr-2 text-[13px] font-medium text-white/50 hover:text-white">
+        <Link href="/publisher/offerwall" className="inline-flex items-center gap-1.5 rounded-full py-1 pr-2 text-[14px] font-medium text-oz-muted hover:text-oz-ink">
           <ArrowLeft className="h-4 w-4" /> Offerwalls
         </Link>
         <div className="mt-2 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-              <h1 className="min-w-0 break-words font-display text-[27px] font-semibold leading-[1.08] tracking-[-0.035em] text-white sm:text-[32px]">{offerwall.name}</h1>
+              <h1 className="min-w-0 break-words text-[27px] font-semibold leading-[1.08] tracking-[-0.015em] text-oz-ink sm:text-[32px]">{offerwall.name}</h1>
               <span
                 className={cn(
-                  "inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-medium",
+                  "inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[13px] font-medium",
                   offerwall.isActive
-                    ? "bg-[#10B981]/15 text-[#3DDC97]"
+                    ? "bg-oz-good/15 text-oz-good"
                     : review?.status === "pending"
-                      ? "bg-[#F59E0B]/15 text-[#F6C454]"
+                      ? "bg-oz-warn/15 text-oz-warn"
                       : locked
-                        ? "bg-[#EF4444]/15 text-[#FF8080]"
-                        : "bg-white/[0.06] text-white/55",
+                        ? "bg-oz-bad/15 text-oz-bad"
+                        : "bg-oz-ink/[0.06] text-oz-muted",
                 )}
               >
-                <span className={cn("h-1.5 w-1.5 rounded-full", offerwall.isActive ? "bg-[#3DDC97]" : review?.status === "pending" ? "bg-[#F6C454]" : locked ? "bg-[#FF8080]" : "bg-white/40")} />
+                <span className={cn("h-1.5 w-1.5 rounded-full", offerwall.isActive ? "bg-oz-good" : review?.status === "pending" ? "bg-oz-warn" : locked ? "bg-oz-bad" : "bg-oz-ink/40")} />
                 {offerwall.isActive ? "Live" : review?.status === "pending" ? "In review" : review?.status === "rejected" ? "Needs changes" : review?.status === "suspended" ? "Paused by our team" : "Paused"}
               </span>
             </div>
-            <p className="mt-2 text-[14.5px] text-white/55">
+            <p className="mt-2 text-[15.5px] text-oz-muted">
               Users get {perDollar.toLocaleString("en-US")} {unitName} for each $1 you earn ({settings.userPayoutPercent}% of your earnings, at $1 ={" "}
               {settings.pointsPerDollar.toLocaleString("en-US")} {unitName})
             </p>
@@ -284,12 +284,12 @@ fetch('${origin}/api/offerwall/rewards?api_key=${offerwall.apiKey}&user_id=YOUR_
         <div
           className={cn(
             "flex gap-3 rounded-2xl border p-4 sm:p-5",
-            review.status === "pending" ? "border-[#F6C454]/25 bg-[#F59E0B]/[0.07]" : "border-[#FF8080]/25 bg-[#EF4444]/[0.07]",
+            review.status === "pending" ? "border-oz-warn/25 bg-oz-warn/[0.07]" : "border-oz-bad/25 bg-oz-bad/[0.07]",
           )}
         >
-          {review.status === "pending" ? <Clock className="mt-0.5 h-5 w-5 shrink-0 text-[#F6C454]" /> : <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-[#FF8080]" />}
-          <div className="min-w-0 text-[13.5px] leading-relaxed text-white/75">
-            <p className="font-semibold text-white">
+          {review.status === "pending" ? <Clock className="mt-0.5 h-5 w-5 shrink-0 text-oz-warn" /> : <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-oz-bad" />}
+          <div className="min-w-0 text-[14.5px] leading-relaxed text-oz-body">
+            <p className="font-semibold text-oz-ink">
               {review.status === "pending" ? "Waiting for approval" : review.status === "rejected" ? "This wall needs changes" : "Paused by our team"}
             </p>
             <p className="mt-0.5">
@@ -299,9 +299,9 @@ fetch('${origin}/api/offerwall/rewards?api_key=${offerwall.apiKey}&user_id=YOUR_
                   ? "Make the changes below, then ask Support to review it again."
                   : "Your users see no offers on this wall right now. Contact Support if you have questions."}
             </p>
-            {review.note && <p className="mt-2 rounded-xl bg-black/25 px-3 py-2 text-white/80">“{review.note}”</p>}
+            {review.note && <p className="mt-2 rounded-xl bg-[rgb(var(--pz-shade)/calc(var(--pz-k)*0.25))] px-3 py-2 text-oz-body">“{review.note}”</p>}
             {review.status !== "pending" && (
-              <Link href="/publisher/support" className="mt-2 inline-flex items-center gap-1 font-medium text-pz-soft hover:text-white">
+              <Link href="/publisher/support" className="mt-2 inline-flex items-center gap-1 font-medium text-pz-soft hover:text-oz-ink">
                 <MessageCircle className="h-3.5 w-3.5" /> Message Support
               </Link>
             )}
@@ -314,14 +314,14 @@ fetch('${origin}/api/offerwall/rewards?api_key=${offerwall.apiKey}&user_id=YOUR_
           <div className="flex items-center justify-between gap-3">
             <div>
               <CardLabel>Launch checklist</CardLabel>
-              <p className="mt-1 text-[13px] text-white/50">
+              <p className="mt-1 text-[14px] text-oz-muted">
                 {stepsDone} of {steps.length} done. Finish these and your wall starts earning.
               </p>
             </div>
-            <span className="font-display text-[22px] font-semibold tabular-nums text-white">{Math.round((stepsDone / steps.length) * 100)}%</span>
+            <span className="num text-[22px] font-semibold tabular-nums text-oz-ink">{Math.round((stepsDone / steps.length) * 100)}%</span>
           </div>
-          <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/[0.07]">
-            <div className="h-full rounded-full bg-[linear-gradient(90deg,#D9C29A,#7BD8A8)] transition-all" style={{ width: `${(stepsDone / steps.length) * 100}%` }} />
+          <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-oz-ink/[0.07]">
+            <div className="pz-grow h-full rounded-full bg-[linear-gradient(90deg,#D9C29A,#7BD8A8)] transition-all" style={{ width: `${(stepsDone / steps.length) * 100}%` }} />
           </div>
           <ol className="mt-4 grid grid-cols-2 gap-2 lg:grid-cols-3">
             {steps.map((st) => (
@@ -330,14 +330,14 @@ fetch('${origin}/api/offerwall/rewards?api_key=${offerwall.apiKey}&user_id=YOUR_
                   type="button"
                   onClick={() => setSection(st.go)}
                   className={cn(
-                    "flex h-full w-full items-center gap-2.5 rounded-xl border px-3 py-2.5 text-left text-[13px] leading-snug transition-colors sm:text-[13.5px]",
-                    st.done ? "border-transparent bg-white/[0.02] text-white/45" : "border-white/[0.08] bg-white/[0.03] text-white hover:border-white/20",
+                    "flex h-full w-full items-center gap-2.5 rounded-xl border px-3 py-2.5 text-left text-[14px] leading-snug transition-colors sm:text-[14.5px]",
+                    st.done ? "border-transparent bg-oz-ink/[0.02] text-oz-faint" : "border-oz-ink/[0.08] bg-oz-ink/[0.03] text-oz-ink hover:border-oz-ink/20",
                   )}
                 >
-                  <span className={cn("flex h-5 w-5 shrink-0 items-center justify-center rounded-full", st.done ? "bg-[#10B981]/20 text-[#3DDC97]" : "border border-white/25")}>
+                  <span className={cn("flex h-5 w-5 shrink-0 items-center justify-center rounded-full", st.done ? "bg-oz-good/20 text-oz-good" : "border border-oz-ink/25")}>
                     {st.done && <Check className="h-3 w-3" />}
                   </span>
-                  <span className={cn(st.done && "line-through decoration-white/25")}>{st.label}</span>
+                  <span className={cn(st.done && "line-through decoration-oz-ink/25")}>{st.label}</span>
                 </button>
               </li>
             ))}
@@ -357,7 +357,7 @@ fetch('${origin}/api/offerwall/rewards?api_key=${offerwall.apiKey}&user_id=YOUR_
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         <div className="min-w-0 space-y-4 lg:col-span-7">
           <div>
-            <div role="tablist" aria-label="Offerwall sections" className="grid w-full grid-cols-4 rounded-full border border-white/[0.08] bg-white/[0.03] p-1 sm:inline-flex sm:w-auto">
+            <div role="tablist" aria-label="Offerwall sections" className="grid w-full grid-cols-4 rounded-full border border-oz-ink/[0.08] bg-oz-ink/[0.03] p-1 sm:inline-flex sm:w-auto">
               {SECTIONS.map((sec) => (
                 <button
                   key={sec.id}
@@ -366,8 +366,8 @@ fetch('${origin}/api/offerwall/rewards?api_key=${offerwall.apiKey}&user_id=YOUR_
                   aria-selected={section === sec.id}
                   onClick={() => setSection(sec.id)}
                   className={cn(
-                    "whitespace-nowrap rounded-full px-2 py-1.5 text-[13.5px] font-medium transition-colors sm:px-4",
-                    section === sec.id ? "bg-white text-[#07080C]" : "text-white/60 hover:text-white",
+                    "whitespace-nowrap rounded-full px-2 py-1.5 text-[14.5px] font-medium transition-colors sm:px-4",
+                    section === sec.id ? "bg-oz-ink text-oz-on-ink" : "text-oz-muted hover:text-oz-ink",
                   )}
                 >
                   <span className="sm:hidden">{sec.short}</span>
@@ -379,13 +379,13 @@ fetch('${origin}/api/offerwall/rewards?api_key=${offerwall.apiKey}&user_id=YOUR_
 
           {section === "look" && (
             <Surface className="space-y-5 p-5 sm:p-6">
-              <div className="flex items-center justify-between gap-4 rounded-2xl border border-white/[0.07] bg-white/[0.02] p-4">
+              <div className="flex items-center justify-between gap-4 rounded-2xl border border-oz-ink/[0.07] bg-oz-ink/[0.02] p-4">
                 <div>
-                  <p className="flex items-center gap-1.5 text-[14.5px] font-medium text-white">
-                    {locked && <Lock className="h-3.5 w-3.5 text-white/50" />}
+                  <p className="flex items-center gap-1.5 text-[15.5px] font-medium text-oz-ink">
+                    {locked && <Lock className="h-3.5 w-3.5 text-oz-muted" />}
                     Wall is {settings.isActive ? "live" : review?.status === "pending" ? "in review" : "paused"}
                   </p>
-                  <p className="text-[12.5px] text-white/45">{locked ? "Our team turns it on once it's approved." : "Paused walls show your users no offers."}</p>
+                  <p className="text-[13.5px] text-oz-faint">{locked ? "Our team turns it on once it's approved." : "Paused walls show your users no offers."}</p>
                 </div>
                 <Switch checked={settings.isActive} disabled={locked} onCheckedChange={(checked) => setSettings({ ...settings, isActive: checked })} aria-label="Wall live" />
               </div>
@@ -415,7 +415,7 @@ fetch('${origin}/api/offerwall/rewards?api_key=${offerwall.apiKey}&user_id=YOUR_
                     max={rules?.maxRate ?? 1000000}
                   />
                   {rules && (rules.minRate > 1 || rules.maxRate < 1000000) && (
-                    <p className="text-[12px] text-white/40">
+                    <p className="text-[13px] text-oz-faint">
                       Allowed: {rules.minRate.toLocaleString("en-US")}–{rules.maxRate.toLocaleString("en-US")}
                     </p>
                   )}
@@ -445,7 +445,7 @@ fetch('${origin}/api/offerwall/rewards?api_key=${offerwall.apiKey}&user_id=YOUR_
                   />
                 </div>
               </div>
-              <p className="rounded-2xl bg-white/[0.03] px-4 py-3 text-[12.5px] leading-relaxed text-white/50">
+              <p className="rounded-2xl bg-oz-ink/[0.03] px-4 py-3 text-[13.5px] leading-relaxed text-oz-muted">
                 Example: an offer pays you $10.00.
                 {settings.publisherCutPercent > 0
                   ? ` After the ${settings.publisherCutPercent}% wall fee you earn $${exampleEarned.toFixed(2)}.`
@@ -461,7 +461,7 @@ fetch('${origin}/api/offerwall/rewards?api_key=${offerwall.apiKey}&user_id=YOUR_
                 <Label>Theme</Label>
                 <ThemeField value={settings.theme} onChange={(v) => setSettings({ ...settings, theme: v })} />
               </div>
-              <Button onClick={handleSave} disabled={loading} variant="bright" className="h-12 w-full rounded-full text-[15px] font-semibold">
+              <Button onClick={handleSave} disabled={loading} variant="bright" className="h-12 w-full rounded-full text-[16px] font-semibold">
                 {loading ? "Saving…" : "Save changes"}
               </Button>
             </Surface>
@@ -471,9 +471,9 @@ fetch('${origin}/api/offerwall/rewards?api_key=${offerwall.apiKey}&user_id=YOUR_
             <div className="space-y-4">
               <Surface className="p-5 sm:p-6">
                 <CardLabel>Wall link</CardLabel>
-                <p className="mt-1.5 text-[13px] text-white/50">Open it in a WebView or new tab with each user&apos;s ID at the end.</p>
+                <p className="mt-1.5 text-[14px] text-oz-muted">Open it in a WebView or new tab with each user&apos;s ID at the end.</p>
                 <div className="mt-3 flex items-center gap-2 rounded-2xl border border-pz/30 bg-pz/[0.07] p-1.5 pl-4">
-                  <code className="min-w-0 flex-1 truncate font-mono text-[12.5px] text-white/90">{offerwallBase}/YOUR_USER_ID</code>
+                  <code className="min-w-0 flex-1 truncate font-mono text-[13.5px] text-oz-ink">{offerwallBase}/YOUR_USER_ID</code>
                   <Button variant="bright" size="sm" className="h-9 shrink-0 rounded-full px-4 font-semibold" onClick={() => copyToClipboard(`${offerwallBase}/YOUR_USER_ID`, "Wall link")}>
                     <Copy /> Copy
                   </Button>
@@ -488,8 +488,8 @@ fetch('${origin}/api/offerwall/rewards?api_key=${offerwall.apiKey}&user_id=YOUR_
                     onClick={handleRegenerateKey}
                     disabled={loading}
                     className={cn(
-                      "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12.5px] font-medium transition-colors disabled:opacity-50",
-                      confirmRegen ? "bg-[#EF4444]/15 text-[#FF8080]" : "text-white/55 hover:bg-white/[0.05] hover:text-white",
+                      "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[13.5px] font-medium transition-colors disabled:opacity-50",
+                      confirmRegen ? "bg-oz-bad/15 text-oz-bad" : "text-oz-muted hover:bg-oz-ink/[0.05] hover:text-oz-ink",
                     )}
                     aria-label={confirmRegen ? "Confirm regenerate API key" : "Regenerate API key"}
                   >
@@ -497,8 +497,8 @@ fetch('${origin}/api/offerwall/rewards?api_key=${offerwall.apiKey}&user_id=YOUR_
                     {confirmRegen ? "Tap again to confirm" : "Regenerate"}
                   </button>
                 </div>
-                <div className="mt-3 flex items-center gap-2 rounded-2xl border border-white/[0.08] bg-white/[0.03] p-1.5 pl-4">
-                  <code className="min-w-0 flex-1 truncate font-mono text-[12.5px] text-white/85">{offerwall.apiKey}</code>
+                <div className="mt-3 flex items-center gap-2 rounded-2xl border border-oz-ink/[0.08] bg-oz-ink/[0.03] p-1.5 pl-4">
+                  <code className="min-w-0 flex-1 truncate font-mono text-[13.5px] text-oz-ink">{offerwall.apiKey}</code>
                   <Button variant="frost" size="icon-sm" className="h-9 w-9 shrink-0 rounded-full" onClick={() => copyToClipboard(offerwall.apiKey, "API key")} aria-label="Copy API key">
                     <Copy />
                   </Button>
@@ -516,8 +516,8 @@ fetch('${origin}/api/offerwall/rewards?api_key=${offerwall.apiKey}&user_id=YOUR_
                       aria-selected={platform === p.id}
                       onClick={() => setPlatform(p.id)}
                       className={cn(
-                        "flex flex-col items-center gap-1 rounded-xl border px-2 py-2.5 text-[12.5px] font-medium transition-colors",
-                        platform === p.id ? "border-pz bg-pz/[0.12] text-white" : "border-white/[0.08] text-white/55 hover:text-white",
+                        "flex flex-col items-center gap-1 rounded-xl border px-2 py-2.5 text-[13.5px] font-medium transition-colors",
+                        platform === p.id ? "border-pz bg-pz/[0.12] text-oz-ink" : "border-oz-ink/[0.08] text-oz-muted hover:text-oz-ink",
                       )}
                     >
                       <p.icon className="h-4 w-4" />
@@ -526,15 +526,15 @@ fetch('${origin}/api/offerwall/rewards?api_key=${offerwall.apiKey}&user_id=YOUR_
                   ))}
                 </div>
                 <div className="mt-4 flex items-center justify-between gap-3">
-                  <p className="text-[14px] font-medium text-white">{snippet.title}</p>
-                  <button type="button" onClick={() => copyToClipboard(snippet.code, snippet.title)} className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12.5px] font-medium text-pz-soft hover:bg-white/[0.05]">
+                  <p className="text-[15px] font-medium text-oz-ink">{snippet.title}</p>
+                  <button type="button" onClick={() => copyToClipboard(snippet.code, snippet.title)} className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[13.5px] font-medium text-pz-soft hover:bg-oz-ink/[0.05]">
                     <Copy className="h-3.5 w-3.5" /> Copy
                   </button>
                 </div>
-                <p className="mt-1 text-[13px] leading-relaxed text-white/50">
-                  {snippet.hint} Add <code className="font-mono text-white/75">?sub1=…</code> (to sub5) and those values come back in your postback.
+                <p className="mt-1 text-[14px] leading-relaxed text-oz-muted">
+                  {snippet.hint} Add <code className="font-mono text-oz-body">?sub1=…</code> (to sub5) and those values come back in your postback.
                 </p>
-                <pre className="mt-3 max-h-72 overflow-auto rounded-2xl border border-white/[0.06] bg-[#000000] p-4 font-mono text-[12px] leading-relaxed text-white/75">
+                <pre className="mt-3 max-h-72 overflow-auto rounded-2xl border border-oz-ink/[0.06] bg-oz-canvas p-4 font-mono text-[13px] leading-relaxed text-oz-body">
                   <code>{snippet.code}</code>
                 </pre>
               </Surface>
@@ -542,15 +542,15 @@ fetch('${origin}/api/offerwall/rewards?api_key=${offerwall.apiKey}&user_id=YOUR_
               <Surface className="p-5 sm:p-6">
                 <div className="flex items-center justify-between gap-3">
                   <CardLabel>Offers API</CardLabel>
-                  <button type="button" onClick={() => copyToClipboard(offersApiExample, "Offers API example")} className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12.5px] font-medium text-pz-soft hover:bg-white/[0.05]">
+                  <button type="button" onClick={() => copyToClipboard(offersApiExample, "Offers API example")} className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[13.5px] font-medium text-pz-soft hover:bg-oz-ink/[0.05]">
                     <Copy className="h-3.5 w-3.5" /> Copy
                   </button>
                 </div>
-                <p className="mt-1.5 text-[13px] leading-relaxed text-white/50">
+                <p className="mt-1.5 text-[14px] leading-relaxed text-oz-muted">
                   Build your own offer list. Every offer comes with what you earn and what your user gets, already worked out with this wall&apos;s settings.
                 </p>
-                <div className="mt-3 flex items-center gap-2 rounded-2xl border border-white/[0.08] bg-white/[0.03] p-1.5 pl-4">
-                  <code className="min-w-0 flex-1 truncate font-mono text-[12.5px] text-white/85">GET {origin}/api/v1/offers?api_key={offerwall.apiKey}&amp;user_id=YOUR_USER_ID</code>
+                <div className="mt-3 flex items-center gap-2 rounded-2xl border border-oz-ink/[0.08] bg-oz-ink/[0.03] p-1.5 pl-4">
+                  <code className="min-w-0 flex-1 truncate font-mono text-[13.5px] text-oz-ink">GET {origin}/api/v1/offers?api_key={offerwall.apiKey}&amp;user_id=YOUR_USER_ID</code>
                   <Button
                     variant="frost"
                     size="icon-sm"
@@ -561,7 +561,7 @@ fetch('${origin}/api/offerwall/rewards?api_key=${offerwall.apiKey}&user_id=YOUR_
                     <Copy />
                   </Button>
                 </div>
-                <dl className="mt-3 divide-y divide-white/[0.06] rounded-2xl border border-white/[0.07] bg-black/20 text-[13px]">
+                <dl className="mt-3 divide-y divide-oz-ink/[0.06] rounded-2xl border border-oz-ink/[0.07] bg-[rgb(var(--pz-shade)/calc(var(--pz-k)*0.2))] text-[14px]">
                   {[
                     ["payout_usd", "What you earn on the offer, in US dollars."],
                     [
@@ -573,12 +573,12 @@ fetch('${origin}/api/offerwall/rewards?api_key=${offerwall.apiKey}&user_id=YOUR_
                     ["Optional", "&country=US, &device=android | ios | desktop, &category=Gaming. sub1 to sub5 on click_url come back in your postback."],
                   ].map(([k, v]) => (
                     <div key={k} className="grid grid-cols-[96px_minmax(0,1fr)] gap-3 px-4 py-2.5">
-                      <dt className="font-mono text-[12px] text-white/80">{k}</dt>
-                      <dd className="text-white/55">{v}</dd>
+                      <dt className="font-mono text-[13px] text-oz-body">{k}</dt>
+                      <dd className="text-oz-muted">{v}</dd>
                     </div>
                   ))}
                 </dl>
-                <pre className="mt-3 overflow-auto rounded-2xl border border-white/[0.06] bg-[#000000] p-4 font-mono text-[12px] leading-relaxed text-white/75">
+                <pre className="mt-3 overflow-auto rounded-2xl border border-oz-ink/[0.06] bg-oz-canvas p-4 font-mono text-[13px] leading-relaxed text-oz-body">
                   <code>{offersApiExample}</code>
                 </pre>
               </Surface>
@@ -586,12 +586,12 @@ fetch('${origin}/api/offerwall/rewards?api_key=${offerwall.apiKey}&user_id=YOUR_
               <Surface className="p-5 sm:p-6">
                 <div className="flex items-center justify-between gap-3">
                   <CardLabel>Rewards API</CardLabel>
-                  <button type="button" onClick={() => copyToClipboard(apiExample, "API example")} className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12.5px] font-medium text-pz-soft hover:bg-white/[0.05]">
+                  <button type="button" onClick={() => copyToClipboard(apiExample, "API example")} className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[13.5px] font-medium text-pz-soft hover:bg-oz-ink/[0.05]">
                     <Copy className="h-3.5 w-3.5" /> Copy
                   </button>
                 </div>
-                <p className="mt-1.5 text-[13px] text-white/50">Read a user&apos;s reward status from your backend.</p>
-                <pre className="mt-3 overflow-auto rounded-2xl border border-white/[0.06] bg-[#000000] p-4 font-mono text-[12px] leading-relaxed text-white/75">
+                <p className="mt-1.5 text-[14px] text-oz-muted">Read a user&apos;s reward status from your backend.</p>
+                <pre className="mt-3 overflow-auto rounded-2xl border border-oz-ink/[0.06] bg-oz-canvas p-4 font-mono text-[13px] leading-relaxed text-oz-body">
                   <code>{apiExample}</code>
                 </pre>
               </Surface>
@@ -600,9 +600,9 @@ fetch('${origin}/api/offerwall/rewards?api_key=${offerwall.apiKey}&user_id=YOUR_
 
           {section === "postback" && (
             <Surface className="space-y-5 p-5 sm:p-6">
-              <div className="flex gap-3 rounded-2xl border border-[#F6C454]/25 bg-[#F59E0B]/[0.07] p-4">
-                <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-[#F6C454]" />
-                <p className="text-[13px] leading-relaxed text-white/70">
+              <div className="flex gap-3 rounded-2xl border border-oz-warn/25 bg-oz-warn/[0.07] p-4">
+                <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-oz-warn" />
+                <p className="text-[14px] leading-relaxed text-oz-body">
                   When a user completes an offer, we call your URL with the reward to give. Your server then credits that user.
                 </p>
               </div>
@@ -613,45 +613,45 @@ fetch('${origin}/api/offerwall/rewards?api_key=${offerwall.apiKey}&user_id=YOUR_
                   value={settings.postbackUrl}
                   onChange={(e) => setSettings({ ...settings, postbackUrl: e.target.value })}
                   placeholder="https://yoursite.com/api/offerwall/postback"
-                  className="font-mono text-sm"
+                  className="font-mono text-[15px]"
                 />
-                <p className="text-[12.5px] text-white/45">Must be HTTPS and reachable from the internet.</p>
+                <p className="text-[13.5px] text-oz-faint">Must be HTTPS and reachable from the internet.</p>
               </div>
               <div>
                 <CardLabel>Macros</CardLabel>
-                <dl className="mt-3 overflow-hidden rounded-2xl border border-white/[0.07]">
+                <dl className="mt-3 overflow-hidden rounded-2xl border border-oz-ink/[0.07]">
                   {REWARD_MACROS.map((m) => ({
                     macro: m.token,
                     desc: m.token === "{currency}" ? `Your currency name: ${settings.currencyName || "Points"}` : m.desc,
                   })).map((item, i) => (
-                    <div key={item.macro} className={cn("grid grid-cols-[minmax(0,130px)_minmax(0,1fr)] gap-3 px-4 py-2.5", i > 0 && "border-t border-white/[0.06]")}>
+                    <div key={item.macro} className={cn("grid grid-cols-[minmax(0,130px)_minmax(0,1fr)] gap-3 px-4 py-2.5", i > 0 && "border-t border-oz-ink/[0.06]")}>
                       <dt>
-                        <button type="button" onClick={() => copyToClipboard(item.macro, item.macro)} className="font-mono text-[12.5px] font-medium text-pz-soft hover:text-white">
+                        <button type="button" onClick={() => copyToClipboard(item.macro, item.macro)} className="font-mono text-[13.5px] font-medium text-pz-soft hover:text-oz-ink">
                           {item.macro}
                         </button>
                       </dt>
-                      <dd className="text-[13px] text-white/55">{item.desc}</dd>
+                      <dd className="text-[14px] text-oz-muted">{item.desc}</dd>
                     </div>
                   ))}
                 </dl>
               </div>
-              <div className="rounded-2xl bg-white/[0.03] p-4">
-                <p className="text-[13px] font-medium text-white">Example</p>
-                <code className="mt-2 block break-all font-mono text-[12px] text-white/60">
+              <div className="rounded-2xl bg-oz-ink/[0.03] p-4">
+                <p className="text-[14px] font-medium text-oz-ink">Example</p>
+                <code className="mt-2 block break-all font-mono text-[13px] text-oz-muted">
                   {"https://yoursite.com/api/credit?user_id={user_id}&reward={user_reward}&txn={transaction_id}&status={status}&sig={signature}"}
                 </code>
-                <p className="mt-3 text-[12.5px] leading-relaxed text-white/45">
+                <p className="mt-3 text-[13.5px] leading-relaxed text-oz-faint">
                   We call it when a conversion is approved (status=confirmed), and again with status=rejected if it is later reversed, so take the reward back then.
                   Answer with any 2xx code, also for a transaction you already handled; anything else is retried.{" "}
-                  <span className="text-white/70">
+                  <span className="text-oz-body">
                     {"{user_reward}"} is a {(settings.currencyName || "Points").toLowerCase()} amount, not dollars
                   </span>: credit it as it is.
                 </p>
               </div>
               <PostbackSecretKey />
-              <div className="rounded-2xl border border-white/[0.07] p-4">
-                <p className="text-[14px] font-medium text-white">Test your postback</p>
-                <p className="mt-0.5 text-[12.5px] text-white/45">Sends a real request to the saved URL with sample values. It doesn&apos;t create a conversion or reward.</p>
+              <div className="rounded-2xl border border-oz-ink/[0.07] p-4">
+                <p className="text-[15px] font-medium text-oz-ink">Test your postback</p>
+                <p className="mt-0.5 text-[13.5px] text-oz-faint">Sends a real request to the saved URL with sample values. It doesn&apos;t create a conversion or reward.</p>
                 <Button
                   type="button"
                   variant="frost"
@@ -662,21 +662,21 @@ fetch('${origin}/api/offerwall/rewards?api_key=${offerwall.apiKey}&user_id=YOUR_
                   <Webhook /> {testingPostback ? "Sending test…" : "Send test postback"}
                 </Button>
                 {testResult ? (
-                  <div className="mt-3 space-y-3 text-[12.5px]">
+                  <div className="mt-3 space-y-3 text-[13.5px]">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-medium text-white">{testResult.status === "sent" ? "Delivered" : "Request failed"}</span>
+                      <span className="font-medium text-oz-ink">{testResult.status === "sent" ? "Delivered" : "Request failed"}</span>
                       <StatusChip status={testResult.status === "sent" ? "sent" : "failed"} />
                     </div>
-                    <p className="text-white/55">{testResult.response}</p>
-                    {testResult.url ? <p className="break-all rounded-xl bg-[#000000] p-2.5 font-mono text-white/60">{testResult.url}</p> : null}
+                    <p className="text-oz-muted">{testResult.response}</p>
+                    {testResult.url ? <p className="break-all rounded-xl bg-oz-canvas p-2.5 font-mono text-oz-muted">{testResult.url}</p> : null}
                     <div>
-                      <p className="mb-1 font-medium text-white/70">Parameters sent</p>
-                      <pre className="max-h-48 overflow-auto rounded-xl bg-[#000000] p-2.5 font-mono text-white/60">{JSON.stringify(testResult.parameters, null, 2)}</pre>
+                      <p className="mb-1 font-medium text-oz-body">Parameters sent</p>
+                      <pre className="max-h-48 overflow-auto rounded-xl bg-oz-canvas p-2.5 font-mono text-oz-muted">{JSON.stringify(testResult.parameters, null, 2)}</pre>
                     </div>
                   </div>
                 ) : null}
               </div>
-              <Button onClick={handleSave} disabled={loading} variant="bright" className="h-12 w-full rounded-full text-[15px] font-semibold">
+              <Button onClick={handleSave} disabled={loading} variant="bright" className="h-12 w-full rounded-full text-[16px] font-semibold">
                 {loading ? "Saving…" : "Save postback"}
               </Button>
             </Surface>
@@ -686,27 +686,27 @@ fetch('${origin}/api/offerwall/rewards?api_key=${offerwall.apiKey}&user_id=YOUR_
             <Surface className="overflow-hidden">
               <div className="p-5 pb-3 sm:p-6 sm:pb-3">
                 <CardLabel>Recent activity</CardLabel>
-                <p className="mt-1.5 text-[13px] text-white/50">Latest clicks and conversions on this wall.</p>
+                <p className="mt-1.5 text-[14px] text-oz-muted">Latest clicks and conversions on this wall.</p>
               </div>
               {stats?.recentActivity && stats.recentActivity.length > 0 ? (
-                <ul className="divide-y divide-white/[0.06] border-t border-white/[0.06]">
+                <ul className="divide-y divide-oz-ink/[0.06] border-t border-oz-ink/[0.06]">
                   {stats.recentActivity.map((activity) => {
                     const converted = activity.status === "converted"
                     return (
                       <li key={activity.id} className="flex items-center gap-3 px-5 py-3 sm:px-6">
-                        <span className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-full", converted ? "bg-[#10B981]/15 text-[#3DDC97]" : "bg-white/[0.06] text-white/55")}>
+                        <span className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-full", converted ? "bg-oz-good/15 text-oz-good" : "bg-oz-ink/[0.06] text-oz-muted")}>
                           {converted ? <CheckCircle2 className="h-4 w-4" /> : <MousePointerClick className="h-4 w-4" />}
                         </span>
                         <div className="min-w-0 flex-1">
-                          <p className="truncate font-mono text-[13px] text-white">{activity.externalUserId}</p>
-                          <p className="text-[12px] text-white/45">
+                          <p className="truncate font-mono text-[14px] text-oz-ink">{activity.externalUserId}</p>
+                          <p className="text-[13px] text-oz-faint">
                             <LocalTime value={activity.createdAt} mode="short" />
                           </p>
                         </div>
                         <div className="text-right">
                           <StatusChip status={converted ? "approved" : activity.status} />
                           {activity.pointsAwarded ? (
-                            <p className="mt-1 text-[12.5px] font-medium text-[#3DDC97]">
+                            <p className="mt-1 text-[13.5px] font-medium text-oz-good">
                               +{activity.pointsAwarded} {settings.currencyName.toLowerCase()}
                             </p>
                           ) : null}
@@ -727,7 +727,7 @@ fetch('${origin}/api/offerwall/rewards?api_key=${offerwall.apiKey}&user_id=YOUR_
             <Surface className="overflow-hidden p-5 sm:p-6">
               <div className="flex items-center justify-between">
                 <CardLabel>Preview</CardLabel>
-                <span className="text-[12px] text-white/35">{section === "look" ? "Updates as you edit" : "Your saved look"}</span>
+                <span className="text-[13px] text-oz-faint">{section === "look" ? "Updates as you edit" : "Your saved look"}</span>
               </div>
               <WallPreview
                 className="mt-5"

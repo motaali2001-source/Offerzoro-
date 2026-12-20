@@ -10,6 +10,7 @@ import { formatRunDate, todayInTz } from "@/lib/payouts/config"
 import { invoicesForPublisher, periodLabel, type InvoiceRow } from "@/lib/invoices/core"
 import { getRequestSession } from "@/lib/session"
 import { cn } from "@/lib/utils"
+import { CountUp, MetalLight } from "@/components/publisher/motion"
 
 export const dynamic = "force-dynamic"
 export const metadata = {
@@ -23,17 +24,17 @@ const day = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: 
 const ymd = (s: string) => new Date(Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)))
 
 const PAYOUT_STATUS: Record<string, { label: string; tone: string }> = {
-  pending: { label: "Being sent", tone: "bg-[#5AC8FA]/15 text-[#8FDBFF]" },
-  approved: { label: "Being sent", tone: "bg-[#5AC8FA]/15 text-[#8FDBFF]" },
-  processing: { label: "Being sent", tone: "bg-[#5AC8FA]/15 text-[#8FDBFF]" },
-  completed: { label: "Paid", tone: "bg-[#3DDC97]/15 text-[#7BD8A8]" },
-  rejected: { label: "Returned", tone: "bg-[#FF8080]/15 text-[#FF9C9C]" },
-  cancelled: { label: "Cancelled", tone: "bg-white/10 text-white/60" },
-  failed: { label: "Failed", tone: "bg-[#FF8080]/15 text-[#FF9C9C]" },
+  pending: { label: "Being sent", tone: "bg-oz-info/15 text-oz-info" },
+  approved: { label: "Being sent", tone: "bg-oz-info/15 text-oz-info" },
+  processing: { label: "Being sent", tone: "bg-oz-info/15 text-oz-info" },
+  completed: { label: "Paid", tone: "bg-oz-good/15 text-oz-good" },
+  rejected: { label: "Returned", tone: "bg-oz-bad/15 text-oz-bad" },
+  cancelled: { label: "Cancelled", tone: "bg-oz-ink/10 text-oz-muted" },
+  failed: { label: "Failed", tone: "bg-oz-bad/15 text-oz-bad" },
 }
 const INVOICE_STATUS: Record<string, { label: string; tone: string }> = {
-  issued: { label: "Open", tone: "bg-[#D9C29A]/15 text-[#F3E6C8]" },
-  paid: { label: "Paid", tone: "bg-[#3DDC97]/15 text-[#7BD8A8]" },
+  issued: { label: "Open", tone: "bg-pz/15 text-pz-soft" },
+  paid: { label: "Paid", tone: "bg-oz-good/15 text-oz-good" },
 }
 
 type Tab = "overview" | "history" | "invoices" | "method"
@@ -78,11 +79,11 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
       />
 
       {w.hold.on && (
-        <div className="flex items-start gap-3 rounded-2xl border border-[#F6C454]/25 bg-[#F6C454]/[0.08] p-4">
-          <PauseCircle className="mt-0.5 h-5 w-5 shrink-0 text-[#F6C454]" />
+        <div className="flex items-start gap-3 rounded-2xl border border-oz-warn/25 bg-oz-warn/[0.08] p-4">
+          <PauseCircle className="mt-0.5 h-5 w-5 shrink-0 text-oz-warn" />
           <div>
-            <p className="text-[14.5px] font-semibold text-white">Your payouts are on hold</p>
-            <p className="mt-0.5 text-[13.5px] text-white/60">{w.hold.reason ? `${w.hold.reason}. ` : ""}Your balance is safe. Message support and we&apos;ll sort it out.</p>
+            <p className="text-[15.5px] font-semibold text-oz-ink">Your payouts are on hold</p>
+            <p className="mt-0.5 text-[14.5px] text-oz-muted">{w.hold.reason ? `${w.hold.reason}. ` : ""}Your balance is safe. Message support and we&apos;ll sort it out.</p>
           </div>
         </div>
       )}
@@ -98,28 +99,28 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
 /* ------------------------------------------------------------------- pieces */
 
 function Panel({ children, className }: { children: ReactNode; className?: string }) {
-  return <section className={cn("rounded-[22px] bg-[#0E0E11] ring-1 ring-inset ring-white/[0.06]", className)}>{children}</section>
+  return <section className={cn("pz-card rounded-[24px]", className)}>{children}</section>
 }
 
 function Heading({ title, aside, className }: { title: ReactNode; aside?: ReactNode; className?: string }) {
   return (
     <div className={cn("flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1", className)}>
-      <h2 className="font-display text-[36px] leading-none text-[#F2EEE6] sm:text-[44px]">{title}</h2>
+      <h2 className="font-display text-[38px] leading-none text-oz-ink sm:text-[46px]">{title}</h2>
       {aside}
     </div>
   )
 }
 
 function Pill({ tone, children }: { tone: string; children: ReactNode }) {
-  return <span className={cn("inline-flex rounded-full px-2.5 py-0.5 text-[12px] font-semibold", tone)}>{children}</span>
+  return <span className={cn("inline-flex rounded-full px-2.5 py-0.5 text-[13px] font-semibold", tone)}>{children}</span>
 }
 
 /** A torn-off calendar date: short month over the day number. */
 function DateTile({ date, className }: { date: Date; className?: string }) {
   return (
-    <span className={cn("flex w-[52px] shrink-0 flex-col overflow-hidden rounded-[12px] bg-[#17171C] text-center ring-1 ring-inset ring-white/[0.06]", className)}>
-      <span className="bg-[#D9C29A] py-0.5 text-[11px] font-bold text-[#120F0A]">{date.toLocaleDateString("en-US", { month: "short" })}</span>
-      <span className="py-1 font-display text-[24px] leading-[1.1] text-white">{date.getDate()}</span>
+    <span className={cn("flex w-[52px] shrink-0 flex-col overflow-hidden rounded-[12px] bg-oz-raised text-center ring-1 ring-inset ring-oz-ink/[0.06]", className)}>
+      <span className="bg-pz py-0.5 text-[12px] font-bold text-[#120F0A]">{date.toLocaleDateString("en-US", { month: "short" })}</span>
+      <span className="num py-1 text-[22px] font-semibold leading-[1.1] text-oz-ink">{date.getDate()}</span>
     </span>
   )
 }
@@ -152,28 +153,29 @@ function Cheque({ w, openInvoices }: { w: PublisherWallet; openInvoices: number 
   const micr = `${String(w.affiliateId).padStart(6, "0")}  ${w.schedule.nextRun.replaceAll("-", "")}  ${cents}`
 
   return (
-    <section aria-label="Your next payout" className="z-cheque z-metal grid grid-cols-1 rounded-[26px] text-[#F2EEE6] sm:grid-cols-[minmax(0,1fr)_236px]">
+    <section aria-label="Your next payout" className="z-cheque z-metal pz-dark grid grid-cols-1 rounded-[26px] text-oz-ink sm:grid-cols-[minmax(0,1fr)_236px]">
+      <MetalLight />
       <div className="relative min-w-0 px-5 pb-6 pt-5 sm:px-9 sm:pb-7 sm:pt-7">
         <div className="flex items-start justify-between gap-4">
-          <p className="flex items-center gap-2 whitespace-nowrap text-[14px] font-semibold">
-            <OfferZoroLogo className="h-[18px] w-[20px] text-[#D9C29A]" /> OfferZoro payout
+          <p className="flex items-center gap-2 whitespace-nowrap text-[15px] font-semibold">
+            <OfferZoroLogo className="h-[18px] w-[20px] text-pz-text" /> OfferZoro payout
           </p>
-          <p className="whitespace-nowrap text-right text-[13px] text-[#A39E95]">
+          <p className="whitespace-nowrap text-right text-[14px] text-oz-muted">
             <span className="sm:hidden">{run.toLocaleDateString("en-US", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" })}</span>
             <span className="hidden sm:inline">{longDate}</span>
           </p>
         </div>
 
-        <p className="mt-6 text-[13px] text-[#A39E95]">Pay to</p>
-        <p className="mt-0.5 truncate border-b border-dashed border-white/20 pb-1.5 text-[19px] font-semibold sm:text-[22px]">{w.name || w.email}</p>
+        <p className="mt-6 text-[14px] text-oz-muted">Pay to</p>
+        <p className="mt-0.5 truncate border-b border-dashed border-oz-ink/20 pb-1.5 text-[19px] font-semibold sm:text-[22px]">{w.name || w.email}</p>
 
-        <p className="mt-5 font-display text-[76px] leading-[0.9] tabular-nums text-[#F3E6C8] sm:text-[120px]">{money(amount)}</p>
+        <p className="mt-5 font-display text-[76px] leading-[0.9] tabular-nums text-pz-soft sm:text-[120px]"><CountUp>{money(amount)}</CountUp></p>
 
-        <p className="mt-4 text-[15px]">
+        <p className="mt-4 text-[16px]">
           {w.method ? (
             <>
               By {w.method.label} to <span className="font-semibold">{w.method.destination}</span>
-              {w.estimate.fee > 0 ? <span className="text-[#A39E95]">, after a {money(w.estimate.fee)} fee</span> : <span className="text-[#A39E95]">, no fee</span>}
+              {w.estimate.fee > 0 ? <span className="text-oz-muted">, after a {money(w.estimate.fee)} fee</span> : <span className="text-oz-muted">, no fee</span>}
             </>
           ) : (
             "No payout method yet"
@@ -181,30 +183,30 @@ function Cheque({ w, openInvoices }: { w: PublisherWallet; openInvoices: number 
         </p>
 
         {ready ? (
-          <p className="mt-2 flex items-center gap-1.5 text-[14px] font-semibold text-[#7BD8A8]">
+          <p className="mt-2 flex items-center gap-1.5 text-[15px] font-semibold text-oz-good">
             <Check className="h-4 w-4" strokeWidth={3} /> Minimum of {money(w.minimum)} reached. It goes out by itself.
           </p>
         ) : (
           <div className="mt-3 max-w-[460px]">
-            <div className="h-[7px] overflow-hidden rounded-full bg-white/10">
-              <div className="h-full rounded-full bg-[linear-gradient(90deg,#B99766,#F3E6C8)]" style={{ width: `${Math.max(progress, w.estimate.amount > 0 ? 3 : 0)}%` }} />
+            <div className="h-[7px] overflow-hidden rounded-full bg-oz-ink/10">
+              <div className="pz-grow h-full rounded-full bg-[linear-gradient(90deg,#B99766,#F3E6C8)] shadow-[0_0_14px_rgba(243,230,200,0.45)]" style={{ width: `${Math.max(progress, w.estimate.amount > 0 ? 3 : 0)}%` }} />
             </div>
-            <p className="mt-1.5 text-[13.5px] text-[#A39E95]">{w.estimate.reason ?? `${money(w.estimate.amount)} of the ${money(w.minimum)} minimum`}</p>
+            <p className="mt-1.5 text-[14.5px] text-oz-muted">{w.estimate.reason ?? `${money(w.estimate.amount)} of the ${money(w.minimum)} minimum`}</p>
           </div>
         )}
 
-        <p aria-hidden="true" className="mt-6 hidden font-mono text-[11.5px] tracking-[0.22em] text-white/25 sm:block">
+        <p aria-hidden="true" className="mt-6 hidden font-mono text-[12.5px] tracking-[0.22em] text-oz-ghost sm:block">
           {micr}
         </p>
       </div>
 
-      <div className="relative flex h-[128px] items-center justify-between gap-4 border-t-2 border-dashed border-[#D9C29A]/30 bg-black/35 px-5 sm:h-auto sm:flex-col sm:items-start sm:justify-between sm:border-l-2 sm:border-t-0 sm:px-6 sm:py-7">
+      <div className="relative flex h-[128px] items-center justify-between gap-4 border-t-2 border-dashed border-pz/30 bg-[rgb(var(--pz-shade)/calc(var(--pz-k)*0.35))] px-5 sm:h-auto sm:flex-col sm:items-start sm:justify-between sm:border-l-2 sm:border-t-0 sm:px-6 sm:py-7">
         <div className="flex min-w-0 items-end gap-3 sm:block">
-          <p className="hidden text-[13px] text-[#A39E95] sm:block">Payout day</p>
-          <p className="font-display text-[64px] leading-[0.85] text-[#F3E6C8] sm:mt-2 sm:text-[104px]">{run.getUTCDate()}</p>
+          <p className="hidden text-[14px] text-oz-muted sm:block">Payout day</p>
+          <p className="font-display text-[64px] leading-[0.85] text-pz-soft sm:mt-2 sm:text-[104px]">{run.getUTCDate()}</p>
           <div className="pb-1 sm:pb-0">
-            <p className="whitespace-nowrap text-[15px] font-semibold sm:mt-2">{run.toLocaleDateString("en-US", { month: "long", timeZone: "UTC" })}</p>
-            <p className="whitespace-nowrap text-[13.5px] text-[#A39E95]">
+            <p className="whitespace-nowrap text-[16px] font-semibold sm:mt-2">{run.toLocaleDateString("en-US", { month: "long", timeZone: "UTC" })}</p>
+            <p className="whitespace-nowrap text-[14.5px] text-oz-muted">
               <span className="hidden sm:inline">{run.toLocaleDateString("en-US", { weekday: "long", timeZone: "UTC" })}, {when.toLowerCase()}</span>
               <span className="sm:hidden">{when}</span>
             </p>
@@ -213,7 +215,7 @@ function Cheque({ w, openInvoices }: { w: PublisherWallet; openInvoices: number 
         <div className="flex shrink-0 flex-col gap-2 sm:w-full">
           <Link
             href={href(w.method ? "invoices" : "method")}
-            className="z-champ inline-flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-4 text-[13px] font-semibold sm:h-10 sm:text-[13.5px]"
+            className="z-champ inline-flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-4 text-[14px] font-semibold sm:h-10 sm:text-[14.5px]"
           >
             {w.method ? (
               <>
@@ -224,7 +226,7 @@ function Cheque({ w, openInvoices }: { w: PublisherWallet; openInvoices: number 
             )}
           </Link>
           {w.method && (
-            <Link href={href("method")} className="inline-flex h-9 items-center justify-center whitespace-nowrap rounded-full px-4 text-[13px] font-medium text-[#F2EEE6]/80 ring-1 ring-inset ring-white/15 transition-colors hover:bg-white/[0.06] hover:text-white sm:h-10 sm:text-[13.5px]">
+            <Link href={href("method")} className="inline-flex h-9 items-center justify-center whitespace-nowrap rounded-full px-4 text-[14px] font-medium text-oz-body ring-1 ring-inset ring-oz-ink/15 transition-colors hover:bg-oz-ink/[0.06] hover:text-oz-ink sm:h-10 sm:text-[14.5px]">
               Change method
             </Link>
           )}
@@ -256,26 +258,26 @@ function OnItsWay({ w }: { w: PublisherWallet }) {
       <Heading
         title="On its way to you"
         aside={
-          <p className="font-display text-[28px] leading-none tabular-nums text-white sm:text-[32px]">
+          <p className="num text-[28px] font-semibold leading-none text-oz-ink sm:text-[32px]">
             {money(total)}
           </p>
         }
       />
-      <div className="mt-5 flex h-3 gap-[2px] overflow-hidden rounded-full bg-white/[0.05]" role="img" aria-label={stages.map((s) => `${s.label}: ${money(s.value)}`).join(", ")}>
+      <div className="mt-5 flex h-3 gap-[2px] overflow-hidden rounded-full bg-oz-ink/[0.05]" role="img" aria-label={stages.map((s) => `${s.label}: ${money(s.value)}`).join(", ")}>
         {shown.map((s) => (
-          <span key={s.key} className="h-full first:rounded-l-full last:rounded-r-full" style={{ width: `${Math.max(1.5, (s.value / Math.max(total, 1)) * 100)}%`, background: s.color }} />
+          <span key={s.key} className="pz-grow h-full first:rounded-l-full last:rounded-r-full" style={{ width: `${Math.max(1.5, (s.value / Math.max(total, 1)) * 100)}%`, background: s.color }} />
         ))}
       </div>
       <ol className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4 lg:gap-0">
         {stages.map((s, i) => (
-          <li key={s.key} className={cn("relative flex gap-3 lg:px-6 lg:first:pl-0", i > 0 && "lg:border-l lg:border-white/[0.07]")}>
+          <li key={s.key} className={cn("relative flex gap-3 lg:px-6 lg:first:pl-0", i > 0 && "lg:border-l lg:border-oz-ink/[0.07]")}>
             <span className="mt-1.5 h-3 w-3 shrink-0 rounded-full" style={{ background: s.color }} />
             <div className="min-w-0">
-              <p className="text-[14px] font-medium text-white/80">{s.label}</p>
-              <p className={cn("mt-1 font-display text-[40px] leading-none tabular-nums", s.value > 0 ? "text-[#F2EEE6]" : "text-white/35")}>{money(s.value)}</p>
-              <p className="mt-1.5 text-[12.5px] text-white/45">{s.note}</p>
+              <p className="text-[15px] font-medium text-oz-body">{s.label}</p>
+              <p className={cn("mt-1 font-display text-[44px] leading-none tabular-nums", s.value > 0 ? "text-oz-ink" : "text-oz-faint")}><CountUp>{money(s.value)}</CountUp></p>
+              <p className="mt-1.5 text-[13.5px] text-oz-faint">{s.note}</p>
             </div>
-            {i < stages.length - 1 && <ChevronRight aria-hidden="true" className="absolute -right-2 top-8 z-10 hidden h-4 w-4 rounded-full bg-[#0E0E11] text-white/30 lg:block" />}
+            {i < stages.length - 1 && <ChevronRight aria-hidden="true" className="absolute -right-2 top-8 z-10 hidden h-4 w-4 rounded-full bg-oz-surface text-oz-faint lg:block" />}
           </li>
         ))}
       </ol>
@@ -290,7 +292,7 @@ function Unlocking({ w }: { w: PublisherWallet }) {
   return (
     <Panel className="p-5 sm:p-6">
       <Heading title="Unlocking soon" />
-      <p className="mt-2 text-[13.5px] text-white/55">
+      <p className="mt-2 text-[14.5px] text-oz-muted">
         {soon.length
           ? `${money(w.maturing)} leaves the ${w.schedule.holdDays}-day hold on these days and joins your next payout.`
           : `New approved earnings wait ${w.schedule.holdDays} days so advertisers can confirm them, then join your next payout.`}
@@ -300,12 +302,12 @@ function Unlocking({ w }: { w: PublisherWallet }) {
           {soon.map((s) => {
             const d = ymd(s.date)
             return (
-              <li key={s.date} className="flex min-w-0 flex-col overflow-hidden rounded-[14px] bg-[#17171C] ring-1 ring-inset ring-white/[0.05]" aria-label={`${formatRunDate(s.date)}: ${money(s.amount)}`}>
-                <span className="px-3 pt-2.5 text-[12px] text-white/50">{d.toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" })}</span>
-                <span className="px-3 font-display text-[36px] leading-[0.95] text-white">{d.getUTCDate()}</span>
-                <span className="px-3 text-[12px] text-white/40">{d.toLocaleDateString("en-US", { month: "short", timeZone: "UTC" })}</span>
-                <span className="mt-auto truncate px-3 pb-2.5 pt-4 font-display text-[22px] leading-none tabular-nums text-[#F3E6C8]">+{money(s.amount)}</span>
-                <span className="h-[5px] bg-[#D9C29A]" style={{ width: `${Math.max(8, (s.amount / top) * 100)}%` }} />
+              <li key={s.date} className="flex min-w-0 flex-col overflow-hidden rounded-[14px] bg-oz-raised ring-1 ring-inset ring-oz-ink/[0.05]" aria-label={`${formatRunDate(s.date)}: ${money(s.amount)}`}>
+                <span className="px-3 pt-2.5 text-[13px] text-oz-muted">{d.toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" })}</span>
+                <span className="px-3 font-display text-[38px] leading-[0.95] text-oz-ink">{d.getUTCDate()}</span>
+                <span className="px-3 text-[13px] text-oz-faint">{d.toLocaleDateString("en-US", { month: "short", timeZone: "UTC" })}</span>
+                <span className="num mt-auto truncate px-3 pb-2.5 pt-4 text-[19px] font-semibold leading-none text-pz-soft">+{money(s.amount)}</span>
+                <span className="pz-grow h-[5px] bg-pz" style={{ width: `${Math.max(8, (s.amount / top) * 100)}%` }} />
               </li>
             )
           })}
@@ -326,32 +328,32 @@ function PaidToYou({ w, invoices }: { w: PublisherWallet; invoices: InvoiceRow[]
         title="Paid to you"
         aside={
           w.payouts.length > 0 ? (
-            <Link href={href("history")} className="text-[13.5px] font-semibold text-pz-soft hover:text-white">
+            <Link href={href("history")} className="text-[14.5px] font-semibold text-pz-soft hover:text-oz-ink">
               All payments
             </Link>
           ) : undefined
         }
       />
-      <p className="mt-4 font-display text-[64px] leading-[0.9] tabular-nums text-[#7BD8A8]">{money(w.paidOut)}</p>
-      <p className="mt-2 text-[13.5px] text-white/55">
+      <p className="mt-4 font-display text-[64px] leading-[0.9] tabular-nums text-oz-good"><CountUp>{money(w.paidOut)}</CountUp></p>
+      <p className="mt-2 text-[14.5px] text-oz-muted">
         {paid.length
           ? `In ${paid.length} payment${paid.length === 1 ? "" : "s"} since ${new Date(first.processedAt ?? first.createdAt).toLocaleDateString("en-US", { month: "long", year: "numeric" })}`
           : `Your first payout goes out on a payout day once you reach ${money(w.minimum)}.`}
       </p>
       {recent.length > 0 && (
-        <ul className="mt-5 divide-y divide-white/[0.06] border-y border-white/[0.06]">
+        <ul className="mt-5 divide-y divide-oz-ink/[0.06] border-y border-oz-ink/[0.06]">
           {recent.map((p) => {
             const st = PAYOUT_STATUS[p.status] ?? PAYOUT_STATUS.cancelled
             return (
               <li key={p.id} className="flex items-center gap-3 py-3">
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[14px] font-medium text-white">{day(p.processedAt ?? p.createdAt)}</span>
-                  <span className="block truncate text-[12.5px] text-white/45">{p.method}</span>
+                  <span className="block truncate text-[15px] font-medium text-oz-ink">{day(p.processedAt ?? p.createdAt)}</span>
+                  <span className="block truncate text-[13.5px] text-oz-faint">{p.method}</span>
                 </span>
                 {p.status !== "completed" && <Pill tone={st.tone}>{st.label}</Pill>}
-                <span className="font-display text-[24px] tabular-nums text-[#F2EEE6]">{money(p.net)}</span>
+                <span className="num text-[20px] font-semibold text-oz-ink">{money(p.net)}</span>
                 {p.status === "completed" ? (
-                  <Link href={`/receipt/payout/${p.id}`} target="_blank" aria-label={`Receipt for payout ${p.id}`} className="flex h-8 w-8 items-center justify-center rounded-full text-pz-soft hover:bg-white/[0.06]">
+                  <Link href={`/receipt/payout/${p.id}`} target="_blank" aria-label={`Receipt for payout ${p.id}`} className="flex h-8 w-8 items-center justify-center rounded-full text-pz-soft hover:bg-oz-ink/[0.06]">
                     <Receipt className="h-4 w-4" />
                   </Link>
                 ) : (
@@ -363,16 +365,16 @@ function PaidToYou({ w, invoices }: { w: PublisherWallet; invoices: InvoiceRow[]
         </ul>
       )}
       {latest && (
-        <Link href={`/invoice/${latest.id}`} className="mt-4 flex items-center gap-3 rounded-2xl bg-white/[0.04] px-4 py-3 transition-colors hover:bg-white/[0.07]">
+        <Link href={`/invoice/${latest.id}`} className="mt-4 flex items-center gap-3 rounded-2xl bg-oz-ink/[0.04] px-4 py-3 transition-colors hover:bg-oz-ink/[0.07]">
           <FileText className="h-5 w-5 shrink-0 text-pz-soft" />
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-[14px] font-medium text-white">Invoice for {periodLabel(latest.periodStart, latest.periodEnd)}</span>
-            <span className="mt-0.5 flex items-center gap-2 text-[12px] text-white/45">
+            <span className="block truncate text-[15px] font-medium text-oz-ink">Invoice for {periodLabel(latest.periodStart, latest.periodEnd)}</span>
+            <span className="mt-0.5 flex items-center gap-2 text-[13px] text-oz-faint">
               <Pill tone={(INVOICE_STATUS[latest.status] ?? INVOICE_STATUS.issued).tone}>{(INVOICE_STATUS[latest.status] ?? INVOICE_STATUS.issued).label}</Pill>
               <span className="truncate">{latest.number}</span>
             </span>
           </span>
-          <span className="font-display text-[24px] tabular-nums text-[#F2EEE6]">{money(latest.total)}</span>
+          <span className="num text-[20px] font-semibold text-oz-ink">{money(latest.total)}</span>
         </Link>
       )}
     </Panel>
@@ -381,18 +383,18 @@ function PaidToYou({ w, invoices }: { w: PublisherWallet; invoices: InvoiceRow[]
 
 /* ------------------------------------------------------------------- history */
 
-function BigFigure({ label, value, tone = "text-white", facts }: { label: string; value: string; tone?: string; facts: [string, string][] }) {
+function BigFigure({ label, value, tone = "text-oz-ink", facts }: { label: string; value: string; tone?: string; facts: [string, string][] }) {
   return (
     <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
       <div>
-        <p className="text-[14px] text-white/55">{label}</p>
-        <p className={cn("mt-1 font-display text-[72px] leading-[0.9] tabular-nums sm:text-[104px]", tone)}>{value}</p>
+        <p className="text-[15px] text-oz-muted">{label}</p>
+        <p className={cn("mt-1 font-display text-[72px] leading-[0.9] tabular-nums sm:text-[104px]", tone)}><CountUp>{value}</CountUp></p>
       </div>
       <dl className="flex flex-wrap gap-x-10 gap-y-4 pb-1">
         {facts.map(([k, v]) => (
           <div key={k}>
-            <dt className="text-[13px] text-white/50">{k}</dt>
-            <dd className="mt-1 font-display text-[34px] leading-none tabular-nums text-[#F2EEE6]">{v}</dd>
+            <dt className="text-[14px] text-oz-muted">{k}</dt>
+            <dd className="num mt-1.5 text-[24px] font-semibold leading-none text-oz-ink">{v}</dd>
           </div>
         ))}
       </dl>
@@ -435,7 +437,7 @@ function History({ w, status, settles }: { w: PublisherWallet; status?: string; 
       <BigFigure
         label="Paid to you, all time"
         value={money(w.paidOut)}
-        tone="text-[#7BD8A8]"
+        tone="text-oz-good"
         facts={[
           [`Paid in ${year}`, money(thisYear)],
           ["Being sent", money(w.inPayout)],
@@ -444,19 +446,19 @@ function History({ w, status, settles }: { w: PublisherWallet; status?: string; 
       />
 
       <Panel className="p-5 sm:p-6">
-        <Heading title="Paid per month" aside={<p className="text-[13px] text-white/45">The last 12 months, after fees</p>} />
+        <Heading title="Paid per month" aside={<p className="text-[14px] text-oz-faint">The last 12 months, after fees</p>} />
         <div className="mt-7 flex h-[180px] items-end gap-1.5 sm:gap-2.5" role="list" aria-label="Amount paid per month">
           {months.map((m, i) => (
             <div key={m.key} role="listitem" aria-label={`${m.label}: ${money(m.value)}`} className="group relative flex h-full min-w-0 flex-1 flex-col justify-end">
-              {m.value > 0 && <span className="mb-1.5 hidden truncate text-center font-display text-[13px] tabular-nums text-white/70 sm:block">{short(m.value)}</span>}
-              <span className={cn("pointer-events-none absolute top-0 z-10 -translate-y-full whitespace-nowrap rounded-lg border border-white/10 bg-[#11231B] px-2 py-1 text-[11.5px] text-white opacity-0 transition-opacity group-hover:opacity-100", tipSide(i, months.length))}>
+              {m.value > 0 && <span className="mb-1.5 hidden truncate text-center num text-[13px] font-medium text-oz-body sm:block">{short(m.value)}</span>}
+              <span className={cn("pointer-events-none absolute top-0 z-10 -translate-y-full whitespace-nowrap rounded-lg border border-oz-ink/10 bg-[#11231B] px-2 py-1 text-[12.5px] text-white opacity-0 transition-opacity group-hover:opacity-100", tipSide(i, months.length))}>
                 {m.label}: {money(m.value)}
               </span>
               <span
-                className={cn("block rounded-t-[4px] transition-colors", m.value > 0 ? "bg-[#D9C29A] group-hover:bg-[#F3E6C8]" : "bg-white/[0.06]")}
+                className={cn("block rounded-t-[4px] transition-colors", m.value > 0 ? "bg-pz group-hover:bg-[#F3E6C8]" : "bg-oz-ink/[0.06]")}
                 style={{ height: `${m.value > 0 ? Math.max(4, (m.value / top) * 132) : 2}px` }}
               />
-              <span className="mt-2 block truncate text-center text-[11px] text-white/45">{m.label}</span>
+              <span className="mt-2 block truncate text-center text-[12px] text-oz-faint">{m.label}</span>
             </div>
           ))}
         </div>
@@ -464,7 +466,7 @@ function History({ w, status, settles }: { w: PublisherWallet; status?: string; 
 
       <section className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-display text-[36px] leading-none text-[#F2EEE6] sm:text-[44px]">
+          <h2 className="font-display text-[38px] leading-none text-oz-ink sm:text-[46px]">
             {list.length} payout{list.length === 1 ? "" : "s"}
           </h2>
           <div className="flex flex-wrap gap-1.5">
@@ -472,7 +474,7 @@ function History({ w, status, settles }: { w: PublisherWallet; status?: string; 
               <Link
                 key={f.key || "all"}
                 href={href("history", f.key ? `status=${f.key}` : "")}
-                className={cn("rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition-colors", active === f.key ? "bg-[#D9C29A] text-[#120F0A]" : "bg-white/[0.05] text-white/60 hover:text-white")}
+                className={cn("rounded-full px-3.5 py-1.5 text-[14px] font-semibold transition-colors", active === f.key ? "bg-pz text-[#120F0A]" : "bg-oz-ink/[0.05] text-oz-muted hover:text-oz-ink")}
               >
                 {f.label}
               </Link>
@@ -490,26 +492,26 @@ function History({ w, status, settles }: { w: PublisherWallet; status?: string; 
               const inv = settles.get(p.id)
               const facts = [`Payout #${p.id}`, p.reference ? `Ref ${p.reference}` : "", inv?.length ? `Settles ${inv.join(", ")}` : "", p.status === "rejected" && p.reason ? p.reason : ""].filter(Boolean)
               return (
-                <li key={p.id} className="z-ticket grid grid-cols-[minmax(0,1fr)_auto] rounded-[18px] bg-[#0E0E11]" style={{ "--z-stub": "136px" } as CSSProperties}>
+                <li key={p.id} className="z-ticket grid grid-cols-[minmax(0,1fr)_auto] rounded-[18px] bg-oz-surface" style={{ "--z-stub": "136px" } as CSSProperties}>
                   <div className="flex min-w-0 items-center gap-3.5 px-4 py-3.5 sm:px-5">
                     <DateTile date={new Date(p.processedAt ?? p.createdAt)} />
                     <span className="min-w-0">
                       <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                        <span className="text-[15px] font-semibold text-white">{p.method}</span>
+                        <span className="text-[16px] font-semibold text-oz-ink">{p.method}</span>
                         <Pill tone={st.tone}>{st.label}</Pill>
                       </span>
-                      {p.destination && p.destination !== p.method && <span className="mt-0.5 block truncate text-[13px] text-white/55">to {p.destination}</span>}
-                      <span className="mt-0.5 block truncate text-[12px] text-white/40">{facts.join(", ")}</span>
+                      {p.destination && p.destination !== p.method && <span className="mt-0.5 block truncate text-[14px] text-oz-muted">to {p.destination}</span>}
+                      <span className="mt-0.5 block truncate text-[13px] text-oz-faint">{facts.join(", ")}</span>
                     </span>
                   </div>
-                  <div className="flex w-[136px] flex-col items-end justify-center gap-1 border-l-2 border-dashed border-[#000000] bg-[#17171C] px-4 py-3">
-                    <span className="font-display text-[30px] leading-none tabular-nums text-[#F3E6C8]">{money(p.net)}</span>
+                  <div className="flex w-[136px] flex-col items-end justify-center gap-1 border-l-2 border-dashed border-oz-canvas bg-oz-raised px-4 py-3">
+                    <span className="num text-[21px] font-semibold leading-none text-pz-soft">{money(p.net)}</span>
                     {p.status === "completed" ? (
-                      <Link href={`/receipt/payout/${p.id}`} target="_blank" className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-pz-soft hover:text-white">
+                      <Link href={`/receipt/payout/${p.id}`} target="_blank" className="inline-flex items-center gap-1 text-[13.5px] font-semibold text-pz-soft hover:text-oz-ink">
                         <Receipt className="h-3.5 w-3.5" /> Receipt
                       </Link>
                     ) : (
-                      p.fee > 0 && <span className="text-[11.5px] text-white/45">fee {money(p.fee)}</span>
+                      p.fee > 0 && <span className="text-[12.5px] text-oz-faint">fee {money(p.fee)}</span>
                     )}
                   </div>
                 </li>
@@ -532,7 +534,7 @@ function Invoices({ invoices, holdDays }: { invoices: InvoiceRow[]; holdDays: nu
       <BigFigure
         label={open.length ? `Open, paid with your next payouts` : "Nothing open"}
         value={money(open.reduce((t, i) => t + i.total, 0))}
-        tone="text-[#F3E6C8]"
+        tone="text-pz-soft"
         facts={[
           ["Paid invoices", money(paid.reduce((t, i) => t + i.total, 0))],
           ["Conversions invoiced", invoices.reduce((t, i) => t + i.conversions, 0).toLocaleString("en-US")],
@@ -540,8 +542,8 @@ function Invoices({ invoices, holdDays }: { invoices: InvoiceRow[]; holdDays: nu
       />
       <section className="space-y-4">
         <div>
-          <h2 className="font-display text-[36px] leading-none text-[#F2EEE6] sm:text-[44px]">Your statements from OfferZoro</h2>
-          <p className="mt-2 max-w-[640px] text-[13.5px] text-white/55">
+          <h2 className="font-display text-[38px] leading-none text-oz-ink sm:text-[46px]">Your statements from OfferZoro</h2>
+          <p className="mt-2 max-w-[640px] text-[14.5px] text-oz-muted">
             Each invoice lists what you earned for a month (or for one offer). Open invoices are paid automatically with your next payout once the earnings are {holdDays} days old.
           </p>
         </div>
@@ -555,26 +557,26 @@ function Invoices({ invoices, holdDays }: { invoices: InvoiceRow[]; holdDays: nu
               const st = INVOICE_STATUS[i.status] ?? INVOICE_STATUS.issued
               return (
                 <li key={i.id}>
-                  <Link href={`/invoice/${i.id}`} className="z-ticket grid grid-cols-[minmax(0,1fr)_auto] rounded-[18px] bg-[#0E0E11] transition-colors hover:bg-[#121216]" style={{ "--z-stub": "136px" } as CSSProperties}>
+                  <Link href={`/invoice/${i.id}`} className="z-ticket grid grid-cols-[minmax(0,1fr)_auto] rounded-[18px] bg-oz-surface transition-colors hover:bg-oz-raised" style={{ "--z-stub": "136px" } as CSSProperties}>
                     <span className="flex min-w-0 items-center gap-3.5 px-4 py-3.5 sm:px-5">
-                      <span className="flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-[12px] bg-[#D9C29A]/12 text-[#D9C29A]">
+                      <span className="flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-[12px] bg-pz/12 text-pz-text">
                         <FileText className="h-5 w-5" />
                       </span>
                       <span className="min-w-0">
                         <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                          <span className="text-[15px] font-semibold text-white">{periodLabel(i.periodStart, i.periodEnd)}</span>
+                          <span className="text-[16px] font-semibold text-oz-ink">{periodLabel(i.periodStart, i.periodEnd)}</span>
                           <Pill tone={st.tone}>{st.label}</Pill>
                         </span>
-                        <span className="mt-0.5 block truncate text-[13px] text-white/55">{i.offerName ?? "All offers"}, {i.conversions.toLocaleString("en-US")} conversions</span>
-                        <span className="mt-0.5 block truncate text-[12px] text-white/40">
+                        <span className="mt-0.5 block truncate text-[14px] text-oz-muted">{i.offerName ?? "All offers"}, {i.conversions.toLocaleString("en-US")} conversions</span>
+                        <span className="mt-0.5 block truncate text-[13px] text-oz-faint">
                           {i.number}
                           {i.status === "paid" && i.paidAt ? `, paid ${day(i.paidAt)}` : ""}
                         </span>
                       </span>
                     </span>
-                    <span className="flex w-[136px] flex-col items-end justify-center gap-1 border-l-2 border-dashed border-[#000000] bg-[#17171C] px-4 py-3">
-                      <span className="font-display text-[30px] leading-none tabular-nums text-[#F3E6C8]">{money(i.total)}</span>
-                      <span className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-pz-soft">
+                    <span className="flex w-[136px] flex-col items-end justify-center gap-1 border-l-2 border-dashed border-oz-canvas bg-oz-raised px-4 py-3">
+                      <span className="num text-[21px] font-semibold leading-none text-pz-soft">{money(i.total)}</span>
+                      <span className="inline-flex items-center gap-1 text-[13.5px] font-semibold text-pz-soft">
                         View <ArrowUpRight className="h-3.5 w-3.5" />
                       </span>
                     </span>
@@ -595,29 +597,29 @@ function Method({ w }: { w: PublisherWallet }) {
   return (
     <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
       <section className="space-y-4">
-        <h2 className="font-display text-[36px] leading-none text-[#F2EEE6] sm:text-[44px]">{w.method ? "Where we send your money" : "Add where we should send your money"}</h2>
+        <h2 className="font-display text-[38px] leading-none text-oz-ink sm:text-[46px]">{w.method ? "Where we send your money" : "Add where we should send your money"}</h2>
         <MethodCard methods={w.methods} current={w.method} look="card" />
-        <p className="flex max-w-[460px] items-start gap-2.5 text-[13px] text-white/55">
-          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#7BD8A8]" /> For your safety, changing payout details needs a code from your email, and new details wait 24 hours before money is sent to them.
+        <p className="flex max-w-[460px] items-start gap-2.5 text-[14px] text-oz-muted">
+          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-oz-good" /> For your safety, changing payout details needs a code from your email, and new details wait 24 hours before money is sent to them.
         </p>
       </section>
 
       <div className="space-y-5">
         <Panel className="overflow-hidden">
           <Heading title="Methods and fees" className="px-5 pt-5 sm:px-6" />
-          <ul className="mt-4 divide-y divide-white/[0.06] border-t border-white/[0.06]">
+          <ul className="mt-4 divide-y divide-oz-ink/[0.06] border-t border-oz-ink/[0.06]">
             {w.methods.map((m) => (
-              <li key={m.key} className={cn("flex items-center gap-3 px-5 py-3.5 sm:px-6", w.method?.key === m.key && "bg-[#D9C29A]/[0.07]")}>
+              <li key={m.key} className={cn("flex items-center gap-3 px-5 py-3.5 sm:px-6", w.method?.key === m.key && "bg-pz/[0.07]")}>
                 <span className="min-w-0 flex-1">
-                  <span className="flex items-center gap-2 text-[14.5px] font-semibold text-white">
+                  <span className="flex items-center gap-2 text-[15.5px] font-semibold text-oz-ink">
                     {m.label}
-                    {w.method?.key === m.key && <Pill tone="bg-[#D9C29A] text-[#120F0A]">Yours</Pill>}
+                    {w.method?.key === m.key && <Pill tone="bg-pz text-[#120F0A]">Yours</Pill>}
                   </span>
-                  <span className="block text-[12.5px] text-white/50">{m.blurb}</span>
+                  <span className="block text-[13.5px] text-oz-muted">{m.blurb}</span>
                 </span>
                 <span className="shrink-0 text-right">
-                  <span className="block font-display text-[18px] leading-none tabular-nums text-white">${m.minimum} min</span>
-                  <span className="mt-1 block text-[12px] text-white/50">
+                  <span className="num block text-[16px] font-semibold leading-none text-oz-ink">${m.minimum} min</span>
+                  <span className="mt-1 block text-[13px] text-oz-muted">
                     {m.feeFixed > 0 || m.feePercent > 0 ? [m.feePercent > 0 ? `${m.feePercent}%` : "", m.feeFixed > 0 ? `$${m.feeFixed}` : ""].filter(Boolean).join(" + ") + " fee" : "No fee"}
                   </span>
                 </span>
@@ -628,7 +630,7 @@ function Method({ w }: { w: PublisherWallet }) {
 
         <Panel className="p-5 sm:p-6">
           <Heading title={w.schedule.label} />
-          <ul className="mt-4 space-y-3 text-[13.5px] text-white/65">
+          <ul className="mt-4 space-y-3 text-[14.5px] text-oz-body">
             <li className="flex gap-3">
               <CalendarClock className="mt-0.5 h-4 w-4 shrink-0 text-pz-soft" /> Payouts are created automatically on each payout day (India time) and usually arrive within 1 to 3 business days.
             </li>

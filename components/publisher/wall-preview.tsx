@@ -38,7 +38,7 @@ export function WallPreview({
 
   return (
     <div className={cn("mx-auto w-[280px]", className)}>
-      <div className="rounded-[42px] bg-gradient-to-b from-[#2A2C38] to-[#10221A] p-[7px] shadow-[0_50px_90px_-40px_rgba(0,0,0,0.95),0_0_0_1px_rgba(255,255,255,0.1)]">
+      <div className="rounded-[42px] bg-gradient-to-b from-[#2E2E35] to-[#0E0E11] p-[7px] shadow-[0_50px_90px_-40px_rgb(var(--pz-shade)/calc(var(--pz-k)*0.95)),0_0_0_1px_rgba(255,255,255,0.1)]">
         <div className={cn("relative h-[520px] overflow-hidden rounded-[35px]", dark ? "bg-[#07080D] text-white" : "bg-[#F6F7F9] text-[#11131C]")}>
           <div
             aria-hidden="true"
@@ -78,7 +78,7 @@ export function WallPreview({
             </div>
           </div>
           <div className="relative px-3.5 pt-3">
-            <div className={cn("flex h-8 items-center gap-2 rounded-lg border px-2.5 text-[11px]", dark ? "border-white/[0.07] bg-white/[0.05] text-white/40" : "border-[#E7E9EF] bg-white text-[#8A8FA3]")}>
+            <div className={cn("flex h-8 items-center gap-2 rounded-lg border px-2.5 text-[11px]", dark ? "border-white/[0.07] bg-white/[0.05] text-white/60" : "border-[#E7E9EF] bg-white text-[#8A8FA3]")}>
               <Search className="h-3.5 w-3.5" /> Search offers
             </div>
             <p className="mt-3.5 text-[12px] font-semibold">All offers</p>
@@ -97,7 +97,7 @@ export function WallPreview({
                 </div>
               ))}
             </div>
-            <p className={cn("mt-3 text-center text-[10px]", dark ? "text-white/30" : "text-[#8A8FA3]")}>Sample offers · real ones load in your wall</p>
+            <p className={cn("mt-3 text-center text-[10.5px]", dark ? "text-white/55" : "text-[#5F6479]")}>Sample offers. Real ones load in your wall.</p>
           </div>
         </div>
       </div>
@@ -121,14 +121,14 @@ export function ColorField({ value, onChange, id }: { value: string; onChange: (
             onClick={() => onChange(c)}
             aria-label={`Use colour ${c}`}
             aria-pressed={on}
-            className={cn("flex h-9 w-9 items-center justify-center rounded-full ring-offset-2 ring-offset-[#0E0E11] transition-transform active:scale-95", on && "ring-2 ring-white")}
+            className={cn("flex h-9 w-9 items-center justify-center rounded-full ring-offset-2 ring-offset-oz-surface transition-transform active:scale-95", on && "ring-2 ring-oz-ink")}
             style={{ background: c }}
           >
             {on && <Check className="h-4 w-4" style={{ color: textOn(c) }} strokeWidth={3} />}
           </button>
         )
       })}
-      <label className="relative flex h-9 items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] pl-1 pr-3 text-[12.5px] text-white/70">
+      <label className="relative flex h-9 items-center gap-2 rounded-full border border-oz-ink/10 bg-oz-ink/[0.04] pl-1 pr-3 text-[13.5px] text-oz-body">
         <input
           id={id}
           type="color"
@@ -156,16 +156,16 @@ export function ThemeField({ value, onChange }: { value: string; onChange: (v: "
             onClick={() => onChange(t)}
             aria-pressed={on}
             className={cn(
-              "flex items-center gap-3 rounded-2xl border p-3 text-left transition-colors",
-              on ? "border-pz/60 bg-pz/[0.1]" : "border-white/[0.08] bg-white/[0.02] hover:border-white/[0.16]",
+              "pz-press flex items-center gap-3 rounded-2xl border p-3 text-left",
+              on ? "border-pz-text/50 bg-pz/[0.12]" : "border-oz-ink/[0.08] bg-oz-ink/[0.02] hover:border-oz-ink/[0.16]",
             )}
           >
             <span className={cn("flex h-9 w-9 items-center justify-center rounded-xl", t === "dark" ? "bg-[#07080D] text-white ring-1 ring-white/10" : "bg-[#F6F7F9] text-[#11131C]")}>
               {t === "dark" ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
             </span>
             <span>
-              <span className="block text-[14px] font-medium capitalize text-white">{t}</span>
-              <span className="block text-[12px] text-white/45">{t === "dark" ? "Black, glowing accents" : "Bright and clean"}</span>
+              <span className="block text-[15px] font-medium capitalize text-oz-ink">{t}</span>
+              <span className="block text-[13px] text-oz-faint">{t === "dark" ? "Black, glowing accents" : "Bright and clean"}</span>
             </span>
           </button>
         )

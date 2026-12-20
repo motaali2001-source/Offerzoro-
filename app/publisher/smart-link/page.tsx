@@ -17,7 +17,7 @@ export default async function SmartLinkPage() {
   return (
     <Screen>
       <div>
-        <Link href="/publisher/offers" className="inline-flex items-center gap-1.5 rounded-full py-1 pr-2 text-[13px] font-medium text-white/50 hover:text-white">
+        <Link href="/publisher/offers" className="inline-flex items-center gap-1.5 rounded-full py-1 pr-2 text-[14px] font-medium text-oz-muted hover:text-oz-ink">
           <ArrowLeft className="h-4 w-4" /> Offers
         </Link>
         <ScreenHeader

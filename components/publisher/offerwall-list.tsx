@@ -23,9 +23,9 @@ import {
 
 
 const REVIEW_LABEL: Record<string, { text: string; cls: string; dot: string }> = {
-  pending: { text: "In review", cls: "bg-[#F59E0B]/15 text-[#F6C454]", dot: "bg-[#F6C454]" },
-  rejected: { text: "Needs changes", cls: "bg-[#EF4444]/15 text-[#FF8080]", dot: "bg-[#FF8080]" },
-  suspended: { text: "Paused by our team", cls: "bg-[#EF4444]/15 text-[#FF8080]", dot: "bg-[#FF8080]" },
+  pending: { text: "In review", cls: "bg-oz-warn/15 text-oz-warn", dot: "bg-oz-warn" },
+  rejected: { text: "Needs changes", cls: "bg-oz-bad/15 text-oz-bad", dot: "bg-oz-bad" },
+  suspended: { text: "Paused by our team", cls: "bg-oz-bad/15 text-oz-bad", dot: "bg-oz-bad" },
 }
 
 export function OfferwallList({ offerwalls, reviews = {}, maxWalls }: { offerwalls: Offerwall[]; reviews?: Record<number, string>; maxWalls?: number }) {
@@ -57,7 +57,7 @@ export function OfferwallList({ offerwalls, reviews = {}, maxWalls }: { offerwal
         return (
           <article
             key={wall.id}
-            className="relative overflow-hidden rounded-[22px] border border-white/[0.07] bg-[linear-gradient(180deg,rgba(255,255,255,0.04),rgba(255,255,255,0.014))]"
+            className="relative overflow-hidden rounded-[22px] pz-card"
           >
             <div
               aria-hidden="true"
@@ -74,23 +74,23 @@ export function OfferwallList({ offerwalls, reviews = {}, maxWalls }: { offerwal
                 </span>
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <h3 className="truncate text-[17px] font-semibold tracking-[-0.02em] text-white">{wall.name}</h3>
+                    <h3 className="truncate text-[17px] font-semibold tracking-[-0.015em] text-oz-ink">{wall.name}</h3>
                     {(() => {
                       const rv = !wall.isActive ? REVIEW_LABEL[reviews[wall.id] ?? ""] : undefined
                       return (
                         <span
                           className={cn(
-                            "inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 py-0.5 text-[11.5px] font-medium",
-                            wall.isActive ? "bg-[#10B981]/15 text-[#3DDC97]" : rv ? rv.cls : "bg-white/[0.06] text-white/50",
+                            "inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 py-0.5 text-[12.5px] font-medium",
+                            wall.isActive ? "bg-oz-good/15 text-oz-good" : rv ? rv.cls : "bg-oz-ink/[0.06] text-oz-muted",
                           )}
                         >
-                          <span className={cn("h-1.5 w-1.5 rounded-full", wall.isActive ? "bg-[#3DDC97]" : rv ? rv.dot : "bg-white/40")} />
+                          <span className={cn("h-1.5 w-1.5 rounded-full", wall.isActive ? "bg-oz-good" : rv ? rv.dot : "bg-oz-ink/40")} />
                           {wall.isActive ? "Live" : rv ? rv.text : "Paused"}
                         </span>
                       )
                     })()}
                   </div>
-                  <p className="mt-0.5 truncate text-[13px] text-white/50">
+                  <p className="mt-0.5 truncate text-[14px] text-oz-muted">
                     $1 = {wall.pointsPerDollar.toLocaleString("en-US")} {wall.currencyName} · {wall.theme === "light" ? "Light" : "Dark"} theme
                   </p>
                 </div>
@@ -102,9 +102,9 @@ export function OfferwallList({ offerwalls, reviews = {}, maxWalls }: { offerwal
                   ["Clicks", wall.totalClicks.toLocaleString("en-US")],
                   ["Conversions", wall.totalConversions.toLocaleString("en-US")],
                 ].map(([k, v]) => (
-                  <div key={k} className="rounded-2xl bg-white/[0.035] px-3 py-2.5">
-                    <dd className="font-display text-[16px] font-semibold tracking-[-0.03em] tabular-nums text-white">{v}</dd>
-                    <dt className="text-[11.5px] text-white/45">{k}</dt>
+                  <div key={k} className="rounded-2xl bg-oz-ink/[0.035] px-3 py-2.5">
+                    <dd className="num text-[17px] font-semibold tracking-[-0.015em] tabular-nums text-oz-ink">{v}</dd>
+                    <dt className="text-[12.5px] text-oz-faint">{k}</dt>
                   </div>
                 ))}
               </dl>
@@ -126,13 +126,13 @@ export function OfferwallList({ offerwalls, reviews = {}, maxWalls }: { offerwal
                   onClick={() => setConfirm(wall)}
                   disabled={deletingId === wall.id}
                   aria-label={`Delete ${wall.name}`}
-                  className="h-10 w-10 rounded-full text-[#FF8080] hover:text-[#FF9A9A]"
+                  className="h-10 w-10 rounded-full text-oz-bad hover:text-oz-bad"
                 >
                   {deletingId === wall.id ? <Loader2 className="animate-spin" /> : <Trash2 />}
                 </Button>
               </div>
             </div>
-            <p className="relative border-t border-white/[0.05] px-4 py-2.5 text-[12px] text-white/40 sm:px-5">
+            <p className="relative border-t border-oz-ink/[0.05] px-4 py-2.5 text-[13px] text-oz-faint sm:px-5">
               {ctr.toFixed(1)}% of views turn into clicks
             </p>
           </article>
@@ -140,11 +140,11 @@ export function OfferwallList({ offerwalls, reviews = {}, maxWalls }: { offerwal
       })}
 
       {!canCreate && (
-        <p className="px-1 pt-1 text-[13px] text-white/45">You&apos;re using all {limit} offerwall{limit === 1 ? "" : "s"}. Delete one to create another.</p>
+        <p className="px-1 pt-1 text-[14px] text-oz-faint">You&apos;re using all {limit} offerwall{limit === 1 ? "" : "s"}. Delete one to create another.</p>
       )}
 
       <AlertDialog open={!!confirm} onOpenChange={(o) => !o && setConfirm(null)}>
-        <AlertDialogContent className="rounded-[26px] border border-white/10 bg-[#0A0A0C]">
+        <AlertDialogContent className="rounded-[26px] border border-oz-ink/10 bg-oz-surface">
           <AlertDialogHeader>
             <AlertDialogTitle>Delete “{confirm?.name}”?</AlertDialogTitle>
             <AlertDialogDescription>
