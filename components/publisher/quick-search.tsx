@@ -153,7 +153,7 @@ export function QuickSearch({ compact = false }: { compact?: boolean }) {
             window.setTimeout(() => window.dispatchEvent(new Event(GOAL_EVENT)), 200)
           },
         },
-        { id: "payout", label: "Request a payout", icon: Wallet, keywords: "withdraw cash out", run: () => go("/publisher/payments") },
+        { id: "payout", label: "Withdraw now", icon: Wallet, keywords: "withdraw cash out request payout", run: () => go("/publisher/payments?withdraw=1") },
         { id: "new-wall", label: "Create an offerwall", icon: Plus, keywords: "new wall", run: () => go("/publisher/offerwall/new") },
         { id: "test-pb", label: "Test my postback", icon: Webhook, keywords: "send test", run: () => go("/publisher/postbacks") },
         { id: "docs", label: "Integration docs", icon: BookOpen, keywords: "help guide api", run: () => go("/docs") },

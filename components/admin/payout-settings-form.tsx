@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
-import { CalendarClock, ChevronLeft, ChevronRight, Loader2, Save, Wallet } from "lucide-react"
+import { CalendarClock, ChevronLeft, ChevronRight, Loader2, Save, Wallet, Zap } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Panel } from "@/components/shared/ui-kit"
@@ -321,6 +321,33 @@ export function PayoutSettingsForm({ initial, canEdit }: { initial: PayoutSettin
               )
             })}
           </ul>
+        </fieldset>
+      </Panel>
+
+      <Panel icon={Zap} title="Withdraw now" description="Publishers can take money that has passed the hold before the payout day. Each request lands in your payout list to pay like any other; the early fee comes off on top of the method's fee.">
+        <fieldset disabled={!canEdit} className="space-y-4">
+          <label className="flex items-center justify-between gap-4 rounded-xl border border-[#E4E7EE] px-4 py-3">
+            <span>
+              <span className="block text-[14px] font-semibold text-[#0F1222]">Let publishers withdraw early</span>
+              <span className="block text-[12.5px] text-[#5F6479]">Off: money only goes out on payout days.</span>
+            </span>
+            <Switch checked={s.early.enabled} onChange={(v) => set({ early: { ...s.early, enabled: v } })} label="Let publishers withdraw early" />
+          </label>
+          <div className={cn("grid gap-4 sm:grid-cols-3", !s.early.enabled && "opacity-60")}>
+            <label className="block space-y-1.5">
+              <span className="block text-[13px] font-medium text-[#3D4152]">Early fee (%)</span>
+              <Input type="number" min={0} max={20} step="0.1" value={s.early.feePercent} onChange={(e) => set({ early: { ...s.early, feePercent: Number(e.target.value) } })} className="h-9 w-28 tabular-nums" />
+            </label>
+            <label className="block space-y-1.5">
+              <span className="block text-[13px] font-medium text-[#3D4152]">Early fee, fixed ($)</span>
+              <Input type="number" min={0} step="0.01" value={s.early.feeFixed} onChange={(e) => set({ early: { ...s.early, feeFixed: Number(e.target.value) } })} className="h-9 w-28 tabular-nums" />
+            </label>
+            <label className="block space-y-1.5">
+              <span className="block text-[13px] font-medium text-[#3D4152]">Smallest withdrawal ($)</span>
+              <Input type="number" min={0} step="0.01" value={s.early.minimum} onChange={(e) => set({ early: { ...s.early, minimum: Number(e.target.value) } })} className="h-9 w-28 tabular-nums" />
+              <span className="block text-[12px] text-[#8A8FA3]">A method&apos;s own minimum still applies when higher.</span>
+            </label>
+          </div>
         </fieldset>
       </Panel>
 

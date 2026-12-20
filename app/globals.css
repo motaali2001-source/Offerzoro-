@@ -969,6 +969,9 @@
   --pz-glow-a: rgba(217, 194, 154, 0.09);
   --pz-glow-b: rgba(110, 18, 36, 0.2);
   --pz-grain: 0.05;
+  /* chart bars: the accent, and the grey for bars that are context */
+  --pz-bar: #D9C29A;
+  --pz-bar-mute: #4F4B44;
   --background: #000000;
   --foreground: #F5F1EA;
   --card: #0F0F12;
@@ -1061,6 +1064,8 @@
   --pz-glow-a: rgba(205, 176, 124, 0.3);
   --pz-glow-b: rgba(110, 18, 36, 0.06);
   --pz-grain: 0.035;
+  --pz-bar: #A9864F;
+  --pz-bar-mute: #CBC6BC;
   --background: #F1F1ED;
   --foreground: #16140F;
   --card: #FFFFFF;
@@ -1202,6 +1207,17 @@
 @keyframes pz-bar { from { transform: scaleY(0); } }
 .pz-bar { transform-origin: bottom center; transform-box: fill-box; animation: pz-bar 0.9s var(--pz-ease) both; }
 
+/* Lines that arrive in a list (more transactions, an opened line) */
+.pz-row-in { animation: pz-rise 0.45s var(--pz-ease) both; }
+
+/* A card you were sent to lights up for a moment */
+@keyframes pz-flash {
+  0% { outline-color: transparent; }
+  25% { outline-color: color-mix(in srgb, var(--pz-bar) 65%, transparent); }
+  100% { outline-color: transparent; }
+}
+.pz [data-flash] { outline: 3px solid transparent; outline-offset: 4px; animation: pz-flash 1.6s ease-out both; }
+
 /* Small things that appear: badges and checks */
 @keyframes pz-pop {
   0% { opacity: 0; transform: scale(0.6); }
@@ -1286,7 +1302,7 @@ html.pz-vt::view-transition-new(root) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pz-enter > *, .pz-count, .pz-grow, .pz-bar, .pz-arc, .pz-pop, .pz-ring, .pz-live, .pz-fade { animation: none; opacity: 1; }
+  .pz-enter > *, .pz-count, .pz-grow, .pz-bar, .pz-arc, .pz-pop, .pz-ring, .pz-live, .pz-fade, .pz-row-in, .pz [data-flash] { animation: none; opacity: 1; }
   .pz-draw { animation: none; stroke-dashoffset: 0; }
   .pz-glare::after { animation: none; display: none; }
   .pz .z-metal { transform: none; transition: none; }

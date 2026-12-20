@@ -364,6 +364,11 @@ export function PayoutQueue({ board }: { board: PayoutsBoard }) {
                         <span className="truncate font-mono">{r.details || r.destination}</span>
                         {r.details && <CopyText text={r.details} />}
                       </span>
+                      {r.note?.startsWith("Withdraw now") && (
+                        <span className="mt-1 mr-1 inline-flex items-center gap-1 rounded-md bg-[#F2F0FF] px-1.5 py-0.5 text-[11.5px] font-medium text-[#4C2EE6]">
+                          Withdraw now: asked for early{r.note.includes("early fee") ? `, ${r.note.slice(r.note.indexOf("early fee"))}` : ""}
+                        </span>
+                      )}
                       {r.detailsChanged && (
                         <span className="mt-1 inline-flex items-center gap-1 rounded-md bg-[#FEF5E2] px-1.5 py-0.5 text-[11.5px] font-medium text-[#9A5B00]">
                           <AlertTriangle className="h-3 w-3" /> Payout details changed after this was created

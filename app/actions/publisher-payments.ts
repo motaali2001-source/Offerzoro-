@@ -5,11 +5,11 @@ import { sql } from "drizzle-orm"
 import { db } from "@/lib/db"
 import { sendOtpEmail } from "@/lib/email"
 import { emailDeliveryConfigured } from "@/lib/email-config"
-import { logAudit } from "@/lib/ops/audit"
 import { ensureOpsSchema } from "@/lib/ops/schema"
 import { hashCode, newCode } from "@/lib/ops/tokens"
 import { METHOD_INFO, METHODS, type MethodKey } from "@/lib/payouts/config"
 import { getPayoutSettings } from "@/lib/payouts/store"
+import { applyPayoutMethod } from "@/lib/payouts/methods"
 import { getRequestSession } from "@/lib/session"
 
 const rows = (r: unknown) => ((r as { rows?: Record<string, unknown>[] }).rows ?? []) as Record<string, unknown>[]
@@ -24,14 +24,7 @@ async function me() {
 }
 
 async function apply(affiliateId: number, method: MethodKey, details: string, who: { userId: string; name: string }) {
-  await db.transaction(async (tx) => {
-    await tx.execute(sql`update "affiliate" set "payoutMethod" = ${method}, "payoutDetails" = ${details}, "updatedAt" = now() where "id" = ${affiliateId}`)
-    await tx.execute(sql`
-      insert into "publisher_meta" ("affiliate_id", "method_changed_at", "updated_at") values (${affiliateId}, now(), now())
-      on conflict ("affiliate_id") do update set "method_changed_at" = now(), "updated_at" = now()
-    `)
-  })
-  await logAudit(who, "publisher.payout_method", `${who.name} changed their payout method to ${METHOD_INFO[method].label}`, { type: "publisher", id: affiliateId })
+  await applyPayoutMethod(affiliateId, method, details, who)
   revalidatePath("/publisher/payments")
 }
 

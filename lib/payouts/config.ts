@@ -107,6 +107,17 @@ export interface PayoutSettings {
    */
   nextDate: string | null
   methods: Record<MethodKey, MethodConfig>
+  /** "Withdraw now": publishers take their unlocked money before the payout day, for a fee. */
+  early: EarlySettings
+}
+
+export interface EarlySettings {
+  enabled: boolean
+  /** Fee on an early withdrawal, on top of the method's own fee. */
+  feePercent: number
+  feeFixed: number
+  /** Lowest early withdrawal; the method's minimum still applies when it is higher. */
+  minimum: number
 }
 
 export const DEFAULT_PAYOUT_SETTINGS: PayoutSettings = {
@@ -123,6 +134,7 @@ export const DEFAULT_PAYOUT_SETTINGS: PayoutSettings = {
     bank: { enabled: true, minimum: 100, feeFixed: 0, feePercent: 0 },
     usdt: { enabled: true, minimum: 50, feeFixed: 1, feePercent: 0 },
   },
+  early: { enabled: true, feePercent: 2, feeFixed: 0, minimum: 10 },
 }
 
 const clamp = (n: unknown, lo: number, hi: number, fallback: number) => {
@@ -154,7 +166,18 @@ export function normalizeSettings(input: Partial<PayoutSettings> | null | undefi
     autoCreate: typeof s.autoCreate === "boolean" ? s.autoCreate : d.autoCreate,
     nextDate: validYmd(s.nextDate) ? s.nextDate : null,
     methods,
+    early: {
+      enabled: typeof s.early?.enabled === "boolean" ? s.early.enabled : d.early.enabled,
+      feePercent: Math.round(clamp(s.early?.feePercent, 0, 20, d.early.feePercent) * 100) / 100,
+      feeFixed: Math.round(clamp(s.early?.feeFixed, 0, 1000, d.early.feeFixed) * 100) / 100,
+      minimum: Math.round(clamp(s.early?.minimum, 0, 100000, d.early.minimum) * 100) / 100,
+    },
   }
+}
+
+/** The early-withdrawal fee on an amount (the method's fee is separate). */
+export function earlyFeeFor(s: PayoutSettings, amount: number): number {
+  return Math.round((s.early.feeFixed + (amount * s.early.feePercent) / 100) * 100) / 100
 }
 
 /** A real calendar date written as YYYY-MM-DD. */

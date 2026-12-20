@@ -119,7 +119,7 @@ export default async function PublisherProfilePage({ searchParams }: { searchPar
           <Surface className="hidden p-2 lg:block">
             <Label className="px-3 pb-1 pt-3">Shortcuts</Label>
             {[
-              { href: "/publisher/payments", icon: Wallet, title: "Payments", text: "Payout method, schedule and history" },
+              { href: "/publisher/payments", icon: Wallet, title: "Wallet", text: "Balance, withdrawals, transactions and payout methods" },
               { href: "/publisher/offerwall", icon: LayoutGrid, title: "Offerwalls", text: "Your walls, look and integration" },
               { href: "/publisher/postbacks", icon: Webhook, title: "Postbacks", text: "Your URL, tests and delivery log" },
               { href: "/publisher/support", icon: LifeBuoy, title: "Support", text: "Chat with our team" },

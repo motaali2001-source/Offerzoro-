@@ -7,6 +7,7 @@ import { ensureOpsSchema } from "@/lib/ops/schema"
 import { siteUrl } from "@/lib/panel/current"
 import { background } from "@/lib/ops/background"
 import {
+  earlyFeeFor,
   feeFor,
   isRunDay,
   maskDetails,
@@ -64,6 +65,8 @@ export interface RunCandidate {
   fee: number
   net: number
   minimum: number
+  /** The publisher turned automatic payouts off (they withdraw themselves). */
+  autoOff: boolean
   eligible: boolean
   reason: string | null
 }
@@ -72,12 +75,13 @@ export interface RunCandidate {
  * Who would be paid if payouts ran now, and why the others are skipped.
  * Payable = balance minus earnings still in the hold period.
  */
-export async function computeCandidates(s?: PayoutSettings): Promise<RunCandidate[]> {
+export async function computeCandidates(s?: PayoutSettings, onlyAffiliateId?: number): Promise<RunCandidate[]> {
   await ensureOpsSchema()
   const settings = s ?? (await getPayoutSettings())
   const res = await db.execute(sql`
     select a."id", a."userId", a."name", a."email", a."status", a."balance", a."payoutMethod", a."payoutDetails",
       coalesce(pm."payout_hold", false) as hold, pm."hold_reason", pm."method_changed_at",
+      coalesce(pm."auto_payout", true) as auto_payout, pm."payout_minimum",
       coalesce((
         select sum(c."payout"::numeric) from "conversion" c
         where c."affiliateId" = a."id" and c."status" = 'approved'
@@ -87,7 +91,7 @@ export async function computeCandidates(s?: PayoutSettings): Promise<RunCandidat
       exists (select 1 from "payout" p where p."affiliateId" = a."id" and p."status" in ('pending', 'approved', 'processing')) as has_open
     from "affiliate" a
     left join "publisher_meta" pm on pm."affiliate_id" = a."id"
-    where a."balance"::numeric > 0
+    where a."balance"::numeric > 0 ${onlyAffiliateId ? sql`and a."id" = ${onlyAffiliateId}` : sql``}
     order by a."balance"::numeric desc
   `)
   const now = Date.now()
@@ -98,7 +102,9 @@ export async function computeCandidates(s?: PayoutSettings): Promise<RunCandidat
     const maturing = Math.min(balance, num(r.maturing))
     const payable = Math.max(0, balance - maturing)
     const amount = cents(payable)
-    const minimum = method ? methodMinimum(settings, method) : settings.minimum
+    // A publisher can ask to be paid only from a higher amount than the platform minimum.
+    const minimum = Math.max(method ? methodMinimum(settings, method) : settings.minimum, num(r.payout_minimum))
+    const autoOff = r.auto_payout === false
     const fee = method ? Math.min(amount, feeFor(settings, method, amount)) : 0
     const changedAt = r.method_changed_at ? new Date(String(r.method_changed_at)).getTime() : 0
     let reason: string | null = null
@@ -108,6 +114,7 @@ export async function computeCandidates(s?: PayoutSettings): Promise<RunCandidat
     else if (!settings.methods[method].enabled) reason = `${METHOD_INFO[method].label} is turned off`
     else if (changedAt && now - changedAt < METHOD_CHANGE_WAIT_HOURS * 3600000) reason = "Payout details changed in the last 24 hours"
     else if (r.has_open) reason = "Last payout isn't paid yet"
+    else if (autoOff) reason = "Turned automatic payouts off (withdraws when they want)"
     else if (amount < minimum) reason = `Below the $${minimum} minimum`
     return {
       affiliateId: Number(r.id),
@@ -124,6 +131,7 @@ export async function computeCandidates(s?: PayoutSettings): Promise<RunCandidat
       fee,
       net: Math.max(0, amount - fee),
       minimum,
+      autoOff,
       eligible: reason === null,
       reason,
     }
@@ -173,9 +181,9 @@ export async function executeRun(kind: "scheduled" | "manual", actor: AuditActor
       if (!rows(took).length) continue
       const details = parseDetails(c.method!, rows(took)[0].payoutDetails as string | null)
       await tx.execute(sql`
-        insert into "payout" ("userId", "affiliateId", "amount", "currency", "method", "status", "payoutDetails", "notes", "fee", "run_id", "createdAt", "updatedAt")
+        insert into "payout" ("userId", "affiliateId", "amount", "currency", "method", "status", "payoutDetails", "notes", "fee", "run_id", "kind", "createdAt", "updatedAt")
         values (${c.userId}, ${c.affiliateId}, ${c.amount}, 'USD', ${c.method}, 'pending', ${JSON.stringify(details)}::jsonb,
-                ${`${kind === "scheduled" ? "Scheduled" : "Manual"} payout ${date}`}, ${c.fee}, ${runId}, now(), now())
+                ${`${kind === "scheduled" ? "Scheduled" : "Manual"} payout ${date}`}, ${c.fee}, ${runId}, ${kind}, now(), now())
       `)
       count++
       total += c.amount
@@ -206,6 +214,73 @@ export async function runScheduledIfDue(): Promise<{ ran: boolean; reason?: stri
   } catch (error) {
     return { ran: false, reason: error instanceof Error ? error.message : "Run failed" }
   }
+}
+
+// ------------------------------------------------------------ withdraw now --
+
+export interface WithdrawQuote {
+  amount: number
+  methodFee: number
+  earlyFee: number
+  net: number
+}
+
+/** What an early withdrawal of `amount` costs with this method. */
+export function quoteWithdrawal(settings: PayoutSettings, method: MethodKey, amount: number): WithdrawQuote {
+  const a = cents(amount)
+  const methodFee = Math.min(a, feeFor(settings, method, a))
+  const earlyFee = Math.min(a - methodFee, earlyFeeFor(settings, a))
+  return { amount: a, methodFee, earlyFee, net: Math.max(0, Math.round((a - methodFee - earlyFee) * 100) / 100) }
+}
+
+/**
+ * "Withdraw now": the publisher takes unlocked money before the payout day.
+ * Same checks as a scheduled payout (active account, no hold, confirmed
+ * method past its 24-hour wait, nothing still being paid), then the amount
+ * leaves the balance and waits in the admin's payout list like any other.
+ */
+export async function requestWithdrawal(
+  affiliateId: number,
+  amountInput: number,
+  actor: AuditActor,
+): Promise<{ ok: true; payoutId: number; quote: WithdrawQuote } | { error: string }> {
+  await ensureOpsSchema()
+  const settings = await getPayoutSettings()
+  if (!settings.early.enabled) return { error: "Withdrawing early isn't available right now. Your money goes out on the next payout day." }
+  const c = (await computeCandidates(settings, affiliateId))[0]
+  if (!c) return { error: "There's nothing in your balance to withdraw yet." }
+  const amount = cents(Number(amountInput))
+  if (!Number.isFinite(amount) || amount <= 0) return { error: "Enter an amount to withdraw." }
+  // Everything that stops a payout stops an early one, except the publisher's own automatic-payout settings.
+  const blocking = c.reason && !c.reason.startsWith("Below the") && !c.reason.startsWith("Turned automatic payouts off") ? c.reason : null
+  if (blocking) return { error: blocking.endsWith(".") ? blocking : `${blocking}.` }
+  if (!c.method) return { error: "Add a payout method first." }
+  const minimum = Math.max(settings.early.minimum, methodMinimum(settings, c.method))
+  if (amount > c.amount) return { error: `You can withdraw up to $${c.amount.toFixed(2)} now. The rest is still in the ${settings.holdDays}-day hold.` }
+  if (amount < minimum) return { error: `The smallest withdrawal by ${METHOD_INFO[c.method].label} is $${minimum.toFixed(2)}.` }
+  const quote = quoteWithdrawal(settings, c.method, amount)
+
+  const out = await db.transaction(async (tx) => {
+    const open = await tx.execute(sql`select 1 from "payout" where "affiliateId" = ${affiliateId} and "status" in ('pending', 'approved', 'processing') limit 1`)
+    if (rows(open).length) return null
+    const took = await tx.execute(sql`
+      update "affiliate" set "balance" = "balance" - ${amount}, "updatedAt" = now()
+      where "id" = ${affiliateId} and "balance"::numeric >= ${amount}
+      returning "payoutDetails"
+    `)
+    if (!rows(took).length) return null
+    const details = parseDetails(c.method!, rows(took)[0].payoutDetails as string | null)
+    const ins = await tx.execute(sql`
+      insert into "payout" ("userId", "affiliateId", "amount", "currency", "method", "status", "payoutDetails", "notes", "fee", "early_fee", "kind", "createdAt", "updatedAt")
+      values (${c.userId}, ${affiliateId}, ${amount}, 'USD', ${c.method}, 'pending', ${JSON.stringify(details)}::jsonb,
+              ${`Withdraw now ${todayInTz()}: early fee $${quote.earlyFee.toFixed(2)}`}, ${Math.round((quote.methodFee + quote.earlyFee) * 100) / 100}, ${quote.earlyFee}, 'withdrawal', now(), now())
+      returning "id"
+    `)
+    return Number(rows(ins)[0]?.id ?? 0)
+  })
+  if (!out) return { error: "Your last payout is still being sent. You can withdraw again once it's paid." }
+  await logAudit(actor, "payout.withdrawal", `${c.name} asked to withdraw $${amount.toFixed(2)} now (early fee $${quote.earlyFee.toFixed(2)})`, { type: "publisher", id: affiliateId })
+  return { ok: true, payoutId: out, quote }
 }
 
 // ------------------------------------------------------------ pay / reject --

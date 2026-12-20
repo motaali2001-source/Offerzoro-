@@ -232,6 +232,22 @@ async function create() {
     alter table "publisher_meta" add column if not exists "level_override" text;
     alter table "publisher_meta" add column if not exists "referral_blocked" boolean not null default false;
 
+    -- Wallet: each publisher's own payout rules, the payout methods they keep
+    -- (every one confirmed by an emailed code when added), and payouts a
+    -- publisher asked for early ("Withdraw now"), with the early fee apart.
+    alter table "publisher_meta" add column if not exists "auto_payout" boolean not null default true;
+    alter table "publisher_meta" add column if not exists "payout_minimum" numeric(12, 2);
+    create table if not exists "payout_method_saved" (
+      "id" serial primary key,
+      "affiliate_id" integer not null,
+      "method" text not null,
+      "details" text not null,
+      "created_at" timestamptz not null default now(),
+      unique ("affiliate_id", "method", "details")
+    );
+    alter table "payout" add column if not exists "kind" text;
+    alter table "payout" add column if not exists "early_fee" numeric(12, 2) not null default 0;
+
     -- Bulk reversals (admin), each one undoable as a whole.
     create table if not exists "reversal_batch" (
       "id" serial primary key,

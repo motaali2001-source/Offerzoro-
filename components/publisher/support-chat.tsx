@@ -25,8 +25,8 @@ type Message = { id: number; sender: "publisher" | "admin" | "system"; senderNam
 
 const QUICK: Record<string, { q: string; a: string; href?: string; link?: string }[]> = {
   payments: [
-    { q: "When do I get paid?", a: "Payouts are created automatically on payout days for earnings older than the hold period. Your next date and amount are on Payments.", href: "/publisher/payments", link: "Open Payments" },
-    { q: "How do I change where I'm paid?", a: "On Payments, press Change next to your payout method. We email you a code to confirm, and new details wait 24 hours for your safety.", href: "/publisher/payments", link: "Change method" },
+    { q: "When do I get paid?", a: "Payouts go out automatically on payout days for earnings older than the hold period. Need it sooner? Press Withdraw in your Wallet to take unlocked money now for a small early fee.", href: "/publisher/payments", link: "Open Wallet" },
+    { q: "How do I change where I'm paid?", a: "In your Wallet, press Methods. We email you a code to confirm new details, and they wait 24 hours for your safety. You can keep several methods and pick the default.", href: "/publisher/payments?tab=method", link: "Change method" },
   ],
   tracking: [
     { q: "A conversion is missing", a: "Conversions can take up to 24 hours to confirm. If it's later than that, send us the offer, the time and your click ID below." },

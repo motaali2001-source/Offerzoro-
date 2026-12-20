@@ -46,6 +46,17 @@ export interface WalletMethodOption {
   feePercent: number
 }
 
+export interface SavedMethod {
+  /** null for the default method when it isn't in the saved list yet. */
+  id: number | null
+  key: MethodKey
+  label: string
+  destination: string
+  isDefault: boolean
+  /** Turned off by OfferZoro for now. */
+  enabled: boolean
+}
+
 export interface PublisherWallet {
   affiliateId: number
   visibleAffId: string | null
@@ -70,6 +81,11 @@ export interface PublisherWallet {
   estimate: { amount: number; fee: number; net: number; ready: boolean; reason: string | null }
   maturingSoon: { date: string; amount: number }[]
   payouts: WalletPayout[]
+  /** The publisher's own payout rules. */
+  prefs: { autoPayout: boolean; minimum: number | null; emails: boolean }
+  /** "Withdraw now": what can go out today, and why not when it can't. */
+  early: { enabled: boolean; feePercent: number; feeFixed: number; minimum: number; available: number; blocked: string | null }
+  savedMethods: SavedMethod[]
 }
 
 export async function loadPublisherWallet(userId: string): Promise<PublisherWallet | null> {
@@ -78,14 +94,15 @@ export async function loadPublisherWallet(userId: string): Promise<PublisherWall
   const a = rows(
     await db.execute(sql`
       select a."id", a."visibleAffId", a."name", a."email", a."status", a."balance", a."payoutMethod", a."payoutDetails",
-        coalesce(pm."payout_hold", false) as hold, pm."hold_reason", pm."method_changed_at"
+        coalesce(pm."payout_hold", false) as hold, pm."hold_reason", pm."method_changed_at",
+        coalesce(pm."auto_payout", true) as auto_payout, pm."payout_minimum", pm."notify"
       from "affiliate" a left join "publisher_meta" pm on pm."affiliate_id" = a."id"
       where a."userId" = ${userId} limit 1
     `),
   )[0]
   if (!a) return null
   const affiliateId = Number(a.id)
-  const [money, maturing, payouts] = await Promise.all([
+  const [money, maturing, payouts, saved] = await Promise.all([
     db.execute(sql`
       select
         coalesce(sum("payout"::numeric) filter (where "status" = 'pending'), 0) as pending,
@@ -104,6 +121,7 @@ export async function loadPublisherWallet(userId: string): Promise<PublisherWall
       select "id", "amount", "fee", "status", "method", "payoutDetails", "reference", "transactionId", "reject_reason", "createdAt", "processedAt"
       from "payout" where "affiliateId" = ${affiliateId} order by "createdAt" desc limit 50
     `),
+    db.execute(sql`select "id", "method", "details" from "payout_method_saved" where "affiliate_id" = ${affiliateId} order by "id"`),
   ])
 
   const balance = num(a.balance)
@@ -136,18 +154,45 @@ export async function loadPublisherWallet(userId: string): Promise<PublisherWall
   })
   const inPayout = list.filter((p) => ["pending", "approved", "processing"].includes(p.status)).reduce((t, p) => t + p.amount, 0)
   const paidOut = list.filter((p) => p.status === "completed").reduce((t, p) => t + p.amount, 0)
-  const minimum = key ? methodMinimum(settings, key) : Math.max(settings.minimum, Math.min(...METHODS.filter((k) => settings.methods[k].enabled).map((k) => settings.methods[k].minimum)))
+  const platformMinimum = key ? methodMinimum(settings, key) : Math.max(settings.minimum, Math.min(...METHODS.filter((k) => settings.methods[k].enabled).map((k) => settings.methods[k].minimum)))
+  const ownMinimum = a.payout_minimum == null ? null : num(a.payout_minimum)
+  const minimum = Math.max(platformMinimum, ownMinimum ?? 0)
+  const autoPayout = a.auto_payout !== false
   const amount = Math.floor(payable * 100) / 100
   const fee = key ? Math.min(amount, feeFor(settings, key, amount)) : 0
 
-  let reason: string | null = null
-  if (a.status !== "active") reason = "Your account isn't active yet."
-  else if (a.hold) reason = "Your payouts are on hold. Contact support to find out why."
-  else if (!hasMethod) reason = "Add a payout method to get paid."
-  else if (key && !settings.methods[key].enabled) reason = `${METHOD_INFO[key].label} isn't available right now. Pick another method.`
-  else if (waiting) reason = "Your new payout details are in a 24-hour security wait."
-  else if (inPayout > 0) reason = "Your last payout is being sent."
-  else if (amount < minimum) reason = `You need $${(minimum - amount).toFixed(2)} more in earnings older than ${settings.holdDays} days.`
+  // Anything here stops both the scheduled payout and Withdraw now.
+  let blocked: string | null = null
+  if (a.status !== "active") blocked = "Your account isn't active yet."
+  else if (a.hold) blocked = "Your payouts are on hold. Contact support to find out why."
+  else if (!hasMethod) blocked = "Add a payout method to get paid."
+  else if (key && !settings.methods[key].enabled) blocked = `${METHOD_INFO[key].label} isn't available right now. Pick another method.`
+  else if (waiting) blocked = "Your new payout details are in a 24-hour security wait."
+  else if (inPayout > 0) blocked = "Your last payout is being sent."
+  let reason = blocked
+  if (!reason && !autoPayout) reason = "You turned automatic payouts off. Withdraw whenever you like."
+  else if (!reason && amount < minimum) reason = `You need $${(minimum - amount).toFixed(2)} more in earnings older than ${settings.holdDays} days.`
+  const earlyMinimum = Math.max(settings.early.minimum, key ? methodMinimum(settings, key) : settings.early.minimum)
+  let earlyBlocked = blocked
+  if (!earlyBlocked && !settings.early.enabled) earlyBlocked = "Withdrawing early isn't available right now."
+  else if (!earlyBlocked && amount < earlyMinimum) earlyBlocked = `You can withdraw once $${earlyMinimum.toFixed(2)} is unlocked. You have $${amount.toFixed(2)} so far.`
+  const notify = (a.notify ?? {}) as Record<string, unknown>
+  // The default method first, then the others kept on file.
+  const savedMethods: SavedMethod[] = []
+  if (key && hasMethod) {
+    savedMethods.push({ id: null, key, label: METHOD_INFO[key].label, destination: maskDetails(key, details), isDefault: true, enabled: settings.methods[key].enabled })
+  }
+  for (const r of rows(saved)) {
+    const k = normalizeMethod(r.method as string)
+    if (!k) continue
+    const d = parseDetails(k, r.details as string)
+    const same = key === k && JSON.stringify(d) === JSON.stringify(details)
+    if (same) {
+      if (savedMethods[0]) savedMethods[0].id = Number(r.id)
+      continue
+    }
+    savedMethods.push({ id: Number(r.id), key: k, label: METHOD_INFO[k].label, destination: maskDetails(k, d), isDefault: false, enabled: settings.methods[k].enabled })
+  }
 
   return {
     affiliateId,
@@ -177,6 +222,16 @@ export async function loadPublisherWallet(userId: string): Promise<PublisherWall
     estimate: { amount, fee, net: Math.max(0, amount - fee), ready: reason === null, reason },
     maturingSoon: maturingRows,
     payouts: list,
+    prefs: { autoPayout, minimum: ownMinimum, emails: notify.payouts !== false },
+    early: {
+      enabled: settings.early.enabled,
+      feePercent: settings.early.feePercent,
+      feeFixed: settings.early.feeFixed,
+      minimum: earlyMinimum,
+      available: amount,
+      blocked: earlyBlocked,
+    },
+    savedMethods,
   }
 }
 
