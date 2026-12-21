@@ -14,8 +14,8 @@ export function Container({ className, children }: { className?: string; childre
 /** Small label above a section title: a short violet rule, then the words in spaced capitals. */
 export function Eyebrow({ icon: EyebrowIcon, children, className }: { icon?: Icon; children: ReactNode; className?: string; light?: boolean }) {
   return (
-    <p className={cn("inline-flex items-center gap-2.5 text-[12px] font-semibold uppercase tracking-[0.16em] text-[#B2A4FF]", className)}>
-      {EyebrowIcon ? <EyebrowIcon className="h-4 w-4" /> : <span aria-hidden="true" className="h-px w-[18px] bg-[#B2A4FF]" />}
+    <p className={cn("inline-flex items-center gap-2.5 text-[12px] font-semibold uppercase tracking-[0.16em] text-[#c2b4ff]", className)}>
+      {EyebrowIcon ? <EyebrowIcon className="h-4 w-4" /> : <span aria-hidden="true" className="h-[3px] w-6 rounded-full bg-[#a892ff]" />}
       {children}
     </p>
   )
@@ -59,7 +59,7 @@ export function SectionHeading({
 
 /**
  * A link styled as a button. Internal paths use Next's Link. On the Midnight
- * site the main action is a glowing white pill and "outline" a frosted one.
+ * site the main action is a violet button and "outline" a frosted one.
  */
 export function CtaLink({
   href,

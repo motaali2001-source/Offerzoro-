@@ -40,7 +40,7 @@ function change(now: number, before: number) {
   const pct = Math.round(((now - before) / before) * 100)
   if (pct === 0) return "Same as last week"
   return (
-    <span className={cn("inline-flex items-center gap-0.5", pct > 0 ? "text-[#047857]" : "text-[#C2272D]")}>
+    <span className={cn("inline-flex items-center gap-0.5", pct > 0 ? "text-[#89ffce]" : "text-[#ffe2df]")}>
       {pct > 0 ? <ArrowUpRight className="h-3.5 w-3.5" /> : <ArrowDownRight className="h-3.5 w-3.5" />}
       {Math.abs(pct)}% vs last week
     </span>
@@ -78,11 +78,12 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
       cta: "Take back",
       danger: true,
     },
-  ].filter((q) => (q.href.startsWith("#") ? canArea(team, "payouts") || canArea(team, "publishers") : canArea(team, areaForPath(q.href.split("?")[0]))))
+  ].filter((q) => (q.href.startsWith("#") ? showMoney && (canArea(team, "payouts") || canArea(team, "publishers")) : canArea(team, areaForPath(q.href.split("?")[0]))))
   const waiting = queues.reduce((sum, q) => sum + q.count, 0)
   const open = queues.filter((q) => q.count > 0)
   // Always show the everyday queues; problem queues only when they have work.
   const visibleQueues = queues.filter((q, i) => i < 3 || q.count > 0)
+    .sort((a, b) => Number(b.count > 0) - Number(a.count > 0) || Number(!!b.danger) - Number(!!a.danger))
 
   return (
     <div className="portal-enter space-y-6">
@@ -97,14 +98,11 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
         </div>
       )}
       <PageHero
-        eyebrow="Admin"
+        className="oz-overview"
+        eyebrow={TEAM_INFO[team].label}
         icon={LayoutDashboard}
-        title="Overview"
-        description={
-          waiting > 0
-            ? `${waiting.toLocaleString("en-US")} ${waiting === 1 ? "item needs" : "items need"} your attention. Money below is approved conversions from the last 7 days.`
-            : "Nothing needs your attention. Money below is approved conversions from the last 7 days."
-        }
+        title={showMoney ? "Marketplace overview" : "Support overview"}
+        description={showMoney ? "Approved conversions over the last 7 days" : "Chat activity and publisher approvals"}
         actions={
           <>
             {team === "owner" && (
@@ -128,7 +126,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
         {showMoney ? (
         <HeroStats>
           <HeroStat label="Revenue" value={money(week.approved.revenue)} hint={change(week.approved.revenue, previousWeek.approved.revenue)} />
-          <HeroStat label="Publisher earnings" value={money(week.approved.earnings)} hint="What publishers made after your margin" />
+          <HeroStat label="Publisher earnings" value={money(week.approved.earnings)} hint="After margin" />
           <HeroStat label="Your margin" value={money(week.approved.margin)} tone="good" hint={`${marginPct}% of revenue`} />
           <HeroStat
             label="Approved conversions"
@@ -146,25 +144,10 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
         )}
       </PageHero>
 
-      {showMoney && (
-      <StatGrid>
-        <StatTile icon={Wallet} tone="violet" label="Owed to publishers" value={money(snapshot.owed)} hint="Balances they can withdraw now" />
-        <StatTile icon={ClipboardList} tone="amber" label="Payout requests" value={money(snapshot.openRequests.amount)} hint={`${snapshot.openRequests.count} waiting to be paid`} />
-        <StatTile icon={CheckCircle} tone="green" label="Paid out · 7 days" value={money(week.paidOut.amount)} hint={`${week.paidOut.count} payout${week.paidOut.count === 1 ? "" : "s"} completed`} />
-        <StatTile
-          icon={Undo2}
-          tone="rose"
-          label="Reversed by AdBreak · 7 days"
-          value={money(week.reversed.revenue)}
-          hint={week.reversed.conversions ? `${week.reversed.conversions} conversions, ${money(week.reversed.earnings)} taken back` : "No reversals"}
-        />
-      </StatGrid>
-      )}
-
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
         {showMoney ? (
         <Panel
-          title="Revenue, last 14 days"
+          title="Revenue · 14 days"
           description={`Today so far: ${money(today.approved.revenue)} revenue, ${today.approved.conversions} approved, ${today.clicks.toLocaleString("en-US")} clicks`}
           action={
             <Button asChild variant="outline" size="sm">
@@ -181,7 +164,10 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
         )}
 
         <Panel
+          className="scroll-mt-24 max-xl:order-first"
+          id="attention"
           title="Needs attention"
+          action={<span className="rounded-lg bg-oz-brand-soft px-2.5 py-1 text-[13px] font-semibold text-oz-brand-ink">{waiting} pending</span>}
           description={open.length > 0 ? `${open.length} ${open.length === 1 ? "queue has" : "queues have"} work waiting` : "Every queue is clear"}
           bodyClassName="px-0 pb-1"
         >
@@ -211,7 +197,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
                     >
                       {q.count}
                     </span>
-                    <span className={cn("hidden min-w-16 whitespace-nowrap text-right text-[13px] font-medium sm:block", hot ? "text-[#4C2EE6]" : "text-transparent")}>{q.cta} →</span>
+                    <span className={cn("hidden min-w-16 whitespace-nowrap text-right text-[13px] font-medium min-[480px]:block", hot ? "text-[#4C2EE6]" : "text-transparent")}>{q.cta} →</span>
                   </Link>
                 </li>
               )
@@ -219,6 +205,21 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
           </ul>
         </Panel>
       </div>
+
+      {showMoney && (
+      <StatGrid>
+        <StatTile icon={Wallet} tone="violet" label="Owed to publishers" value={money(snapshot.owed)} hint="Balances they can withdraw now" />
+        <StatTile icon={ClipboardList} tone="amber" label="Payout requests" value={money(snapshot.openRequests.amount)} hint={`${snapshot.openRequests.count} waiting to be paid`} />
+        <StatTile icon={CheckCircle} tone="green" label="Paid out · 7 days" value={money(week.paidOut.amount)} hint={`${week.paidOut.count} payout${week.paidOut.count === 1 ? "" : "s"} completed`} />
+        <StatTile
+          icon={Undo2}
+          tone="rose"
+          label="Reversed by AdBreak · 7 days"
+          value={money(week.reversed.revenue)}
+          hint={week.reversed.conversions ? `${week.reversed.conversions} conversions, ${money(week.reversed.earnings)} taken back` : "No reversals"}
+        />
+      </StatGrid>
+      )}
 
       {showMoney && (
       <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">

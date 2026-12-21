@@ -18,8 +18,7 @@ import { SpotlightTracker } from "@/components/home/spotlight"
 import { getLandingData } from "@/lib/landing-data"
 import { MIDNIGHT_VIEWPORT } from "@/lib/midnight"
 
-// Let phone visitors pinch to zoom on the public page (the root layout caps zoom at 1).
-export const viewport = { ...MIDNIGHT_VIEWPORT, maximumScale: 5 }
+export const viewport = MIDNIGHT_VIEWPORT
 
 // Rebuild the page with fresh offers and numbers every 15 minutes.
 export const revalidate = 900

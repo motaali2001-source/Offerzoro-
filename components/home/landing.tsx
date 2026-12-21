@@ -1,4 +1,4 @@
-import type { ComponentType, CSSProperties, ReactNode } from "react"
+import type { ComponentType, ReactNode } from "react"
 import {
   ArrowRight,
   BadgeCheck,
@@ -22,7 +22,7 @@ import { ArrowLink, CheckList, Container, CtaLink, Eyebrow, SectionHeading } fro
 import { SAMPLE_OFFERS } from "@/components/marketing/mockups"
 import { ContactForm } from "@/components/marketing/contact-form"
 import { SiteFooter, SUPPORT_EMAIL } from "@/components/marketing/site-footer"
-import { OfferZoroLogo } from "@/components/shared/offerzoro-logo"
+import { RewardDemo } from "./reward-demo"
 import { CurrencyToken } from "@/components/offerwall/wall-theme"
 import { roundDownForDisplay, type LandingData, type LandingOffer } from "@/lib/landing-data"
 import { cn } from "@/lib/utils"
@@ -54,268 +54,55 @@ function heroStats(total: string | null, countries: string | null) {
 
 export function Hero({ data }: { data: LandingData }) {
   const s = data.stats
-  const live = data.offers.length >= 6 ? data.offers : []
-  const total = s && s.liveOffers >= 50 ? display(s.liveOffers) : null
-  const countries = s && s.countries >= 10 ? display(s.countries) : null
-  // The stat row under the orbit already shows the counts, so the badge says what OfferZoro is.
-  const badge = total ? "Rewarded offerwall marketplace · offers updated daily" : "The rewarded offerwall marketplace"
-  const stats = heroStats(total, countries)
+  const stats = heroStats(
+    s && s.liveOffers >= 50 ? display(s.liveOffers) : null,
+    s && s.countries >= 10 ? display(s.countries) : null,
+  )
   return (
-    <section className="relative isolate overflow-hidden">
-      <div
-        aria-hidden="true"
-        className="mn-aurora left-1/2 top-[-250px] h-[560px] w-[720px] -translate-x-1/2 bg-[radial-gradient(closest-side,rgba(124,92,255,0.72),transparent)] sm:top-[-320px] sm:h-[680px] sm:w-[1000px]"
-      />
-      <div
-        aria-hidden="true"
-        className="mn-aurora left-[-240px] top-[300px] h-[480px] w-[480px] bg-[radial-gradient(closest-side,rgba(47,107,255,0.38),transparent)] sm:left-[-200px] sm:top-[340px] sm:h-[680px] sm:w-[680px]"
-      />
-      <div
-        aria-hidden="true"
-        className="mn-aurora right-[-260px] top-[420px] h-[480px] w-[480px] bg-[radial-gradient(closest-side,rgba(236,72,153,0.24),transparent)] sm:right-[-220px] sm:top-[400px] sm:h-[680px] sm:w-[680px]"
-      />
-      <div aria-hidden="true" className="mn-grain" />
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-[#05060A]" />
-
-      <Container className="relative pt-7 text-center sm:pt-14">
-        <Rise>
-          <span className="inline-flex max-w-full items-center gap-2 rounded-full border border-white/10 bg-white/[0.05] px-3.5 py-1.5 text-[12.5px] text-white/80 backdrop-blur-md sm:text-[13px]">
-            <span className="relative flex h-2 w-2 shrink-0">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#34D399] opacity-60 motion-reduce:animate-none" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-[#34D399]" />
-            </span>
-            <span className="truncate">{badge}</span>
-          </span>
-        </Rise>
-        <Rise delay={60}>
-          <h1 className="mx-auto mt-6 max-w-[1000px] text-balance text-[40px] leading-[1.02] text-white min-[400px]:text-[44px] sm:mt-7 sm:text-[60px] lg:text-[76px]">
-            The rewarded offerwall that drives <span className="mn-text-shine">growth</span> and revenue.
-          </h1>
-        </Rise>
-        <Rise delay={120}>
-          <p className="mx-auto mt-5 max-w-[600px] text-pretty text-[17px] leading-[1.6] text-white/[0.62] sm:mt-6 sm:text-[19px]">
-            Publishers earn on every offer their users complete, with a wall that looks like their own app. Advertisers pay only for real
-            installs, sign-ups and levels.
-          </p>
-        </Rise>
-        <Rise delay={180}>
-          <div className="mx-auto mt-8 flex max-w-[360px] flex-col gap-3 sm:max-w-none sm:flex-row sm:justify-center">
-            <CtaLink href="/sign-up">
-              Monetize your app
-              <ArrowRight className="transition-transform group-hover:translate-x-0.5" />
-            </CtaLink>
-            <CtaLink href="/advertisers" variant="outline">
-              Advertise with us
-            </CtaLink>
-          </div>
-          <p className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[13px] text-white/50">
-            {["Free for publishers", "No SDK needed", "Payouts from $50"].map((t) => (
-              <span key={t} className="inline-flex items-center gap-1.5">
-                <Check className="h-3.5 w-3.5 text-[#34D399]" strokeWidth={3} />
-                {t}
-              </span>
-            ))}
-          </p>
-        </Rise>
+    <section className="oz-hero">
+      <Container className="relative grid items-center gap-9 py-12 sm:py-16 lg:grid-cols-[1.12fr_1fr] lg:gap-6 lg:py-20">
+        <div className="min-w-0 text-center lg:text-left">
+          <Rise>
+            <Eyebrow>Rewarded offerwalls</Eyebrow>
+            <h1 className="oz-headline">
+              Reward users.<br />
+              <span>Grow revenue.</span>
+            </h1>
+            <p className="mx-auto mt-6 max-w-[480px] text-pretty text-[17px] leading-relaxed text-oz-body sm:text-[19px] lg:ml-0">
+              Add an offerwall to your app or website. Your users earn coins for playing games, taking surveys and trying apps. You earn on every approved conversion.
+            </p>
+          </Rise>
+          <Rise delay={90}>
+            <div className="mt-8 flex flex-wrap justify-center gap-3 lg:justify-start">
+              <CtaLink href="/sign-up">Start earning <ArrowRight /></CtaLink>
+              <CtaLink href="/advertisers" variant="outline">Advertise with us</CtaLink>
+            </div>
+            <p className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-[13px] text-oz-muted lg:justify-start">
+              {["Free for publishers", "No SDK required"].map((text) => (
+                <span key={text} className="inline-flex items-center gap-1.5">
+                  <Check className="size-4 text-[#68e8b7]" /> {text}
+                </span>
+              ))}
+            </p>
+          </Rise>
+        </div>
+        <RewardDemo offers={SAMPLE_OFFERS.slice(0, 3)} />
       </Container>
-
-      <Rise delay={260} y={30}>
-        <Orbit offers={live} />
-      </Rise>
-
-      <Container className="relative pt-4 md:pt-0">
-        <Rise delay={320}>
-          <ul className="mn-edge mx-auto grid max-w-[720px] grid-cols-3 rounded-[22px] bg-white/[0.035] shadow-[0_24px_60px_-30px_rgba(124,92,255,0.55)] backdrop-blur-md">
-            {stats.map((st, i) => (
-              <li key={st.label} className={cn("px-2 py-4 text-center sm:py-5", i > 0 && "border-l border-white/[0.09]")}>
-                <p className="font-display text-[22px] font-semibold tracking-[-0.03em] text-white tabular-nums sm:text-[28px]">{st.value}</p>
-                <p className="mt-0.5 text-[12px] text-white/45 sm:text-[13px]">{st.label}</p>
+      <div className="border-y border-white/10 bg-white/[.025]">
+        <Container>
+          <ul className="grid grid-cols-3 divide-x divide-white/10 py-6 sm:py-8">
+            {stats.map(({ value, label }) => (
+              <li key={label} className="flex flex-col items-center justify-center gap-1 text-center sm:flex-row sm:gap-4">
+                <strong className="text-[clamp(1.25rem,3vw,2.25rem)] font-bold leading-tight tracking-tight">{value}</strong>
+                <span className="text-xs text-oz-body sm:text-[15px]">{label}</span>
               </li>
             ))}
           </ul>
-        </Rise>
-      </Container>
+        </Container>
+      </div>
     </section>
   )
 }
-
-/* ------------------------------ Logo orbit ------------------------------- */
-
-type Ring = { rx: number; ry: number; size: number; angles: number[]; fade?: number }
-type Stage = { w: number; h: number; cx: number; cy: number; core: number; rings: Ring[] }
-
-const even = (n: number, offset: number) => Array.from({ length: n }, (_, i) => (i / n) * 360 + offset)
-
-// Computer: three rings, icons spread evenly. Icons behind the core sit lower
-// in the stack and are a little smaller and dimmer, which gives the depth.
-const DESKTOP_STAGE: Stage = {
-  w: 1120,
-  h: 560,
-  cx: 560,
-  cy: 290,
-  core: 150,
-  rings: [
-    { rx: 232, ry: 72, size: 58, angles: even(5, 0) },
-    { rx: 392, ry: 120, size: 66, angles: even(7, 34) },
-    { rx: 556, ry: 168, size: 72, angles: even(9, 69), fade: 0.72 },
-  ],
-}
-
-// Phone: six logos evenly spaced on one ring, clear of the core, with a
-// quiet inner ring for depth.
-const PHONE_STAGE: Stage = {
-  w: 390,
-  h: 400,
-  cx: 195,
-  cy: 206,
-  core: 112,
-  rings: [
-    { rx: 118, ry: 44, size: 0, angles: [] },
-    { rx: 163, ry: 98, size: 50, angles: even(6, 0) },
-  ],
-}
-
-type Spot = { x: number; y: number; size: number; z: number; opacity: number }
-
-function spots(stage: Stage): Spot[] {
-  const out: Spot[] = []
-  for (const ring of stage.rings) {
-    for (const deg of ring.angles) {
-      const t = (deg * Math.PI) / 180
-      const x = stage.cx + ring.rx * Math.cos(t)
-      const y = stage.cy + ring.ry * Math.sin(t)
-      const depth = (Math.sin(t) + 1) / 2
-      if (x < -20 || x > stage.w + 20) continue
-      out.push({
-        x: Math.round(x),
-        y: Math.round(y),
-        size: Math.round(ring.size * (0.8 + 0.3 * depth)),
-        z: Math.sin(t) < 0 ? 1 : 3,
-        opacity: Number(((0.5 + 0.5 * depth) * (ring.fade ?? 1)).toFixed(2)),
-      })
-    }
-  }
-  return out
-}
-
-function OrbitStage({ stage, offers, className, style }: { stage: Stage; offers: LandingOffer[]; className?: string; style?: CSSProperties }) {
-  const list = spots(stage)
-  return (
-    <div className={cn("absolute top-0", className)} style={{ width: stage.w, height: stage.h, ...style }}>
-      <div
-        aria-hidden="true"
-        className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(124,92,255,0.45),transparent)]"
-        style={{ left: stage.cx, top: stage.cy, width: stage.core * 4.2, height: stage.core * 3 }}
-      />
-      <svg aria-hidden="true" className="absolute inset-0" width={stage.w} height={stage.h} viewBox={`0 0 ${stage.w} ${stage.h}`} fill="none">
-        <defs>
-          <radialGradient id={`comet-${stage.w}`}>
-            <stop offset="0%" stopColor="#E4DCFF" stopOpacity="1" />
-            <stop offset="45%" stopColor="#A090FF" stopOpacity="0.55" />
-            <stop offset="100%" stopColor="#A090FF" stopOpacity="0" />
-          </radialGradient>
-        </defs>
-        {stage.rings.map((r, i) => (
-          <ellipse key={i} cx={stage.cx} cy={stage.cy} rx={r.rx} ry={r.ry} stroke="white" strokeOpacity={[0.13, 0.09, 0.06][i] ?? 0.05} />
-        ))}
-        {stage.rings.map((r, i) => {
-          // A small light travelling along each ring, each at its own pace.
-          const path = `M ${stage.cx - r.rx} ${stage.cy} a ${r.rx} ${r.ry} 0 1 0 ${2 * r.rx} 0 a ${r.rx} ${r.ry} 0 1 0 ${-2 * r.rx} 0`
-          const dur = 16 + i * 7
-          return (
-            <circle key={`c${i}`} className="mn-comet" r={i === 0 ? 7 : 9} fill={`url(#comet-${stage.w})`}>
-              <animateMotion dur={`${dur}s`} begin={`${-i * 5}s`} repeatCount="indefinite" path={path} />
-            </circle>
-          )
-        })}
-      </svg>
-      {list.map((sp, i) => {
-        const o = offers[i % offers.length]
-        return (
-          <div
-            key={i}
-            className="absolute -translate-x-1/2 -translate-y-1/2"
-            style={{ left: sp.x, top: sp.y, zIndex: sp.z, opacity: sp.opacity }}
-          >
-            <div
-              className="mn-orbit-icon overflow-hidden bg-white/[0.06] shadow-[0_20px_40px_-14px_rgba(0,0,0,0.9)] ring-1 ring-white/[0.14]"
-              style={{ width: sp.size, height: sp.size, borderRadius: Math.round(sp.size * 0.26), animationDelay: `${-(i % 7) * 0.85}s` }}
-            >
-              <OfferIcon src={o.image} name={o.name} className="h-full w-full text-[18px]" />
-            </div>
-          </div>
-        )
-      })}
-      <div
-        className="mn-core absolute z-[2] flex -translate-x-1/2 -translate-y-1/2 items-center justify-center bg-[linear-gradient(145deg,#8E73FF,#4B2FE0)]"
-        style={{ left: stage.cx, top: stage.cy, width: stage.core, height: stage.core, borderRadius: Math.round(stage.core * 0.3) }}
-      >
-        <OfferZoroLogo className="h-auto w-[52%] text-white" />
-      </div>
-    </div>
-  )
-}
-
-function OrbitChip({ icon, title, text, tone, className }: { icon: ReactNode; title: string; text: string; tone: string; className?: string }) {
-  return (
-    <div className={cn("mn-glass absolute z-[4] flex items-center gap-2.5 rounded-2xl py-2.5 pl-2.5 pr-4 text-left shadow-[0_20px_50px_-20px_rgba(0,0,0,0.9)]", className)}>
-      <span className={cn("flex h-8 w-8 shrink-0 items-center justify-center rounded-full", tone)}>{icon}</span>
-      <span className="min-w-0">
-        <span className="block text-[13.5px] font-semibold leading-tight text-white">{title}</span>
-        <span className="mt-0.5 block text-[12px] leading-tight text-white/45">{text}</span>
-      </span>
-    </div>
-  )
-}
-
-/**
- * Real offer logos circling the OfferZoro symbol. The phone and computer
- * layouts are both in the page; the logos load lazily, so a phone only
- * downloads the ones in the layout it actually shows.
- */
-function Orbit({ offers }: { offers: LandingOffer[] }) {
-  const icons = offers.length >= 6 ? offers : SAMPLE_OFFERS
-  const chips = (
-    <>
-      <OrbitChip
-        icon={<Check className="h-4 w-4" strokeWidth={3} />}
-        tone="bg-[#34D399]/15 text-[#34D399]"
-        title="Conversion approved"
-        text="Postback sent · just now"
-        className="left-[3%] top-0 md:left-[5%] md:top-[9%]"
-      />
-      <OrbitChip
-        icon={<CurrencyToken className="h-4 w-4" />}
-        tone="bg-[#7C5CFF]/20 text-[#B2A4FF]"
-        title="+2,400 Coins"
-        text="credited to user_8213"
-        className="bottom-0 right-[3%] md:bottom-[8%] md:right-[5%]"
-      />
-    </>
-  )
-  return (
-    <div aria-hidden="true" className="relative mt-8 w-full overflow-hidden sm:mt-10">
-      {/* Phone */}
-      <div className="relative mx-auto h-[400px] w-full max-w-[420px] md:hidden">
-        <OrbitStage stage={PHONE_STAGE} offers={icons} className="left-1/2 -translate-x-1/2" />
-        {chips}
-      </div>
-      {/* Tablet and computer: the same stage, scaled to fit */}
-      <div className="relative mx-auto hidden h-[404px] w-full max-w-[1200px] md:block lg:h-[504px] xl:h-[560px]">
-        <OrbitStage
-          stage={DESKTOP_STAGE}
-          offers={icons}
-          className="left-1/2 origin-top -translate-x-1/2 scale-[0.72] lg:scale-[0.9] xl:scale-100"
-        />
-        {chips}
-      </div>
-    </div>
-  )
-}
-
-/* -------------------------------------------------------------------------- */
-/*                               Live offer logos                             */
-/* -------------------------------------------------------------------------- */
 
 function LogoPill({ offer }: { offer: LandingOffer }) {
   return (
@@ -338,13 +125,13 @@ export function LiveOffers({ offers }: { offers: LandingOffer[] }) {
   const half = Math.ceil(items.length / 2)
   const rows = [items.slice(0, half), items.slice(half).length >= 4 ? items.slice(half) : items.slice(0, half).reverse()]
   return (
-    <section aria-labelledby="live-offers-title" className="pt-20 sm:pt-28">
+    <section aria-labelledby="live-offers-title" className="pt-14 sm:pt-20">
       <Container>
         <SectionHeading
           align="left"
           eyebrow="Live right now"
-          title={<span id="live-offers-title">Brands your users already know.</span>}
-          text="Real offers from our live feed, refreshed every day and shown to each user in their own country."
+          title={<span id="live-offers-title">Explore live offers.</span>}
+          text="The offers your users see depend on their country and device."
         />
       </Container>
       <div className="mt-10 space-y-3 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)] sm:space-y-4">
@@ -499,7 +286,7 @@ function pickVaried(list: LandingOffer[]): LandingOffer[] {
 export function Products({ offers }: { offers: LandingOffer[] }) {
   const wall = offers.length >= 6 ? pickVaried(offers.slice(3)) : SAMPLE_OFFERS.slice(0, 3)
   return (
-    <section className="pt-20 sm:pt-28">
+    <section className="pt-14 sm:pt-20">
       <Container>
         <SectionHeading
           align="left"
@@ -607,7 +394,7 @@ const STEPS = [
 
 export function HowItWorks() {
   return (
-    <section className="pt-20 sm:pt-28">
+    <section className="pt-14 sm:pt-20">
       <Container>
         <SectionHeading
           align="left"
@@ -672,7 +459,7 @@ export function BuiltIn({ data }: { data: LandingData }) {
   const more = reach ? Math.max(0, reach.countries - shown.length) : 0
   const [first, ...rest] = BUILT_IN
   return (
-    <section className="pt-20 sm:pt-28">
+    <section className="pt-14 sm:pt-20">
       <Container>
         <SectionHeading align="left" eyebrow="Built in" title="Everything a reward economy needs." />
         {reach ? (
@@ -737,7 +524,7 @@ const USE_CASES: { icon: Icon; title: string; text: string; facts: string[] }[] 
 
 export function UseCases() {
   return (
-    <section className="pt-20 sm:pt-28">
+    <section className="pt-14 sm:pt-20">
       <Container>
         <SectionHeading
           align="left"

@@ -30,8 +30,8 @@ export function PageHero({
   className?: string
 }) {
   return (
-    <section className={cn("min-w-0", className)}>
-      <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+    <section className={cn("oz-page-heading min-w-0", className)}>
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="min-w-0">
           {kicker && <div className="mb-2">{kicker}</div>}
           {!kicker && eyebrow && (
@@ -72,9 +72,9 @@ export function HeroStat({
   tone?: "good" | "warn" | "bad"
 }) {
   return (
-    <div className="min-w-0 rounded-xl border border-oz-line bg-oz-surface px-4 py-3.5 shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
+    <div className="oz-summary min-w-0 rounded-2xl border border-oz-line bg-oz-surface px-4 py-4 shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
       <p className="line-clamp-2 text-[13px] font-medium text-oz-muted">{label}</p>
-      <p className={cn("mt-1.5 truncate text-[22px] font-semibold leading-tight tracking-[-0.02em] tabular-nums", tone ? STAT_TONE[tone] : "text-oz-ink")}>
+      <p className={cn("mt-1.5 [overflow-wrap:anywhere] text-[22px] font-semibold leading-tight tracking-[-0.02em] tabular-nums", tone ? STAT_TONE[tone] : "text-oz-ink")}>
         {value}
       </p>
       {hint && <p className="mt-0.5 line-clamp-2 text-[12.5px] text-oz-muted">{hint}</p>}
@@ -121,7 +121,7 @@ export function StatTile({
   return (
     <div
       className={cn(
-        "relative min-w-0 overflow-hidden rounded-xl p-4",
+        "relative min-w-0 overflow-hidden rounded-2xl p-4",
         highlight ? "portal-glow text-white" : "border border-oz-line bg-oz-surface shadow-[0_1px_2px_rgba(16,24,40,0.04)]",
         className,
       )}
@@ -134,7 +134,7 @@ export function StatTile({
           </span>
         )}
       </div>
-      <p className={cn("mt-2 truncate text-[24px] font-semibold leading-tight tracking-[-0.02em] tabular-nums", highlight ? "text-white" : "text-oz-ink")}>
+      <p className={cn("mt-2 [overflow-wrap:anywhere] text-[24px] font-semibold leading-tight tracking-[-0.02em] tabular-nums", highlight ? "text-white" : "text-oz-ink")}>
         {value}
       </p>
       {hint && <p className={cn("mt-0.5 line-clamp-2 text-[12.5px]", highlight ? "text-white/65" : "text-oz-muted")}>{hint}</p>}
@@ -166,7 +166,7 @@ export function Panel({
   id?: string
 }) {
   return (
-    <section id={id} className={cn("min-w-0 rounded-2xl border border-oz-line bg-oz-surface shadow-[0_1px_2px_rgba(16,24,40,0.04)]", className)}>
+    <section id={id} className={cn("oz-panel min-w-0 rounded-2xl border border-oz-line bg-oz-surface shadow-[0_1px_2px_rgba(16,24,40,0.04)]", className)}>
       {(title || action) && (
         <header className="flex flex-wrap items-start justify-between gap-3 px-5 pt-5">
           <div className="flex min-w-0 items-start gap-3">
