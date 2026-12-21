@@ -31,8 +31,9 @@ export interface SheetConversion {
 }
 
 const STATUS_NOTE: Record<string, string> = {
-  pending: "Being reviewed. Once approved, it's added to your available balance.",
-  approved: "Approved and added to your available balance.",
+  pending: "Awaiting review. This amount is excluded from approved earnings.",
+  approved: "Approved. Check your wallet for the hold period and payout date.",
+  chargeback: "This previously approved payout was reversed. See Chargebacks for details.",
   rejected: "Rejected by the advertiser or our review, so it doesn't count towards your balance.",
 }
 
@@ -89,7 +90,7 @@ export function ConversionSheet({ conversion, onOpenChange }: { conversion: Shee
                 <DialogDescription className="mt-0.5 text-[13px] text-white/50">
                   <LocalTime value={c.createdAt} mode="datetime" />
                 </DialogDescription>
-                <p className={cn("mt-4 font-display text-[36px] font-semibold leading-none tracking-[-0.045em] tabular-nums text-white", c.status === "rejected" && "text-white/40 line-through")}>
+                <p className={cn("mt-4 font-display text-[36px] font-semibold leading-none tracking-[-0.045em] tabular-nums text-white", c.status === "rejected" && "text-white/50 line-through", c.status === "chargeback" && "text-oz-bad")}>
                   {formatMoney(amount)}
                 </p>
                 <StatusChip status={c.status} className="mt-3" />

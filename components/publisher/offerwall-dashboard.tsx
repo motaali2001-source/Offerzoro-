@@ -357,7 +357,7 @@ fetch('${origin}/api/offerwall/rewards?api_key=${offerwall.apiKey}&user_id=YOUR_
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         <div className="min-w-0 space-y-4 lg:col-span-7">
           <div>
-            <div role="tablist" aria-label="Offerwall sections" className="grid w-full grid-cols-4 rounded-full border border-white/[0.08] bg-white/[0.03] p-1 sm:inline-flex sm:w-auto">
+            <div role="tablist" aria-label="Offerwall sections" className="oz-switch">
               {SECTIONS.map((sec) => (
                 <button
                   key={sec.id}
@@ -365,10 +365,7 @@ fetch('${origin}/api/offerwall/rewards?api_key=${offerwall.apiKey}&user_id=YOUR_
                   role="tab"
                   aria-selected={section === sec.id}
                   onClick={() => setSection(sec.id)}
-                  className={cn(
-                    "whitespace-nowrap rounded-full px-2 py-1.5 text-[13.5px] font-medium transition-colors sm:px-4",
-                    section === sec.id ? "bg-white text-[#07080C]" : "text-white/60 hover:text-white",
-                  )}
+                  className="whitespace-nowrap"
                 >
                   <span className="sm:hidden">{sec.short}</span>
                   <span className="hidden sm:inline">{sec.label}</span>

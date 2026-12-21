@@ -122,54 +122,6 @@ export function RangeBar({ from, to, base }: { from: string; to: string; base: s
   )
 }
 
-/* ------------------------------------------------------------------ trend */
-
-export function TrendChart({ trend }: { trend: ReversalsOverview["report"]["trend"] }) {
-  const [hover, setHover] = useState<number | null>(null)
-  const max = Math.max(1, ...trend.map((d) => d.bad))
-  const W = 720
-  const H = 160
-  const gap = trend.length > 60 ? 1 : 2
-  const bw = Math.max(2, (W - gap * (trend.length - 1)) / Math.max(1, trend.length))
-  const h = hover !== null ? trend[hover] : null
-  const totalBad = trend.reduce((s, d) => s + d.bad, 0)
-  return (
-    <div>
-      <div className="mb-2 flex min-h-[20px] items-baseline justify-between gap-3 text-[12.5px] text-oz-muted">
-        {h ? (
-          <span>
-            <b className="font-semibold text-oz-ink">{shortDay(h.day)}</b> · {int(h.bad)} reversed or rejected of {int(h.conversions)} · {money(h.lost)} lost
-          </span>
-        ) : (
-          <span>Reversed and rejected conversions per day</span>
-        )}
-        <span className="tabular-nums">peak {int(max)}</span>
-      </div>
-      {totalBad === 0 ? (
-        <div className="flex h-[160px] items-center justify-center rounded-xl bg-oz-soft text-[13px] text-oz-muted">No reversals in this period.</div>
-      ) : (
-        <svg viewBox={`0 0 ${W} ${H}`} className="h-[160px] w-full" preserveAspectRatio="none" role="img" aria-label="Reversals per day" onMouseLeave={() => setHover(null)}>
-          <line x1="0" x2={W} y1={H - 0.5} y2={H - 0.5} stroke="var(--oz-line)" />
-          {trend.map((d, i) => {
-            const bh = d.bad ? Math.max(3, (d.bad / max) * (H - 8)) : 0
-            const x = i * (bw + gap)
-            return (
-              <g key={d.day} onMouseEnter={() => setHover(i)}>
-                <rect x={x} y={0} width={bw + gap} height={H} fill="transparent" />
-                {bh > 0 && <rect x={x} y={H - bh} width={bw} height={bh} rx={Math.min(3, bw / 2)} fill={hover === i ? "#A11F24" : "#D9534F"} />}
-              </g>
-            )
-          })}
-        </svg>
-      )}
-      <div className="mt-1 flex justify-between text-[11.5px] text-oz-muted">
-        <span>{trend[0] ? shortDay(trend[0].day) : ""}</span>
-        <span>{trend.length ? shortDay(trend[trend.length - 1].day) : ""}</span>
-      </div>
-    </div>
-  )
-}
-
 /* ------------------------------------------------------------------ breakdown */
 
 const DIM_LABELS: Record<Dimension, string> = { offer: "Offer", publisher: "Publisher", network: "Network", country: "Country", sub: "Sub ID", day: "Day" }
@@ -202,8 +154,8 @@ export function ReversalBreakdown({ data }: { data: ReversalsOverview }) {
 
   return (
     <Panel
-      title="Where reversals come from"
-      description="Sorted by money lost. Rate = reversed + rejected out of all conversions in the period."
+      title="Chargebacks and rejections"
+      description="Sorted by affected payout value. The combined rate includes chargebacks and rejections across all conversions."
       bodyClassName="px-0 pb-1"
     >
       <div className="overflow-x-auto px-5 pb-3">
@@ -231,10 +183,10 @@ export function ReversalBreakdown({ data }: { data: ReversalsOverview }) {
               <tr className="border-b border-oz-line text-left text-[12px] font-medium text-oz-muted">
                 <th className="px-5 py-2.5 font-medium">{DIM_LABELS[dim]}</th>
                 <th className="px-3 py-2.5 text-right font-medium">Conversions</th>
-                <th className="px-3 py-2.5 text-right font-medium">Reversed</th>
+                <th className="px-3 py-2.5 text-right font-medium">Chargebacks</th>
                 <th className="px-3 py-2.5 text-right font-medium">Rejected</th>
-                <th className="px-3 py-2.5 text-right font-medium">Rate</th>
-                <th className="px-3 py-2.5 text-right font-medium">Lost</th>
+                <th className="px-3 py-2.5 text-right font-medium">Combined rate</th>
+                <th className="px-3 py-2.5 text-right font-medium">Affected payouts</th>
                 <th className="px-5 py-2.5 text-right font-medium">
                   <span className="sr-only">Actions</span>
                 </th>
@@ -719,7 +671,7 @@ export function RulesPanel({ data }: { data: ReversalsOverview }) {
               <thead>
                 <tr className="border-b border-oz-line text-left text-[12px] text-oz-muted">
                   <th className="px-5 py-2.5 font-medium">Who</th>
-                  <th className="px-3 py-2.5 text-right font-medium">Rate</th>
+                  <th className="px-3 py-2.5 text-right font-medium">Combined rate</th>
                   <th className="px-3 py-2.5 font-medium">Rule did</th>
                   <th className="px-3 py-2.5 font-medium">When</th>
                   <th className="px-5 py-2.5" />

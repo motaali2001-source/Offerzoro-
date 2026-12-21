@@ -251,7 +251,7 @@ export default async function PublisherPage() {
       <div className="grid gap-5 lg:grid-cols-[minmax(0,0.86fr)_minmax(0,1.4fr)]">
         <section aria-label="Wallet" className="oz-wallet relative flex min-w-0 flex-col overflow-hidden p-5 sm:p-6">
           <div className="flex items-center justify-between gap-2">
-            <Label className="text-white/80">Available balance</Label>
+            <Label className="text-white/80">Approved balance</Label>
             <Wallet className="size-5 text-[#ded6ff]" />
           </div>
           <p className="mt-4 text-[clamp(1.65rem,3vw,2.6rem)] font-bold leading-tight tracking-[-0.04em] tabular-nums text-white [overflow-wrap:anywhere]">
@@ -279,11 +279,11 @@ export default async function PublisherPage() {
             </div>
             <p className="mt-3 text-[13px] leading-relaxed text-white/80">
               {onTrack
-                ? `${money(wallet!.estimate.net)} is scheduled for payout. You can also withdraw now in Payments.`
+                ? `${money(wallet!.estimate.net)} estimated for the next payout.`
                 : wallet?.estimate.reason ?? `Automatic payouts start at ${money(minimum)}.`}
             </p>
             <Button asChild variant="white" className="mt-5 h-11 w-full rounded-xl font-semibold">
-              <Link href="/publisher/payments">{hasMethod ? "Manage payments" : "Add payout method"} <ArrowRight /></Link>
+              <Link href="/publisher/payments">{hasMethod ? "Open wallet" : "Add payout method"} <ArrowRight /></Link>
             </Button>
           </div>
         </section>

@@ -72,10 +72,10 @@ const GROUPS: { title: string; items: RailItem[] }[] = [
     { href: "/publisher/statistics", label: "Reports", icon: BarChart3 },
     { href: "/publisher/conversions", label: "Conversions", icon: Target },
     { href: "/publisher/quality", label: "Traffic quality", icon: ShieldCheck },
-    { href: "/publisher/reversals", label: "Reversals", icon: Undo2 },
+    { href: "/publisher/reversals", label: "Chargebacks", icon: Undo2 },
   ] },
   { title: "Account", items: [
-    { href: "/publisher/payments", label: "Payments", icon: Wallet },
+    { href: "/publisher/payments", label: "Wallet", icon: Wallet },
     { href: "/publisher/rewards", label: "Rewards", icon: Trophy },
     { href: "/publisher/rewards/invite", label: "Invite & earn", icon: Users },
     { href: "/publisher/profile", label: "Profile", icon: UserRound },
@@ -215,7 +215,7 @@ export function PublisherNav({ name, email, publisherId, balance: initialBalance
             <Link
               href="/publisher/payments"
               className="hidden items-center gap-2 rounded-full border border-white/[0.08] bg-white/[0.04] py-1 pl-1 pr-3 text-[13px] text-white/80 transition-colors hover:border-white/[0.16] hover:text-white sm:flex"
-              aria-label={`Wallet: ${formatMoney(balance)} available`}
+              aria-label={`Wallet: ${formatMoney(balance)} approved`}
             >
               <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#7C5CFF]/20 text-[#C2B6FF]">
                 <Wallet className="h-3.5 w-3.5" />

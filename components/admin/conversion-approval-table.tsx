@@ -1,5 +1,6 @@
 'use client'
 
+import { Outcomes, summarizeConversions } from "@/components/shared/outcomes"
 import { formatMoney } from "@/lib/money"
 import { networkShort } from '@/lib/networks/labels'
 import { useEffect, useState, useTransition } from 'react'
@@ -322,6 +323,7 @@ export function ConversionApprovalTable({
 
   return (
     <div className="space-y-5">
+      <Outcomes rows={summarizeConversions(conversions)} scope={hasSearched ? "Current results · up to 500" : "Latest records · up to 100"} />
       <Panel
         title={`Waiting for review (${pendingConversions.length})`}
         description="Approving moves the money from pending to the publisher's available balance and fires their postback."
@@ -406,7 +408,7 @@ export function ConversionApprovalTable({
               {hasSearched ? (conversions.length >= 500 ? 'Newest 500 matches · totals below are for these' : `${conversions.length} result${conversions.length === 1 ? '' : 's'}`) : 'Already approved or rejected'}
             </p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button variant="outline" size="sm" onClick={exportCsv} disabled={conversions.length === 0}>
               <Download /> CSV
             </Button>
@@ -463,7 +465,7 @@ export function ConversionApprovalTable({
                   <option value="pending">Pending</option>
                   <option value="approved">Approved</option>
                   <option value="rejected">Rejected</option>
-                  <option value="chargeback">Reversed</option>
+                  <option value="chargeback">Chargeback</option>
                 </select>
               </div>
               <div className="space-y-1.5">
@@ -528,7 +530,7 @@ export function ConversionApprovalTable({
               ['Revenue', formatMoney(summary.revenue)],
               ['Your margin', formatMoney(summary.revenue - summary.payout)],
               ['Pending', `${summary.pending} · ${formatMoney(summary.pendingPayout)}`],
-              ['Rejected / reversed', `${summary.rejected} / ${summary.reversed}`],
+              ['Chargebacks', summary.reversed.toLocaleString('en-US')],
             ].map(([k, v], i) => (
               <div key={k} className={cn('px-4 py-3 sm:px-6', i > 0 && 'border-l border-[#0F1222]/[0.06]')}>
                 <dt className="text-[12px] text-[#5F6479]">{k}</dt>
@@ -569,7 +571,7 @@ export function ConversionApprovalTable({
                     <TableCell className="font-semibold">{formatMoney(conv.payout)}</TableCell>
                     <TableCell>
                       <Badge variant={conv.status === 'approved' ? 'success' : conv.status === 'rejected' || conv.status === 'chargeback' ? 'destructive' : 'secondary'} className="capitalize">
-                        {conv.status === 'chargeback' ? 'reversed' : conv.status}
+                        {conv.status}
                       </Badge>
                     </TableCell>
                     <TableCell className="text-[13px] text-[#0F1222]/70">

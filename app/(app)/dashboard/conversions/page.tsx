@@ -37,21 +37,20 @@ export default async function ConversionsPage({
     getReversals(),
   ])
   const openId = open && /^\d+$/.test(open) ? Number(open) : null
-  const pending = conversions.filter((c) => c.status === "pending").length
 
   return (
     <div className="portal-enter space-y-5">
       <PageHeader
         eyebrow="Conversions"
         icon={CheckCircle}
-        title={reversedTab ? "Reversed conversions" : pending ? `${pending} conversion${pending === 1 ? "" : "s"} to review` : "Conversions"}
+        title={reversedTab ? "Network reversals" : "Conversion review"}
         description={
           reversedTab
             ? "Conversions AdBreak took back, and the money taken back from publishers."
-            : "Approve or reject what networks report, search any conversion, or reverse one yourself. Approved money becomes available for the publisher to withdraw."
+            : "Review pending conversions and inspect approved, rejected and charged-back records."
         }
       />
-      <div className="flex w-fit rounded-lg border border-[#E4E7EE] bg-white p-0.5" role="tablist" aria-label="Conversions">
+      <div className="flex w-fit max-w-full rounded-lg border border-[#E4E7EE] bg-white p-0.5" role="tablist" aria-label="Conversions">
         {[
           { href: "/dashboard/conversions", label: "Review & search", active: !reversedTab },
           {

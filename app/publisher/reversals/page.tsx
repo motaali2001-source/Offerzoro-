@@ -1,3 +1,5 @@
+import { ChargebackTrend } from "@/components/shared/chargeback-trend"
+import { ChargebackList } from "@/components/publisher/chargeback-list"
 import Link from "next/link"
 import { redirect } from "next/navigation"
 import { ShieldCheck, Undo2 } from "lucide-react"
@@ -15,8 +17,6 @@ const RANGES = [
   { days: 30, label: "30 days" },
   { days: 90, label: "90 days" },
 ]
-
-const BY_LABEL = { network: "Advertiser", admin: "OfferZoro", rule: "Automatic check" } as const
 
 export default async function PublisherReversalsPage({ searchParams }: { searchParams: Promise<{ days?: string }> }) {
   const profile = await getPublisherProfile()
@@ -57,85 +57,52 @@ export default async function PublisherReversalsPage({ searchParams }: { searchP
 
       <MetricStrip
         items={[
-          { label: "Reversal rate", value: `${t.rate}%`, tone: t.rate >= 30 ? "bad" : t.rate >= 15 ? "warn" : t.rate > 0 ? undefined : "good", note: prevDelta === 0 ? "Same as before" : `${prevDelta > 0 ? "+" : ""}${prevDelta.toFixed(1)} pts vs previous ${days} days` },
-          { label: "Taken back", value: formatMoney(t.lost), tone: t.lost > 0 ? "bad" : undefined, note: `${bad} conversion${bad === 1 ? "" : "s"}` },
-          { label: "Reversed after approval", value: t.reversed.toLocaleString("en-US"), note: "Removed from your balance" },
-          { label: "Rejected while pending", value: t.rejected.toLocaleString("en-US"), note: `of ${t.conversions.toLocaleString("en-US")} conversions` },
+          { label: "Chargebacks", value: t.reversed.toLocaleString("en-US"), tone: t.reversed ? "bad" : undefined, note: `${formatMoney(t.chargebackAmount)} reversed` },
+          { label: "Rejected", value: t.rejected.toLocaleString("en-US"), tone: t.rejected ? "warn" : undefined, note: `${formatMoney(t.rejectedAmount)} not earned` },
+          { label: "Combined rate", value: t.conversions ? `${t.rate}%` : "—", note: `${bad} of ${t.conversions.toLocaleString("en-US")} conversions` },
+          { label: "Affected payout value", value: formatMoney(t.lost), note: "Chargebacks + rejections" },
         ]}
       />
+      <Surface className="p-5 sm:p-6">
+        <h2 className="text-lg font-bold">Daily outcomes</h2>
+        <p className="mb-5 mt-1 text-[13px] text-oz-muted">Conversion date · {range.from} to {range.to} IST
+          {t.conversions > 0 && ` · Combined rate ${prevDelta > 0 ? "+" : ""}${prevDelta.toFixed(2)} percentage points vs previous ${days} days`}</p>
+        <ChargebackTrend key={range.from + range.to} trend={byOffer.trend} />
+      </Surface>
 
       {bad === 0 ? (
         <Surface className="p-8">
-          <EmptyNote icon={Undo2} title="Nothing reversed in this period" text="Every conversion you sent stayed approved or is still pending. Keep it that way: real users, honest promotion." />
+          <EmptyNote icon={Undo2} title={t.conversions ? "No chargebacks or rejections" : "No conversions in this period"} text="Select another period to compare activity." />
         </Surface>
       ) : (
         <>
           <Surface className="overflow-hidden">
             <div className="px-5 pt-5">
-              <Label>Offers with reversals</Label>
+              <Label>Offers by affected payout value</Label>
             </div>
             <ul className="mt-3 divide-y divide-white/[0.06]">
               {byOffer.rows.map((r) => (
-                <li key={r.key} className="flex items-center gap-4 px-5 py-3">
-                  <div className="min-w-0 flex-1">
+                <li key={r.key} className="flex flex-wrap items-center gap-3 px-5 py-3">
+                  <div className="min-w-[120px] flex-1">
                     <p className="truncate text-[14px] font-medium text-white">{r.label}</p>
-                    <p className="text-[12.5px] text-white/45">
-                      {r.reversed + r.rejected} of {r.conversions} reversed or rejected
+                    <p className="text-[12.5px] text-oz-muted">
+                      {r.reversed} chargebacks · {r.rejected} rejected · {r.conversions} total
                     </p>
                   </div>
                   <span className="hidden h-1.5 w-24 overflow-hidden rounded-full bg-white/[0.08] sm:block" aria-hidden="true">
                     <span className={cn("block h-full rounded-full", r.rate >= 30 ? "bg-[#FF8080]" : r.rate >= 15 ? "bg-[#F6C454]" : "bg-white/40")} style={{ width: `${Math.min(r.rate, 100)}%` }} />
                   </span>
                   <span className={cn("w-14 text-right text-[13.5px] font-semibold tabular-nums", r.rate >= 30 ? "text-[#FF8080]" : r.rate >= 15 ? "text-[#F6C454]" : "text-white")}>{r.rate}%</span>
-                  <span className="w-20 text-right text-[13.5px] font-semibold tabular-nums text-white">{formatMoney(r.lost)}</span>
+                  <span className="text-right text-[13.5px] font-semibold tabular-nums text-white">{formatMoney(r.lost)}</span>
                 </li>
               ))}
             </ul>
           </Surface>
 
-          <Surface className="overflow-hidden">
-            <div className="flex items-center justify-between px-5 pt-5">
-              <Label>Every reversal</Label>
-              <span className="text-[12.5px] text-white/40">{list.length >= 200 ? "Latest 200" : `${list.length} in total`}</span>
-            </div>
-            <div className="mt-3 overflow-x-auto">
-              <table className="w-full min-w-[720px] text-[13.5px]">
-                <thead>
-                  <tr className="border-b border-white/[0.06] text-left text-[12px] text-white/45">
-                    <th className="px-5 py-2.5 font-medium">Date</th>
-                    <th className="px-3 py-2.5 font-medium">Offer</th>
-                    <th className="px-3 py-2.5 font-medium">Status</th>
-                    <th className="px-3 py-2.5 font-medium">Reason</th>
-                    <th className="px-3 py-2.5 font-medium">Sub ID</th>
-                    <th className="px-5 py-2.5 text-right font-medium">Amount</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {list.map((r) => (
-                    <tr key={r.id} className="border-b border-white/[0.05] last:border-0">
-                      <td className="whitespace-nowrap px-5 py-3 text-white/55">{new Date(r.date).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</td>
-                      <td className="max-w-[220px] truncate px-3 py-3 text-white">{r.offer}</td>
-                      <td className="px-3 py-3">
-                        <span className={cn("rounded-full px-2 py-0.5 text-[11.5px] font-semibold", r.status === "chargeback" ? "bg-[#FF8080]/12 text-[#FF9C9C]" : "bg-white/[0.07] text-white/70")}>
-                          {r.status === "chargeback" ? "Reversed" : "Rejected"}
-                        </span>
-                      </td>
-                      <td className="max-w-[300px] px-3 py-3">
-                        <span className="line-clamp-2 text-white/80">{r.reason}</span>
-                        <span className="text-[11.5px] text-white/40">by {BY_LABEL[r.by]}</span>
-                      </td>
-                      <td className="max-w-[140px] truncate px-3 py-3 font-mono text-[12px] text-white/50">{r.subId ?? "—"}</td>
-                      <td className="px-5 py-3 text-right font-semibold tabular-nums text-white">−{formatMoney(r.payout)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </Surface>
-
-          <p className="text-[12.5px] leading-relaxed text-white/45">
-            Advertisers reverse conversions they find invalid: bots, incentivised or misleading promotion, or users who didn&apos;t really complete the offer. Think one is
-            wrong? Ask us in Support with the date and offer.
+          <ChargebackList key={range.from + range.to} rows={list} total={bad} />
+          <p className="text-[13px] text-oz-muted">
+            Chargebacks reverse previously approved conversions. Rejections are unpaid conversions.
+            For a review, send the conversion ID to <Link href="/publisher/support" className="text-oz-brand-text underline">support</Link>.
           </p>
         </>
       )}
