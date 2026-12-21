@@ -20,7 +20,7 @@ const ADMIN_FEATURES = [
 export function AuthShell({ children, variant = "publisher" }: { children: ReactNode; variant?: "publisher" | "admin" }) {
   const admin = variant === "admin"
   return (
-    <main className="site midnight relative isolate min-h-svh overflow-hidden bg-oz-canvas font-sans text-oz-ink lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
+    <main className="oz-auth site midnight relative isolate min-h-svh overflow-hidden bg-oz-canvas font-sans text-oz-ink lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
       <div
         aria-hidden="true"
         className="mn-aurora left-[-260px] top-[-300px] -z-10 h-[640px] w-[760px] bg-[radial-gradient(closest-side,rgba(124,92,255,0.34),transparent)]"
@@ -58,7 +58,7 @@ export function AuthShell({ children, variant = "publisher" }: { children: React
       </section>
 
       <section className="hidden p-3 lg:block">
-        <div className="mn-edge relative flex h-full min-h-[680px] flex-col overflow-hidden rounded-[28px] bg-[#0B0C14] px-12 pt-14">
+        <div className="oz-auth-art mn-edge relative flex h-full min-h-[680px] flex-col overflow-hidden rounded-[28px] bg-[#0B0C14] px-12 pt-14">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -right-40 -top-48 h-[620px] w-[720px] rounded-full bg-[radial-gradient(closest-side,rgba(124,92,255,0.42),transparent)]"
@@ -72,7 +72,7 @@ export function AuthShell({ children, variant = "publisher" }: { children: React
             <>
               <Eyebrow className="relative">Admin console</Eyebrow>
               <p className="relative mt-4 max-w-[480px] text-balance font-display text-[36px] font-semibold leading-[1.06] tracking-[-0.035em] text-white">
-                Run the whole marketplace from one place.
+                Review conversions, payouts and publisher activity.
               </p>
               <div className="relative mt-8 grid max-w-[480px] grid-cols-2 gap-2.5">
                 {ADMIN_FEATURES.map(({ label, icon: Icon }) => (

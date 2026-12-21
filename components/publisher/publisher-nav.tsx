@@ -11,6 +11,10 @@ import {
   House,
   LayoutGrid,
   LifeBuoy,
+  Link2,
+  Target,
+  ShieldCheck,
+  Undo2,
   LogOut,
   Trophy,
   UserRound,
@@ -55,10 +59,63 @@ const TABS: Tab[] = [
   },
 ]
 
-/** On wide screens only; also in the account menu and on Home. */
-const REWARDS: Tab = { href: "/publisher/rewards", label: "Rewards", icon: Trophy, match: (p) => p.startsWith("/publisher/rewards") }
+type RailItem = Pick<Tab, "href" | "icon" | "label">
+const GROUPS: { title: string; items: RailItem[] }[] = [
+  { title: "Workspace", items: [
+    { href: "/publisher", label: "Overview", icon: House },
+    { href: "/publisher/offers", label: "Offers", icon: Gift },
+    { href: "/publisher/offerwall", label: "Offerwalls", icon: LayoutGrid },
+    { href: "/publisher/smart-link", label: "Smart link", icon: Link2 },
+    { href: "/publisher/postbacks", label: "Postbacks", icon: Webhook },
+  ] },
+  { title: "Performance", items: [
+    { href: "/publisher/statistics", label: "Reports", icon: BarChart3 },
+    { href: "/publisher/conversions", label: "Conversions", icon: Target },
+    { href: "/publisher/quality", label: "Traffic quality", icon: ShieldCheck },
+    { href: "/publisher/reversals", label: "Reversals", icon: Undo2 },
+  ] },
+  { title: "Account", items: [
+    { href: "/publisher/payments", label: "Payments", icon: Wallet },
+    { href: "/publisher/rewards", label: "Rewards", icon: Trophy },
+    { href: "/publisher/rewards/invite", label: "Invite & earn", icon: Users },
+    { href: "/publisher/profile", label: "Profile", icon: UserRound },
+  ] },
+]
+
+const RAIL_ITEMS = [...GROUPS.flatMap((group) => group.items), { href: "/publisher/support", label: "Support", icon: LifeBuoy }]
+
+function PublisherRail({ current }: { current?: RailItem }) {
+  return (
+    <aside className="oz-rail fixed inset-y-0 left-0 z-40 hidden w-[236px] flex-col xl:flex">
+      <Link href="/publisher" aria-label="Publisher home" className="flex h-[72px] shrink-0 items-center px-6">
+        <BrandLockup tone="light" />
+      </Link>
+      <nav aria-label="Publisher" className="min-h-0 flex-1 space-y-5 overflow-y-auto px-3 py-3">
+        {GROUPS.map(({ title, items }) => (
+          <div key={title}>
+            <p className="oz-group">{title}</p>
+            {items.map((item) => (
+              <Link key={item.href} href={item.href} aria-current={item === current ? "page" : undefined}
+                className="oz-nav-link">
+                <TabIcon icon={item.icon} className="size-[18px]" /> {item.label}
+              </Link>
+            ))}
+          </div>
+        ))}
+      </nav>
+      <div className="shrink-0 border-t border-white/10 p-3">
+        <Link className="oz-nav-link" href="/docs"><BookOpen size={17} />Integration docs</Link>
+        <Link className="oz-nav-link" href="/publisher/support" aria-current={current?.href === "/publisher/support" ? "page" : undefined}>
+          <LifeBuoy size={17} />Support
+        </Link>
+      </div>
+    </aside>
+  )
+}
 
 const ACCOUNT_LINKS = [
+  { href: "/publisher/smart-link", label: "Smart link", icon: Link2 },
+  { href: "/publisher/support", label: "Support chat", icon: LifeBuoy },
   { href: "/publisher/rewards", label: "Rewards", icon: Trophy },
   { href: "/publisher/rewards/invite", label: "Invite & earn", icon: Users },
   { href: "/publisher/profile", label: "Profile", icon: UserRound },
@@ -129,11 +186,6 @@ function AccountCard({ name, email, publisherId }: Omit<NavProps, "balance">) {
   )
 }
 
-/**
- * Publisher navigation: a frosted top bar with tabs on computers, and on
- * phones a floating dock at the bottom plus an account sheet behind the
- * avatar.
- */
 export function PublisherNav({ name, email, publisherId, balance: initialBalance }: NavProps) {
   const pathname = usePathname()
   const router = useRouter()
@@ -142,38 +194,21 @@ export function PublisherNav({ name, email, publisherId, balance: initialBalance
 
   useEffect(() => setSheetOpen(false), [pathname])
 
-  const desktopTabs = [...TABS, REWARDS]
+  const current = RAIL_ITEMS.find((item) => item.href === pathname)
+    ?? RAIL_ITEMS.find((item) => item.href !== "/publisher" && pathname.startsWith(item.href + "/"))
 
   return (
     <>
-      <header className="sticky top-0 z-50 border-b border-white/[0.06] bg-[#05060A]/80 backdrop-blur-xl supports-[backdrop-filter]:bg-[#05060A]/60">
-        <div className="mx-auto flex h-16 w-full max-w-[1180px] items-center gap-3 px-4 sm:px-6">
-          <Link href="/publisher" aria-label="Publisher home" className="shrink-0">
+      <PublisherRail current={current} />
+      <header className="sticky top-0 z-50 border-b border-white/10 bg-[#0c0d19]/90 backdrop-blur-xl">
+        <div className="mx-auto flex h-16 w-full max-w-[1440px] items-center gap-2 px-4 sm:px-6 xl:h-[72px] xl:px-8">
+          <Link href="/publisher" aria-label="Publisher home" className="shrink-0 xl:hidden">
             <BrandLockup tone="light" />
           </Link>
-
-          <nav aria-label="Publisher" className="ml-6 hidden items-center gap-0.5 lg:flex">
-            {desktopTabs.map((tab) => {
-              const active = tab.match(pathname)
-              return (
-                <Link
-                  key={tab.href}
-                  href={tab.href}
-                  aria-current={active ? "page" : undefined}
-                  className={cn(
-                    "flex items-center gap-2 rounded-full px-3.5 py-2 text-[14px] font-medium transition-colors",
-                    active ? "bg-white/[0.08] text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]" : "text-white/55 hover:text-white",
-                    // Rewards is also in the account menu; its tab only shows on wide screens.
-                    tab === REWARDS && "hidden xl:flex",
-                  )}
-                >
-                  <TabIcon icon={tab.icon} className={cn("h-[17px] w-[17px]", active ? "text-[#B2A4FF]" : "text-white/40")} />
-                  {tab.label}
-                </Link>
-              )
-            })}
-          </nav>
-
+          <div className="hidden items-center gap-3 text-sm text-oz-muted xl:flex">
+            Publisher <span aria-hidden="true" className="text-white/35">/</span>
+            <span className="font-medium text-white">{current?.label ?? "Workspace"}</span>
+          </div>
           <div className="ml-auto flex items-center gap-2">
             <QuickSearch />
             <NotificationBell />
@@ -189,7 +224,7 @@ export function PublisherNav({ name, email, publisherId, balance: initialBalance
             </Link>
 
             {/* Computer: dropdown */}
-            <div className="hidden lg:block">
+            <div className="hidden xl:block">
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <button
@@ -235,20 +270,20 @@ export function PublisherNav({ name, email, publisherId, balance: initialBalance
             {/* Phone: bottom sheet */}
             <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
               <SheetTrigger asChild>
-                <button type="button" className="rounded-full lg:hidden" aria-label="Account menu">
+                <button type="button" className="rounded-full xl:hidden" aria-label="Account menu">
                   <Avatar name={name} className="h-9 w-9 text-[14px] ring-2 ring-white/10" />
                 </button>
               </SheetTrigger>
-              <SheetContent side="bottom" className="gap-0 rounded-t-[28px] border-white/10 bg-[#0E0F17] px-5 pb-[max(20px,env(safe-area-inset-bottom))] pt-3 lg:hidden">
+              <SheetContent side="bottom" className="max-h-[90dvh] gap-0 overflow-y-auto rounded-t-[28px] border-white/10 bg-[#0E0F17] px-5 pb-[max(20px,env(safe-area-inset-bottom))] pt-3 xl:hidden">
                 <span aria-hidden="true" className="mx-auto mb-4 h-1 w-10 rounded-full bg-white/15" />
                 <SheetTitle className="sr-only">Account</SheetTitle>
                 <AccountCard name={name} email={email} publisherId={publisherId} />
-                <div className="mt-5 grid grid-cols-2 gap-2">
+                <div className="mt-5 grid gap-2 min-[360px]:grid-cols-2">
                   {ACCOUNT_LINKS.map((l) => (
                     <Link
                       key={l.href}
                       href={l.href}
-                      className="flex items-center gap-2.5 rounded-2xl border border-white/[0.07] bg-white/[0.03] px-3.5 py-3 text-[14px] font-medium text-white/85"
+                      className="flex items-center gap-2 rounded-xl border border-white/[0.07] bg-white/[0.03] px-3.5 py-3 text-[14px] font-medium text-white/85"
                     >
                       <l.icon className="h-[18px] w-[18px] text-[#B2A4FF]" />
                       {l.label}
@@ -256,7 +291,7 @@ export function PublisherNav({ name, email, publisherId, balance: initialBalance
                   ))}
                   <a
                     href={SUPPORT_HREF}
-                    className="flex items-center gap-2.5 rounded-2xl border border-white/[0.07] bg-white/[0.03] px-3.5 py-3 text-[14px] font-medium text-white/85"
+                    className="flex items-center gap-2 rounded-xl border border-white/[0.07] bg-white/[0.03] px-3.5 py-3 text-[14px] font-medium text-white/85"
                   >
                     <LifeBuoy className="h-[18px] w-[18px] text-[#B2A4FF]" />
                     Support
@@ -279,7 +314,7 @@ export function PublisherNav({ name, email, publisherId, balance: initialBalance
       {/* Phone dock */}
       <nav
         aria-label="Publisher"
-        className="fixed inset-x-3 z-50 lg:hidden"
+        className="fixed inset-x-3 z-50 xl:hidden"
         style={{ bottom: "max(10px, env(safe-area-inset-bottom))" }}
       >
         <div className="mx-auto grid max-w-[460px] grid-cols-5 gap-1 rounded-[26px] border border-white/10 bg-[#0E0F17]/90 p-1.5 shadow-[0_24px_50px_-14px_rgba(0,0,0,0.95),inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-xl">
@@ -292,7 +327,7 @@ export function PublisherNav({ name, email, publisherId, balance: initialBalance
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "flex select-none flex-col items-center gap-0.5 rounded-[20px] py-2 text-[11px] font-medium transition-colors",
-                  active ? "bg-white/[0.08] text-white" : "text-white/45 active:text-white/80",
+                  active ? "bg-[#7c5cff]/25 text-white" : "text-white/70 active:text-white/90",
                 )}
               >
                 <TabIcon icon={tab.icon} className={cn("h-[19px] w-[19px]", active && "text-[#B2A4FF]")} />

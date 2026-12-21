@@ -212,13 +212,23 @@ export default async function PublisherPage() {
   const allQuestsDone = questsDone === quests.length
   const nextQuest = quests.find((q) => !q.done)
   const hasMethod = Boolean(wallet?.method)
-  const progress = Math.min(100, minimum > 0 ? (nextAmount / minimum) * 100 : 100)
+  const progress = Math.max(0, Math.min(100, minimum > 0 ? (nextAmount / minimum) * 100 : 100))
 
   return (
     <Screen>
       <LiveStatsUpdater />
 
-      <ScreenHeader note={`Publisher #${affiliateId}`} title={`Hi, ${firstName}`} subtitle="Your traffic, earnings and payouts at a glance. Numbers refresh on their own." />
+      <ScreenHeader
+        note={`Publisher #${affiliateId}`}
+        title={`Welcome, ${firstName}`}
+        subtitle="Today’s performance compared with yesterday"
+        actions={
+          <>
+            <Button asChild variant="frost"><Link href="/publisher/statistics"><BarChart3 /> Reports</Link></Button>
+            <Button asChild variant="bright"><Link href="/publisher/offers"><Gift /> Browse offers</Link></Button>
+          </>
+        }
+      />
 
       {news.map((n) => (
         <div
@@ -236,69 +246,51 @@ export default async function PublisherPage() {
         </div>
       ))}
 
-      {christmas?.festive && <ChristmasBoostCard walls={christmas.walls} endsAt={christmas.endsAt} />}
+      <TodayCard initial={stats.metrics} />
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:gap-5">
-        {/* Wallet */}
-        <section aria-label="Wallet" className="mn-edge relative overflow-hidden rounded-[26px] bg-[#0C0D15] p-6 sm:p-7 lg:col-span-7">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-32 -top-40 h-[440px] w-[520px] rounded-full bg-[radial-gradient(closest-side,rgba(124,92,255,0.42),transparent)]"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -bottom-40 -left-24 h-[360px] w-[420px] rounded-full bg-[radial-gradient(closest-side,rgba(95,212,255,0.12),transparent)]"
-          />
-          <div aria-hidden="true" className="mn-grain" />
-          <div className="relative">
-            <div className="flex items-center justify-between gap-3">
-              <Label>Balance</Label>
-              <span className="shrink-0 whitespace-nowrap rounded-full border border-white/10 bg-white/[0.05] px-2.5 py-1 text-[11.5px] text-white/60">
-                {wallet ? `Next payout ${formatRunDate(wallet.schedule.nextRun)}` : `Min. $${minimum}`}
-              </span>
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,0.86fr)_minmax(0,1.4fr)]">
+        <section aria-label="Wallet" className="oz-wallet relative flex min-w-0 flex-col overflow-hidden p-5 sm:p-6">
+          <div className="flex items-center justify-between gap-2">
+            <Label className="text-white/80">Available balance</Label>
+            <Wallet className="size-5 text-[#ded6ff]" />
+          </div>
+          <p className="mt-4 text-[clamp(1.65rem,3vw,2.6rem)] font-bold leading-tight tracking-[-0.04em] tabular-nums text-white [overflow-wrap:anywhere]">
+            {money(approvedBalance)}
+          </p>
+          <dl className="my-5 grid grid-cols-2 gap-3 border-y border-white/15 py-4">
+            <div>
+              <dt className="text-[13px] text-white/75">In review</dt>
+              <dd className="mt-1 text-lg font-semibold tabular-nums [overflow-wrap:anywhere]">{money(pendingBalance)}</dd>
             </div>
-            <p className="mt-3 font-display text-[42px] font-semibold leading-none tracking-[-0.045em] tabular-nums text-white sm:text-[52px]">
-              {money(approvedBalance)}
+            <div>
+              <dt className="text-[13px] text-white/75">All-time earnings</dt>
+              <dd className="mt-1 text-lg font-semibold tabular-nums [overflow-wrap:anywhere]">{money(lifetime)}</dd>
+              <dd className="text-xs text-white/70">{totalConversions.toLocaleString("en-US")} conversions</dd>
+            </div>
+          </dl>
+          <div className="mt-auto">
+            <div className="mb-2 flex flex-wrap justify-between gap-1 text-xs font-medium text-white/85">
+              <span>{wallet ? `Next payout · ${formatRunDate(wallet.schedule.nextRun)}` : "Payout progress"}</span>
+              <span>{money(minimum)} minimum</span>
+            </div>
+            <div role="progressbar" aria-label="Progress toward payout minimum" aria-valuenow={Math.round(progress)}
+              className="h-1.5 overflow-hidden rounded-full bg-white/20">
+              <div className="h-full rounded-full bg-[#67edc0]" style={{ width: `${progress}%` }} />
+            </div>
+            <p className="mt-3 text-[13px] leading-relaxed text-white/80">
+              {onTrack
+                ? `${money(wallet!.estimate.net)} is scheduled for payout. You can also withdraw now in Payments.`
+                : wallet?.estimate.reason ?? `Automatic payouts start at ${money(minimum)}.`}
             </p>
-            <div className="mt-6">
-              <div className="h-2 overflow-hidden rounded-full bg-white/[0.08]">
-                <div className="h-full rounded-full bg-[linear-gradient(90deg,#8C70FF,#5FD4FF)]" style={{ width: `${Math.max(progress, 2)}%` }} />
-              </div>
-              <p className="mt-2 text-[13px] text-white/55">
-                {onTrack
-                  ? `${money(wallet!.estimate.net)} is on its way on ${formatRunDate(wallet!.schedule.nextRun)}. Need it sooner? Withdraw it now in Payments.`
-                  : wallet?.estimate.reason ?? `Payouts go out automatically once you reach ${money(minimum)}.`}
-              </p>
-            </div>
-            <div className="mt-6 flex flex-wrap gap-2">
-              <Button asChild variant="bright" className="h-11 rounded-full px-5 font-semibold">
-                <Link href="/publisher/payments">
-                  <Wallet />
-                  {hasMethod ? "Payments" : "Add payout method"}
-                </Link>
-              </Button>
-              <Button asChild variant="frost" className="h-11 rounded-full px-5">
-                <Link href="/publisher/statistics">
-                  <BarChart3 /> Reports
-                </Link>
-              </Button>
-            </div>
-            <dl className="mt-7 grid grid-cols-2 gap-4 border-t border-white/[0.08] pt-5">
-              <div>
-                <dt className="text-[12.5px] text-white/45">In review</dt>
-                <dd className="mt-1 font-display text-[19px] font-semibold tracking-[-0.03em] tabular-nums text-white">{money(pendingBalance)}</dd>
-              </div>
-              <div>
-                <dt className="text-[12.5px] text-white/45">Earned all time</dt>
-                <dd className="mt-1 font-display text-[19px] font-semibold tracking-[-0.03em] tabular-nums text-white">{money(lifetime)}</dd>
-                <dd className="text-[12px] text-white/35">{totalConversions.toLocaleString("en-US")} conversions</dd>
-              </div>
-            </dl>
+            <Button asChild variant="white" className="mt-5 h-11 w-full rounded-xl font-semibold">
+              <Link href="/publisher/payments">{hasMethod ? "Manage payments" : "Add payout method"} <ArrowRight /></Link>
+            </Button>
           </div>
         </section>
-
-        <TodayCard initial={stats.metrics} className="lg:col-span-5" />
+        <PerformanceCard initial={stats.metrics} />
       </div>
+
+      {christmas?.festive && <ChristmasBoostCard walls={christmas.walls} endsAt={christmas.endsAt} />}
 
       <ProgramCards
         level={level}
@@ -317,8 +309,6 @@ export default async function PublisherPage() {
             : null
         }
       />
-
-      <PerformanceCard initial={stats.metrics} />
 
       {goals && (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:gap-5">

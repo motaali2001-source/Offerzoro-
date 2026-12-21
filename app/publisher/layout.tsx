@@ -62,14 +62,14 @@ export default async function PublisherRootLayout({
   // while pages change; only the content area below swaps.
   const name = profile.name || session.user.name || "Publisher"
   return (
-    <div className="portal-shell midnight min-h-screen bg-canvas text-ink">
+    <div className="portal-shell midnight min-h-screen bg-canvas text-ink xl:pl-[236px]">
       <PublisherNav
         name={name}
         email={profile.email || session.user.email}
         publisherId={String(profile.visibleAffId || profile.id)}
         balance={parseFloat(profile.balance?.toString() || "0")}
       />
-      <main className="mx-auto w-full max-w-[1180px] px-4 pb-36 pt-6 sm:px-6 sm:pt-8 lg:pb-20">{children}</main>
+      <main className="mx-auto w-full max-w-[1440px] px-4 pb-36 pt-6 sm:px-6 sm:pt-8 xl:px-8 xl:pb-20">{children}</main>
       <SupportWidget />
     </div>
   )

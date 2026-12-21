@@ -111,13 +111,13 @@ export function SiteHeader() {
     {isFestive() && <ChristmasRibbon />}
     <header
       className={cn(
-        "sticky top-0 z-50 w-full border-b transition-[background-color,border-color] duration-200",
+        "oz-site-nav sticky top-0 z-50 w-full border-b transition-[background-color,border-color] duration-200",
         scrolled || open
           ? "border-white/[0.07] bg-[#05060A]/80 backdrop-blur-xl supports-[backdrop-filter]:bg-[#05060A]/65"
-          : "border-transparent bg-transparent",
+          : "border-white/[0.08] bg-transparent",
       )}
     >
-      <div className="mx-auto flex h-16 max-w-[1200px] items-center gap-6 px-5 sm:h-[72px] sm:px-8">
+      <div className="mx-auto flex h-16 max-w-[1200px] items-center gap-2 px-4 sm:h-[72px] lg:gap-8 sm:px-8">
         <Link href="/" aria-label="OfferZoro home" className="flex shrink-0 items-center">
           <BrandLockup tone="light" />
         </Link>
@@ -190,10 +190,10 @@ export function SiteHeader() {
           <Link href="/sign-in" className="hidden rounded-full px-3.5 py-2 text-[14.5px] font-medium text-white/70 transition-colors hover:text-white sm:block">
             Log in
           </Link>
-          <Button asChild variant="frost" className="hidden h-10 rounded-full px-5 lg:inline-flex">
+          <Button asChild variant="frost" className="hidden h-10 rounded-full px-5 xl:inline-flex">
             <Link href="/contact">Get in touch</Link>
           </Button>
-          <Button asChild variant="bright" className="h-10 rounded-full px-5 font-semibold">
+          <Button asChild variant="bright" className="h-10 rounded-full px-3 text-[13px] font-semibold sm:px-5 sm:text-sm">
             <Link href="/sign-up">Get started</Link>
           </Button>
           <button
@@ -256,7 +256,7 @@ function ChristmasRibbon() {
       <p className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-center gap-x-3 gap-y-0.5 px-5 py-2 text-center text-[13px] leading-snug sm:px-8">
         <span>
           <Gift aria-hidden="true" className="mr-1.5 inline h-3.5 w-3.5 -translate-y-px text-[#A090FF]" />
-          The Christmas boost is here: let your users earn up to 2× coins on every offer, until 6 January.
+          Christmas boost · Give users up to 2× coins until 6 January.
         </span>
         <Link href="/publisher#christmas-boost" className="font-semibold text-white underline decoration-[#A090FF]/70 underline-offset-[3px] hover:decoration-white">
           Switch it on

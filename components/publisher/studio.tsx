@@ -12,7 +12,7 @@ type Icon = ComponentType<{ className?: string }>
 
 /** Page frame: vertical rhythm and a soft entrance. */
 export function Screen({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn("portal-enter space-y-6 sm:space-y-7", className)}>{children}</div>
+  return <div className={cn("portal-enter space-y-5 sm:space-y-6", className)}>{children}</div>
 }
 
 /** Page title in the wide display face, with an optional note line and actions. */
@@ -30,13 +30,13 @@ export function ScreenHeader({
   className?: string
 }) {
   return (
-    <header className={cn("flex flex-col gap-4 md:flex-row md:items-end md:justify-between", className)}>
+    <header className={cn("flex flex-col gap-4 md:flex-row md:items-center md:justify-between", className)}>
       <div className="min-w-0">
-        {note && <p className="text-[13px] text-white/45">{note}</p>}
-        <h1 className={cn("text-balance font-display text-[27px] font-semibold leading-[1.08] tracking-[-0.035em] text-white sm:text-[32px]", note && "mt-1.5")}>
+        {note && <p className="text-xs font-semibold uppercase tracking-[.12em] text-[#bcadff]">{note}</p>}
+        <h1 className={cn("text-balance text-[28px] font-bold [overflow-wrap:anywhere] leading-[1.08] tracking-[-0.035em] text-white sm:text-[34px]", note && "mt-1.5")}>
           {title}
         </h1>
-        {subtitle && <p className="mt-2 max-w-[620px] text-pretty text-[14.5px] leading-relaxed text-white/55">{subtitle}</p>}
+        {subtitle && <p className="mt-2 max-w-[620px] text-pretty text-[14.5px] leading-relaxed text-oz-muted">{subtitle}</p>}
       </div>
       {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
     </header>
@@ -59,7 +59,7 @@ export function Surface({
     <Tag
       id={id}
       className={cn(
-        "relative min-w-0 rounded-[22px] border border-white/[0.07] bg-[linear-gradient(180deg,rgba(255,255,255,0.042),rgba(255,255,255,0.014))] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]",
+        "relative min-w-0 rounded-[18px] border border-white/10 bg-oz-surface shadow-[0_6px_20px_-14px_#000]",
         className,
       )}
     >
@@ -70,7 +70,7 @@ export function Surface({
 
 /** Small spaced-capitals label used as a card title. */
 export function Label({ children, className }: { children: ReactNode; className?: string }) {
-  return <p className={cn("text-[11.5px] font-semibold uppercase tracking-[0.14em] text-white/45", className)}>{children}</p>
+  return <p className={cn("text-xs font-semibold uppercase tracking-[0.1em] text-[#acadc4]", className)}>{children}</p>
 }
 
 /** Card header: a label (and optional line under it) with an action on the right. */
@@ -136,11 +136,11 @@ export function MetricStrip({ items, className }: { items: Metric[]; className?:
               i > 0 && "lg:border-l lg:border-white/[0.06]",
             )}
           >
-            <dt className="truncate text-[12.5px] text-white/50">{m.label}</dt>
-            <dd className={cn("mt-1.5 truncate font-display text-[21px] font-semibold tracking-[-0.03em] tabular-nums sm:text-[24px]", m.tone ? TONE_TEXT[m.tone] : "text-white")}>
+            <dt className="truncate text-[12.5px] text-oz-muted">{m.label}</dt>
+            <dd className={cn("mt-1.5 [overflow-wrap:anywhere] text-[21px] font-semibold tracking-[-0.03em] tabular-nums sm:text-[24px]", m.tone ? TONE_TEXT[m.tone] : "text-white")}>
               {m.value}
             </dd>
-            {m.note && <dd className="mt-0.5 truncate text-[12px] text-white/40">{m.note}</dd>}
+            {m.note && <dd className="mt-0.5 truncate text-[12px] text-oz-muted">{m.note}</dd>}
           </div>
         ))}
       </dl>
@@ -151,7 +151,7 @@ export function MetricStrip({ items, className }: { items: Metric[]; className?:
 /** Links shown as a segmented switch (used for Reports: Insights / Conversions). */
 export function SegmentedLinks({ items, active }: { items: { href: string; label: string }[]; active: string }) {
   return (
-    <nav aria-label="Section" className="inline-flex rounded-full border border-white/[0.08] bg-white/[0.03] p-1">
+    <nav aria-label="Section" className="inline-flex max-w-full overflow-x-auto rounded-xl border border-white/10 bg-[#151626] p-1">
       {items.map((it) => {
         const on = it.href === active
         return (
@@ -160,8 +160,8 @@ export function SegmentedLinks({ items, active }: { items: { href: string; label
             href={it.href}
             aria-current={on ? "page" : undefined}
             className={cn(
-              "rounded-full px-4 py-1.5 text-[13.5px] font-medium transition-colors",
-              on ? "bg-white text-[#07080C] shadow-[0_6px_18px_-8px_rgba(255,255,255,0.5)]" : "text-white/60 hover:text-white",
+              "whitespace-nowrap rounded-lg px-4 py-2 text-[13.5px] font-medium transition-colors",
+              on ? "bg-[#6748e8] text-white" : "text-white/60 hover:text-white",
             )}
           >
             {it.label}
