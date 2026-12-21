@@ -256,7 +256,8 @@ function ChristmasRibbon() {
       <p className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-center gap-x-3 gap-y-0.5 px-5 py-2 text-center text-[13px] leading-snug sm:px-8">
         <span>
           <Gift aria-hidden="true" className="mr-1.5 inline h-3.5 w-3.5 -translate-y-px text-[#A090FF]" />
-          Christmas boost · Give users up to 2× coins until 6 January.
+          <span className="season-full">Christmas boost · Give users up to 2× coins until 6 January.</span>
+          <span className="season-short hidden">Up to 2× coins until 6 Jan</span>
         </span>
         <Link href="/publisher#christmas-boost" className="font-semibold text-white underline decoration-[#A090FF]/70 underline-offset-[3px] hover:decoration-white">
           Switch it on
