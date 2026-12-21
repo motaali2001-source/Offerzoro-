@@ -136,8 +136,8 @@ export function GetLinkButton({ offerId, offerName, offerImage, payout, category
     <>
       <Button
         size={compact ? "sm" : "default"}
-        variant={existingLink ? "frost" : "bright"}
-        className={compact ? "h-9 min-w-[96px] rounded-full px-4 font-semibold" : "h-12 w-full rounded-full text-[16px] font-semibold"}
+        variant={existingLink ? "frost" : "default"}
+        className={compact ? "h-9 min-w-[96px] rounded-full px-4 font-semibold" : "h-12 w-full rounded-full text-[15px] font-semibold"}
         onClick={handleGetLink}
         disabled={loading}
       >
@@ -153,16 +153,16 @@ export function GetLinkButton({ offerId, offerName, offerImage, payout, category
       </Button>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="gap-0 overflow-hidden rounded-[26px] border border-oz-ink/10 bg-oz-surface p-0 sm:max-w-lg">
+        <DialogContent className="gap-0 overflow-hidden rounded-[26px] border border-white/10 bg-[#0E0F17] p-0 sm:max-w-lg">
           <div className="relative overflow-hidden px-6 pb-5 pt-7">
             <OfferIcon src={offerImage} name={offerName} className="pointer-events-none absolute inset-0 h-full w-full scale-150 opacity-30 blur-3xl" />
-            <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-oz-surface/20 to-oz-surface" />
+            <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-[#0E0F17]/20 to-[#0E0F17]" />
             <DialogHeader className="relative text-left">
               <div className="flex items-center gap-4 pr-8">
-                <OfferIcon src={offerImage} name={offerName} className="h-14 w-14 shrink-0 rounded-2xl text-lg shadow-[0_14px_30px_-12px_rgb(var(--pz-shade)/calc(var(--pz-k)*0.9))] ring-1 ring-oz-ink/20" />
+                <OfferIcon src={offerImage} name={offerName} className="h-14 w-14 shrink-0 rounded-2xl text-lg shadow-[0_14px_30px_-12px_rgba(0,0,0,0.9)] ring-1 ring-white/20" />
                 <div className="min-w-0">
-                  <DialogTitle className="truncate text-[19px] font-semibold tracking-[-0.02em] text-oz-ink">{offerName}</DialogTitle>
-                  <DialogDescription className="mt-0.5 text-[14px] text-oz-muted">
+                  <DialogTitle className="truncate text-[19px] font-semibold tracking-[-0.02em] text-white">{offerName}</DialogTitle>
+                  <DialogDescription className="mt-0.5 text-[13px] text-white/55">
                     {category ? `${category.charAt(0).toUpperCase()}${category.slice(1)} · ` : ""}Offer #{offerId}
                     {payoutValue != null && Number.isFinite(payoutValue) ? ` · ${formatMoney(payoutValue)} per conversion` : ""}
                   </DialogDescription>
@@ -172,15 +172,15 @@ export function GetLinkButton({ offerId, offerName, offerImage, payout, category
           </div>
 
           <div className="space-y-4 px-6 pb-6">
-            <div className="rounded-2xl border border-pz/30 bg-pz/[0.07] p-4">
-              <Label className="flex items-center gap-2 text-[14px] font-medium text-pz-soft">
+            <div className="rounded-2xl border border-[#7C5CFF]/30 bg-[#7C5CFF]/[0.07] p-4">
+              <Label className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.12em] text-[#C2B6FF]">
                 <Link2 className="h-3.5 w-3.5" />
                 Tracking link
               </Label>
-              <p className="mt-2 break-all font-mono text-[13.5px] leading-relaxed text-oz-ink">{finalLink || "Generating..."}</p>
+              <p className="mt-2 break-all font-mono text-[12.5px] leading-relaxed text-white/90">{finalLink || "Generating..."}</p>
             </div>
 
-            <div className="rounded-2xl border border-oz-ink/[0.08] bg-oz-ink/[0.02]">
+            <div className="rounded-2xl border border-white/[0.08] bg-white/[0.02]">
               <button
                 type="button"
                 onClick={() => setShowSubIds((v) => !v)}
@@ -188,20 +188,20 @@ export function GetLinkButton({ offerId, offerName, offerImage, payout, category
                 className="flex w-full items-center justify-between px-4 py-3 text-left"
               >
                 <span>
-                  <span className="block text-[15px] font-semibold text-oz-ink">
+                  <span className="block text-[14px] font-semibold text-white">
                     Click ID & Sub IDs{" "}
-                    {filledSubIds > 0 && <span className="ml-1 rounded-full bg-pz/20 px-2 py-0.5 text-[12px] text-pz-soft">{filledSubIds} added</span>}
+                    {filledSubIds > 0 && <span className="ml-1 rounded-full bg-[#7C5CFF]/20 px-2 py-0.5 text-[11px] text-[#C2B6FF]">{filledSubIds} added</span>}
                   </span>
-                  <span className="block text-[13px] text-oz-faint">Track sources, campaigns or placements</span>
+                  <span className="block text-[12px] text-white/45">Track sources, campaigns or placements</span>
                 </span>
-                <ChevronDown className={`h-4 w-4 text-oz-faint transition ${showSubIds ? "rotate-180" : ""}`} />
+                <ChevronDown className={`h-4 w-4 text-white/45 transition ${showSubIds ? "rotate-180" : ""}`} />
               </button>
               {showSubIds && (
-                <div className="border-t border-oz-ink/[0.07] px-4 pb-4 pt-3">
-                  <p className="text-[13px] leading-relaxed text-oz-muted">
+                <div className="border-t border-white/[0.07] px-4 pb-4 pt-3">
+                  <p className="text-[12px] leading-relaxed text-white/50">
                     All of these come back to you in your conversions and postback: your click ID as{" "}
-                    <code className="font-mono text-oz-body">{"{click_id}"}</code>, Sub IDs as <code className="font-mono text-oz-body">{"{sub1}"}</code> to{" "}
-                    <code className="font-mono text-oz-body">{"{sub5}"}</code>. Tracker macros like <code className="font-mono text-oz-body">{"{clickid}"}</code> work too.
+                    <code className="font-mono text-white/75">{"{click_id}"}</code>, Sub IDs as <code className="font-mono text-white/75">{"{sub1}"}</code> to{" "}
+                    <code className="font-mono text-white/75">{"{sub5}"}</code>. Tracker macros like <code className="font-mono text-white/75">{"{clickid}"}</code> work too.
                   </p>
                   <div className="mt-3">
                     <Input
@@ -209,7 +209,7 @@ export function GetLinkButton({ offerId, offerName, offerImage, payout, category
                       value={clickParam}
                       onChange={(e) => setClickParam(e.target.value)}
                       aria-label="Your click ID"
-                      className="h-11 rounded-xl font-mono text-[15px]"
+                      className="h-11 rounded-xl font-mono text-sm"
                     />
                   </div>
                   <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -220,14 +220,14 @@ export function GetLinkButton({ offerId, offerName, offerImage, payout, category
                           value={subId}
                           onChange={(e) => updateSubId(index, e.target.value)}
                           aria-label={`Sub ID ${index + 1}`}
-                          className="h-11 rounded-xl pr-9 text-[15px]"
+                          className="h-11 rounded-xl pr-9 text-sm"
                         />
                         {subId && (
                           <button
                             type="button"
                             onClick={() => clearSubId(index)}
                             aria-label={`Clear sub ID ${index + 1}`}
-                            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-oz-faint hover:text-oz-ink"
+                            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-white/40 hover:text-white"
                           >
                             <X className="h-4 w-4" />
                           </button>
@@ -240,7 +240,7 @@ export function GetLinkButton({ offerId, offerName, offerImage, payout, category
             </div>
 
             <div className="flex gap-2">
-              <Button onClick={copyToClipboard} variant="bright" className="h-12 flex-1 rounded-full text-[16px] font-semibold">
+              <Button onClick={copyToClipboard} variant="bright" className="h-12 flex-1 rounded-full text-[15px] font-semibold">
                 {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
                 {copied ? "Copied" : "Copy link"}
               </Button>

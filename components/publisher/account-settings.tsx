@@ -17,12 +17,12 @@ import { cn } from "@/lib/utils"
 function Field({ label, htmlFor, hint, icon: Icon, children }: { label: string; htmlFor?: string; hint?: string; icon?: typeof Send; children: React.ReactNode }) {
   return (
     <div className="space-y-2">
-      <label htmlFor={htmlFor} className="flex items-center gap-1.5 text-[14.5px] font-medium text-oz-ink">
-        {Icon && <Icon className="h-3.5 w-3.5 text-oz-faint" />}
+      <label htmlFor={htmlFor} className="flex items-center gap-1.5 text-[13.5px] font-medium text-white/85">
+        {Icon && <Icon className="h-3.5 w-3.5 text-white/45" />}
         {label}
       </label>
       {children}
-      {hint && <p className="text-[13.5px] text-oz-faint">{hint}</p>}
+      {hint && <p className="text-[12.5px] text-white/40">{hint}</p>}
     </div>
   )
 }
@@ -57,7 +57,7 @@ export function ContactsForm({ initial }: { initial: { telegram: string; skype: 
     >
       <Surface className="p-5 sm:p-6">
         <CardLabel>Messengers</CardLabel>
-        <p className="mt-1 text-[14px] text-oz-faint">How your account manager can reach you quickly. Only our team sees these.</p>
+        <p className="mt-1 text-[13px] text-white/45">How your account manager can reach you quickly. Only our team sees these.</p>
         <div className="mt-4 grid gap-4 sm:grid-cols-3">
           <Field label="Telegram" htmlFor="c-tg" icon={Send}>
             <Input id="c-tg" value={form.telegram} onChange={(e) => setForm({ ...form, telegram: e.target.value })} placeholder="@username" autoComplete="off" />
@@ -73,7 +73,7 @@ export function ContactsForm({ initial }: { initial: { telegram: string; skype: 
 
       <Surface className="p-5 sm:p-6">
         <CardLabel>Your traffic</CardLabel>
-        <p className="mt-1 text-[14px] text-oz-faint">Where your users come from. It helps us suggest the offers that pay best for you.</p>
+        <p className="mt-1 text-[13px] text-white/45">Where your users come from. It helps us suggest the offers that pay best for you.</p>
         <div className="mt-4 flex flex-wrap gap-2">
           {TRAFFIC_SOURCES.map((t) => {
             const on = form.trafficSources.includes(t.key)
@@ -84,11 +84,11 @@ export function ContactsForm({ initial }: { initial: { telegram: string; skype: 
                 aria-pressed={on}
                 onClick={() => toggle(t.key)}
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[14px] font-medium transition-colors",
-                  on ? "border-pz bg-pz/15 text-oz-ink" : "border-oz-ink/[0.1] bg-oz-ink/[0.03] text-oz-muted hover:border-oz-ink/25 hover:text-oz-ink",
+                  "inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[13px] font-medium transition-colors",
+                  on ? "border-[#8C70FF] bg-[#8C70FF]/15 text-white" : "border-white/[0.1] bg-white/[0.03] text-white/60 hover:border-white/25 hover:text-white",
                 )}
               >
-                {on && <Check className="h-3.5 w-3.5 text-pz-soft" />}
+                {on && <Check className="h-3.5 w-3.5 text-[#C2B6FF]" />}
                 {t.label}
               </button>
             )
@@ -96,7 +96,7 @@ export function ContactsForm({ initial }: { initial: { telegram: string; skype: 
         </div>
       </Surface>
 
-      <Button type="submit" variant="bright" disabled={busy || !dirty} className="h-12 w-full rounded-full text-[16px] font-semibold sm:w-auto sm:px-8">
+      <Button type="submit" variant="bright" disabled={busy || !dirty} className="h-12 w-full rounded-full text-[15px] font-semibold sm:w-auto sm:px-8">
         {busy && <Loader2 className="animate-spin" />} {dirty ? "Save contacts" : "Saved"}
       </Button>
     </form>
@@ -126,29 +126,29 @@ export function NotificationSettings({ initial, email }: { initial: NotifyPrefs;
     <Surface className="overflow-hidden">
       <div className="p-5 pb-4 sm:p-6 sm:pb-4">
         <CardLabel>Emails</CardLabel>
-        <p className="mt-1 flex items-center gap-1.5 text-[14px] text-oz-faint">
+        <p className="mt-1 flex items-center gap-1.5 text-[13px] text-white/45">
           <Mail className="h-3.5 w-3.5" /> Sent to {email}
         </p>
       </div>
-      <ul className="divide-y divide-oz-ink/[0.06] border-t border-oz-ink/[0.06]">
+      <ul className="divide-y divide-white/[0.06] border-t border-white/[0.06]">
         {NOTIFY_OPTIONS.map((o) => (
           <li key={o.key} className="flex items-center justify-between gap-4 px-5 py-4 sm:px-6">
             <div className="min-w-0">
-              <p className="text-[15.5px] font-medium text-oz-ink">{o.label}</p>
-              <p className="mt-0.5 text-[13.5px] leading-relaxed text-oz-faint">{o.text}</p>
+              <p className="text-[14.5px] font-medium text-white">{o.label}</p>
+              <p className="mt-0.5 text-[12.5px] leading-relaxed text-white/45">{o.text}</p>
             </div>
             <div className="flex shrink-0 items-center gap-2">
-              {saving === o.key && <Loader2 className="h-4 w-4 animate-spin text-oz-faint" />}
+              {saving === o.key && <Loader2 className="h-4 w-4 animate-spin text-white/40" />}
               <Switch checked={prefs[o.key]} onCheckedChange={(v) => flip(o.key, v)} aria-label={`${o.label} emails`} />
             </div>
           </li>
         ))}
         <li className="flex items-center justify-between gap-4 px-5 py-4 sm:px-6">
           <div className="min-w-0">
-            <p className="text-[15.5px] font-medium text-oz-body">Security and sign-in</p>
-            <p className="mt-0.5 text-[13.5px] leading-relaxed text-oz-faint">Codes and account alerts. Always on, to keep your money safe.</p>
+            <p className="text-[14.5px] font-medium text-white/70">Security and sign-in</p>
+            <p className="mt-0.5 text-[12.5px] leading-relaxed text-white/40">Codes and account alerts. Always on, to keep your money safe.</p>
           </div>
-          <ShieldCheck className="h-5 w-5 shrink-0 text-oz-good" />
+          <ShieldCheck className="h-5 w-5 shrink-0 text-[#3DDC97]" />
         </li>
       </ul>
     </Surface>
@@ -202,10 +202,10 @@ export function SecurityPanel({ hasPassword, google, sessions }: { hasPassword: 
             { label: "Email and password", on: hasPassword, icon: KeyRound },
             { label: "Google", on: google, icon: Mail },
           ].map((m) => (
-            <div key={m.label} className="flex items-center gap-3 rounded-2xl border border-oz-ink/[0.07] bg-oz-ink/[0.02] px-4 py-3">
-              <m.icon className="h-4 w-4 text-oz-muted" />
-              <span className="flex-1 text-[15px] text-oz-ink">{m.label}</span>
-              <span className={cn("rounded-full px-2 py-0.5 text-[12.5px] font-medium", m.on ? "bg-oz-good/15 text-oz-good" : "bg-oz-ink/[0.06] text-oz-faint")}>
+            <div key={m.label} className="flex items-center gap-3 rounded-2xl border border-white/[0.07] bg-white/[0.02] px-4 py-3">
+              <m.icon className="h-4 w-4 text-white/50" />
+              <span className="flex-1 text-[14px] text-white">{m.label}</span>
+              <span className={cn("rounded-full px-2 py-0.5 text-[11.5px] font-medium", m.on ? "bg-[#10B981]/15 text-[#3DDC97]" : "bg-white/[0.06] text-white/45")}>
                 {m.on ? "On" : "Off"}
               </span>
             </div>
@@ -215,7 +215,7 @@ export function SecurityPanel({ hasPassword, google, sessions }: { hasPassword: 
 
       <Surface className="p-5 sm:p-6">
         <CardLabel>{hasPassword ? "Change password" : "Set a password"}</CardLabel>
-        <p className="mt-1 text-[14px] text-oz-faint">
+        <p className="mt-1 text-[13px] text-white/45">
           {hasPassword ? "Use at least 8 characters. A long phrase is easiest to remember." : "You sign in with Google. Add a password to also sign in with your email."}
         </p>
         <form onSubmit={submit} className="mt-4 space-y-4">
@@ -229,7 +229,7 @@ export function SecurityPanel({ hasPassword, google, sessions }: { hasPassword: 
               <Input id="pw-new" type="password" value={next} onChange={(e) => setNext(e.target.value)} autoComplete="new-password" minLength={8} required />
               <div className="flex gap-1" aria-hidden="true">
                 {[1, 2, 3].map((i) => (
-                  <span key={i} className={cn("h-1 flex-1 rounded-full", strength >= i ? (strength === 1 ? "bg-oz-bad" : strength === 2 ? "bg-oz-warn" : "bg-oz-good") : "bg-oz-ink/[0.08]")} />
+                  <span key={i} className={cn("h-1 flex-1 rounded-full", strength >= i ? (strength === 1 ? "bg-[#FF8080]" : strength === 2 ? "bg-[#F6C454]" : "bg-[#3DDC97]") : "bg-white/[0.08]")} />
                 ))}
               </div>
             </Field>
@@ -238,7 +238,7 @@ export function SecurityPanel({ hasPassword, google, sessions }: { hasPassword: 
             </Field>
           </div>
           {hasPassword && otherCount > 0 && (
-            <label className="flex items-center gap-3 text-[14.5px] text-oz-body">
+            <label className="flex items-center gap-3 text-[13.5px] text-white/70">
               <Switch checked={others} onCheckedChange={setOthers} aria-label="Sign out other devices" />
               Also sign out my {otherCount} other device{otherCount === 1 ? "" : "s"}
             </label>
@@ -253,7 +253,7 @@ export function SecurityPanel({ hasPassword, google, sessions }: { hasPassword: 
         <div className="flex items-center justify-between gap-3 p-5 pb-4 sm:p-6 sm:pb-4">
           <div>
             <CardLabel>Devices</CardLabel>
-            <p className="mt-1 text-[14px] text-oz-faint">Where you&apos;re signed in. Sign out anything you don&apos;t recognise.</p>
+            <p className="mt-1 text-[13px] text-white/45">Where you&apos;re signed in. Sign out anything you don&apos;t recognise.</p>
           </div>
           {otherCount > 0 && (
             <Button variant="frost" size="sm" disabled={deviceBusy !== null} onClick={() => signOut()} className="shrink-0 rounded-full">
@@ -261,18 +261,18 @@ export function SecurityPanel({ hasPassword, google, sessions }: { hasPassword: 
             </Button>
           )}
         </div>
-        <ul className="divide-y divide-oz-ink/[0.06] border-t border-oz-ink/[0.06]">
+        <ul className="divide-y divide-white/[0.06] border-t border-white/[0.06]">
           {sessions.map((s) => (
             <li key={s.id} className="flex items-center gap-3 px-5 py-3.5 sm:px-6">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-oz-ink/[0.05] text-oz-muted">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/[0.05] text-white/60">
                 {/Android|iPhone/.test(s.device) ? <Smartphone className="h-[18px] w-[18px]" /> : <Laptop className="h-[18px] w-[18px]" />}
               </span>
               <div className="min-w-0 flex-1">
-                <p className="flex flex-wrap items-center gap-2 text-[15px] font-medium text-oz-ink">
+                <p className="flex flex-wrap items-center gap-2 text-[14px] font-medium text-white">
                   {s.device}
-                  {s.current && <span className="rounded-full bg-oz-good/15 px-2 py-0.5 text-[12px] font-medium text-oz-good">This device</span>}
+                  {s.current && <span className="rounded-full bg-[#10B981]/15 px-2 py-0.5 text-[11px] font-medium text-[#3DDC97]">This device</span>}
                 </p>
-                <p className="truncate text-[13.5px] text-oz-faint">
+                <p className="truncate text-[12.5px] text-white/45">
                   {s.ip ? `${s.ip} · ` : ""}active <LocalTime value={s.lastActive} mode="short" />
                 </p>
               </div>
@@ -281,7 +281,7 @@ export function SecurityPanel({ hasPassword, google, sessions }: { hasPassword: 
                   type="button"
                   onClick={() => signOut(s.id)}
                   disabled={deviceBusy !== null}
-                  className="shrink-0 rounded-full px-3 py-1.5 text-[13.5px] font-medium text-oz-muted hover:bg-oz-ink/[0.05] hover:text-oz-ink disabled:opacity-40"
+                  className="shrink-0 rounded-full px-3 py-1.5 text-[12.5px] font-medium text-white/55 hover:bg-white/[0.05] hover:text-white disabled:opacity-40"
                 >
                   {deviceBusy === s.id ? <Loader2 className="h-4 w-4 animate-spin" /> : "Sign out"}
                 </button>

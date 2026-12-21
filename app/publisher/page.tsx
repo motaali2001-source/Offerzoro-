@@ -2,7 +2,6 @@ import { formatMoney } from "@/lib/money"
 import { getRequestSession } from "@/lib/session"
 import { redirect } from "next/navigation"
 import Link from "next/link"
-import { OfferZoroLogo } from "@/components/shared/offerzoro-logo"
 import { ArrowRight, BarChart3, Check, Gift, MousePointerClick, Target, Wallet, Megaphone } from "lucide-react"
 import {
   getPublisherConversions,
@@ -21,7 +20,6 @@ import { goalOverview } from "@/lib/panel/goals"
 import { EmptyNote, Label, MoreLink, Ring, Screen, ScreenHeader, StatusChip, Surface, SurfaceHead } from "@/components/publisher/studio"
 import { OfferIcon } from "@/components/home/offer-icon"
 import { cn } from "@/lib/utils"
-import { CountUp, MetalLight } from "@/components/publisher/motion"
 import { loadPublisherWallet } from "@/lib/payouts/publisher"
 import { formatRunDate } from "@/lib/payouts/config"
 import { liveAnnouncements } from "@/lib/ops/announcements"
@@ -53,9 +51,9 @@ function timeAgo(date: Date | string | null) {
 }
 
 const AMOUNT_TEXT: Record<string, string> = {
-  approved: "text-oz-ink",
-  pending: "text-oz-muted",
-  rejected: "text-oz-faint line-through",
+  approved: "text-white",
+  pending: "text-white/60",
+  rejected: "text-white/30 line-through",
 }
 
 export default async function PublisherPage() {
@@ -227,13 +225,13 @@ export default async function PublisherPage() {
           key={n.id}
           className={cn(
             "flex items-start gap-3 rounded-2xl border px-4 py-3.5",
-            n.tone === "warning" ? "border-oz-warn/25 bg-oz-warn/[0.08]" : n.tone === "success" ? "border-oz-good/25 bg-oz-good/[0.07]" : "border-pz/25 bg-pz/[0.08]",
+            n.tone === "warning" ? "border-[#F6C454]/25 bg-[#F6C454]/[0.08]" : n.tone === "success" ? "border-[#3DDC97]/25 bg-[#3DDC97]/[0.07]" : "border-[#8C70FF]/25 bg-[#8C70FF]/[0.08]",
           )}
         >
-          <Megaphone className={cn("mt-0.5 h-5 w-5 shrink-0", n.tone === "warning" ? "text-oz-warn" : n.tone === "success" ? "text-oz-good" : "text-pz-soft")} />
+          <Megaphone className={cn("mt-0.5 h-5 w-5 shrink-0", n.tone === "warning" ? "text-[#F6C454]" : n.tone === "success" ? "text-[#3DDC97]" : "text-[#C2B6FF]")} />
           <div className="min-w-0">
-            <p className="text-[15.5px] font-semibold text-oz-ink">{n.title}</p>
-            <p className="mt-0.5 whitespace-pre-wrap text-[14.5px] leading-relaxed text-oz-body">{n.body}</p>
+            <p className="text-[14.5px] font-semibold text-white">{n.title}</p>
+            <p className="mt-0.5 whitespace-pre-wrap text-[13.5px] leading-relaxed text-white/65">{n.body}</p>
           </div>
         </div>
       ))}
@@ -242,65 +240,61 @@ export default async function PublisherPage() {
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:gap-5">
         {/* Wallet */}
-        <section aria-label="Wallet" className="z-metal pz-dark rounded-[28px] p-6 text-oz-ink sm:p-8 lg:col-span-7">
-          <MetalLight />
-          <div className="flex items-center justify-between gap-3">
-            <span className="inline-flex items-center gap-2 text-[17px] font-semibold tracking-[-0.015em]">
-              <OfferZoroLogo className="h-[16px] w-[18px] text-pz-text" />
-              offerzoro
-            </span>
-            <span className="z-chip" aria-hidden="true" />
-          </div>
-          <div className="mt-7 flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
-            <div>
-              <p className="text-[15px] font-medium text-oz-muted">Balance</p>
-              <p className="mt-1.5 num text-[64px] leading-none tabular-nums text-pz-soft sm:text-[84px]">
-                <CountUp>{money(approvedBalance)}</CountUp>
+        <section aria-label="Wallet" className="mn-edge relative overflow-hidden rounded-[26px] bg-[#0C0D15] p-6 sm:p-7 lg:col-span-7">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-32 -top-40 h-[440px] w-[520px] rounded-full bg-[radial-gradient(closest-side,rgba(124,92,255,0.42),transparent)]"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-40 -left-24 h-[360px] w-[420px] rounded-full bg-[radial-gradient(closest-side,rgba(95,212,255,0.12),transparent)]"
+          />
+          <div aria-hidden="true" className="mn-grain" />
+          <div className="relative">
+            <div className="flex items-center justify-between gap-3">
+              <Label>Balance</Label>
+              <span className="shrink-0 whitespace-nowrap rounded-full border border-white/10 bg-white/[0.05] px-2.5 py-1 text-[11.5px] text-white/60">
+                {wallet ? `Next payout ${formatRunDate(wallet.schedule.nextRun)}` : `Min. $${minimum}`}
+              </span>
+            </div>
+            <p className="mt-3 font-display text-[42px] font-semibold leading-none tracking-[-0.045em] tabular-nums text-white sm:text-[52px]">
+              {money(approvedBalance)}
+            </p>
+            <div className="mt-6">
+              <div className="h-2 overflow-hidden rounded-full bg-white/[0.08]">
+                <div className="h-full rounded-full bg-[linear-gradient(90deg,#8C70FF,#5FD4FF)]" style={{ width: `${Math.max(progress, 2)}%` }} />
+              </div>
+              <p className="mt-2 text-[13px] text-white/55">
+                {onTrack
+                  ? `${money(wallet!.estimate.net)} is on its way on ${formatRunDate(wallet!.schedule.nextRun)}. Need it sooner? Withdraw it now in Payments.`
+                  : wallet?.estimate.reason ?? `Payouts go out automatically once you reach ${money(minimum)}.`}
               </p>
             </div>
-            <span className="mb-2 inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-oz-ink/10 bg-oz-ink/[0.05] px-3 py-1.5 text-[14px] font-medium text-oz-body">
-              <span aria-hidden="true" className="pz-live h-1.5 w-1.5 rounded-full bg-oz-good text-oz-good" />
-              {wallet ? `Next payout ${formatRunDate(wallet.schedule.nextRun)}` : `Min. $${minimum}`}
-            </span>
-          </div>
-          <div className="mt-6">
-            <div className="h-2 overflow-hidden rounded-full bg-oz-ink/[0.08]">
-              <div className="pz-grow h-full rounded-full bg-[linear-gradient(90deg,#B99766,#F3E6C8)] shadow-[0_0_14px_rgba(243,230,200,0.45)]" style={{ width: `${Math.max(progress, 2)}%` }} />
+            <div className="mt-6 flex flex-wrap gap-2">
+              <Button asChild variant="bright" className="h-11 rounded-full px-5 font-semibold">
+                <Link href="/publisher/payments">
+                  <Wallet />
+                  {hasMethod ? "Payments" : "Add payout method"}
+                </Link>
+              </Button>
+              <Button asChild variant="frost" className="h-11 rounded-full px-5">
+                <Link href="/publisher/statistics">
+                  <BarChart3 /> Reports
+                </Link>
+              </Button>
             </div>
-            <p className="mt-3 text-[15px] leading-relaxed text-oz-body">
-              {onTrack
-                ? `${money(wallet!.estimate.net)} is on its way on ${formatRunDate(wallet!.schedule.nextRun)}. Nothing to request.`
-                : wallet?.estimate.reason ?? `Payouts go out automatically once you reach ${money(minimum)}.`}
-            </p>
+            <dl className="mt-7 grid grid-cols-2 gap-4 border-t border-white/[0.08] pt-5">
+              <div>
+                <dt className="text-[12.5px] text-white/45">In review</dt>
+                <dd className="mt-1 font-display text-[19px] font-semibold tracking-[-0.03em] tabular-nums text-white">{money(pendingBalance)}</dd>
+              </div>
+              <div>
+                <dt className="text-[12.5px] text-white/45">Earned all time</dt>
+                <dd className="mt-1 font-display text-[19px] font-semibold tracking-[-0.03em] tabular-nums text-white">{money(lifetime)}</dd>
+                <dd className="text-[12px] text-white/35">{totalConversions.toLocaleString("en-US")} conversions</dd>
+              </div>
+            </dl>
           </div>
-          <div className="mt-6 flex flex-wrap gap-2">
-            <Button asChild variant="bright" className="h-11 rounded-full px-5 font-semibold">
-              <Link href="/publisher/payments">
-                <Wallet />
-                {hasMethod ? "Wallet" : "Add payout method"}
-              </Link>
-            </Button>
-            <Button asChild variant="frost" className="h-11 rounded-full px-5">
-              <Link href="/publisher/statistics">
-                <BarChart3 /> Reports
-              </Link>
-            </Button>
-          </div>
-          <dl className="mt-7 grid grid-cols-2 gap-4 border-t border-oz-ink/[0.08] pt-5">
-            <div>
-              <dt className="text-[14px] text-oz-muted">In review</dt>
-              <dd className="num mt-1.5 text-[24px] font-semibold leading-none">
-                <CountUp>{money(pendingBalance)}</CountUp>
-              </dd>
-            </div>
-            <div>
-              <dt className="text-[14px] text-oz-muted">Earned all time</dt>
-              <dd className="num mt-1.5 text-[24px] font-semibold leading-none">
-                <CountUp>{money(lifetime)}</CountUp>
-              </dd>
-              <dd className="mt-1.5 text-[13.5px] text-oz-faint">{totalConversions.toLocaleString("en-US")} conversions</dd>
-            </div>
-          </dl>
         </section>
 
         <TodayCard initial={stats.metrics} className="lg:col-span-5" />
@@ -340,8 +334,8 @@ export default async function PublisherPage() {
               {questsDone}/{quests.length}
             </Ring>
             <div className="min-w-0 flex-1">
-              <p className="text-[17px] font-semibold tracking-[-0.015em] text-oz-ink">Launch plan</p>
-              <p className="truncate text-[14px] text-oz-muted">{nextQuest ? `Next up: ${nextQuest.title}` : "All set"}</p>
+              <p className="text-[16px] font-semibold tracking-[-0.015em] text-white">Launch plan</p>
+              <p className="truncate text-[13px] text-white/50">{nextQuest ? `Next up: ${nextQuest.title}` : "All set"}</p>
             </div>
             {nextQuest && (
               <Button asChild variant="bright" size="sm" className="hidden h-9 rounded-full px-4 font-semibold sm:inline-flex">
@@ -360,24 +354,24 @@ export default async function PublisherPage() {
                   className={cn(
                     "flex w-[210px] shrink-0 snap-start flex-col rounded-2xl border p-4 lg:w-auto",
                     q.done
-                      ? "border-oz-good/20 bg-oz-good/[0.05]"
+                      ? "border-[#10B981]/20 bg-[#10B981]/[0.05]"
                       : next
-                        ? "border-pz/45 bg-pz/[0.09] shadow-[0_12px_30px_-18px_rgba(217,194,154,0.8)]"
-                        : "border-oz-ink/[0.07] bg-oz-ink/[0.02]",
+                        ? "border-[#7C5CFF]/45 bg-[#7C5CFF]/[0.09] shadow-[0_12px_30px_-18px_rgba(124,92,255,0.8)]"
+                        : "border-white/[0.07] bg-white/[0.02]",
                   )}
                 >
                   <span
                     className={cn(
-                      "flex h-7 w-7 items-center justify-center rounded-full text-[13px] font-semibold",
-                      q.done ? "bg-oz-good text-[#04120C]" : next ? "bg-pz text-[#120F0A]" : "bg-oz-ink/[0.07] text-oz-muted",
+                      "flex h-7 w-7 items-center justify-center rounded-full text-[12px] font-semibold",
+                      q.done ? "bg-[#10B981] text-[#04120C]" : next ? "bg-[#7C5CFF] text-white" : "bg-white/[0.07] text-white/55",
                     )}
                   >
                     {q.done ? <Check className="h-4 w-4" strokeWidth={3} /> : i + 1}
                   </span>
-                  <p className={cn("mt-3 text-[15px] font-semibold leading-snug", q.done ? "text-oz-muted" : "text-oz-ink")}>{q.title}</p>
-                  <p className="mt-1 text-[13.5px] leading-snug text-oz-faint">{q.text}</p>
+                  <p className={cn("mt-3 text-[14px] font-semibold leading-snug", q.done ? "text-white/60" : "text-white")}>{q.title}</p>
+                  <p className="mt-1 text-[12.5px] leading-snug text-white/45">{q.text}</p>
                   {!q.done && (
-                    <Link href={q.href} className="mt-auto inline-flex items-center gap-1 pt-3 text-[14px] font-medium text-pz-soft hover:text-oz-ink">
+                    <Link href={q.href} className="mt-auto inline-flex items-center gap-1 pt-3 text-[13px] font-medium text-[#C2B6FF] hover:text-white">
                       {q.cta} <span aria-hidden="true">→</span>
                     </Link>
                   )}
@@ -405,18 +399,18 @@ export default async function PublisherPage() {
               }
             />
           ) : (
-            <ul className="divide-y divide-oz-ink/[0.06] border-t border-oz-ink/[0.06]">
+            <ul className="divide-y divide-white/[0.06] border-t border-white/[0.06]">
               {recent.map((c) => (
-                <li key={c.id} className="flex items-center gap-3 px-5 py-3.5 transition-colors hover:bg-oz-ink/[0.025] sm:px-6">
-                  <OfferIcon src={c.offerImage} name={c.offerName || "Offer"} className="h-10 w-10 shrink-0 rounded-xl text-[14px] ring-1 ring-oz-ink/10" />
+                <li key={c.id} className="flex items-center gap-3 px-5 py-3.5 sm:px-6">
+                  <OfferIcon src={c.offerImage} name={c.offerName || "Offer"} className="h-10 w-10 shrink-0 rounded-xl text-[13px] ring-1 ring-white/10" />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[15px] font-medium text-oz-ink">{c.offerName}</p>
-                    <p className="mt-0.5 truncate text-[13.5px] text-oz-faint">
+                    <p className="truncate text-[14px] font-medium text-white">{c.offerName}</p>
+                    <p className="mt-0.5 truncate text-[12.5px] text-white/45">
                       {timeAgo(c.createdAt)} · {c.country || "—"}
                     </p>
                   </div>
                   <div className="flex flex-col items-end gap-1">
-                    <span className={cn("text-[15px] font-semibold tabular-nums", AMOUNT_TEXT[c.status || ""] || "text-oz-ink")}>
+                    <span className={cn("text-[14px] font-semibold tabular-nums", AMOUNT_TEXT[c.status || ""] || "text-white")}>
                       {money(parseFloat(String(c.payout ?? 0)))}
                     </span>
                     <StatusChip status={c.status} />
@@ -437,21 +431,21 @@ export default async function PublisherPage() {
                 <li key={o.id}>
                   <Link
                     href={`/publisher/offers?q=${encodeURIComponent(o.name)}`}
-                    className="pz-hover group block overflow-hidden rounded-2xl border border-oz-ink/[0.08] bg-oz-ink/[0.025]"
+                    className="group block overflow-hidden rounded-2xl border border-white/[0.07] bg-white/[0.025] transition-colors hover:border-white/[0.14]"
                   >
                     <div className="relative h-20 overflow-hidden">
                       <OfferIcon src={o.image} name={o.name} className="absolute inset-0 h-full w-full scale-150 opacity-50 blur-xl" />
                       <div className="absolute inset-0 flex items-center justify-center">
-                        <OfferIcon src={o.image} name={o.name} className="h-11 w-11 rounded-xl text-[16px] shadow-[0_10px_24px_-10px_rgb(var(--pz-shade)/calc(var(--pz-k)*0.8))] ring-1 ring-oz-ink/20 transition-transform group-hover:scale-105" />
+                        <OfferIcon src={o.image} name={o.name} className="h-11 w-11 rounded-xl text-[15px] shadow-[0_10px_24px_-10px_rgba(0,0,0,0.8)] ring-1 ring-white/20 transition-transform group-hover:scale-105" />
                       </div>
                     </div>
                     <div className="px-3 pb-3 pt-2">
-                      <p className="truncate text-[14px] font-medium text-oz-ink">{o.name}</p>
-                      <p className="mt-0.5 flex items-center justify-between text-[13px] text-oz-faint">
+                      <p className="truncate text-[13px] font-medium text-white">{o.name}</p>
+                      <p className="mt-0.5 flex items-center justify-between text-[12px] text-white/45">
                         <span className="inline-flex items-center gap-1">
                           <MousePointerClick className="h-3 w-3" /> {(o.totalClicks || 0).toLocaleString("en-US")}
                         </span>
-                        <span className="font-semibold tabular-nums text-oz-good">{money(Number(o.payoutAmount || 0))}</span>
+                        <span className="font-semibold tabular-nums text-[#3DDC97]">{money(Number(o.payoutAmount || 0))}</span>
                       </p>
                     </div>
                   </Link>

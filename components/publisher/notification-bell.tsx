@@ -21,10 +21,10 @@ const ICONS = {
 } as const
 
 const TONES = {
-  good: "bg-oz-good/15 text-oz-good",
-  warn: "bg-oz-warn/15 text-oz-warn",
-  bad: "bg-oz-bad/15 text-oz-bad",
-  brand: "bg-pz/18 text-pz-soft",
+  good: "bg-[#10B981]/15 text-[#3DDC97]",
+  warn: "bg-[#F59E0B]/15 text-[#F6C454]",
+  bad: "bg-[#EF4444]/15 text-[#FF8080]",
+  brand: "bg-[#7C5CFF]/18 text-[#C2B6FF]",
 } as const
 
 function ago(iso: string) {
@@ -103,11 +103,11 @@ export function NotificationBell() {
         <button
           type="button"
           aria-label={unread > 0 ? `Notifications, ${unread} new` : "Notifications"}
-          className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-oz-ink/[0.08] bg-oz-ink/[0.04] text-oz-body transition-colors hover:border-oz-ink/[0.16] hover:text-oz-ink data-[state=open]:border-oz-ink/[0.16] data-[state=open]:text-oz-ink"
+          className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/[0.08] bg-white/[0.04] text-white/65 transition-colors hover:border-white/[0.16] hover:text-white data-[state=open]:border-white/[0.16] data-[state=open]:text-white"
         >
-          <Icon key={unread > 0 ? "ring" : "still"} className={cn("h-[17px] w-[17px]", unread > 0 && "pz-ring text-oz-ink")} />
+          <Icon className={cn("h-[17px] w-[17px]", unread > 0 && "text-white")} />
           {unread > 0 && (
-            <span className="pz-pop absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#D93036] px-1 text-[11px] font-bold leading-none text-white ring-2 ring-oz-canvas">
+            <span className="absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#FF5C7A] px-1 text-[10.5px] font-bold leading-none text-white ring-2 ring-[#05060A]">
               {unread > 9 ? "9+" : unread}
             </span>
           )}
@@ -116,28 +116,28 @@ export function NotificationBell() {
       <PopoverContent
         align="end"
         sideOffset={10}
-        className="w-[min(380px,calc(100vw-24px))] overflow-hidden rounded-[22px] border border-oz-ink/10 bg-oz-surface/95 p-0 text-oz-ink shadow-[0_30px_80px_-24px_rgb(var(--pz-shade)/calc(var(--pz-k)*0.95))] backdrop-blur-xl"
+        className="w-[min(380px,calc(100vw-24px))] overflow-hidden rounded-[22px] border border-white/10 bg-[#0E0F17]/95 p-0 text-white shadow-[0_30px_80px_-24px_rgba(0,0,0,0.95)] backdrop-blur-xl"
       >
-        <div className="flex items-center justify-between border-b border-oz-ink/[0.07] px-4 py-3">
-          <p className="text-[15.5px] font-semibold">Notifications</p>
-          <span className="text-[13px] text-oz-faint">Last 14 days</span>
+        <div className="flex items-center justify-between border-b border-white/[0.07] px-4 py-3">
+          <p className="text-[14.5px] font-semibold">Notifications</p>
+          <span className="text-[12px] text-white/40">Last 14 days</span>
         </div>
         {!loaded ? (
           <div className="space-y-3 p-4">
             {[0, 1, 2].map((i) => (
-              <div key={i} className="h-11 animate-pulse rounded-xl bg-oz-ink/[0.04]" />
+              <div key={i} className="h-11 animate-pulse rounded-xl bg-white/[0.04]" />
             ))}
           </div>
         ) : items.length === 0 ? (
           <div className="px-6 py-10 text-center">
-            <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-oz-ink/[0.05] text-oz-faint">
+            <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-white/[0.05] text-white/45">
               <Bell className="h-5 w-5" />
             </span>
-            <p className="mt-3 text-[15.5px] font-medium">You&apos;re all caught up</p>
-            <p className="mt-1 text-[14px] text-oz-faint">Conversions, payouts and new offers show up here.</p>
+            <p className="mt-3 text-[14.5px] font-medium">You&apos;re all caught up</p>
+            <p className="mt-1 text-[13px] text-white/45">Conversions, payouts and new offers show up here.</p>
           </div>
         ) : (
-          <ul className="max-h-[min(460px,70vh)] divide-y divide-oz-ink/[0.05] overflow-y-auto overscroll-contain">
+          <ul className="max-h-[min(460px,70vh)] divide-y divide-white/[0.05] overflow-y-auto overscroll-contain">
             {items.map((n) => {
               const KindIcon = ICONS[n.kind]
               const fresh = highlightAfter !== null && n.at > highlightAfter
@@ -146,12 +146,12 @@ export function NotificationBell() {
                   <Link
                     href={n.href}
                     onClick={() => onOpenChange(false)}
-                    className={cn("flex items-start gap-3 px-4 py-3 transition-colors hover:bg-oz-ink/[0.04]", fresh && "bg-pz/[0.07]")}
+                    className={cn("flex items-start gap-3 px-4 py-3 transition-colors hover:bg-white/[0.04]", fresh && "bg-[#7C5CFF]/[0.07]")}
                   >
                     {n.image && (n.kind === "offer" || n.kind === "conversion") ? (
                       <span className="relative shrink-0">
-                        <OfferIcon src={n.image} name={n.text} className="h-9 w-9 rounded-[10px] text-[13px] ring-1 ring-oz-ink/10" />
-                        <span className={cn("absolute -bottom-1 -right-1 flex h-[18px] w-[18px] items-center justify-center rounded-full ring-2 ring-oz-surface", TONES[n.tone])}>
+                        <OfferIcon src={n.image} name={n.text} className="h-9 w-9 rounded-[10px] text-[12px] ring-1 ring-white/10" />
+                        <span className={cn("absolute -bottom-1 -right-1 flex h-[18px] w-[18px] items-center justify-center rounded-full ring-2 ring-[#0E0F17]", TONES[n.tone])}>
                           <KindIcon className="h-3 w-3" />
                         </span>
                       </span>
@@ -162,12 +162,12 @@ export function NotificationBell() {
                     )}
                     <span className="min-w-0 flex-1">
                       <span className="flex items-baseline justify-between gap-2">
-                        <span className="truncate text-[14.5px] font-medium text-oz-ink">{n.title}</span>
-                        <span className="shrink-0 text-[12.5px] text-oz-faint">{ago(n.at)}</span>
+                        <span className="truncate text-[13.5px] font-medium text-white">{n.title}</span>
+                        <span className="shrink-0 text-[11.5px] text-white/35">{ago(n.at)}</span>
                       </span>
-                      <span className="mt-0.5 line-clamp-2 block text-[13.5px] leading-snug text-oz-muted">{n.text}</span>
+                      <span className="mt-0.5 line-clamp-2 block text-[12.5px] leading-snug text-white/50">{n.text}</span>
                     </span>
-                    {fresh && <span aria-label="New" className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-pz" />}
+                    {fresh && <span aria-label="New" className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#A090FF]" />}
                   </Link>
                 </li>
               )

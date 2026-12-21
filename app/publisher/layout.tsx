@@ -1,5 +1,3 @@
-import type { Viewport } from "next"
-import { cookies } from "next/headers"
 import { redirect } from "next/navigation"
 import Link from "next/link"
 import { getRequestRole, getRequestSession } from "@/lib/session"
@@ -8,21 +6,11 @@ import { SignOutButton } from "@/components/publisher/sign-out-button"
 import { BrandLockup } from "@/components/home/brand"
 import { getPublisherProfile } from "@/app/actions/publisher"
 import { ensureAdbreakOnly, ensureNumericPublisherIds } from "@/lib/db/ensure-schema"
-import { PzShell, ThemeToggle } from "@/components/publisher/pz-theme"
-import { PZ_BAR_COLOR, PZ_THEME_COOKIE, type PzTheme } from "@/lib/panel/theme"
+import { MIDNIGHT_VIEWPORT } from "@/lib/midnight"
 import { kickOutboundQueue } from "@/lib/postback/outbound"
 import { SupportWidget } from "@/components/publisher/support-chat"
 
-async function readTheme(): Promise<PzTheme> {
-  const jar = await cookies()
-  return jar.get(PZ_THEME_COOKIE)?.value === "light" ? "light" : "dark"
-}
-
-/** Browser chrome matches the publisher's theme: black bar in dark, light bar in light. */
-export async function generateViewport(): Promise<Viewport> {
-  const theme = await readTheme()
-  return { themeColor: PZ_BAR_COLOR[theme], colorScheme: theme }
-}
+export const viewport = MIDNIGHT_VIEWPORT
 
 export default async function PublisherRootLayout({
   children,
@@ -31,12 +19,11 @@ export default async function PublisherRootLayout({
 }) {
   // Independent steps run side by side; the one-time checks are instant
   // after the first request.
-  const [, session, role, profile, theme] = await Promise.all([
+  const [, session, role, profile] = await Promise.all([
     Promise.all([ensureNumericPublisherIds(), ensureAdbreakOnly()]),
     getRequestSession(),
     getRequestRole(),
     getPublisherProfile().catch(() => null),
-    readTheme(),
   ])
   if (!session?.user) redirect("/sign-in")
   // Panel views also send any postbacks that are due for a retry (after the page is sent).
@@ -51,16 +38,15 @@ export default async function PublisherRootLayout({
   // panel navigation (those pages would only send them back here).
   if (!profile || profile.status !== "active") {
     return (
-      <PzShell theme={theme} className="portal-shell midnight pz min-h-screen bg-canvas text-ink">
-        <header className="sticky top-0 z-50 border-b border-oz-ink/[0.06] bg-oz-canvas/75 backdrop-blur-xl">
-          <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-2 px-4 sm:px-6">
-            <Link href="/" aria-label="OfferZoro home" className="mr-auto">
-              <BrandLockup tone={theme === "light" ? "dark" : "light"} />
+      <div className="portal-shell midnight min-h-screen bg-canvas text-ink">
+        <header className="border-b border-white/[0.06] bg-[#05060A]/70 backdrop-blur-xl">
+          <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6">
+            <Link href="/" aria-label="OfferZoro home">
+              <BrandLockup tone="light" />
             </Link>
-            <ThemeToggle />
             <SignOutButton
               showLabel
-              className="h-9 rounded-full border border-oz-ink/10 bg-oz-ink/[0.04] px-4 text-[14.5px] font-medium text-oz-body hover:bg-oz-bad/10 hover:text-oz-bad"
+              className="h-9 rounded-full border border-white/10 bg-white/[0.04] px-4 text-[13.5px] font-medium text-white/70 hover:bg-[#EF4444]/10 hover:text-[#FF8080]"
             />
           </div>
         </header>
@@ -68,7 +54,7 @@ export default async function PublisherRootLayout({
           {children}
         </main>
         {profile && <SupportWidget />}
-      </PzShell>
+      </div>
     )
   }
 
@@ -76,7 +62,7 @@ export default async function PublisherRootLayout({
   // while pages change; only the content area below swaps.
   const name = profile.name || session.user.name || "Publisher"
   return (
-    <PzShell theme={theme} className="portal-shell midnight pz min-h-screen bg-canvas text-ink">
+    <div className="portal-shell midnight min-h-screen bg-canvas text-ink">
       <PublisherNav
         name={name}
         email={profile.email || session.user.email}
@@ -85,6 +71,6 @@ export default async function PublisherRootLayout({
       />
       <main className="mx-auto w-full max-w-[1180px] px-4 pb-36 pt-6 sm:px-6 sm:pt-8 lg:pb-20">{children}</main>
       <SupportWidget />
-    </PzShell>
+    </div>
   )
 }

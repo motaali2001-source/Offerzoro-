@@ -1,7 +1,6 @@
 import Link from "next/link"
 import type { ComponentType, ReactNode } from "react"
 import { cn } from "@/lib/utils"
-import { CountUp } from "@/components/publisher/motion"
 
 /*
  * Building blocks for the publisher panel: page frame, header, glass cards,
@@ -11,9 +10,9 @@ import { CountUp } from "@/components/publisher/motion"
 
 type Icon = ComponentType<{ className?: string }>
 
-/** Page frame: vertical rhythm, and the page's sections arrive one after another. */
+/** Page frame: vertical rhythm and a soft entrance. */
 export function Screen({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn("pz-enter space-y-6 sm:space-y-8", className)}>{children}</div>
+  return <div className={cn("portal-enter space-y-6 sm:space-y-7", className)}>{children}</div>
 }
 
 /** Page title in the wide display face, with an optional note line and actions. */
@@ -33,11 +32,11 @@ export function ScreenHeader({
   return (
     <header className={cn("flex flex-col gap-4 md:flex-row md:items-end md:justify-between", className)}>
       <div className="min-w-0">
-        {note && <p className="text-[14.5px] font-medium text-oz-muted">{note}</p>}
-        <h1 className={cn("text-balance font-display text-[50px] leading-[0.95] tracking-[-0.01em] text-oz-ink sm:text-[68px]", note && "mt-1.5")}>
+        {note && <p className="text-[13px] text-white/45">{note}</p>}
+        <h1 className={cn("text-balance font-display text-[27px] font-semibold leading-[1.08] tracking-[-0.035em] text-white sm:text-[32px]", note && "mt-1.5")}>
           {title}
         </h1>
-        {subtitle && <p className="mt-3 max-w-[640px] text-pretty text-[16px] leading-[1.6] text-oz-muted">{subtitle}</p>}
+        {subtitle && <p className="mt-2 max-w-[620px] text-pretty text-[14.5px] leading-relaxed text-white/55">{subtitle}</p>}
       </div>
       {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
     </header>
@@ -60,7 +59,7 @@ export function Surface({
     <Tag
       id={id}
       className={cn(
-        "pz-card relative min-w-0 rounded-[24px]",
+        "relative min-w-0 rounded-[22px] border border-white/[0.07] bg-[linear-gradient(180deg,rgba(255,255,255,0.042),rgba(255,255,255,0.014))] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]",
         className,
       )}
     >
@@ -69,9 +68,9 @@ export function Surface({
   )
 }
 
-/** Small label used as a card title. */
+/** Small spaced-capitals label used as a card title. */
 export function Label({ children, className }: { children: ReactNode; className?: string }) {
-  return <p className={cn("text-[14.5px] font-medium text-oz-muted", className)}>{children}</p>
+  return <p className={cn("text-[11.5px] font-semibold uppercase tracking-[0.14em] text-white/45", className)}>{children}</p>
 }
 
 /** Card header: a label (and optional line under it) with an action on the right. */
@@ -90,7 +89,7 @@ export function SurfaceHead({
     <div className={cn("flex items-start justify-between gap-3", className)}>
       <div className="min-w-0">
         {label && <Label>{label}</Label>}
-        {title && <p className={cn("text-[17px] font-semibold tracking-[-0.015em] text-oz-ink", label && "mt-1.5")}>{title}</p>}
+        {title && <p className={cn("text-[16px] font-semibold tracking-[-0.015em] text-white", label && "mt-1.5")}>{title}</p>}
       </div>
       {action && <div className="flex shrink-0 items-center gap-2">{action}</div>}
     </div>
@@ -100,7 +99,7 @@ export function SurfaceHead({
 /** "See all →" style link. */
 export function MoreLink({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <Link href={href} className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[14px] font-medium text-pz-soft transition-colors hover:bg-oz-ink/[0.05] hover:text-oz-ink">
+    <Link href={href} className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[13px] font-medium text-[#C2B6FF] transition-colors hover:bg-white/[0.05] hover:text-white">
       {children}
       <span aria-hidden="true">→</span>
     </Link>
@@ -115,10 +114,10 @@ export type Metric = {
 }
 
 const TONE_TEXT = {
-  good: "text-oz-good",
-  warn: "text-oz-warn",
-  bad: "text-oz-bad",
-  brand: "text-pz-soft",
+  good: "text-[#3DDC97]",
+  warn: "text-[#F6C454]",
+  bad: "text-[#FF8080]",
+  brand: "text-[#C2B6FF]",
 } as const
 
 /** One card holding several numbers, split by hairlines (2 per row on phones). */
@@ -131,17 +130,17 @@ export function MetricStrip({ items, className }: { items: Metric[]; className?:
           <div
             key={m.label}
             className={cn(
-              "min-w-0 px-4 py-4 sm:px-6 sm:py-6",
-              i % 2 === 1 && "border-l border-oz-ink/[0.06]",
-              i >= 2 && "border-t border-oz-ink/[0.06] lg:border-t-0",
-              i > 0 && "lg:border-l lg:border-oz-ink/[0.06]",
+              "min-w-0 px-4 py-4 sm:px-5 sm:py-5",
+              i % 2 === 1 && "border-l border-white/[0.06]",
+              i >= 2 && "border-t border-white/[0.06] lg:border-t-0",
+              i > 0 && "lg:border-l lg:border-white/[0.06]",
             )}
           >
-            <dt className="truncate text-[14px] font-medium text-oz-muted">{m.label}</dt>
-            <dd className={cn("num mt-2 truncate text-[27px] font-semibold leading-none sm:text-[32px]", m.tone ? TONE_TEXT[m.tone] : "text-oz-ink")}>
-              <CountUp>{m.value}</CountUp>
+            <dt className="truncate text-[12.5px] text-white/50">{m.label}</dt>
+            <dd className={cn("mt-1.5 truncate font-display text-[21px] font-semibold tracking-[-0.03em] tabular-nums sm:text-[24px]", m.tone ? TONE_TEXT[m.tone] : "text-white")}>
+              {m.value}
             </dd>
-            {m.note && <dd className="mt-1.5 truncate text-[13.5px] text-oz-faint">{m.note}</dd>}
+            {m.note && <dd className="mt-0.5 truncate text-[12px] text-white/40">{m.note}</dd>}
           </div>
         ))}
       </dl>
@@ -152,7 +151,7 @@ export function MetricStrip({ items, className }: { items: Metric[]; className?:
 /** Links shown as a segmented switch (used for Reports: Insights / Conversions). */
 export function SegmentedLinks({ items, active }: { items: { href: string; label: string }[]; active: string }) {
   return (
-    <nav aria-label="Section" className="inline-flex rounded-full border border-oz-ink/[0.08] bg-oz-ink/[0.03] p-1">
+    <nav aria-label="Section" className="inline-flex rounded-full border border-white/[0.08] bg-white/[0.03] p-1">
       {items.map((it) => {
         const on = it.href === active
         return (
@@ -161,8 +160,8 @@ export function SegmentedLinks({ items, active }: { items: { href: string; label
             href={it.href}
             aria-current={on ? "page" : undefined}
             className={cn(
-              "pz-press rounded-full px-4 py-2 text-[14.5px] font-medium",
-              on ? "bg-oz-ink text-oz-on-ink shadow-[0_8px_20px_-10px_rgb(var(--pz-tint)/0.55)]" : "text-oz-muted hover:bg-oz-ink/[0.05] hover:text-oz-ink",
+              "rounded-full px-4 py-1.5 text-[13.5px] font-medium transition-colors",
+              on ? "bg-white text-[#07080C] shadow-[0_6px_18px_-8px_rgba(255,255,255,0.5)]" : "text-white/60 hover:text-white",
             )}
           >
             {it.label}
@@ -191,14 +190,14 @@ export function EmptyNote({
     <div className={cn("flex flex-col items-center px-6 py-10 text-center", className)}>
       {NoteIcon && (
         <span className="relative flex h-14 w-14 items-center justify-center">
-          <span aria-hidden="true" className="absolute inset-0 rounded-full bg-[radial-gradient(closest-side,rgba(217,194,154,0.35),transparent)]" />
-          <span className="relative flex h-11 w-11 items-center justify-center rounded-full border border-oz-ink/10 bg-oz-ink/[0.05] text-pz-soft">
+          <span aria-hidden="true" className="absolute inset-0 rounded-full bg-[radial-gradient(closest-side,rgba(124,92,255,0.35),transparent)]" />
+          <span className="relative flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-white/[0.05] text-[#C2B6FF]">
             <NoteIcon className="h-5 w-5" />
           </span>
         </span>
       )}
-      <p className="mt-3 text-[16px] font-semibold text-oz-ink">{title}</p>
-      {text && <p className="mt-1 max-w-sm text-[14.5px] leading-relaxed text-oz-muted">{text}</p>}
+      <p className="mt-3 text-[15px] font-semibold text-white">{title}</p>
+      {text && <p className="mt-1 max-w-sm text-[13.5px] leading-relaxed text-white/50">{text}</p>}
       {action && <div className="mt-5">{action}</div>}
     </div>
   )
@@ -212,22 +211,21 @@ export function Ring({ value, max, size = 56, children }: { value: number; max: 
   return (
     <span className="relative inline-flex shrink-0 items-center justify-center" style={{ width: size, height: size }}>
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="-rotate-90" aria-hidden="true">
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="currentColor" strokeWidth="5" className="text-oz-ink/10" />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="5" />
         {pct > 0 && (
           <circle
             cx={size / 2}
             cy={size / 2}
             r={r}
             fill="none"
-            stroke="currentColor"
-            className="pz-arc text-pz"
+            stroke="#A090FF"
             strokeWidth="5"
             strokeLinecap="round"
             strokeDasharray={`${c * pct} ${c}`}
           />
         )}
       </svg>
-      <span className="absolute inset-0 flex items-center justify-center text-[13.5px] font-semibold tabular-nums text-oz-ink">{children}</span>
+      <span className="absolute inset-0 flex items-center justify-center text-[12.5px] font-semibold tabular-nums text-white">{children}</span>
     </span>
   )
 }
@@ -237,14 +235,14 @@ export function StatusChip({ status, className }: { status?: string | null; clas
   const s = (status || "").toLowerCase()
   const look =
     s === "approved" || s === "paid" || s === "completed" || s === "sent" || s === "success"
-      ? "bg-oz-good/[0.14] text-oz-good"
+      ? "bg-[#10B981]/[0.14] text-[#3DDC97]"
       : s === "pending" || s === "processing" || s === "requested" || s === "retrying" || s === "queued"
-        ? "bg-oz-warn/[0.14] text-oz-warn"
+        ? "bg-[#F59E0B]/[0.14] text-[#F6C454]"
         : s === "rejected" || s === "failed" || s === "declined" || s === "chargeback"
-          ? "bg-oz-bad/[0.14] text-oz-bad"
-          : "bg-oz-ink/[0.06] text-oz-muted"
+          ? "bg-[#EF4444]/[0.14] text-[#FF8080]"
+          : "bg-white/[0.06] text-white/60"
   return (
-    <span className={cn("inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[12.5px] font-medium capitalize", look, className)}>
+    <span className={cn("inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11.5px] font-medium capitalize", look, className)}>
       <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-current opacity-80" />
       {status || "unknown"}
     </span>

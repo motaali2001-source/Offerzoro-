@@ -64,7 +64,7 @@ export function Hero({ data }: { data: LandingData }) {
     <section className="relative isolate overflow-hidden">
       <div
         aria-hidden="true"
-        className="mn-aurora left-1/2 top-[-250px] h-[560px] w-[720px] -translate-x-1/2 bg-[radial-gradient(closest-side,rgba(217,194,154,0.72),transparent)] sm:top-[-320px] sm:h-[680px] sm:w-[1000px]"
+        className="mn-aurora left-1/2 top-[-250px] h-[560px] w-[720px] -translate-x-1/2 bg-[radial-gradient(closest-side,rgba(124,92,255,0.72),transparent)] sm:top-[-320px] sm:h-[680px] sm:w-[1000px]"
       />
       <div
         aria-hidden="true"
@@ -75,7 +75,7 @@ export function Hero({ data }: { data: LandingData }) {
         className="mn-aurora right-[-260px] top-[420px] h-[480px] w-[480px] bg-[radial-gradient(closest-side,rgba(236,72,153,0.24),transparent)] sm:right-[-220px] sm:top-[400px] sm:h-[680px] sm:w-[680px]"
       />
       <div aria-hidden="true" className="mn-grain" />
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-[#000000]" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-[#05060A]" />
 
       <Container className="relative pt-7 text-center sm:pt-14">
         <Rise>
@@ -125,7 +125,7 @@ export function Hero({ data }: { data: LandingData }) {
 
       <Container className="relative pt-4 md:pt-0">
         <Rise delay={320}>
-          <ul className="mn-edge mx-auto grid max-w-[720px] grid-cols-3 rounded-[22px] bg-white/[0.035] shadow-[0_24px_60px_-30px_rgba(217,194,154,0.55)] backdrop-blur-md">
+          <ul className="mn-edge mx-auto grid max-w-[720px] grid-cols-3 rounded-[22px] bg-white/[0.035] shadow-[0_24px_60px_-30px_rgba(124,92,255,0.55)] backdrop-blur-md">
             {stats.map((st, i) => (
               <li key={st.label} className={cn("px-2 py-4 text-center sm:py-5", i > 0 && "border-l border-white/[0.09]")}>
                 <p className="font-display text-[22px] font-semibold tracking-[-0.03em] text-white tabular-nums sm:text-[28px]">{st.value}</p>
@@ -204,15 +204,15 @@ function OrbitStage({ stage, offers, className, style }: { stage: Stage; offers:
     <div className={cn("absolute top-0", className)} style={{ width: stage.w, height: stage.h, ...style }}>
       <div
         aria-hidden="true"
-        className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(217,194,154,0.45),transparent)]"
+        className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(124,92,255,0.45),transparent)]"
         style={{ left: stage.cx, top: stage.cy, width: stage.core * 4.2, height: stage.core * 3 }}
       />
       <svg aria-hidden="true" className="absolute inset-0" width={stage.w} height={stage.h} viewBox={`0 0 ${stage.w} ${stage.h}`} fill="none">
         <defs>
           <radialGradient id={`comet-${stage.w}`}>
-            <stop offset="0%" stopColor="#F3E6C8" stopOpacity="1" />
-            <stop offset="45%" stopColor="#D9C29A" stopOpacity="0.55" />
-            <stop offset="100%" stopColor="#D9C29A" stopOpacity="0" />
+            <stop offset="0%" stopColor="#E4DCFF" stopOpacity="1" />
+            <stop offset="45%" stopColor="#A090FF" stopOpacity="0.55" />
+            <stop offset="100%" stopColor="#A090FF" stopOpacity="0" />
           </radialGradient>
         </defs>
         {stage.rings.map((r, i) => (
@@ -247,7 +247,7 @@ function OrbitStage({ stage, offers, className, style }: { stage: Stage; offers:
         )
       })}
       <div
-        className="mn-core absolute z-[2] flex -translate-x-1/2 -translate-y-1/2 items-center justify-center bg-[linear-gradient(145deg,#D9C29A,#A88A5A)]"
+        className="mn-core absolute z-[2] flex -translate-x-1/2 -translate-y-1/2 items-center justify-center bg-[linear-gradient(145deg,#8E73FF,#4B2FE0)]"
         style={{ left: stage.cx, top: stage.cy, width: stage.core, height: stage.core, borderRadius: Math.round(stage.core * 0.3) }}
       >
         <OfferZoroLogo className="h-auto w-[52%] text-white" />
@@ -286,7 +286,7 @@ function Orbit({ offers }: { offers: LandingOffer[] }) {
       />
       <OrbitChip
         icon={<CurrencyToken className="h-4 w-4" />}
-        tone="bg-pz/20 text-[#F3E6C8]"
+        tone="bg-[#7C5CFF]/20 text-[#B2A4FF]"
         title="+2,400 Coins"
         text="credited to user_8213"
         className="bottom-0 right-[3%] md:bottom-[8%] md:right-[5%]"
@@ -380,11 +380,11 @@ function ProductCard({
   children: ReactNode
 }) {
   return (
-    <Reveal className="mn-edge mn-spot flex h-full flex-col overflow-hidden rounded-[26px] bg-[#08080A] p-6 sm:p-9">
+    <Reveal className="mn-edge mn-spot flex h-full flex-col overflow-hidden rounded-[26px] bg-[#0B0C14] p-6 sm:p-9">
       <span
         className={cn(
           "inline-flex w-fit rounded-full px-2.5 py-1 text-[12px] font-semibold",
-          tone === "violet" ? "bg-pz/15 text-[#F3E6C8]" : "bg-[#7BD8A8]/[0.12] text-[#7FDCFF]",
+          tone === "violet" ? "bg-[#7C5CFF]/15 text-[#B2A4FF]" : "bg-[#5FD4FF]/[0.12] text-[#7FDCFF]",
         )}
       >
         {tag}
@@ -409,7 +409,7 @@ function MiniWall({ offers }: { offers: LandingOffer[] }) {
       <div className="flex items-center justify-between px-1 pb-2">
         <span className="text-[12.5px] font-medium text-white/50">Your wall · paid in Coins</span>
         <span className="inline-flex items-center gap-1 rounded-full bg-white/[0.06] py-0.5 pl-1 pr-2 text-[12px] font-semibold tabular-nums text-white">
-          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-pz/25 text-[#F3E6C8]">
+          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#7C5CFF]/25 text-[#B2A4FF]">
             <CurrencyToken className="h-3 w-3" />
           </span>
           2,450
@@ -425,7 +425,7 @@ function MiniWall({ offers }: { offers: LandingOffer[] }) {
                 {o.category} · {o.platform}
               </p>
             </div>
-            <span className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-pz px-2 py-1 text-[12.5px] font-bold tabular-nums text-[#120F0A] shadow-[0_6px_16px_-6px_rgba(217,194,154,0.9)]">
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-[#6F52FF] px-2 py-1 text-[12.5px] font-bold tabular-nums text-white shadow-[0_6px_16px_-6px_rgba(111,82,255,0.9)]">
               <CurrencyToken className="h-3.5 w-3.5" />+{fmt(o.points)}
             </span>
           </li>
@@ -469,7 +469,7 @@ function CampaignCard() {
           </span>
         ))}
         {["Android", "iOS"].map((d) => (
-          <span key={d} className="rounded-md bg-[#7BD8A8]/[0.12] px-1.5 py-0.5 text-[11.5px] font-medium text-[#7FDCFF]">
+          <span key={d} className="rounded-md bg-[#5FD4FF]/[0.12] px-1.5 py-0.5 text-[11.5px] font-medium text-[#7FDCFF]">
             {d}
           </span>
         ))}
@@ -550,7 +550,7 @@ export function FeaturedOffers({ data }: { data: LandingData }) {
     <section aria-labelledby="featured-title" className="relative pt-20 sm:pt-28">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-24 h-[520px] w-[1100px] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(217,194,154,0.12),transparent)]"
+        className="pointer-events-none absolute left-1/2 top-24 h-[520px] w-[1100px] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(124,92,255,0.12),transparent)]"
       />
       <Container className="relative">
         <SectionHeading
@@ -568,7 +568,7 @@ export function FeaturedOffers({ data }: { data: LandingData }) {
             >
               <div className="relative h-[124px] overflow-hidden sm:h-[156px]">
                 <OfferIcon src={o.image} name={o.name} className="absolute inset-0 h-full w-full scale-[1.7] opacity-55 blur-2xl" />
-                <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-transparent to-[#000000]/50" />
+                <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-transparent to-[#05060A]/50" />
                 <div className="absolute inset-0 flex items-center justify-center">
                   <OfferIcon
                     src={o.image}
@@ -652,7 +652,7 @@ function FeatureTile({ icon: TileIcon, title, text, delay }: { icon: Icon; title
   return (
     <Reveal delay={delay} className="h-full">
       <div className="mn-spot mn-lift flex h-full items-start gap-4 rounded-[22px] border border-white/[0.08] bg-white/[0.025] p-5 sm:block sm:rounded-[24px] sm:p-7">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-pz/15 text-[#F3E6C8] ring-1 ring-inset ring-pz/25">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#7C5CFF]/15 text-[#B2A4FF] ring-1 ring-inset ring-[#7C5CFF]/25">
           <TileIcon className="h-5 w-5" />
         </span>
         <div className="min-w-0">
@@ -677,12 +677,12 @@ export function BuiltIn({ data }: { data: LandingData }) {
         <SectionHeading align="left" eyebrow="Built in" title="Everything a reward economy needs." />
         {reach ? (
           <div className="mt-10 grid gap-3 sm:mt-12 sm:gap-4 md:grid-cols-2 lg:grid-cols-3">
-            <Reveal className="mn-edge mn-spot relative overflow-hidden rounded-[24px] bg-[#08080A] p-6 sm:p-8 md:col-span-2">
+            <Reveal className="mn-edge mn-spot relative overflow-hidden rounded-[24px] bg-[#0B0C14] p-6 sm:p-8 md:col-span-2">
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute -right-24 -top-24 h-[340px] w-[340px] rounded-full bg-[radial-gradient(closest-side,rgba(110,18,36,0.3),transparent)]"
+                className="pointer-events-none absolute -right-24 -top-24 h-[340px] w-[340px] rounded-full bg-[radial-gradient(closest-side,rgba(95,212,255,0.16),transparent)]"
               />
-              <span className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-[#7BD8A8]/[0.12] text-[#7FDCFF] ring-1 ring-inset ring-[#7BD8A8]/25">
+              <span className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-[#5FD4FF]/[0.12] text-[#7FDCFF] ring-1 ring-inset ring-[#5FD4FF]/25">
                 <Globe2 className="h-5 w-5" />
               </span>
               <p className="relative mt-5 font-display text-[26px] font-semibold leading-tight tracking-[-0.03em] text-white sm:text-[32px]">
@@ -751,7 +751,7 @@ export function UseCases() {
             <Reveal key={u.title} delay={(i % 3) * 70} className="h-full w-[82%] max-w-[340px] shrink-0 snap-start sm:w-auto sm:max-w-none">
               <div className="mn-spot mn-lift flex h-full flex-col rounded-[22px] border border-white/[0.08] bg-white/[0.025] p-6 hover:bg-white/[0.04]">
                 <div className="flex items-center gap-3">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/[0.06] text-pz-soft ring-1 ring-inset ring-white/10">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/[0.06] text-[#C2B6FF] ring-1 ring-inset ring-white/10">
                     <u.icon className="h-5 w-5" />
                   </span>
                   <h3 className="text-[17px] font-semibold tracking-[-0.02em] text-white">{u.title}</h3>
@@ -813,11 +813,11 @@ export function Faq({ items = FAQ_ITEMS }: { items?: { q: string; a: string }[] 
           <h2 className="mt-4 text-[34px] font-semibold leading-[1.06] text-white sm:text-[46px]">Questions, answered.</h2>
           <p className="mt-4 text-[16px] leading-relaxed text-white/60">
             Can&apos;t find what you need? Read the{" "}
-            <a href="/docs" className="font-medium text-pz-soft hover:underline">
+            <a href="/docs" className="font-medium text-[#C2B6FF] hover:underline">
               docs
             </a>{" "}
             or write to{" "}
-            <a href={`mailto:${SUPPORT_EMAIL}`} className="font-medium text-pz-soft hover:underline">
+            <a href={`mailto:${SUPPORT_EMAIL}`} className="font-medium text-[#C2B6FF] hover:underline">
               {SUPPORT_EMAIL}
             </a>
             .
@@ -828,7 +828,7 @@ export function Faq({ items = FAQ_ITEMS }: { items?: { q: string; a: string }[] 
             <details key={item.q} className="mn-faq group border-b border-white/[0.09]">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-left text-[16.5px] font-medium text-white [&::-webkit-details-marker]:hidden">
                 {item.q}
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-white/60 transition-[transform,background-color] group-open:rotate-45 group-open:bg-pz/20 group-open:text-pz-soft">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-white/60 transition-[transform,background-color] group-open:rotate-45 group-open:bg-[#7C5CFF]/20 group-open:text-[#C2B6FF]">
                   <Plus className="h-4 w-4" />
                 </span>
               </summary>
@@ -856,8 +856,8 @@ export function ContactBand({
 }) {
   return (
     <section id="contact" className="scroll-mt-20 px-3 pb-8 pt-4 sm:px-5 sm:pb-12">
-      <div className="mn-edge relative mx-auto max-w-[1240px] overflow-hidden rounded-[30px] bg-[#08080A]">
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(110%_80%_at_50%_0%,rgba(217,194,154,0.3),transparent_62%)]" />
+      <div className="mn-edge relative mx-auto max-w-[1240px] overflow-hidden rounded-[30px] bg-[#0B0C14]">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(110%_80%_at_50%_0%,rgba(124,92,255,0.3),transparent_62%)]" />
         <div aria-hidden="true" className="mn-grain" />
         <div className="relative grid gap-12 px-5 py-14 sm:px-10 sm:py-16 lg:grid-cols-[0.9fr_1.1fr] lg:items-start lg:gap-14 lg:px-14 lg:py-20">
           <Reveal>

@@ -26,14 +26,14 @@ export function ProductHero({
     <section className="relative isolate overflow-hidden">
       <div
         aria-hidden="true"
-        className="mn-aurora left-[-10%] top-[-280px] -z-10 h-[620px] w-[820px] bg-[radial-gradient(closest-side,rgba(217,194,154,0.5),transparent)]"
+        className="mn-aurora left-[-10%] top-[-280px] -z-10 h-[620px] w-[820px] bg-[radial-gradient(closest-side,rgba(124,92,255,0.5),transparent)]"
       />
       <div
         aria-hidden="true"
         className="mn-aurora right-[-220px] top-[220px] -z-10 h-[560px] w-[560px] bg-[radial-gradient(closest-side,rgba(47,107,255,0.22),transparent)]"
       />
       <div aria-hidden="true" className="mn-grain -z-10" />
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-32 bg-gradient-to-b from-transparent to-[#000000]" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-32 bg-gradient-to-b from-transparent to-[#05060A]" />
       <Container className="grid gap-12 pb-20 pt-10 sm:pt-16 lg:grid-cols-[1fr_1.05fr] lg:items-center lg:gap-16 lg:pb-28">
         <div>
           <Rise>
@@ -84,7 +84,7 @@ export function FeatureGrid({ features }: { features: { icon: Icon; title: strin
     <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
       {features.map((f, i) => (
         <Reveal key={f.title} delay={i * 70} className="rounded-[22px] border border-white/[0.08] bg-white/[0.025] p-6">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-pz/15 text-[#F3E6C8] ring-1 ring-inset ring-pz/25">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#7C5CFF]/15 text-[#B2A4FF] ring-1 ring-inset ring-[#7C5CFF]/25">
             <f.icon className="h-5 w-5" />
           </span>
           <p className="mt-5 text-[17px] font-semibold tracking-[-0.015em] text-white">{f.title}</p>
@@ -112,23 +112,23 @@ export function Steps({ steps }: { steps: { title: string; text: string }[] }) {
 /** The flow of money and rewards: advertiser → offerwall → users. */
 export function FlowDiagram({ nodes, note }: { nodes: { icon: Icon; title: string; text: string }[]; note?: ReactNode }) {
   return (
-    <Reveal className="mn-edge relative overflow-hidden rounded-[26px] bg-[#08080A] p-5 sm:p-10">
+    <Reveal className="mn-edge relative overflow-hidden rounded-[26px] bg-[#0B0C14] p-5 sm:p-10">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-1/2 h-[300px] w-[760px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(217,194,154,0.18),transparent)]"
+        className="pointer-events-none absolute left-1/2 top-1/2 h-[300px] w-[760px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(124,92,255,0.18),transparent)]"
       />
       <div className="relative grid gap-4 lg:grid-cols-[1fr_auto_1fr_auto_1fr] lg:items-center">
         {nodes.map((n, i) => (
           <div key={n.title} className="contents">
             <div className="rounded-2xl border border-white/[0.08] bg-white/[0.03] p-5 text-center">
-              <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-pz/15 text-[#F3E6C8] ring-1 ring-inset ring-pz/25">
+              <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-[#7C5CFF]/15 text-[#B2A4FF] ring-1 ring-inset ring-[#7C5CFF]/25">
                 <n.icon className="h-5 w-5" />
               </span>
               <p className="mt-3 text-[16px] font-semibold text-white">{n.title}</p>
               <p className="mx-auto mt-1 max-w-[240px] text-[14px] leading-relaxed text-white/55">{n.text}</p>
             </div>
             {i < nodes.length - 1 && (
-              <div aria-hidden="true" className="flex items-center justify-center text-pz">
+              <div aria-hidden="true" className="flex items-center justify-center text-[#8C70FF]">
                 <svg viewBox="0 0 48 16" className="h-4 w-12 rotate-90 lg:rotate-0" fill="none">
                   <path d="M0 8h44M38 2l6 6-6 6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>

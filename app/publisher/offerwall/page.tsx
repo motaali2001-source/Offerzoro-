@@ -38,7 +38,7 @@ export default async function OfferwallPage() {
         actions={
           offerwalls.length > 0 ? (
             <>
-              <span className="rounded-full border border-oz-ink/10 bg-oz-ink/[0.04] px-3 py-1.5 text-[13.5px] text-oz-muted">{offerwalls.length} of {rules.maxWalls} used</span>
+              <span className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-[12.5px] text-white/60">{offerwalls.length} of {rules.maxWalls} used</span>
               {canCreate && (
                 <Button asChild variant="bright" className="h-10 rounded-full px-5 font-semibold">
                   <Link href="/publisher/offerwall/new">

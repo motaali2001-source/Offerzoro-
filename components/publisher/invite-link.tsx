@@ -27,12 +27,12 @@ export function InviteLink({ link, rate, compact = false }: { link: string; rate
   ]
   return (
     <div className="space-y-3">
-      <div className="flex items-center gap-2 rounded-2xl border border-oz-ink/[0.1] bg-[rgb(var(--pz-shade)/calc(var(--pz-k)*0.3))] p-1.5 pl-4">
-        <code className="min-w-0 flex-1 truncate font-mono text-[14.5px] text-oz-ink">{link}</code>
+      <div className="flex items-center gap-2 rounded-2xl border border-white/[0.1] bg-black/30 p-1.5 pl-4">
+        <code className="min-w-0 flex-1 truncate font-mono text-[13.5px] text-white/85">{link}</code>
         <button
           type="button"
           onClick={copy}
-          className="flex h-10 shrink-0 items-center gap-1.5 rounded-xl bg-oz-ink px-4 text-[14.5px] font-semibold text-oz-on-ink transition hover:bg-oz-ink/90"
+          className="flex h-10 shrink-0 items-center gap-1.5 rounded-xl bg-white px-4 text-[13.5px] font-semibold text-[#07080C] transition hover:bg-white/90"
         >
           {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />} {copied ? "Copied" : "Copy"}
         </button>
@@ -45,7 +45,7 @@ export function InviteLink({ link, rate, compact = false }: { link: string; rate
               href={s.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-full border border-oz-ink/[0.1] bg-oz-ink/[0.04] px-3.5 py-2 text-[14px] font-medium text-oz-body transition-colors hover:border-oz-ink/25 hover:text-oz-ink"
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.1] bg-white/[0.04] px-3.5 py-2 text-[13px] font-medium text-white/80 transition-colors hover:border-white/25 hover:text-white"
             >
               <s.icon className="h-4 w-4" /> {s.label}
             </a>
@@ -57,14 +57,14 @@ export function InviteLink({ link, rate, compact = false }: { link: string; rate
               else copy()
             }}
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-full border border-oz-ink/[0.1] bg-oz-ink/[0.04] px-3.5 py-2 text-[14px] font-medium text-oz-body hover:text-oz-ink sm:hidden",
+              "inline-flex items-center gap-1.5 rounded-full border border-white/[0.1] bg-white/[0.04] px-3.5 py-2 text-[13px] font-medium text-white/80 hover:text-white sm:hidden",
             )}
           >
             <Share2 className="h-4 w-4" /> More
           </button>
         </div>
       )}
-      {!compact && <p className="text-[13.5px] text-oz-faint">You earn {rate}% of what they make. They earn exactly what they would anyway.</p>}
+      {!compact && <p className="text-[12.5px] text-white/40">You earn {rate}% of what they make. They earn exactly what they would anyway.</p>}
     </div>
   )
 }

@@ -95,11 +95,6 @@
   --oz-ink-hover: #262A3D;
   --oz-shimmer-a: #F0F1F5;
   --oz-shimmer-b: #E6E8EE;
-
-  /* The publisher panel's accent (gold on pine), one place to change it. */
-  --pz: #A88A5A;
-  --pz-soft: #8A6F45;
-  --pz-text: #8A6F45;
 }
 
 .dark {
@@ -148,95 +143,85 @@
  * menus and toasts (which render outside that element) match.
  */
 :is(.midnight, html:has(.midnight)) {
-  /* 2026 look, Noir: black, ivory and champagne; Instrument Sans and Instrument Serif. */
-  --font-brand-sans: var(--font-zoro-sans);
-  --font-brand-display: var(--font-zoro-display);
-  --pz: #D9C29A;
-  --pz-soft: #F3E6C8;
-  --pz-text: #D9C29A;
-
-  --oz-ink: #F2EEE6;
-  --oz-body: #CFC9BE;
-  --oz-muted: #A39E95;
-  --oz-faint: #7E7A72;
-  --oz-ghost: #46433E;
-  --oz-line: rgba(255, 255, 255, 0.085);
-  --oz-line-soft: rgba(255, 255, 255, 0.06);
-  --oz-field: rgba(255, 255, 255, 0.12);
-  --oz-field-2: rgba(255, 255, 255, 0.2);
-  --oz-surface: #0E0E11;
-  --oz-raised: #17171C;
-  --oz-canvas: #000000;
-  --oz-mist: #0E0E11;
-  --oz-soft: rgba(255, 255, 255, 0.035);
-  --oz-soft-2: rgba(255, 255, 255, 0.06);
-  --oz-soft-3: rgba(255, 255, 255, 0.09);
-  --oz-brand: #D9C29A;
-  --oz-brand-hover: #F3E6C8;
-  --oz-brand-text: #E4CFA6;
-  --oz-brand-ink: #F3E6C8;
-  --oz-brand-soft: rgba(217, 194, 154, 0.13);
-  --oz-brand-soft-2: rgba(217, 194, 154, 0.22);
-  --oz-brand-line: rgba(217, 194, 154, 0.4);
-  --oz-good: #7BD8A8;
-  --oz-good-soft: rgba(38, 199, 128, 0.14);
-  --oz-good-line: rgba(38, 199, 128, 0.34);
-  --oz-warn: #FFB547;
-  --oz-warn-soft: rgba(255, 159, 28, 0.13);
-  --oz-warn-line: rgba(255, 159, 28, 0.34);
-  --oz-bad: #FF8A80;
+  --oz-ink: #F4F5F9;
+  --oz-body: #C8CAD6;
+  --oz-muted: #9A9DAE;
+  --oz-faint: #6E7184;
+  --oz-ghost: #4B4E5D;
+  --oz-line: rgba(255, 255, 255, 0.075);
+  --oz-line-soft: rgba(255, 255, 255, 0.055);
+  --oz-field: rgba(255, 255, 255, 0.11);
+  --oz-field-2: rgba(255, 255, 255, 0.18);
+  --oz-surface: #0B0C12;
+  --oz-raised: #13141C;
+  --oz-canvas: #05060A;
+  --oz-mist: #0B0C12;
+  --oz-soft: rgba(255, 255, 255, 0.03);
+  --oz-soft-2: rgba(255, 255, 255, 0.055);
+  --oz-soft-3: rgba(255, 255, 255, 0.085);
+  --oz-brand: #6F52FF;
+  --oz-brand-hover: #8068FF;
+  --oz-brand-text: #A090FF;
+  --oz-brand-ink: #BBAFFF;
+  --oz-brand-soft: rgba(124, 92, 255, 0.14);
+  --oz-brand-soft-2: rgba(124, 92, 255, 0.22);
+  --oz-brand-line: rgba(140, 115, 255, 0.36);
+  --oz-good: #3DDC97;
+  --oz-good-soft: rgba(16, 185, 129, 0.13);
+  --oz-good-line: rgba(16, 185, 129, 0.32);
+  --oz-warn: #F6C454;
+  --oz-warn-soft: rgba(245, 158, 11, 0.13);
+  --oz-warn-line: rgba(245, 158, 11, 0.32);
+  --oz-bad: #FF8080;
   --oz-bad-soft: rgba(239, 68, 68, 0.13);
   --oz-bad-line: rgba(239, 68, 68, 0.34);
-  --oz-info: #7DD3FC;
+  --oz-info: #6CCBFF;
   --oz-info-soft: rgba(14, 165, 233, 0.13);
   --oz-info-line: rgba(14, 165, 233, 0.32);
   --oz-pink: #F68BC4;
   --oz-pink-soft: rgba(236, 72, 153, 0.14);
   --oz-orange: #FDA460;
   --oz-orange-soft: rgba(249, 115, 22, 0.14);
-  --oz-on-ink: #000000;
+  --oz-on-ink: #06070B;
   --oz-ink-hover: #FFFFFF;
   --oz-shimmer-a: rgba(255, 255, 255, 0.04);
   --oz-shimmer-b: rgba(255, 255, 255, 0.09);
 
-  --background: #000000;
-  --foreground: #F2EEE6;
-  --card: #0E0E11;
-  --card-foreground: #F2EEE6;
-  --popover: #17171C;
-  --popover-foreground: #F2EEE6;
-  --primary: #D9C29A;
-  --primary-foreground: #120F0A;
-  --secondary: rgba(255, 255, 255, 0.07);
-  --secondary-foreground: #F2EEE6;
-  --muted: rgba(255, 255, 255, 0.055);
-  --muted-foreground: #A39E95;
-  --accent: rgba(255, 255, 255, 0.07);
-  --accent-foreground: #F2EEE6;
+  --background: #05060A;
+  --foreground: #F4F5F9;
+  --card: #0B0C12;
+  --card-foreground: #F4F5F9;
+  --popover: #13141C;
+  --popover-foreground: #F4F5F9;
+  --primary: #6F52FF;
+  --primary-foreground: #FFFFFF;
+  --secondary: rgba(255, 255, 255, 0.06);
+  --secondary-foreground: #F4F5F9;
+  --muted: rgba(255, 255, 255, 0.05);
+  --muted-foreground: #9A9DAE;
+  --accent: rgba(255, 255, 255, 0.06);
+  --accent-foreground: #F4F5F9;
   --destructive: #F0595E;
   --destructive-foreground: #FFFFFF;
-  --border: rgba(255, 255, 255, 0.085);
-  --input: rgba(255, 255, 255, 0.12);
-  --ring: #D9C29A;
-  --chart-1: #D9C29A;
-  --sidebar: #08080A;
-  --sidebar-foreground: #F2EEE6;
-  --sidebar-primary: #D9C29A;
-  --sidebar-primary-foreground: #120F0A;
-  --sidebar-accent: rgba(217, 194, 154, 0.13);
-  --sidebar-accent-foreground: #F2EEE6;
+  --border: rgba(255, 255, 255, 0.075);
+  --input: rgba(255, 255, 255, 0.11);
+  --ring: #7C5CFF;
+  --chart-1: #8468FF;
+  --sidebar: #08090E;
+  --sidebar-foreground: #F4F5F9;
+  --sidebar-primary: #6F52FF;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: rgba(124, 92, 255, 0.14);
+  --sidebar-accent-foreground: #F4F5F9;
   --sidebar-border: rgba(255, 255, 255, 0.07);
-  --sidebar-ring: #D9C29A;
-  --analytics-surface: #0E0E11;
+  --sidebar-ring: #7C5CFF;
+  --analytics-surface: #0B0C12;
   --analytics-grid: rgba(255, 255, 255, 0.07);
-  --analytics-ink: #F2EEE6;
+  --analytics-ink: #F4F5F9;
   color-scheme: dark;
 }
 
 @theme inline {
-  --color-pz: var(--pz);
-  --color-pz-soft: var(--pz-soft);
-  --color-pz-text: var(--pz-text);
   --font-sans: var(--font-brand-sans), 'DM Sans', system-ui, sans-serif;
   --font-display: var(--font-brand-display), 'Archivo', var(--font-brand-sans), system-ui, sans-serif;
   --font-mono: var(--font-brand-mono), 'Geist Mono', ui-monospace, monospace;
@@ -356,11 +341,6 @@
   body {
     @apply bg-background text-foreground antialiased;
     text-rendering: optimizeLegibility;
-  }
-  /* Never fake a bold: Instrument Serif has one weight, and a synthesised
-     bold smears it. Every other face here has real weights. */
-  html {
-    font-synthesis-weight: none;
   }
   h1, h2, h3 {
     font-weight: 600;
@@ -512,19 +492,19 @@
   color-scheme: light;
 }
 .ow-dark {
-  --ow-bg: #050506;
-  --ow-card: #0E0E11;
-  --ow-border: rgba(255, 255, 255, 0.08);
-  --ow-text: #F2EEE6;
-  --ow-muted: #A39E95;
-  --ow-faint: #7E7A72;
+  --ow-bg: #07080D;
+  --ow-card: #10121A;
+  --ow-border: rgba(255, 255, 255, 0.075);
+  --ow-text: #F4F5F9;
+  --ow-muted: #A0A4B6;
+  --ow-faint: #6B6F82;
   --ow-soft: rgba(255, 255, 255, 0.055);
-  --ow-sheet: #0E0E11;
-  --ow-overlay: rgba(0, 0, 0, 0.72);
-  --ow-invert-bg: #F2EEE6;
-  --ow-invert-text: #050506;
+  --ow-sheet: #0E1017;
+  --ow-overlay: rgba(0, 0, 0, 0.7);
+  --ow-invert-bg: #F4F5F9;
+  --ow-invert-text: #07080D;
   --ow-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035);
-  --ow-header: rgba(5, 5, 6, 0.8);
+  --ow-header: rgba(7, 8, 13, 0.78);
   --ow-glow: 26%;
   --ow-good-bg: rgba(16, 185, 129, 0.14);
   --ow-good-text: #3DDC97;
@@ -537,12 +517,11 @@
   color-scheme: dark;
 }
 
-/* Public site: big headings use the display face (Noir: Instrument Serif,
-   one weight, never bolded). */
+/* Public site: big headings use the expanded display face. */
 .site :is(h1, h2) {
   font-family: var(--font-display);
-  font-weight: 400;
-  letter-spacing: -0.012em;
+  font-weight: 600;
+  letter-spacing: -0.03em;
 }
 
 /* ---------- Midnight surfaces ---------- */
@@ -551,14 +530,14 @@
 :is(.midnight, html:has(.midnight)) .portal-glow {
   background-color: #0D0E17;
   background-image:
-    radial-gradient(70% 130% at 100% 0%, rgba(217, 194, 154, 0.45), transparent 62%),
-    radial-gradient(55% 100% at 0% 100%, rgba(110, 18, 36, 0.22), transparent 70%);
+    radial-gradient(70% 130% at 100% 0%, rgba(124, 92, 255, 0.45), transparent 62%),
+    radial-gradient(55% 100% at 0% 100%, rgba(95, 212, 255, 0.14), transparent 70%);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
 }
 :is(.midnight, html:has(.midnight)) .mist-panel {
   background:
-    radial-gradient(70% 60% at 85% 0%, rgba(217, 194, 154, 0.2), transparent 70%),
-    radial-gradient(60% 50% at 0% 100%, rgba(110, 18, 36, 0.16), transparent 70%),
+    radial-gradient(70% 60% at 85% 0%, rgba(124, 92, 255, 0.2), transparent 70%),
+    radial-gradient(60% 50% at 0% 100%, rgba(95, 212, 255, 0.08), transparent 70%),
     linear-gradient(180deg, #0C0D15 0%, #08090E 100%);
 }
 :is(.midnight, html:has(.midnight)) .grid-fade {
@@ -591,7 +570,10 @@
 }
 /* Violet-to-cyan headline accent */
 .mn-text-grad {
-  color: #D9C29A;
+  background-image: linear-gradient(100deg, #C2B6FF 0%, #8C70FF 42%, #5FD4FF 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 /* Frosted glass card */
 .mn-glass {
@@ -612,7 +594,7 @@
   z-index: -1;
   border-radius: inherit;
   padding: 1px;
-  background: linear-gradient(160deg, rgba(217, 194, 154, 0.55), rgba(255, 255, 255, 0.07) 42%, rgba(75, 224, 160, 0.32));
+  background: linear-gradient(160deg, rgba(168, 152, 255, 0.6), rgba(255, 255, 255, 0.07) 42%, rgba(95, 212, 255, 0.38));
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
@@ -628,7 +610,7 @@
 @media (hover: hover) and (pointer: fine) {
   .group:hover .mn-outline-num {
     -webkit-text-stroke-color: transparent;
-    background-image: linear-gradient(100deg, #F3E6C8 0%, #D9C29A 50%, #7BD8A8 100%);
+    background-image: linear-gradient(100deg, #C2B6FF 0%, #8C70FF 50%, #5FD4FF 100%);
     -webkit-background-clip: text;
     background-clip: text;
   }
@@ -636,7 +618,7 @@
 
 /* "growth": the gradient drifts slowly through the word */
 .mn-text-shine {
-  background-image: linear-gradient(100deg, #F3E6C8 0%, #D9C29A 22%, #7BD8A8 44%, #D9C29A 66%, #F3E6C8 88%, #D9C29A 100%);
+  background-image: linear-gradient(100deg, #C2B6FF 0%, #8C70FF 22%, #5FD4FF 44%, #8C70FF 66%, #C2B6FF 88%, #8C70FF 100%);
   background-size: 220% 100%;
   -webkit-background-clip: text;
   background-clip: text;
@@ -695,16 +677,6 @@
   .mn-faq::details-content { transition: none; }
 }
 
-
-/* Noir: Instrument Serif comes in one weight, so display text is never
-   bolded (no faux bold), with lining, even-width figures for money. */
-:is(.midnight, html:has(.midnight)) .font-display {
-  font-weight: 400;
-  letter-spacing: -0.005em;
-  font-synthesis: none;
-  font-feature-settings: "tnum" 1, "lnum" 1;
-}
-
 /* Swipe rows on phones: no visible scrollbar */
 .mn-swipe { scrollbar-width: none; }
 .mn-swipe::-webkit-scrollbar { display: none; }
@@ -712,8 +684,8 @@
 /* Publisher dashboard: a quiet violet glow at the top of the page */
 .midnight.portal-shell {
   background-image:
-    radial-gradient(900px 420px at 78% -160px, rgba(217, 194, 154, 0.08), transparent 70%),
-    radial-gradient(700px 380px at 10% -220px, rgba(110, 18, 36, 0.16), transparent 70%);
+    radial-gradient(900px 420px at 78% -160px, rgba(124, 92, 255, 0.16), transparent 70%),
+    radial-gradient(700px 380px at 10% -220px, rgba(95, 212, 255, 0.06), transparent 70%);
   background-repeat: no-repeat;
 }
 
@@ -723,8 +695,8 @@
 }
 .mn-orbit-icon { animation: mn-orbit-float 6s ease-in-out infinite; }
 @keyframes mn-core-pulse {
-  0%, 100% { box-shadow: 0 0 0 1px rgba(255,255,255,.25) inset, 0 30px 80px -10px rgba(217, 194, 154,.9), 0 0 120px 20px rgba(217, 194, 154,.32); }
-  50% { box-shadow: 0 0 0 1px rgba(255,255,255,.25) inset, 0 30px 90px -10px rgba(217, 194, 154,1), 0 0 150px 30px rgba(217, 194, 154,.42); }
+  0%, 100% { box-shadow: 0 0 0 1px rgba(255,255,255,.25) inset, 0 30px 80px -10px rgba(124,92,255,.9), 0 0 120px 20px rgba(124,92,255,.32); }
+  50% { box-shadow: 0 0 0 1px rgba(255,255,255,.25) inset, 0 30px 90px -10px rgba(124,92,255,1), 0 0 150px 30px rgba(124,92,255,.42); }
 }
 .mn-core { animation: mn-core-pulse 5s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) {
@@ -733,7 +705,7 @@
 
 /* Midnight: the violet primary button gets a soft glow */
 :is(.midnight, html:has(.midnight)) [data-slot="button"]:is([data-variant="default"], [data-variant="fun"]) {
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 8px 24px -12px rgba(217, 194, 154, 0.7);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 8px 24px -10px rgba(111, 82, 255, 0.85);
 }
 
 /* Offerwall: a soft glow in the wall's own accent colour behind the top bar,
@@ -743,570 +715,4 @@
 }
 .ow-dark .ow-reward {
   box-shadow: 0 8px 22px -10px var(--ow-accent), inset 0 1px 0 rgba(255, 255, 255, 0.18);
-}
-
-/* ---------------------------------------------------------------- 2026 look --
-   Prize tickets: a notch cut top and bottom where the reward stub starts.
-   The mask also clips shadows, so depth comes from drop-shadow on a parent. */
-.z-ticket {
-  --z-stub: 88px;
-  --z-notch: 8px;
-  -webkit-mask:
-    radial-gradient(circle var(--z-notch) at calc(100% - var(--z-stub)) 0, #0000 97%, #000) top / 100% 51% no-repeat,
-    radial-gradient(circle var(--z-notch) at calc(100% - var(--z-stub)) 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
-  mask:
-    radial-gradient(circle var(--z-notch) at calc(100% - var(--z-stub)) 0, #0000 97%, #000) top / 100% 51% no-repeat,
-    radial-gradient(circle var(--z-notch) at calc(100% - var(--z-stub)) 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
-}
-.z-lift { filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.18)); }
-
-/* Christmas: tickets hang from a garland and sway; a little snow in the hero. */
-@keyframes z-sway {
-  0%, 100% { transform: rotate(-2.2deg); }
-  50% { transform: rotate(2.2deg); }
-}
-.z-hang { transform-origin: 50% 0; animation: z-sway 6s ease-in-out infinite; }
-@keyframes z-snow {
-  from { transform: translate3d(0, -12px, 0); opacity: 0; }
-  10% { opacity: 0.9; }
-  to { transform: translate3d(18px, var(--z-fall, 560px), 0); opacity: 0; }
-}
-.z-flake {
-  position: absolute;
-  top: 0;
-  border-radius: 9999px;
-  background: #F3E6C8;
-  box-shadow: 0 0 6px 1px rgba(243, 230, 200, 0.45);
-  animation: z-snow linear infinite;
-}
-@media (prefers-reduced-motion: reduce) {
-  .z-hang, .z-flake { animation: none; }
-  .z-flake { display: none; }
-}
-
-/* Offerwall reward pill as a small ticket: a notch cut into each end. */
-.ow-stub {
-  -webkit-mask:
-    radial-gradient(circle 4px at 0 50%, #0000 96%, #000) left / 51% 100% no-repeat,
-    radial-gradient(circle 4px at 100% 50%, #0000 96%, #000) right / 51% 100% no-repeat;
-  mask:
-    radial-gradient(circle 4px at 0 50%, #0000 96%, #000) left / 51% 100% no-repeat,
-    radial-gradient(circle 4px at 100% 50%, #0000 96%, #000) right / 51% 100% no-repeat;
-}
-
-/* Wallet: the next payout card has a tear-off stub for the payout day, with
-   notches where it tears off (below the card on phones, on its right from 640px). */
-.z-cheque {
-  --z-stub: 128px;
-  --z-notch: 11px;
-  -webkit-mask:
-    radial-gradient(circle var(--z-notch) at 0 calc(100% - var(--z-stub)), #0000 97%, #000) left / 51% 100% no-repeat,
-    radial-gradient(circle var(--z-notch) at 100% calc(100% - var(--z-stub)), #0000 97%, #000) right / 51% 100% no-repeat;
-  mask:
-    radial-gradient(circle var(--z-notch) at 0 calc(100% - var(--z-stub)), #0000 97%, #000) left / 51% 100% no-repeat,
-    radial-gradient(circle var(--z-notch) at 100% calc(100% - var(--z-stub)), #0000 97%, #000) right / 51% 100% no-repeat;
-}
-@media (min-width: 640px) {
-  .z-cheque {
-    --z-stub: 236px;
-    -webkit-mask:
-      radial-gradient(circle var(--z-notch) at calc(100% - var(--z-stub)) 0, #0000 97%, #000) top / 100% 51% no-repeat,
-      radial-gradient(circle var(--z-notch) at calc(100% - var(--z-stub)) 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
-    mask:
-      radial-gradient(circle var(--z-notch) at calc(100% - var(--z-stub)) 0, #0000 97%, #000) top / 100% 51% no-repeat,
-      radial-gradient(circle var(--z-notch) at calc(100% - var(--z-stub)) 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
-  }
-}
-
-/* ---------------------------------------------------------------- Noir --
-   The metal card: brushed black with a thin holographic edge and a faint
-   sheen. Used for the hero's payout card, the dashboard balance and the
-   Wallet's next payout. */
-.z-metal {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  background: linear-gradient(155deg, #26262C 0%, #0D0D10 55%, #1C1C21 100%);
-  box-shadow: 0 50px 90px -30px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.12);
-}
-.z-metal::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  padding: 1.2px;
-  background: conic-gradient(from 210deg at 50% 50%, #A8E8FF, #C7B8FF, #FFC8E8, #FFEFB0, #B8FFDC, #A8E8FF);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  opacity: 0.7;
-}
-.z-metal::after {
-  content: "";
-  position: absolute;
-  inset: -40%;
-  z-index: -1;
-  background: conic-gradient(from 210deg at 50% 50%, #A8E8FF, #C7B8FF, #FFC8E8, #FFEFB0, #B8FFDC, #A8E8FF);
-  opacity: 0.08;
-  mix-blend-mode: screen;
-  transform: rotate(18deg);
-  pointer-events: none;
-}
-/* The card's chip */
-.z-chip {
-  position: relative;
-  display: block;
-  width: 44px;
-  height: 34px;
-  border-radius: 8px;
-  background: linear-gradient(135deg, #F3E6C8, #B99766);
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25);
-}
-.z-chip::before {
-  content: "";
-  position: absolute;
-  inset: 9px 0;
-  border-top: 1px solid rgba(0, 0, 0, 0.25);
-  border-bottom: 1px solid rgba(0, 0, 0, 0.25);
-}
-/* Champagne coin */
-.z-coin {
-  display: inline-block;
-  flex: none;
-  border-radius: 9999px;
-  background: radial-gradient(circle at 35% 30%, #FFF6DE 0 14%, #E9D3A8 40%, #B99766 100%);
-  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.25), inset 0 -2px 0 rgba(90, 60, 20, 0.45);
-}
-/* Wine: the Christmas panels */
-.z-wine {
-  background: radial-gradient(120% 100% at 100% 0%, #6E1224 0%, #3A0811 55%, #1A0409 100%);
-  box-shadow: inset 0 0 0 1px rgba(217, 194, 154, 0.22);
-}
-/* Champagne buttons */
-.z-champ {
-  background: var(--pz-cta-grad, linear-gradient(180deg, #F3E6C8, #D9C29A));
-  color: var(--pz-on-cta, #120F0A);
-  box-shadow: inset 0 1px 0 var(--pz-cta-edge, rgba(255, 255, 255, 0.6)), 0 12px 30px -12px var(--pz-cta-glow, rgba(217, 194, 154, 0.55));
-}
-.z-champ:hover { filter: brightness(1.05); }
-
-/* ================================================================ Publisher --
-   The publisher panel (.pz on the shell) runs in Noir dark by default and in
-   Noir light when the publisher switches (.pz-light). Every colour in the panel
-   comes from these tokens, so one class changes the panel, its menus and its
-   dialogs (html:has() carries the tokens to portals). Pieces marked .pz-dark
-   (the metal cards, the wine Christmas panel, the wall preview phone) keep the
-   dark tokens in both themes. Dark is tuned for reading: secondary text is
-   brighter than on the public site. */
-:is(.midnight.pz, html:has(.midnight.pz)),
-.midnight.pz .pz-dark {
-  --oz-ink: #F5F1EA;
-  --oz-body: #D8D2C7;
-  --oz-muted: #B4AEA3;
-  --oz-faint: #938D83;
-  --oz-ghost: #5C5851;
-  --oz-line: rgba(255, 255, 255, 0.09);
-  --oz-line-soft: rgba(255, 255, 255, 0.065);
-  --oz-field: rgba(255, 255, 255, 0.14);
-  --oz-field-2: rgba(255, 255, 255, 0.22);
-  --oz-surface: #0F0F12;
-  --oz-raised: #18181D;
-  --oz-canvas: #000000;
-  --oz-mist: #0F0F12;
-  --oz-soft: rgba(255, 255, 255, 0.04);
-  --oz-soft-2: rgba(255, 255, 255, 0.065);
-  --oz-soft-3: rgba(255, 255, 255, 0.1);
-  --oz-brand: #D9C29A;
-  --oz-brand-hover: #F3E6C8;
-  --oz-brand-text: #E4CFA6;
-  --oz-brand-ink: #F3E6C8;
-  --oz-brand-soft: rgba(217, 194, 154, 0.13);
-  --oz-brand-soft-2: rgba(217, 194, 154, 0.22);
-  --oz-brand-line: rgba(217, 194, 154, 0.4);
-  --oz-good: #7FDCAB;
-  --oz-good-soft: rgba(38, 199, 128, 0.15);
-  --oz-good-line: rgba(38, 199, 128, 0.36);
-  --oz-warn: #FFBE5C;
-  --oz-warn-soft: rgba(255, 159, 28, 0.14);
-  --oz-warn-line: rgba(255, 159, 28, 0.36);
-  --oz-bad: #FF9187;
-  --oz-bad-soft: rgba(239, 68, 68, 0.14);
-  --oz-bad-line: rgba(239, 68, 68, 0.36);
-  --oz-info: #86D7FC;
-  --oz-info-soft: rgba(14, 165, 233, 0.14);
-  --oz-info-line: rgba(14, 165, 233, 0.34);
-  --oz-pink: #F68BC4;
-  --oz-pink-soft: rgba(236, 72, 153, 0.15);
-  --oz-orange: #FDA460;
-  --oz-orange-soft: rgba(249, 115, 22, 0.15);
-  --oz-on-ink: #000000;
-  --oz-ink-hover: #FFFFFF;
-  --oz-shimmer-a: rgba(255, 255, 255, 0.045);
-  --oz-shimmer-b: rgba(255, 255, 255, 0.1);
-  --pz: #D9C29A;
-  --pz-soft: #F3E6C8;
-  --pz-text: #D9C29A;
-  /* calls to action */
-  --pz-cta: #D9C29A;
-  --pz-cta-hi: #F3E6C8;
-  --pz-cta-grad: linear-gradient(180deg, #F3E6C8, #D9C29A);
-  --pz-on-cta: #120F0A;
-  --pz-cta-edge: rgba(255, 255, 255, 0.55);
-  --pz-cta-glow: rgba(217, 194, 154, 0.6);
-  /* cards */
-  --pz-card-a: #141418;
-  --pz-card-b: #0D0D10;
-  --pz-card-edge: rgba(255, 255, 255, 0.085);
-  --pz-card-edge-hi: rgba(217, 194, 154, 0.38);
-  --pz-card-hi: rgba(255, 255, 255, 0.065);
-  --pz-card-shadow: 0 1px 0 rgba(0, 0, 0, 0.6), 0 28px 60px -38px rgba(0, 0, 0, 0.95);
-  --pz-card-shadow-hi: 0 28px 60px -34px rgba(217, 194, 154, 0.28);
-  /* tints and shadows written into one-off gradients */
-  --pz-tint: 255 255 255;
-  --pz-shade: 0 0 0;
-  --pz-k: 1;
-  --pz-glow-a: rgba(217, 194, 154, 0.09);
-  --pz-glow-b: rgba(110, 18, 36, 0.2);
-  --pz-grain: 0.05;
-  /* chart bars: the accent, and the grey for bars that are context */
-  --pz-bar: #D9C29A;
-  --pz-bar-mute: #4F4B44;
-  --background: #000000;
-  --foreground: #F5F1EA;
-  --card: #0F0F12;
-  --card-foreground: #F5F1EA;
-  --popover: #18181D;
-  --popover-foreground: #F5F1EA;
-  --primary: #D9C29A;
-  --primary-foreground: #120F0A;
-  --secondary: rgba(255, 255, 255, 0.07);
-  --secondary-foreground: #F5F1EA;
-  --muted: rgba(255, 255, 255, 0.055);
-  --muted-foreground: #B4AEA3;
-  --accent: rgba(255, 255, 255, 0.07);
-  --accent-foreground: #F5F1EA;
-  --border: rgba(255, 255, 255, 0.09);
-  --input: rgba(255, 255, 255, 0.14);
-  --ring: #D9C29A;
-  --analytics-surface: #0F0F12;
-  --analytics-grid: rgba(255, 255, 255, 0.07);
-  --analytics-ink: #F5F1EA;
-  color-scheme: dark;
-}
-.midnight.pz .pz-dark { color: var(--oz-ink); }
-
-/* Noir light: gallery white, black ink, deep bronze where dark uses champagne,
-   black calls to action. */
-:is(.midnight.pz.pz-light, html:has(.midnight.pz.pz-light)) {
-  --oz-ink: #16140F;
-  --oz-body: #36332D;
-  --oz-muted: #57534B;
-  --oz-faint: #6C675E;
-  --oz-ghost: #B3AEA5;
-  --oz-line: rgba(22, 20, 15, 0.1);
-  --oz-line-soft: rgba(22, 20, 15, 0.07);
-  --oz-field: rgba(22, 20, 15, 0.17);
-  --oz-field-2: rgba(22, 20, 15, 0.28);
-  --oz-surface: #FFFFFF;
-  --oz-raised: #F7F7F4;
-  --oz-canvas: #F1F1ED;
-  --oz-mist: #EAEAE5;
-  --oz-soft: rgba(22, 20, 15, 0.035);
-  --oz-soft-2: rgba(22, 20, 15, 0.06);
-  --oz-soft-3: rgba(22, 20, 15, 0.09);
-  --oz-brand: #8A6A3B;
-  --oz-brand-hover: #735730;
-  --oz-brand-text: #7A5B2E;
-  --oz-brand-ink: #5E4522;
-  --oz-brand-soft: rgba(176, 138, 82, 0.14);
-  --oz-brand-soft-2: rgba(176, 138, 82, 0.24);
-  --oz-brand-line: rgba(138, 106, 59, 0.38);
-  --oz-good: #0E7A4A;
-  --oz-good-soft: rgba(16, 150, 90, 0.1);
-  --oz-good-line: rgba(16, 150, 90, 0.3);
-  --oz-warn: #945300;
-  --oz-warn-soft: rgba(214, 130, 0, 0.12);
-  --oz-warn-line: rgba(214, 130, 0, 0.34);
-  --oz-bad: #BB3127;
-  --oz-bad-soft: rgba(220, 50, 40, 0.09);
-  --oz-bad-line: rgba(220, 50, 40, 0.3);
-  --oz-info: #0A6898;
-  --oz-info-soft: rgba(14, 130, 200, 0.1);
-  --oz-info-line: rgba(14, 130, 200, 0.3);
-  --oz-pink: #A8226A;
-  --oz-pink-soft: rgba(200, 40, 120, 0.1);
-  --oz-orange: #A84E0E;
-  --oz-orange-soft: rgba(220, 110, 20, 0.12);
-  --oz-on-ink: #FFFFFF;
-  --oz-ink-hover: #000000;
-  --oz-shimmer-a: rgba(22, 20, 15, 0.045);
-  --oz-shimmer-b: rgba(22, 20, 15, 0.09);
-  --pz: #CDB07C;
-  --pz-soft: #5E4522;
-  --pz-text: #85653A;
-  --pz-cta: #16140F;
-  --pz-cta-hi: #000000;
-  --pz-cta-grad: linear-gradient(180deg, #2A2620, #12100C);
-  --pz-on-cta: #FFFFFF;
-  --pz-cta-edge: rgba(255, 255, 255, 0.16);
-  --pz-cta-glow: rgba(22, 20, 15, 0.38);
-  --pz-card-a: #FFFFFF;
-  --pz-card-b: #FFFFFF;
-  --pz-card-edge: rgba(22, 20, 15, 0.085);
-  --pz-card-edge-hi: rgba(138, 106, 59, 0.42);
-  --pz-card-hi: rgba(255, 255, 255, 1);
-  --pz-card-shadow: 0 1px 2px rgba(22, 20, 15, 0.05), 0 18px 40px -28px rgba(22, 20, 15, 0.3);
-  --pz-card-shadow-hi: 0 2px 4px rgba(22, 20, 15, 0.05), 0 26px 50px -28px rgba(22, 20, 15, 0.36);
-  --pz-tint: 22 20 15;
-  --pz-shade: 22 20 15;
-  --pz-k: 0.22;
-  --pz-glow-a: rgba(205, 176, 124, 0.3);
-  --pz-glow-b: rgba(110, 18, 36, 0.06);
-  --pz-grain: 0.035;
-  --pz-bar: #A9864F;
-  --pz-bar-mute: #CBC6BC;
-  --background: #F1F1ED;
-  --foreground: #16140F;
-  --card: #FFFFFF;
-  --card-foreground: #16140F;
-  --popover: #FFFFFF;
-  --popover-foreground: #16140F;
-  --primary: #16140F;
-  --primary-foreground: #FFFFFF;
-  --secondary: rgba(22, 20, 15, 0.06);
-  --secondary-foreground: #16140F;
-  --muted: rgba(22, 20, 15, 0.045);
-  --muted-foreground: #57534B;
-  --accent: rgba(22, 20, 15, 0.06);
-  --accent-foreground: #16140F;
-  --destructive: #C42B2B;
-  --border: rgba(22, 20, 15, 0.1);
-  --input: rgba(22, 20, 15, 0.17);
-  --ring: #B08A52;
-  --sidebar: #FFFFFF;
-  --sidebar-foreground: #16140F;
-  --sidebar-border: rgba(22, 20, 15, 0.08);
-  --analytics-surface: #FFFFFF;
-  --analytics-grid: rgba(22, 20, 15, 0.07);
-  --analytics-ink: #16140F;
-  color-scheme: light;
-}
-:is(.midnight.pz.pz-light, html:has(.midnight.pz.pz-light)) :is(input, textarea)::placeholder {
-  color: rgba(22, 20, 15, 0.4);
-}
-:is(.midnight.pz.pz-light, html:has(.midnight.pz.pz-light)) .bg-oz-surface {
-  background-image: none;
-}
-
-/* The page behind the panel: a soft champagne light at the top, a trace of
-   wine, and fine grain so large dark areas don't look flat. */
-.midnight.pz.portal-shell {
-  background-color: var(--oz-canvas);
-  background-image:
-    radial-gradient(1100px 520px at 82% -220px, var(--pz-glow-a), transparent 70%),
-    radial-gradient(800px 420px at 6% -240px, var(--pz-glow-b), transparent 72%);
-  background-repeat: no-repeat;
-  transition: background-color 0.35s ease;
-}
-.midnight.pz.portal-shell::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  opacity: var(--pz-grain);
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-}
-/* the grain sits under the page content; the bars keep their own place */
-.midnight.pz.portal-shell > main { position: relative; z-index: 1; }
-
-/* Plain buttons in the panel are calls to action: champagne in dark, black in light. */
-:is(.pz, html:has(.pz)) [data-slot="button"]:is([data-variant="default"], [data-variant="fun"]) {
-  background: var(--pz-cta);
-  color: var(--pz-on-cta);
-  box-shadow: inset 0 1px 0 var(--pz-cta-edge), 0 10px 26px -12px var(--pz-cta-glow);
-}
-:is(.pz, html:has(.pz)) [data-slot="button"]:is([data-variant="default"], [data-variant="fun"]):hover {
-  background: var(--pz-cta-hi);
-}
-
-/* Cards: a lit panel in dark, white paper with a soft shadow in light. */
-.pz .pz-card {
-  background: linear-gradient(180deg, var(--pz-card-a), var(--pz-card-b));
-  border: 1px solid var(--pz-card-edge);
-  box-shadow: inset 0 1px 0 var(--pz-card-hi), var(--pz-card-shadow);
-}
-/* Cards and rows you can open respond to the pointer and to a tap. */
-.pz .pz-hover {
-  transition: transform 0.35s var(--pz-ease), box-shadow 0.35s var(--pz-ease), border-color 0.35s ease, background-color 0.25s ease;
-}
-@media (hover: hover) and (pointer: fine) {
-  .pz .pz-hover:hover {
-    transform: translate3d(0, -2px, 0);
-    border-color: var(--pz-card-edge-hi);
-    box-shadow: inset 0 1px 0 var(--pz-card-hi), var(--pz-card-shadow-hi);
-  }
-}
-.pz .pz-hover:active { transform: scale(0.985); transition-duration: 0.12s; }
-.pz .pz-press { transition: transform 0.18s var(--pz-ease), background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.25s ease; }
-.pz .pz-press:active { transform: scale(0.97); }
-
-/* Colours chosen for dark backgrounds (level and grade tints) deepen in light. */
-.pz .pz-tone { color: var(--tone); }
-.pz.pz-light .pz-tone { color: color-mix(in oklab, var(--tone) 38%, #16140F); }
-.pz.pz-light .pz-dark .pz-tone { color: var(--tone); }
-
-/* Numbers: Instrument Sans with even-width digits reads better than the serif
-   at small sizes; the serif stays for page titles and the big balances. */
-.num {
-  font-family: var(--font-brand-sans);
-  font-variant-numeric: tabular-nums lining-nums;
-  letter-spacing: -0.015em;
-}
-
-/* ------------------------------------------------------------ Motion --
-   One orchestrated entrance per page, numbers that count up, bars that fill,
-   lines that draw, and a light that moves across the metal cards. All of it
-   is switched off for people who ask their device for less motion. */
-:root { --pz-ease: cubic-bezier(0.22, 1, 0.36, 1); }
-
-@keyframes pz-rise {
-  from { opacity: 0; transform: translate3d(0, 14px, 0); }
-  to { opacity: 1; transform: none; }
-}
-.pz-enter > * { animation: pz-rise 0.62s var(--pz-ease) both; }
-.pz-enter > :nth-child(2) { animation-delay: 50ms; }
-.pz-enter > :nth-child(3) { animation-delay: 100ms; }
-.pz-enter > :nth-child(4) { animation-delay: 150ms; }
-.pz-enter > :nth-child(5) { animation-delay: 200ms; }
-.pz-enter > :nth-child(6) { animation-delay: 240ms; }
-.pz-enter > :nth-child(n + 7) { animation-delay: 280ms; }
-
-/* Count-up numbers stay hidden for a moment on first load so they can start
-   from zero; if scripts are slow they simply appear. */
-@keyframes pz-count-show { from { opacity: 0; } to { opacity: 1; } }
-.pz-count { animation: pz-count-show 0.01s linear 0.7s both; }
-.pz-count[data-live] { animation: none; opacity: 1; }
-
-/* Progress bars fill from the left */
-@keyframes pz-grow { from { transform: scaleX(0); } }
-.pz-grow { transform-origin: left center; animation: pz-grow 1.1s var(--pz-ease) 0.25s both; }
-
-/* Lines draw themselves (paths with pathLength="1") */
-@keyframes pz-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-.pz-draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: pz-draw 1.3s var(--pz-ease) 0.2s forwards; }
-@keyframes pz-fade { from { opacity: 0; } }
-.pz-fade { animation: pz-fade 0.9s ease 0.5s both; }
-
-/* Rings fill around */
-@keyframes pz-arc-fill { from { stroke-dasharray: 0 1000; } }
-.pz-arc { animation: pz-arc-fill 1.3s var(--pz-ease) 0.3s both; }
-
-/* Bars rise from the baseline */
-@keyframes pz-bar { from { transform: scaleY(0); } }
-.pz-bar { transform-origin: bottom center; transform-box: fill-box; animation: pz-bar 0.9s var(--pz-ease) both; }
-
-/* Lines that arrive in a list (more transactions, an opened line) */
-.pz-row-in { animation: pz-rise 0.45s var(--pz-ease) both; }
-
-/* A card you were sent to lights up for a moment */
-@keyframes pz-flash {
-  0% { outline-color: transparent; }
-  25% { outline-color: color-mix(in srgb, var(--pz-bar) 65%, transparent); }
-  100% { outline-color: transparent; }
-}
-.pz [data-flash] { outline: 3px solid transparent; outline-offset: 4px; animation: pz-flash 1.6s ease-out both; }
-
-/* Small things that appear: badges and checks */
-@keyframes pz-pop {
-  0% { opacity: 0; transform: scale(0.6); }
-  60% { opacity: 1; transform: scale(1.08); }
-  100% { opacity: 1; transform: scale(1); }
-}
-.pz-pop { animation: pz-pop 0.45s var(--pz-ease) both; }
-
-/* The bell rings when something new arrives */
-@keyframes pz-ring {
-  0%, 100% { transform: rotate(0); }
-  15% { transform: rotate(14deg); }
-  30% { transform: rotate(-12deg); }
-  45% { transform: rotate(8deg); }
-  60% { transform: rotate(-5deg); }
-  75% { transform: rotate(2deg); }
-}
-.pz-ring { transform-origin: 50% 10%; animation: pz-ring 1s ease 0.6s both; }
-
-/* A live dot breathes */
-@keyframes pz-breathe {
-  0% { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 55%, transparent); }
-  70% { box-shadow: 0 0 0 7px color-mix(in srgb, currentColor 0%, transparent); }
-  100% { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 0%, transparent); }
-}
-.pz-live { animation: pz-breathe 2.4s ease-out infinite; }
-
-/* Metal cards: a band of light sweeps across once, then the light follows
-   the pointer and the card tilts a little (set by MetalLight). */
-.pz .z-metal { transform: perspective(1100px) rotateX(var(--pz-rx, 0deg)) rotateY(var(--pz-ry, 0deg)); transition: transform 0.6s var(--pz-ease); }
-.pz .z-metal[data-tilting] { transition: transform 0.12s linear; }
-.pz-glare {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  border-radius: inherit;
-  overflow: hidden;
-}
-.pz-glare::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  opacity: var(--pz-glare, 0);
-  transition: opacity 0.5s ease;
-  background: radial-gradient(420px circle at var(--pz-mx, 50%) var(--pz-my, 0%), rgba(255, 246, 222, 0.16), transparent 62%);
-}
-.pz-glare::after {
-  content: "";
-  position: absolute;
-  top: -20%;
-  bottom: -20%;
-  width: 46%;
-  left: -60%;
-  background: linear-gradient(100deg, transparent, rgba(255, 246, 222, 0.07) 35%, rgba(255, 246, 222, 0.2) 50%, rgba(255, 246, 222, 0.07) 65%, transparent);
-  transform: skewX(-14deg);
-  animation: pz-sweep 1.9s var(--pz-ease) 0.55s both;
-}
-@keyframes pz-sweep {
-  from { left: -60%; }
-  to { left: 130%; }
-}
-
-/* Loading placeholders in the panel's own colours */
-.pz .portal-shimmer, .pz .portal-shimmer-dark {
-  background: linear-gradient(90deg, var(--oz-shimmer-a) 25%, var(--oz-shimmer-b) 37%, var(--oz-shimmer-a) 63%);
-  background-size: 200% 100%;
-}
-
-/* Switching theme: the new theme opens as a circle from the switch. */
-html.pz-vt::view-transition-old(root),
-html.pz-vt::view-transition-new(root) {
-  animation: none;
-  mix-blend-mode: normal;
-}
-html.pz-vt::view-transition-new(root) {
-  animation: pz-vt-reveal 0.7s var(--pz-ease) both;
-}
-@keyframes pz-vt-reveal {
-  from { clip-path: circle(0 at var(--pz-vt-x, 100%) var(--pz-vt-y, 0)); }
-  to { clip-path: circle(var(--pz-vt-r, 150vmax) at var(--pz-vt-x, 100%) var(--pz-vt-y, 0)); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .pz-enter > *, .pz-count, .pz-grow, .pz-bar, .pz-arc, .pz-pop, .pz-ring, .pz-live, .pz-fade, .pz-row-in, .pz [data-flash] { animation: none; opacity: 1; }
-  .pz-draw { animation: none; stroke-dashoffset: 0; }
-  .pz-glare::after { animation: none; display: none; }
-  .pz .z-metal { transform: none; transition: none; }
-  .pz .pz-hover, .pz .pz-press { transition: none; }
-  .pz .pz-hover:hover, .pz .pz-hover:active, .pz .pz-press:active { transform: none; }
-  html.pz-vt::view-transition-new(root) { animation: none; }
 }

@@ -22,22 +22,6 @@ const brandDisplay = localFont({
   display: 'swap',
   variable: '--font-brand-display',
 })
-// The 2026 look, Noir (public site, publisher panel, offerwall): Instrument
-// Sans for text, Instrument Serif for headlines and every money or coin number.
-const zoroSans = localFont({
-  src: './fonts/InstrumentSans-Latin.woff2',
-  weight: '400 700',
-  display: 'swap',
-  variable: '--font-zoro-sans',
-})
-const zoroDisplay = localFont({
-  src: [
-    { path: './fonts/InstrumentSerif-Latin.woff2', weight: '400', style: 'normal' },
-    { path: './fonts/InstrumentSerif-Italic-Latin.woff2', weight: '400', style: 'italic' },
-  ],
-  display: 'swap',
-  variable: '--font-zoro-display',
-})
 const brandMono = localFont({
   src: './fonts/GeistMono-Variable.woff2',
   weight: '100 900',
@@ -151,7 +135,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" className={`${brandSans.variable} ${brandDisplay.variable} ${zoroSans.variable} ${zoroDisplay.variable} ${brandMono.variable} bg-background`} suppressHydrationWarning>
+    <html lang="en" className={`${brandSans.variable} ${brandDisplay.variable} ${brandMono.variable} bg-background`} suppressHydrationWarning>
       <body className="font-sans antialiased">
         <ThemeProvider attribute="class" disableTransitionOnChange>
           <ImpersonationBanner />

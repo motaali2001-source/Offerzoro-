@@ -2,9 +2,9 @@
 
 import { useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
+import { Gift } from "lucide-react"
 import { toast } from "sonner"
 import { setChristmasBoost, type ChristmasWall } from "@/app/actions/christmas-boost"
-import { Garland, Snowfall } from "@/components/zoro/festive"
 import { cn } from "@/lib/utils"
 
 const CHOICES: { value: number | null; label: string }[] = [
@@ -45,47 +45,50 @@ export function ChristmasBoostCard({ walls, endsAt }: { walls: ChristmasWall[]; 
   }
 
   return (
-    <section id="christmas-boost" aria-labelledby="xmas-title" className="z-wine pz-dark relative scroll-mt-24 overflow-hidden rounded-[26px] text-oz-ink">
-      <Garland className="absolute inset-x-0 top-[-2px] h-auto w-full" width={1200} height={80} swags={4} sag={16} per={4} id="xmas-garland" />
-      <Snowfall count={12} height={340} className="left-auto w-[38%]" />
-      <div className="relative grid gap-6 px-6 pb-6 pt-20 sm:px-7 sm:pb-7 lg:grid-cols-[1fr_1.35fr] lg:gap-8">
+    <section id="christmas-boost" aria-labelledby="xmas-title" className="mn-edge relative scroll-mt-24 overflow-hidden rounded-[26px] bg-[#0C0D15] p-6 sm:p-7">
+      <div aria-hidden="true" className="pointer-events-none absolute -left-24 -top-40 h-[420px] w-[520px] rounded-full bg-[radial-gradient(closest-side,rgba(124,92,255,0.38),transparent)]" />
+      <div aria-hidden="true" className="pointer-events-none absolute -bottom-44 right-0 h-[380px] w-[480px] rounded-full bg-[radial-gradient(closest-side,rgba(61,220,151,0.14),transparent)]" />
+      <div aria-hidden="true" className="mn-grain" />
+      <div className="relative grid gap-6 lg:grid-cols-[1fr_1.35fr] lg:gap-8">
         <div>
-          <h2 id="xmas-title" className="font-display text-[46px] leading-[0.95] text-pz-soft sm:text-[56px]">
-            Christmas boost
-          </h2>
-          <p className="mt-3 max-w-[30rem] text-[15.5px] leading-relaxed text-oz-ink">
-            Give your users more coins on every offer until {last}. Christmas week is the busiest on offerwalls, and a bigger reward gets more of them to finish
-            offers.
+          <p className="inline-flex items-center gap-2 text-[11.5px] font-semibold uppercase tracking-[0.14em] text-white/45">
+            <Gift className="h-3.5 w-3.5 text-[#C2B6FF]" /> Until {last}
           </p>
-          <p className="mt-3 max-w-[30rem] text-[14px] leading-relaxed text-oz-body">
+          <h2 id="xmas-title" className="mt-2.5 font-display text-[28px] font-semibold leading-[1.05] tracking-[-0.035em] text-white sm:text-[34px]">
+            Christmas <span className="text-[#3DDC97]">boost</span>
+          </h2>
+          <p className="mt-3 max-w-[30rem] text-[14.5px] leading-relaxed text-white/65">
+            Give your users more coins on every offer until {last}. Christmas week is the busiest on offerwalls, and a bigger reward gets more of them to finish offers.
+          </p>
+          <p className="mt-2.5 max-w-[30rem] text-[13px] leading-relaxed text-white/45">
             What you earn stays the same; your app credits the extra coins. It ends by itself, and you can switch it off any time.
           </p>
         </div>
 
         {walls.length === 0 ? (
-          <p className="self-center rounded-2xl bg-[rgb(var(--pz-shade)/calc(var(--pz-k)*0.3))] px-4 py-4 text-[15px] text-oz-ink">Create an offerwall first, then switch the boost on for it here.</p>
+          <p className="self-center rounded-2xl border border-white/[0.08] bg-white/[0.03] px-4 py-4 text-[14px] text-white/65">Create an offerwall first, then switch the boost on for it here.</p>
         ) : (
           <ul className="space-y-3 self-center">
             {walls.map((w) => {
               const current = state.get(w.id) ?? null
               return (
-                <li key={w.id} className="rounded-2xl bg-[rgb(var(--pz-shade)/calc(var(--pz-k)*0.3))] p-4 shadow-[inset_0_0_0_1px_rgba(217,194,154,0.16)]">
+                <li key={w.id} className="rounded-2xl border border-white/[0.08] bg-white/[0.035] p-4">
                   <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                    <p className="min-w-0 truncate text-[16px] font-semibold">{w.name}</p>
-                    <p className="text-[14px] text-oz-body">
+                    <p className="min-w-0 truncate text-[14.5px] font-semibold text-white">{w.name}</p>
+                    <p className="text-[13px] text-white/55">
                       {current ? (
                         <>
-                          <span className="line-through decoration-oz-ink/50">{fmt(w.perDollar)}</span>{" "}
-                          <b className="num text-[20px] font-semibold text-pz-soft">{fmt(w.perDollar * current)}</b> {w.currency} per $1
+                          <span className="line-through decoration-white/40">{fmt(w.perDollar)}</span>{" "}
+                          <b className="font-display text-[17px] font-semibold tabular-nums text-[#3DDC97]">{fmt(w.perDollar * current)}</b> {w.currency} per $1
                         </>
                       ) : (
                         <>
-                          <b className="num text-[20px] font-semibold text-oz-ink">{fmt(w.perDollar)}</b> {w.currency} per $1
+                          <b className="font-display text-[17px] font-semibold tabular-nums text-white">{fmt(w.perDollar)}</b> {w.currency} per $1
                         </>
                       )}
                     </p>
                   </div>
-                  <div role="radiogroup" aria-label={`Christmas boost for ${w.name}`} className="mt-3 grid grid-cols-4 gap-1.5">
+                  <div role="radiogroup" aria-label={`Christmas boost for ${w.name}`} className="mt-3 grid grid-cols-4 gap-1 rounded-full border border-white/[0.08] bg-white/[0.03] p-1">
                     {CHOICES.map((c) => {
                       const on = current === c.value
                       return (
@@ -97,12 +100,12 @@ export function ChristmasBoostCard({ walls, endsAt }: { walls: ChristmasWall[]; 
                           disabled={pending && busy === w.id}
                           onClick={() => choose(w, c.value)}
                           className={cn(
-                            "h-10 rounded-xl text-[15px] font-semibold transition-colors disabled:opacity-60",
+                            "h-8 rounded-full text-[13.5px] font-semibold transition-colors disabled:opacity-60",
                             on
                               ? c.value
-                                ? "bg-[linear-gradient(180deg,#F3E6C8,#D9C29A)] text-[#2A070F]"
-                                : "bg-oz-ink/15 text-oz-ink"
-                              : "bg-[rgb(var(--pz-shade)/calc(var(--pz-k)*0.3))] text-oz-body hover:bg-[rgb(var(--pz-shade)/calc(var(--pz-k)*0.45))] hover:text-oz-ink",
+                                ? "bg-[#7C5CFF] text-white shadow-[0_8px_22px_-10px_rgba(124,92,255,0.9)]"
+                                : "bg-white text-[#07080C]"
+                              : "text-white/60 hover:bg-white/[0.06] hover:text-white",
                           )}
                         >
                           {c.label}

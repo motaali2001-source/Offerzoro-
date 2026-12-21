@@ -4,25 +4,37 @@ import { useState, useTransition } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import * as SliderPrimitive from "@radix-ui/react-slider"
-import { Building2, Check, Coins, Loader2, Plus, ShieldCheck, Smartphone, Trash2, Wallet } from "lucide-react"
+import { Building2, Check, Coins, Loader2, Plus, Smartphone, Trash2, Wallet } from "lucide-react"
 import { toast } from "sonner"
 import { Switch } from "@/components/ui/switch"
+import { Surface, SurfaceHead } from "@/components/publisher/studio"
 import { makeMethodDefault, removeSavedMethod, savePayoutRules, setPaymentEmails } from "@/app/actions/publisher-wallet"
 import type { MethodKey } from "@/lib/payouts/config"
 import type { SavedMethod } from "@/lib/payouts/publisher"
 import { cn } from "@/lib/utils"
 
 /*
- * "How you get paid": the publisher's own payout rules (automatic payouts
- * on or off, the smallest amount to send), payment emails, and the payout
- * methods they keep on file with one as the default.
+ * The publisher's own payout rules (automatic payouts on or off, the
+ * smallest amount to send, payment emails) and the payout methods they keep
+ * on file, in the Midnight look.
  */
 
 const ICONS: Record<MethodKey, typeof Wallet> = { paypal: Wallet, upi: Smartphone, bank: Building2, usdt: Coins }
 const whole = (v: number) => `$${v.toLocaleString("en-US", { maximumFractionDigits: v % 1 ? 2 : 0, minimumFractionDigits: v % 1 ? 2 : 0 })}`
 
-const SMALL_CTA =
-  "inline-flex h-9 items-center justify-center gap-1.5 rounded-full bg-[image:var(--pz-cta-grad)] px-4 text-[14px] font-semibold text-[var(--pz-on-cta)] shadow-[inset_0_1px_0_var(--pz-cta-edge)] transition-transform active:scale-[0.97] disabled:opacity-60"
+function Saved({ n, busy }: { n: number; busy: boolean }) {
+  return (
+    <span aria-live="polite" className="flex h-6 items-center">
+      {busy ? (
+        <Loader2 className="h-3.5 w-3.5 animate-spin text-white/40" />
+      ) : n > 0 ? (
+        <span key={n} className="portal-enter inline-flex items-center gap-1 rounded-full bg-[#3DDC97]/12 px-2 py-0.5 text-[11.5px] font-medium text-[#3DDC97]">
+          <Check className="h-3 w-3" strokeWidth={3} /> Saved
+        </span>
+      ) : null}
+    </span>
+  )
+}
 
 export function PayoutRules({
   autoPayout,
@@ -31,8 +43,6 @@ export function PayoutRules({
   floorNote,
   schedule,
   emails,
-  methods,
-  waiting,
 }: {
   autoPayout: boolean
   /** The publisher's own minimum, or null for the platform's. */
@@ -43,9 +53,6 @@ export function PayoutRules({
   /** "Every 28th of the month" */
   schedule: string
   emails: boolean
-  methods: SavedMethod[]
-  /** The default method's new details are in the 24-hour wait. */
-  waiting: boolean
 }) {
   const router = useRouter()
   const [auto, setAuto] = useState(autoPayout)
@@ -83,30 +90,14 @@ export function PayoutRules({
   }
 
   return (
-    <section id="payout-settings" aria-labelledby="payout-settings-title" className="pz-card scroll-mt-28 rounded-[24px] p-5 sm:p-6">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <h2 id="payout-settings-title" className="text-[20px] font-semibold leading-tight text-oz-ink">
-            How you get paid
-          </h2>
-          <p className="mt-1 text-[14.5px] text-oz-muted">Your own rules for payouts</p>
-        </div>
-        <span aria-live="polite" className="flex h-7 items-center">
-          {busy ? (
-            <Loader2 className="h-4 w-4 animate-spin text-oz-faint" />
-          ) : saved > 0 ? (
-            <span key={saved} className="pz-pop inline-flex items-center gap-1 rounded-full bg-oz-good/12 px-2.5 py-1 text-[13px] font-semibold text-oz-good">
-              <Check className="h-3.5 w-3.5" strokeWidth={3} /> Saved
-            </span>
-          ) : null}
-        </span>
-      </div>
+    <Surface id="payout-settings" className="scroll-mt-24 p-5 sm:p-6">
+      <SurfaceHead label="Your payout rules" title="When we send your money" action={<Saved n={saved} busy={busy} />} />
 
       <div className="mt-5 flex items-start justify-between gap-4">
         <span>
-          <span className="block text-[15.5px] font-semibold text-oz-ink">Automatic payouts</span>
-          <span className="mt-0.5 block text-[14px] leading-snug text-oz-muted">
-            {auto ? `${schedule}, once you reach your amount` : "Off. Use Withdraw whenever you like."}
+          <span className="block text-[14px] font-medium text-white">Automatic payouts</span>
+          <span className="mt-0.5 block text-[12.5px] leading-snug text-white/50">
+            {auto ? `${schedule}, once you reach your amount` : "Off. Use Withdraw now whenever you like."}
           </span>
         </span>
         <Switch
@@ -116,16 +107,16 @@ export function PayoutRules({
             saveRules({ auto: v, min })
           }}
           aria-label="Automatic payouts"
-          className="mt-0.5 h-7 w-12 [&>span]:size-6"
+          className="mt-0.5"
         />
       </div>
 
-      <div className={cn("mt-5 transition-opacity", !auto && "pointer-events-none opacity-45")} aria-disabled={!auto}>
+      <div className={cn("mt-5 transition-opacity", !auto && "pointer-events-none opacity-40")} aria-disabled={!auto}>
         <div className="flex items-baseline justify-between gap-3">
-          <span id="payout-minimum-label" className="text-[14.5px] text-oz-body">
+          <span id="payout-minimum-label" className="text-[13.5px] text-white/70">
             Pay me once I have at least
           </span>
-          <span className="num text-[20px] font-semibold text-oz-ink">{whole(min)}</span>
+          <span className="font-display text-[19px] font-semibold tracking-[-0.03em] tabular-nums text-white">{whole(min)}</span>
         </div>
         <SliderPrimitive.Root
           value={[min]}
@@ -136,52 +127,56 @@ export function PayoutRules({
           onValueChange={([v]) => setMin(v)}
           onValueCommit={([v]) => saveRules({ auto, min: v })}
           aria-labelledby="payout-minimum-label"
-          className="relative mt-3 flex h-7 w-full touch-none select-none items-center"
+          className="relative mt-3 flex h-6 w-full touch-none select-none items-center"
         >
-          <SliderPrimitive.Track className="relative h-1.5 grow overflow-hidden rounded-full bg-oz-ink/[0.1]">
-            <SliderPrimitive.Range className="absolute h-full rounded-full bg-[var(--pz-bar)]" />
+          <SliderPrimitive.Track className="relative h-1.5 grow overflow-hidden rounded-full bg-white/[0.08]">
+            <SliderPrimitive.Range className="absolute h-full rounded-full bg-[linear-gradient(90deg,#7C5CFF,#A090FF)]" />
           </SliderPrimitive.Track>
           <SliderPrimitive.Thumb
             aria-label="Smallest payout"
-            className="block h-6 w-6 rounded-full bg-oz-ink shadow-[0_2px_10px_rgba(0,0,0,0.35)] ring-4 ring-[var(--pz-card-a)] outline-none transition-transform focus-visible:ring-pz/50 active:scale-110"
+            className="block h-5 w-5 rounded-full bg-white shadow-[0_0_0_4px_rgba(124,92,255,0.25),0_4px_12px_rgba(0,0,0,0.5)] outline-none transition-transform focus-visible:shadow-[0_0_0_5px_rgba(124,92,255,0.55)] active:scale-110"
           />
         </SliderPrimitive.Root>
-        <div className="num mt-1 flex justify-between text-[13px] text-oz-faint">
+        <div className="mt-1 flex justify-between text-[12px] tabular-nums text-white/40">
           <span>{floorNote}</span>
           <span>{whole(top)}</span>
         </div>
       </div>
 
-      <div className="mt-5 border-t border-oz-ink/[0.07] pt-1">
-        <ul className="divide-y divide-oz-ink/[0.06]">
+      <div className="mt-5 flex items-start justify-between gap-4 border-t border-white/[0.06] pt-4">
+        <span>
+          <span className="block text-[14px] font-medium text-white">Payment emails</span>
+          <span className="mt-0.5 block text-[12.5px] leading-snug text-white/50">An email each time we send you money</span>
+        </span>
+        <Switch checked={mail} onCheckedChange={saveEmails} aria-label="Payment emails" className="mt-0.5" />
+      </div>
+    </Surface>
+  )
+}
+
+export function SavedMethods({ methods, waiting }: { methods: SavedMethod[]; waiting: boolean }) {
+  return (
+    <Surface className="overflow-hidden">
+      <div className="px-5 pt-5 sm:px-6">
+        <SurfaceHead label="Saved methods" title={methods.length > 1 ? "Pick where payouts go" : "Keep more than one method"} />
+        <p className="mt-1.5 text-[13px] text-white/50">Every method you confirm stays here, so you can switch the default without typing the details again.</p>
+      </div>
+      {methods.length > 0 && (
+        <ul className="mt-4 divide-y divide-white/[0.06] border-t border-white/[0.06]">
           {methods.map((m) => (
             <MethodRow key={m.id ?? `default-${m.key}`} m={m} waiting={waiting && m.isDefault} />
           ))}
         </ul>
-        <Link
-          href="/publisher/payments?tab=method"
-          className="mt-1 inline-flex h-10 items-center gap-2 rounded-full pr-3 text-[15px] font-semibold text-pz-text transition-colors hover:text-oz-ink"
-        >
-          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-pz/15">
-            <Plus className="h-4 w-4" />
+      )}
+      <div className={cn("px-5 py-3.5 sm:px-6", methods.length > 0 && "border-t border-white/[0.06]")}>
+        <Link href="#payout-method" className="inline-flex items-center gap-2 text-[13.5px] font-medium text-[#C2B6FF] hover:text-white">
+          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#7C5CFF]/20">
+            <Plus className="h-3.5 w-3.5" />
           </span>
-          {methods.length ? "Add a payout method" : "Add where we send your money"}
+          Add a payout method
         </Link>
       </div>
-
-      <div className="mt-3 flex items-start justify-between gap-4 border-t border-oz-ink/[0.07] pt-4">
-        <span>
-          <span className="block text-[15.5px] font-semibold text-oz-ink">Payment emails</span>
-          <span className="mt-0.5 block text-[14px] leading-snug text-oz-muted">An email each time we send you money</span>
-        </span>
-        <Switch checked={mail} onCheckedChange={saveEmails} aria-label="Payment emails" className="mt-0.5 h-7 w-12 [&>span]:size-6" />
-      </div>
-
-      <p className="mt-5 flex items-start gap-2.5 text-[13.5px] leading-snug text-oz-muted">
-        <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-oz-good" />
-        For your safety, new payout details need a code from your email and wait 24 hours before money is sent to them.
-      </p>
-    </section>
+    </Surface>
   )
 }
 
@@ -204,26 +199,27 @@ function MethodRow({ m, waiting }: { m: SavedMethod; waiting: boolean }) {
     })
 
   return (
-    <li className="py-3">
+    <li className={cn("px-5 py-3.5 sm:px-6", m.isDefault && "bg-[#7C5CFF]/[0.07]")}>
       <div className="flex items-center gap-3">
-        <span className={cn("flex h-10 w-10 shrink-0 items-center justify-center rounded-xl", m.isDefault ? "bg-pz/15 text-pz-text" : "bg-oz-ink/[0.06] text-oz-body")}>
-          <Icon className="h-[18px] w-[18px]" />
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/[0.05] text-white/70">
+          <Icon className="h-4 w-4" />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block text-[15px] font-semibold text-oz-ink">{m.label}</span>
-          <span className="block truncate text-[14px] text-oz-muted">{m.destination}</span>
+          <span className="flex items-center gap-2 text-[14px] font-medium text-white">
+            {m.label}
+            {m.isDefault && <span className="rounded-full bg-[#7C5CFF]/20 px-2 py-px text-[11px] font-semibold text-[#C2B6FF]">Default</span>}
+          </span>
+          <span className="block truncate text-[12.5px] text-white/45">{m.destination}</span>
         </span>
-        {m.isDefault ? (
-          <span className="shrink-0 rounded-full bg-oz-good/15 px-2.5 py-0.5 text-[13px] font-semibold text-oz-good">Default</span>
-        ) : !m.enabled ? (
-          <span className="shrink-0 text-[13.5px] text-oz-faint">Not available now</span>
+        {m.isDefault ? null : !m.enabled ? (
+          <span className="shrink-0 text-[12.5px] text-white/40">Not available now</span>
         ) : (
           <span className="flex shrink-0 items-center gap-1">
             <button
               type="button"
               onClick={() => setAsk(ask === "default" ? null : "default")}
               aria-expanded={ask === "default"}
-              className="h-9 rounded-full px-3 text-[14px] font-semibold text-oz-body transition-colors hover:bg-oz-ink/[0.06] hover:text-oz-ink"
+              className="rounded-full px-2.5 py-1 text-[12.5px] font-medium text-[#C2B6FF] transition-colors hover:bg-white/[0.05] hover:text-white"
             >
               Make default
             </button>
@@ -232,27 +228,35 @@ function MethodRow({ m, waiting }: { m: SavedMethod; waiting: boolean }) {
               onClick={() => setAsk(ask === "remove" ? null : "remove")}
               aria-expanded={ask === "remove"}
               aria-label={`Remove ${m.label} ${m.destination}`}
-              className="flex h-9 w-9 items-center justify-center rounded-full text-oz-faint transition-colors hover:bg-oz-bad/10 hover:text-oz-bad"
+              className="flex h-8 w-8 items-center justify-center rounded-full text-white/40 transition-colors hover:bg-[#EF4444]/10 hover:text-[#FF8080]"
             >
-              <Trash2 className="h-4 w-4" />
+              <Trash2 className="h-3.5 w-3.5" />
             </button>
           </span>
         )}
       </div>
-      {waiting && <p className="ml-[52px] mt-1.5 inline-block rounded-full bg-oz-warn/15 px-2.5 py-0.5 text-[13px] font-medium text-oz-warn">New details: 24-hour security wait</p>}
+      {waiting && <p className="ml-12 mt-1.5 inline-block rounded-full bg-[#F6C454]/15 px-2 py-0.5 text-[11.5px] font-medium text-[#F6C454]">New details: 24-hour security wait</p>}
       {ask && (
-        <div className="pz-row-in ml-[52px] mt-3 rounded-2xl bg-oz-ink/[0.04] p-3.5 ring-1 ring-inset ring-oz-ink/[0.06]">
-          <p className="text-[14.5px] leading-snug text-oz-body">
+        <div className="portal-enter ml-12 mt-3 rounded-2xl border border-white/[0.08] bg-white/[0.03] p-3.5">
+          <p className="text-[13.5px] leading-snug text-white/75">
             {ask === "default"
               ? `Send your payouts to ${m.label} ${m.destination}? For your safety, money goes there after a 24-hour wait.`
               : `Remove ${m.label} ${m.destination} from your saved methods?`}
           </p>
           <div className="mt-3 flex justify-end gap-2">
-            <button type="button" onClick={() => setAsk(null)} className="h-9 rounded-full px-3.5 text-[14px] font-semibold text-oz-muted hover:bg-oz-ink/[0.06] hover:text-oz-ink">
+            <button type="button" onClick={() => setAsk(null)} className="rounded-full px-3 py-1.5 text-[13px] font-medium text-white/60 hover:bg-white/[0.06] hover:text-white">
               Cancel
             </button>
-            <button type="button" disabled={busy} onClick={() => run(ask)} className={cn(SMALL_CTA, ask === "remove" && "bg-none bg-oz-bad text-white shadow-none")}>
-              {busy && <Loader2 className="h-4 w-4 animate-spin" />}
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => run(ask)}
+              className={cn(
+                "inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] font-semibold disabled:opacity-60",
+                ask === "remove" ? "bg-[#EF4444] text-white hover:bg-[#EF4444]/90" : "bg-white text-[#07080C] hover:bg-white/90",
+              )}
+            >
+              {busy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               {ask === "default" ? "Make default" : "Remove"}
             </button>
           </div>

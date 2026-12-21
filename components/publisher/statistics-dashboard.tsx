@@ -175,10 +175,10 @@ export function StatisticsDashboard() {
   const maxOfferPayout = Math.max(...data.topOffers.map((o) => Number(o.payout)), 1)
   const statusTotal = data.conversionsByStatus.reduce((sum, s) => sum + s.count, 0)
   const STATUS_BAR: Record<string, string> = {
-    approved: "bg-oz-good",
-    pending: "bg-oz-warn",
-    rejected: "bg-oz-bad",
-    chargeback: "bg-oz-orange",
+    approved: "bg-[#3DDC97]",
+    pending: "bg-[#F6C454]",
+    rejected: "bg-[#FF8080]",
+    chargeback: "bg-[#FDA460]",
   }
   const fmtDay = (iso: string) =>
     new Date(iso + (iso.length === 10 ? "T00:00:00" : "")).toLocaleDateString("en-US", { month: "short", day: "numeric" })
@@ -191,7 +191,7 @@ export function StatisticsDashboard() {
   const rangeLabel = RANGES.find((r) => r.days === preset)?.label ?? "Custom range"
   const filtersOn = Boolean(filters.offerId || filters.country || filters.status)
   const field =
-    "h-11 w-full rounded-xl border border-oz-ink/10 bg-oz-ink/[0.04] px-3.5 text-base text-oz-ink outline-none focus:border-pz focus:ring-4 focus:ring-pz/20 md:text-[15px] [color-scheme:dark]"
+    "h-11 w-full rounded-xl border border-white/10 bg-white/[0.04] px-3.5 text-base text-white outline-none focus:border-[#8C70FF] focus:ring-4 focus:ring-[#7C5CFF]/20 md:text-[14px] [color-scheme:dark]"
 
   return (
     <div className={cn("space-y-5 transition-opacity", loading && "opacity-60")}>
@@ -201,33 +201,33 @@ export function StatisticsDashboard() {
           <DropdownMenuTrigger asChild>
             <button
               type="button"
-              className="flex h-10 items-center gap-2 rounded-full border border-oz-ink/10 bg-oz-ink/[0.05] pl-3.5 pr-3 text-[14.5px] font-medium text-oz-ink hover:bg-oz-ink/[0.08]"
+              className="flex h-10 items-center gap-2 rounded-full border border-white/10 bg-white/[0.05] pl-3.5 pr-3 text-[13.5px] font-medium text-white hover:bg-white/[0.08]"
             >
-              <Calendar className="h-4 w-4 text-pz-soft" />
+              <Calendar className="h-4 w-4 text-[#B2A4FF]" />
               {rangeLabel}
-              <ChevronDown className="h-4 w-4 text-oz-faint" />
+              <ChevronDown className="h-4 w-4 text-white/45" />
             </button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="start" className="w-52 rounded-2xl border-oz-ink/10 bg-oz-raised p-1.5">
+          <DropdownMenuContent align="start" className="w-52 rounded-2xl border-white/10 bg-[#11121A] p-1.5">
             {RANGES.map((r) => (
               <DropdownMenuItem
                 key={r.label}
                 onSelect={() => applyPreset(r.days)}
-                className="justify-between rounded-xl px-2.5 py-2 text-[14.5px] text-oz-body focus:bg-oz-ink/[0.06] focus:text-oz-ink"
+                className="justify-between rounded-xl px-2.5 py-2 text-[13.5px] text-white/80 focus:bg-white/[0.06] focus:text-white"
               >
                 {r.label}
-                {preset === r.days && <Check className="h-4 w-4 text-pz-soft" />}
+                {preset === r.days && <Check className="h-4 w-4 text-[#B2A4FF]" />}
               </DropdownMenuItem>
             ))}
             <DropdownMenuItem
               onSelect={() => setShowFilters(true)}
-              className="rounded-xl px-2.5 py-2 text-[14.5px] text-oz-body focus:bg-oz-ink/[0.06] focus:text-oz-ink"
+              className="rounded-xl px-2.5 py-2 text-[13.5px] text-white/80 focus:bg-white/[0.06] focus:text-white"
             >
               Custom dates…
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
-        <span className={cn("text-[14px] text-oz-faint", rangeLabel !== "Custom range" && "hidden sm:inline")}>
+        <span className={cn("text-[13px] text-white/40", rangeLabel !== "Custom range" && "hidden sm:inline")}>
           {fmtDay(data.dateRange.start)} – {fmtDay(data.dateRange.end)}
           {data.dateRange.start.slice(0, 4) !== data.dateRange.end.slice(0, 4) ? `, ${data.dateRange.end.slice(0, 4)}` : ""}
         </span>
@@ -236,19 +236,19 @@ export function StatisticsDashboard() {
             type="button"
             onClick={() => setShowFilters(true)}
             className={cn(
-              "flex h-10 items-center gap-2 rounded-full border px-3.5 text-[14px] font-medium transition-colors",
-              filtersOn ? "border-pz/50 bg-pz/15 text-oz-ink" : "border-oz-ink/10 bg-oz-ink/[0.04] text-oz-body hover:text-oz-ink",
+              "flex h-10 items-center gap-2 rounded-full border px-3.5 text-[13px] font-medium transition-colors",
+              filtersOn ? "border-[#7C5CFF]/50 bg-[#7C5CFF]/15 text-white" : "border-white/10 bg-white/[0.04] text-white/70 hover:text-white",
             )}
           >
             <SlidersHorizontal className="h-4 w-4" />
             <span className="hidden sm:inline">Filters</span>
-            {filtersOn && <span className="h-1.5 w-1.5 rounded-full bg-[#F3E6C8]" />}
+            {filtersOn && <span className="h-1.5 w-1.5 rounded-full bg-[#B2A4FF]" />}
           </button>
           <button
             type="button"
             onClick={exportCsv}
             aria-label="Export CSV"
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-oz-ink/10 bg-oz-ink/[0.04] text-oz-body hover:text-oz-ink"
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-white/70 hover:text-white"
           >
             <Download className="h-4 w-4" />
           </button>
@@ -257,7 +257,7 @@ export function StatisticsDashboard() {
             onClick={() => fetchStats()}
             disabled={loading}
             aria-label="Refresh"
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-oz-ink/10 bg-oz-ink/[0.04] text-oz-body hover:text-oz-ink disabled:opacity-50"
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-white/70 hover:text-white disabled:opacity-50"
           >
             <RefreshCw className={cn("h-4 w-4", loading && "animate-spin")} />
           </button>
@@ -265,10 +265,10 @@ export function StatisticsDashboard() {
       </div>
 
       <Sheet open={showFilters} onOpenChange={setShowFilters}>
-        <SheetContent side="right" className="w-full gap-0 border-oz-ink/10 bg-oz-surface p-0 sm:max-w-[420px]">
-          <div className="border-b border-oz-ink/[0.07] px-6 pb-4 pt-6">
-            <SheetTitle className="text-[20px] font-semibold tracking-[-0.015em] text-oz-ink">Refine this report</SheetTitle>
-            <SheetDescription className="mt-1 text-[14px] text-oz-muted">Choose dates, an offer, a country or a status.</SheetDescription>
+        <SheetContent side="right" className="w-full gap-0 border-white/10 bg-[#0E0F17] p-0 sm:max-w-[420px]">
+          <div className="border-b border-white/[0.07] px-6 pb-4 pt-6">
+            <SheetTitle className="font-display text-[20px] font-semibold tracking-[-0.03em] text-white">Refine this report</SheetTitle>
+            <SheetDescription className="mt-1 text-[13px] text-white/50">Choose dates, an offer, a country or a status.</SheetDescription>
           </div>
           <div className="flex-1 space-y-4 overflow-y-auto px-6 py-5">
             <div className="grid grid-cols-2 gap-3">
@@ -277,7 +277,7 @@ export function StatisticsDashboard() {
                 ["To", "endDate"],
               ].map(([label, key]) => (
                 <label key={key} className="space-y-1.5">
-                  <span className="block text-[14px] font-medium text-oz-body">{label}</span>
+                  <span className="block text-[13px] font-medium text-white/70">{label}</span>
                   <input
                     type="date"
                     value={(filters as Record<string, unknown>)[key] as string}
@@ -288,7 +288,7 @@ export function StatisticsDashboard() {
               ))}
             </div>
             <label className="block space-y-1.5">
-              <span className="block text-[14px] font-medium text-oz-body">Offer</span>
+              <span className="block text-[13px] font-medium text-white/70">Offer</span>
               <select
                 value={filters.offerId || ""}
                 onChange={(e) => setFilters((f) => ({ ...f, offerId: e.target.value ? Number(e.target.value) : undefined }))}
@@ -303,7 +303,7 @@ export function StatisticsDashboard() {
               </select>
             </label>
             <label className="block space-y-1.5">
-              <span className="block text-[14px] font-medium text-oz-body">Country</span>
+              <span className="block text-[13px] font-medium text-white/70">Country</span>
               <select value={filters.country} onChange={(e) => setFilters((f) => ({ ...f, country: e.target.value }))} className={field}>
                 <option value="">All countries</option>
                 {data?.countryOptions?.map((c) => (
@@ -314,7 +314,7 @@ export function StatisticsDashboard() {
               </select>
             </label>
             <label className="block space-y-1.5">
-              <span className="block text-[14px] font-medium text-oz-body">Status</span>
+              <span className="block text-[13px] font-medium text-white/70">Status</span>
               <select value={filters.status} onChange={(e) => setFilters((f) => ({ ...f, status: e.target.value }))} className={field}>
                 <option value="">All statuses</option>
                 <option value="approved">Approved</option>
@@ -324,7 +324,7 @@ export function StatisticsDashboard() {
               </select>
             </label>
           </div>
-          <div className="flex gap-2 border-t border-oz-ink/[0.07] px-6 py-4">
+          <div className="flex gap-2 border-t border-white/[0.07] px-6 py-4">
             <Button variant="frost" className="h-11 flex-1 rounded-full" onClick={resetFilters}>
               Reset
             </Button>
@@ -348,7 +348,7 @@ export function StatisticsDashboard() {
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <Label>Earnings by day</Label>
-            <p className="mt-1.5 text-[14px] text-oz-faint">
+            <p className="mt-1.5 text-[13px] text-white/45">
               {data.dailyStats.length} day{data.dailyStats.length === 1 ? "" : "s"} with activity
             </p>
           </div>
@@ -361,30 +361,30 @@ export function StatisticsDashboard() {
               <AreaChart data={data.dailyStats} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
                 <defs>
                   <linearGradient id="reportArea" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="var(--pz)" stopOpacity={0.5} />
-                    <stop offset="100%" stopColor="var(--pz)" stopOpacity={0} />
+                    <stop offset="0%" stopColor="#8C70FF" stopOpacity={0.42} />
+                    <stop offset="100%" stopColor="#8C70FF" stopOpacity={0} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid vertical={false} stroke="var(--oz-line)" strokeDasharray="3 5" />
-                <XAxis dataKey="date" tickLine={false} axisLine={false} tick={{ fontSize: 12.5, fill: "var(--oz-faint)" }} tickFormatter={fmtDay} minTickGap={24} />
-                <YAxis tickLine={false} axisLine={false} width={48} tick={{ fontSize: 12.5, fill: "var(--oz-faint)" }} tickFormatter={(v) => `$${v}`} />
+                <CartesianGrid vertical={false} stroke="rgba(255,255,255,0.06)" strokeDasharray="3 5" />
+                <XAxis dataKey="date" tickLine={false} axisLine={false} tick={{ fontSize: 11.5, fill: "rgba(255,255,255,0.4)" }} tickFormatter={fmtDay} minTickGap={24} />
+                <YAxis tickLine={false} axisLine={false} width={48} tick={{ fontSize: 11.5, fill: "rgba(255,255,255,0.35)" }} tickFormatter={(v) => `$${v}`} />
                 <Tooltip
-                  cursor={{ stroke: "var(--oz-field-2)", strokeDasharray: "3 4" }}
-                  contentStyle={{ borderRadius: 14, border: "1px solid var(--oz-line)", background: "var(--popover)", color: "var(--oz-ink)", fontSize: 14, boxShadow: "0 18px 40px -18px rgba(0,0,0,0.45)" }}
-                  labelStyle={{ color: "var(--oz-muted)" }}
-                  itemStyle={{ color: "var(--oz-ink)", fontWeight: 600 }}
+                  cursor={{ stroke: "rgba(255,255,255,0.18)" }}
+                  contentStyle={{ borderRadius: 14, border: "1px solid rgba(255,255,255,0.1)", background: "#13141C", color: "#F4F5F9", fontSize: 13 }}
+                  labelStyle={{ color: "rgba(255,255,255,0.55)" }}
+                  itemStyle={{ color: "#F4F5F9" }}
                   formatter={(value: number) => [`$${value.toFixed(2)}`, "Earnings"]}
                   labelFormatter={(label) => fmtDay(String(label))}
                 />
-                <Area type="monotone" dataKey="payout" stroke="var(--pz-text)" strokeWidth={2.6} fill="url(#reportArea)" isAnimationActive animationDuration={1400} animationEasing="ease-out" activeDot={{ r: 5, fill: "var(--oz-canvas)", stroke: "var(--pz-text)", strokeWidth: 2.5 }} />
+                <Area type="monotone" dataKey="payout" stroke="#A090FF" strokeWidth={2.4} fill="url(#reportArea)" isAnimationActive={false} />
               </AreaChart>
             </ResponsiveContainer>
           </div>
         )}
 
         {/* Status split under the chart */}
-        <div className="mt-5 border-t border-oz-ink/[0.06] pt-5">
-          <div className="flex items-center justify-between text-[13.5px] text-oz-faint">
+        <div className="mt-5 border-t border-white/[0.06] pt-5">
+          <div className="flex items-center justify-between text-[12.5px] text-white/45">
             <span>By status</span>
             <span>{statusTotal.toLocaleString("en-US")} conversions</span>
           </div>
@@ -392,24 +392,24 @@ export function StatisticsDashboard() {
             {statusTotal > 0 ? (
               ["approved", "pending", "rejected", "chargeback"].map((st) => {
                 const c = data.conversionsByStatus.find((x) => x.status === st)?.count || 0
-                return c ? <div key={st} className={cn("pz-grow rounded-full", STATUS_BAR[st])} style={{ width: `${(c / statusTotal) * 100}%` }} /> : null
+                return c ? <div key={st} className={cn("rounded-full", STATUS_BAR[st])} style={{ width: `${(c / statusTotal) * 100}%` }} /> : null
               })
             ) : (
-              <div className="w-full rounded-full bg-oz-ink/[0.06]" />
+              <div className="w-full rounded-full bg-white/[0.06]" />
             )}
           </div>
           <ul className="mt-3 grid grid-cols-2 gap-x-6 gap-y-2 sm:grid-cols-4">
             {["approved", "pending", "rejected", "chargeback"].map((st) => {
               const row = data.conversionsByStatus.find((x) => x.status === st)
               return (
-                <li key={st} className="flex items-center justify-between gap-2 text-[14px]">
-                  <span className="flex items-center gap-2 capitalize text-oz-muted">
+                <li key={st} className="flex items-center justify-between gap-2 text-[13px]">
+                  <span className="flex items-center gap-2 capitalize text-white/60">
                     <span className={cn("h-2 w-2 rounded-full", STATUS_BAR[st])} />
                     {st}
                   </span>
-                  <span className="tabular-nums text-oz-ink">
+                  <span className="tabular-nums text-white">
                     {row?.count || 0}
-                    <span className="ml-1.5 text-oz-faint">${row?.payout || "0.00"}</span>
+                    <span className="ml-1.5 text-white/40">${row?.payout || "0.00"}</span>
                   </span>
                 </li>
               )
@@ -441,28 +441,28 @@ export function StatisticsDashboard() {
         <div className="flex items-center justify-between gap-3 p-5 pb-3 sm:p-6 sm:pb-3">
           <div>
             <Label>In this range</Label>
-            <p className="mt-1.5 text-[17px] font-semibold tracking-[-0.015em] text-oz-ink">Latest conversions</p>
+            <p className="mt-1.5 text-[16px] font-semibold tracking-[-0.015em] text-white">Latest conversions</p>
           </div>
-          <Link href="/publisher/conversions" className="rounded-full px-2.5 py-1 text-[14px] font-medium text-pz-soft hover:bg-oz-ink/[0.05] hover:text-oz-ink">
+          <Link href="/publisher/conversions" className="rounded-full px-2.5 py-1 text-[13px] font-medium text-[#C2B6FF] hover:bg-white/[0.05] hover:text-white">
             All conversions →
           </Link>
         </div>
         {data.recentConversions.length === 0 ? (
           <EmptyNote title="No conversions for this range" className="py-8" />
         ) : (
-          <ul className="divide-y divide-oz-ink/[0.06] border-t border-oz-ink/[0.06]">
+          <ul className="divide-y divide-white/[0.06] border-t border-white/[0.06]">
             {data.recentConversions.slice(0, 8).map((c) => (
               <li key={c.id} className="flex items-center gap-3 px-5 py-3 sm:px-6">
-                <OfferIcon src={c.offerImage} name={c.offerName} className="h-10 w-10 shrink-0 rounded-xl text-[13px] ring-1 ring-oz-ink/10" />
+                <OfferIcon src={c.offerImage} name={c.offerName} className="h-10 w-10 shrink-0 rounded-xl text-xs ring-1 ring-white/10" />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[15px] font-medium text-oz-ink">{c.offerName}</p>
-                  <p className="truncate text-[13.5px] text-oz-faint">
+                  <p className="truncate text-[14px] font-medium text-white">{c.offerName}</p>
+                  <p className="truncate text-[12.5px] text-white/45">
                     {formatDate(c.createdAt)} · {flagEmoji(c.country)} {c.country}
-                    <span className="hidden font-mono text-[12.5px] text-oz-faint sm:inline"> · {c.transactionId || "no transaction ID"}</span>
+                    <span className="hidden font-mono text-[11.5px] text-white/30 sm:inline"> · {c.transactionId || "no transaction ID"}</span>
                   </p>
                 </div>
                 <div className="flex shrink-0 flex-col items-end gap-1">
-                  <span className="text-[15px] font-semibold tabular-nums text-oz-ink">${c.payout}</span>
+                  <span className="text-[14px] font-semibold tabular-nums text-white">${c.payout}</span>
                   <StatusChip status={c.status} />
                 </div>
               </li>
@@ -485,9 +485,9 @@ function BreakdownCard({ offers, countries }: { offers: Row[]; countries: Row[] 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <Label>Where earnings come from</Label>
-          <p className="mt-1.5 text-[17px] font-semibold tracking-[-0.015em] text-oz-ink">{tab === "offers" ? "Top offers" : "Top countries"}</p>
+          <p className="mt-1.5 text-[16px] font-semibold tracking-[-0.015em] text-white">{tab === "offers" ? "Top offers" : "Top countries"}</p>
         </div>
-        <div role="tablist" aria-label="Breakdown" className="inline-flex rounded-full border border-oz-ink/[0.08] bg-oz-ink/[0.03] p-1">
+        <div role="tablist" aria-label="Breakdown" className="inline-flex rounded-full border border-white/[0.08] bg-white/[0.03] p-1">
           {(["offers", "countries"] as const).map((t) => (
             <button
               key={t}
@@ -496,8 +496,8 @@ function BreakdownCard({ offers, countries }: { offers: Row[]; countries: Row[] 
               aria-selected={tab === t}
               onClick={() => setTab(t)}
               className={cn(
-                "rounded-full px-3.5 py-1.5 text-[13.5px] font-medium capitalize transition-colors",
-                tab === t ? "bg-oz-ink text-oz-on-ink" : "text-oz-muted hover:text-oz-ink",
+                "rounded-full px-3.5 py-1.5 text-[12.5px] font-medium capitalize transition-colors",
+                tab === t ? "bg-white text-[#07080C]" : "text-white/55 hover:text-white",
               )}
             >
               {t}
@@ -510,24 +510,24 @@ function BreakdownCard({ offers, countries }: { offers: Row[]; countries: Row[] 
       ) : (
         <ol className="mt-4 space-y-2">
           {rows.map((r, i) => (
-            <li key={r.key} className="relative overflow-hidden rounded-2xl border border-oz-ink/[0.05] px-3 py-2.5">
+            <li key={r.key} className="relative overflow-hidden rounded-2xl border border-white/[0.05] px-3 py-2.5">
               <div
                 aria-hidden="true"
-                className="pz-grow absolute inset-y-0 left-0 bg-[linear-gradient(90deg,color-mix(in_srgb,var(--pz)_30%,transparent),color-mix(in_srgb,var(--pz)_5%,transparent))]"
+                className="absolute inset-y-0 left-0 bg-[linear-gradient(90deg,rgba(124,92,255,0.22),rgba(124,92,255,0.04))]"
                 style={{ width: `${Math.max(4, r.share * 100)}%` }}
               />
               <div className="relative flex items-center gap-3">
-                <span className="w-5 text-center text-[13.5px] font-semibold tabular-nums text-oz-faint">{i + 1}</span>
+                <span className="w-5 text-center text-[12.5px] font-semibold tabular-nums text-white/35">{i + 1}</span>
                 {r.flag !== undefined ? (
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-oz-ink/[0.06] text-[18px]">{r.flag || "🌐"}</span>
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/[0.06] text-[18px]">{r.flag || "🌐"}</span>
                 ) : (
-                  <OfferIcon src={r.image} name={r.name} className="h-9 w-9 shrink-0 rounded-xl text-[13px] ring-1 ring-oz-ink/10" />
+                  <OfferIcon src={r.image} name={r.name} className="h-9 w-9 shrink-0 rounded-xl text-xs ring-1 ring-white/10" />
                 )}
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[15px] font-medium text-oz-ink">{r.name}</p>
-                  <p className="text-[13px] text-oz-faint">{r.sub}</p>
+                  <p className="truncate text-[14px] font-medium text-white">{r.name}</p>
+                  <p className="text-[12px] text-white/45">{r.sub}</p>
                 </div>
-                <span className="text-[15px] font-semibold tabular-nums text-oz-ink">${r.value.toFixed(2)}</span>
+                <span className="text-[14px] font-semibold tabular-nums text-white">${r.value.toFixed(2)}</span>
               </div>
             </li>
           ))}
