@@ -125,11 +125,12 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
       >
         {showMoney ? (
         <HeroStats>
-          <HeroStat label="Revenue" value={money(week.approved.revenue)} hint={change(week.approved.revenue, previousWeek.approved.revenue)} />
-          <HeroStat label="Publisher earnings" value={money(week.approved.earnings)} hint="After margin" />
-          <HeroStat label="Your margin" value={money(week.approved.margin)} tone="good" hint={`${marginPct}% of revenue`} />
+          <HeroStat trend={data.daily.slice(-7).map((d) => d.revenue)} label="Revenue" value={money(week.approved.revenue)} hint={change(week.approved.revenue, previousWeek.approved.revenue)} />
+          <HeroStat trend={data.daily.slice(-7).map((d) => d.earnings)} label="Publisher earnings" value={money(week.approved.earnings)} hint="After margin" />
+          <HeroStat trend={data.daily.slice(-7).map((d) => d.margin)} label="Your margin" value={money(week.approved.margin)} tone="good" hint={`${marginPct}% of revenue`} />
           <HeroStat
             label="Approved conversions"
+            trend={data.daily.slice(-7).map((d) => d.conversions)}
             value={week.approved.conversions.toLocaleString("en-US")}
             hint={week.pending.conversions ? `+${week.pending.conversions} pending (${money(week.pending.revenue)} revenue)` : "None pending"}
           />

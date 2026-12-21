@@ -38,7 +38,7 @@ export function ScreenHeader({
         </h1>
         {subtitle && <p className="mt-2 max-w-[620px] text-pretty text-[14.5px] leading-relaxed text-oz-muted">{subtitle}</p>}
       </div>
-      {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
+      {actions && <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">{actions}</div>}
     </header>
   )
 }
@@ -122,36 +122,23 @@ const TONE_TEXT = {
 
 /** One card holding several numbers, split by hairlines (2 per row on phones). */
 export function MetricStrip({ items, className }: { items: Metric[]; className?: string }) {
-  const cols = items.length >= 4 ? "lg:grid-cols-4" : items.length === 3 ? "lg:grid-cols-3" : "lg:grid-cols-2"
   return (
-    <Surface className={cn("overflow-hidden", className)}>
-      <dl className={cn("grid grid-cols-2", cols)}>
-        {items.map((m, i) => (
-          <div
-            key={m.label}
-            className={cn(
-              "min-w-0 px-4 py-4 sm:px-5 sm:py-5",
-              i % 2 === 1 && "border-l border-white/[0.06]",
-              i >= 2 && "border-t border-white/[0.06] lg:border-t-0",
-              i > 0 && "lg:border-l lg:border-white/[0.06]",
-            )}
-          >
-            <dt className="truncate text-[12.5px] text-oz-muted">{m.label}</dt>
-            <dd className={cn("mt-1.5 [overflow-wrap:anywhere] text-[21px] font-semibold tracking-[-0.03em] tabular-nums sm:text-[24px]", m.tone ? TONE_TEXT[m.tone] : "text-white")}>
-              {m.value}
-            </dd>
-            {m.note && <dd className="mt-0.5 truncate text-[12px] text-oz-muted">{m.note}</dd>}
-          </div>
-        ))}
-      </dl>
-    </Surface>
+    <dl className={cn("oz-metrics", className)}>
+      {items.map((m) => (
+        <div key={m.label} data-tone={m.tone}>
+          <dt>{m.label}</dt>
+          <dd className={m.tone ? TONE_TEXT[m.tone] : "text-white"}>{m.value}</dd>
+          {m.note && <dd>{m.note}</dd>}
+        </div>
+      ))}
+    </dl>
   )
 }
 
 /** Links shown as a segmented switch (used for Reports: Insights / Conversions). */
 export function SegmentedLinks({ items, active }: { items: { href: string; label: string }[]; active: string }) {
   return (
-    <nav aria-label="Section" className="inline-flex max-w-full overflow-x-auto rounded-xl border border-white/10 bg-[#151626] p-1">
+    <nav aria-label="Section" className="oz-tabs inline-flex max-w-full overflow-x-auto rounded-xl border border-white/10 bg-[#151626] p-1">
       {items.map((it) => {
         const on = it.href === active
         return (
@@ -239,7 +226,7 @@ export function StatusChip({ status, className }: { status?: string | null; clas
       : s === "pending" || s === "processing" || s === "requested" || s === "retrying" || s === "queued"
         ? "bg-[#F59E0B]/[0.14] text-[#F6C454]"
         : s === "rejected" || s === "failed" || s === "declined" || s === "chargeback"
-          ? "bg-[#EF4444]/[0.14] text-[#FF8080]"
+          ? (s === "rejected" ? "bg-[#FDA460]/[0.14] text-[#ffbb81]" : "bg-[#EF4444]/[0.14] text-[#FF929f]")
           : "bg-white/[0.06] text-white/60"
   return (
     <span className={cn("inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11.5px] font-medium capitalize", look, className)}>

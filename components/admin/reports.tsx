@@ -1,6 +1,7 @@
 "use client"
 
-import { useEffect, useMemo, useState, useTransition } from "react"
+import { Outcomes } from "@/components/shared/outcomes"
+import { useEffect, useMemo, useState, useRef, useTransition } from "react"
 import { networkName } from "@/lib/networks/labels"
 import Link from "next/link"
 import { ArrowDownRight, ArrowUpRight, BarChart3, Download, Filter, ListFilter, Loader2, X } from "lucide-react"
@@ -16,7 +17,7 @@ import { formatMoney } from "@/lib/money"
 import { cn } from "@/lib/utils"
 
 type Tab = "offer" | "publisher" | "country" | "network" | "day"
-type SortKey = "revenue" | "earnings" | "margin" | "conversions" | "clicks" | "cr" | "epc"
+type SortKey = "revenue" | "earnings" | "margin" | "conversions" | "clicks" | "cr" | "epc" | "reversed"
 
 const PRESETS = [
   { days: 1, label: "Today" },
@@ -56,14 +57,20 @@ export function AdminReports() {
   const [period, setPeriod] = useState<{ days?: number; start?: string; end?: string }>({ days: 7 })
   const [filter, setFilter] = useState<ReportFilter>({})
 
+  const request = useRef(0)
   const load = (input: { days?: number; start?: string; end?: string }, f: ReportFilter = filter) =>
     start(async () => {
+      const id = ++request.current
       try {
         setError(null)
+        const next = await getReport({ ...input, ...f })
+        if (id !== request.current) return
         setPeriod(input)
         setFilter(f)
-        setReport(await getReport({ ...input, ...f }))
+        setReport(next)
+        setDays(input.days ?? null)
       } catch {
+        if (id !== request.current) return
         setError("Couldn't load the report. Please try again.")
       }
     })
@@ -95,12 +102,11 @@ export function AdminReports() {
                   revenue: d.revenue,
                   earnings: d.earnings,
                   margin: d.margin,
-                  pending: 0,
-                  reversed: 0,
+                  pending: d.pendingEarnings,
+                  reversed: d.chargebacks,
                   cr: d.clicks > 0 ? d.conversions / d.clicks : null,
                   epc: d.clicks > 0 ? d.revenue / d.clicks : null,
                 }))
-    if (tab === "day" && sort.key === "revenue" && sort.desc) return [...list].reverse()
     const val = (r: BreakdownRow) => (r[sort.key] ?? -1) as number
     return [...list].sort((a, b) => (sort.desc ? val(b) - val(a) : val(a) - val(b)))
   }, [report, tab, sort])
@@ -131,8 +137,8 @@ export function AdminReports() {
           : tab === "network"
             ? { network: r.key }
             : null
-  const conversionsHref = (r: BreakdownRow) => {
-    const q = new URLSearchParams({ status: "approved", from: report?.range.start ?? "", to: report?.range.end ?? "" })
+  const conversionsHref = (r: BreakdownRow, status = "approved") => {
+    const q = new URLSearchParams({ status, from: report?.range.start ?? "", to: report?.range.end ?? "" })
     if (filter.affiliateId) q.set("publisher", String(filter.affiliateId))
     if (filter.offerId) q.set("offer", String(filter.offerId))
     if (filter.country && filter.country !== "??") q.set("country", filter.country)
@@ -150,9 +156,9 @@ export function AdminReports() {
 
   const exportCsv = () => {
     if (!report) return
-    const head = [tab === "offer" ? "Offer" : tab === "publisher" ? "Publisher" : tab === "country" ? "Country" : tab === "network" ? "Network" : "Day", "Clicks", "Approved conversions", "Conversion rate %", "Revenue", "Publisher earnings", "Margin", "EPC", "Pending earnings", "Reversed"]
+    const head = [tab === "offer" ? "Offer" : tab === "publisher" ? "Publisher" : tab === "country" ? "Country" : tab === "network" ? "Network" : "Day", "Clicks", "Approved conversions", "Conversion rate %", "Revenue", "Publisher earnings", "Margin", "EPC", "Pending earnings", "Chargebacks"]
     const body = rows.map((r) => [r.label, r.clicks, r.conversions, r.cr === null ? "" : (r.cr * 100).toFixed(2), r.revenue.toFixed(2), r.earnings.toFixed(2), r.margin.toFixed(2), r.epc === null ? "" : r.epc.toFixed(4), r.pending.toFixed(2), r.reversed])
-    const daily = [["Day", "Clicks", "Approved conversions", "Revenue", "Publisher earnings", "Margin", "Pending revenue"], ...report.daily.map((d) => [d.day, d.clicks, d.conversions, d.revenue.toFixed(2), d.earnings.toFixed(2), d.margin.toFixed(2), d.pendingRevenue.toFixed(2)])]
+    const daily = [["Day", "Clicks", "Approved conversions", "Revenue", "Publisher earnings", "Margin", "Pending revenue", "Pending earnings", "Chargebacks"], ...report.daily.map((d) => [d.day, d.clicks, d.conversions, d.revenue.toFixed(2), d.earnings.toFixed(2), d.margin.toFixed(2), d.pendingRevenue.toFixed(2), d.pendingEarnings.toFixed(2), d.chargebacks])]
     const blob = new Blob([`${csv([head, ...body])}\n\n${csv(daily)}\n`], { type: "text/csv" })
     const a = document.createElement("a")
     a.href = URL.createObjectURL(blob)
@@ -186,8 +192,8 @@ export function AdminReports() {
       <PageHeader
         eyebrow="Overview"
         icon={BarChart3}
-        title="Reports"
-        description="Money and traffic for any period, by offer, publisher, country, network or day. Filter to one of each to dig in. Money counts approved conversions only; days are UTC."
+        title="Performance reports"
+        description="Revenue and earnings include approved conversions. All dates are UTC."
         actions={
           <Button variant="outline" onClick={exportCsv} disabled={!report || loading}>
             <Download /> Export CSV
@@ -196,13 +202,12 @@ export function AdminReports() {
       />
 
       <div className="flex flex-wrap items-center gap-2">
-        <div className="flex rounded-lg border border-[#E4E7EE] bg-white p-0.5">
+        <div className="oz-switch">
           {PRESETS.map((pr) => (
             <button
-              key={pr.days}
+              key={pr.days} aria-pressed={days === pr.days}
               type="button"
               onClick={() => {
-                setDays(pr.days)
                 load({ days: pr.days })
               }}
               className={cn(
@@ -218,15 +223,14 @@ export function AdminReports() {
           className="flex flex-wrap items-center gap-2"
           onSubmit={(e) => {
             e.preventDefault()
-            if (!custom.start || !custom.end) return
-            setDays(null)
+            if (!custom.start || !custom.end || custom.start > custom.end) return
             load({ start: custom.start, end: custom.end })
           }}
         >
           <Input type="date" aria-label="From" value={custom.start} onChange={(e) => setCustom((c) => ({ ...c, start: e.target.value }))} className="h-9 w-[150px]" />
           <span className="text-[13px] text-[#8A8FA3]">to</span>
           <Input type="date" aria-label="To" value={custom.end} onChange={(e) => setCustom((c) => ({ ...c, end: e.target.value }))} className="h-9 w-[150px]" />
-          <Button type="submit" variant="outline" size="sm" disabled={!custom.start || !custom.end}>
+          <Button type="submit" variant="outline" size="sm" disabled={!custom.start || !custom.end || custom.start > custom.end}>
             Apply
           </Button>
         </form>
@@ -319,17 +323,16 @@ export function AdminReports() {
             <StatTile tone="violet" label="EPC" value={epc(ePerClick)} hint={`Was ${epc(p.clicks > 0 ? p.approved.revenue / p.clicks : null)} the period before`} />
           </StatGrid>
 
-          <div className="flex flex-wrap gap-2 text-[13px]">
-            <span className="rounded-full bg-[#FEF5E2] px-3 py-1 text-[#9A5B00]">
-              Pending: {t.pending.conversions} · {formatMoney(t.pending.revenue)} revenue
-            </span>
-            <span className="rounded-full bg-[#FDECEC] px-3 py-1 text-[#C2272D]">
-              Reversed by network: {t.reversed.conversions} · {formatMoney(t.reversed.revenue)}
-            </span>
-            <span className="rounded-full bg-[#F2F3F7] px-3 py-1 text-[#5F6479]">Rejected: {t.rejected.conversions}</span>
-            <span className="rounded-full bg-[#F2F3F7] px-3 py-1 text-[#5F6479]">
-              Reversal rate: {t.approved.conversions + t.reversed.conversions > 0 ? `${((t.reversed.conversions / (t.approved.conversions + t.reversed.conversions)) * 100).toFixed(1)}%` : "—"}
-            </span>
+          <Outcomes amountLabel="Revenue" scope={`${report.range.start} to ${report.range.end} UTC`} rows={[
+            { status: "approved", count: t.approved.conversions, payout: t.approved.revenue },
+            { status: "pending", count: t.pending.conversions, payout: t.pending.revenue },
+            { status: "chargeback", count: t.reversed.conversions, payout: t.reversed.revenue },
+            { status: "rejected", count: t.rejected.conversions },
+          ]} />
+          <div className="flex flex-wrap items-center gap-2 text-[13px]">
+            <span className="text-oz-muted">Chargebacks ÷ (approved + chargebacks) <b className="text-oz-ink">
+              {t.approved.conversions + t.reversed.conversions > 0 ? `${((t.reversed.conversions / (t.approved.conversions + t.reversed.conversions)) * 100).toFixed(1)}%` : "—"}
+            </b></span>
             {activeFilters.map((f) => (
               <button
                 key={f.key}
@@ -343,7 +346,7 @@ export function AdminReports() {
             ))}
           </div>
 
-          <Panel title="Revenue by day" description="Each bar is that day's revenue: what publishers earned plus your margin.">
+          <Panel title="Revenue by day" description="Each bar shows publisher earnings and your margin.">
             <MoneyChart days={report.daily} height={240} />
           </Panel>
 
@@ -351,7 +354,7 @@ export function AdminReports() {
             title="Breakdown"
             description="Click a column to sort. Use the filter button on a row to see only that."
             action={
-              <div className="flex max-w-full overflow-x-auto rounded-lg border border-[#E4E7EE] bg-white p-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="tablist" aria-label="Breakdown">
+              <div className="oz-switch" role="tablist" aria-label="Breakdown">
                 {(
                   [
                     ["offer", "By offer"],
@@ -380,12 +383,13 @@ export function AdminReports() {
               <EmptyState icon={BarChart3} title="Nothing in this period" description="Clicks and conversions show up here as they happen." className="py-10" />
             ) : (
               <div className="overflow-x-auto border-t border-[#EEF0F4]">
-                <table className="w-full min-w-[860px] text-[13.5px]">
+                <table className="oz-report-table w-full min-w-[950px] text-[13.5px]">
                   <thead className="bg-[#F9FAFB] text-[12px] text-[#5F6479]">
                     <tr>
                       <th className="px-5 py-2.5 text-left font-medium">{tab === "offer" ? "Offer" : tab === "publisher" ? "Publisher" : tab === "country" ? "Country" : tab === "network" ? "Network" : "Day"}</th>
                       <SortHead k="clicks">Clicks</SortHead>
-                      <SortHead k="conversions">Conv.</SortHead>
+                      <SortHead k="conversions">Approved</SortHead>
+                      <SortHead k="reversed">Chargebacks</SortHead>
                       <SortHead k="cr">CR</SortHead>
                       <SortHead k="revenue">Revenue</SortHead>
                       <SortHead k="earnings">Publisher</SortHead>
@@ -402,9 +406,9 @@ export function AdminReports() {
                           {tab === "offer" && <OfferIcon src={r.image} name={r.label} className="h-7 w-7 shrink-0 rounded-md text-[11px]" />}
                           <span className="min-w-0">
                             <span className="block truncate font-medium text-[#0F1222]">{r.label}</span>
-                            {(r.sub || r.pending > 0 || r.reversed > 0) && (
+                            {(r.sub || r.pending > 0) && (
                               <span className="block truncate text-[12px] text-[#8A8FA3]">
-                                {[r.sub, r.pending > 0 ? `${formatMoney(r.pending)} pending` : null, r.reversed > 0 ? `${r.reversed} reversed` : null].filter(Boolean).join(" · ")}
+                                {[r.sub, r.pending > 0 ? `${formatMoney(r.pending)} pending` : null].filter(Boolean).join(" · ")}
                               </span>
                             )}
                           </span>
@@ -423,6 +427,9 @@ export function AdminReports() {
                           </td>
                           <td className="px-3 py-2.5 text-right tabular-nums">{r.clicks.toLocaleString("en-US")}</td>
                           <td className="px-3 py-2.5 text-right tabular-nums">{r.conversions.toLocaleString("en-US")}</td>
+                          <td className="px-3 py-2.5 text-right font-semibold tabular-nums">
+                            {r.reversed && r.key !== "??" ? <Link className="text-oz-bad underline underline-offset-4" href={conversionsHref(r, "chargeback")} aria-label={`View ${r.reversed} chargebacks for ${r.label}`}>{r.reversed}</Link> : r.reversed}
+                          </td>
                           <td className="px-3 py-2.5 text-right tabular-nums">{pct(r.cr)}</td>
                           <td className="px-3 py-2.5 text-right font-semibold tabular-nums text-[#0F1222]">{formatMoney(r.revenue)}</td>
                           <td className="px-3 py-2.5 text-right tabular-nums">{formatMoney(r.earnings)}</td>

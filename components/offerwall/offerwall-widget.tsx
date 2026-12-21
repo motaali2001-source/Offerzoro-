@@ -1,10 +1,10 @@
 "use client"
 
 import { useState, useEffect, useMemo } from "react"
-import { motion, AnimatePresence } from "framer-motion"
+import { motion, AnimatePresence, MotionConfig } from "framer-motion"
 import {
   Search, X, Gift, Star, Zap, TrendingUp, LayoutGrid,
-  Smartphone, Monitor, Globe, Clock, ChevronDown, ChevronRight,
+  Smartphone, Monitor, Globe, Clock, ChevronDown, ChevronLeft, ChevronRight,
   ExternalLink, CheckCircle2, AlertCircle, TabletSmartphone, Check,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
@@ -488,8 +488,14 @@ export function OfferwallWidget({
       .slice(0, 3)
   }, [deviceOffers, hasFeatured, device])
 
+  const [spot, setSpot] = useState(0)
+  const index = spot % Math.max(topOffers.length, 1)
+  const featured = topOffers[index]
+  const steps = featured?.conversionEvents?.length || 0
+
   const chooseDevice = (d: DeviceChoice) => {
     haptic(8)
+    setSpot(0)
     setDevice(d)
     setSelectedCategory("all")
   }
@@ -633,14 +639,15 @@ export function OfferwallWidget({
   const selectedSteps = selectedOffer?.conversionEvents?.length || 0
 
   return (
+    <MotionConfig reducedMotion="user">
     <div
-      className={cn(themeClass, "relative min-h-screen overflow-x-clip bg-[color:var(--ow-bg)] font-sans text-[color:var(--ow-text)] antialiased")}
+      className={cn(themeClass, "ow-market relative min-h-screen overflow-x-clip bg-[color:var(--ow-bg)] font-sans text-[color:var(--ow-text)] antialiased")}
       style={rootStyle}
     >
       <div aria-hidden="true" className="ow-glow pointer-events-none absolute inset-x-0 top-0 h-[360px]" />
       {/* Top bar: wall name, balance and the two tabs */}
       <header className="sticky top-0 z-30 border-b border-[color:var(--ow-border)] bg-[color:var(--ow-header)] backdrop-blur-md">
-        <div className="mx-auto w-full max-w-[720px] px-4 sm:px-6">
+        <div className="mx-auto w-full max-w-[980px] px-4 sm:px-6">
           <div className="flex h-[60px] items-center justify-between gap-3">
             <div className="flex min-w-0 items-center gap-2.5">
               <span
@@ -703,7 +710,7 @@ export function OfferwallWidget({
             <div
               role="radiogroup"
               aria-label="Show offers for"
-              className="mx-auto flex w-full max-w-[720px] items-center gap-1.5 overflow-x-auto px-4 py-2 [scrollbar-width:none] sm:px-6 [&::-webkit-scrollbar]:hidden"
+              className="ow-devices mx-auto flex w-full max-w-[980px] items-center gap-1.5 overflow-x-auto px-4 py-2 [scrollbar-width:none] sm:px-6 [&::-webkit-scrollbar]:hidden"
             >
               <span className="mr-1 shrink-0 text-[12.5px] text-[color:var(--ow-muted)]">Offers for</span>
               {DEVICE_CHOICES.map((d) => {
@@ -723,7 +730,7 @@ export function OfferwallWidget({
                     style={active ? { background: soft, color: ink, boxShadow: `inset 0 0 0 1px ${tint(accent, 40)}` } : undefined}
                   >
                     <Icon className="h-3.5 w-3.5" />
-                    {d.short}
+                    <span>{d.short}</span>
                     <span className={cn("tabular-nums", active ? "opacity-70" : "text-[color:var(--ow-faint)]")}>{deviceCounts[d.id] ?? 0}</span>
                   </button>
                 )
@@ -733,7 +740,7 @@ export function OfferwallWidget({
         )}
       </header>
 
-      <main className="relative mx-auto w-full max-w-[720px] px-4 pb-16 sm:px-6">
+      <main className="relative mx-auto w-full max-w-[980px] px-4 pb-16 sm:px-6">
         {activeTab === "rewards" && (
           <div className="pt-5">
             <OfferwallRewardsTracker apiKey={apiKey} userId={userId} currency={currency} accentColor={accent} dark={dark} />
@@ -837,61 +844,34 @@ export function OfferwallWidget({
               })}
             </div>
 
-            {showTop && (
-              <section className="mt-6" aria-label={hasFeatured ? "Featured offers" : "Top offers"}>
-                <h2 className="text-[16px] font-semibold tracking-[-0.01em]">{hasFeatured ? "Featured" : "Top offers"}</h2>
-                <p className="text-[12.5px] text-[color:var(--ow-muted)]">
-                  {hasFeatured ? "Hand-picked offers worth a look" : "The best-earning offers right now"}
-                </p>
-                <div className="-mx-4 mt-3 flex snap-x gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 sm:pb-0 [&::-webkit-scrollbar]:hidden">
-                  {topOffers.map((offer) => {
-                    const steps = offer.conversionEvents?.length || 0
-                    return (
-                      <button
-                        key={offer.id}
-                        type="button"
-                        onClick={() => handleOfferClick(offer)}
-                        className="flex w-[252px] shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-[color:var(--ow-border)] bg-[color:var(--ow-card)] text-left shadow-[var(--ow-shadow)] outline-none transition-[border-color] hover:border-[color:var(--ow-faint)] focus-visible:border-[color:var(--ow-accent)] sm:w-auto"
-                      >
-                        <div className="relative h-[108px] w-full overflow-hidden bg-[color:var(--ow-soft)]">
-                          <OfferArt offer={offer} rounded="" className="absolute inset-0 h-full w-full scale-150 opacity-75 blur-2xl" />
-                          <div aria-hidden="true" className="absolute inset-0 bg-black/10" />
-                          <div className="absolute inset-0 flex items-center justify-center">
-                            <OfferArt
-                              offer={offer}
-                              rounded="rounded-[18px]"
-                              textClass="text-xl"
-                              className="h-[68px] w-[68px] shadow-[0_14px_28px_-12px_rgba(0,0,0,0.55)] ring-1 ring-white/25"
-                            />
-                          </div>
-                          {steps > 1 && (
-                            <span className="absolute left-2.5 top-2.5 rounded-md bg-black/45 px-1.5 py-0.5 text-[10.5px] font-medium text-white backdrop-blur-sm">
-                              {steps} steps
-                            </span>
-                          )}
-                        </div>
-                        <div className="flex flex-1 flex-col p-3.5">
-                          <p className="truncate text-[14.5px] font-semibold">{offer.name}</p>
-                          <p className="flex items-center gap-1.5 truncate text-[12px] text-[color:var(--ow-muted)]">
-                            {categoryLabel(offer)}
-                            <DeviceIcons devices={offer.devices} />
-                          </p>
-                          <p className="mt-2 line-clamp-2 min-h-[36px] text-[12.5px] leading-[18px] text-[color:var(--ow-muted)]">
-                            {offer.description?.trim() ||
-                              (steps > 1
-                                ? `Complete ${steps} steps to earn up to ${offer.points.toLocaleString("en-US")} ${currency}.`
-                                : `Complete this offer to earn ${offer.points.toLocaleString("en-US")} ${currency}.`)}
-                          </p>
-                          <div className="mt-3 flex items-center justify-between gap-2">
-                            <RewardPill points={offer.points} accent={accent} onAccent={onAccent} />
-                            <span className="flex items-center gap-0.5 text-[12.5px] font-medium" style={{ color: ink }}>
-                              Details <ChevronRight className="h-3.5 w-3.5" />
-                            </span>
-                          </div>
-                        </div>
-                      </button>
-                    )
-                  })}
+            {showTop && featured && (
+              <section className="ow-feature" aria-label={hasFeatured ? "Featured offers" : "Top offers"} aria-roledescription="carousel">
+                <div className="ow-feature-head">
+                  <h2><Star size={14} fill="currentColor" /> {hasFeatured ? "Featured" : "Top offers"}</h2>
+                  {topOffers.length > 1 && (
+                    <div className="flex items-center gap-2">
+                      <button type="button" aria-label="Previous offer" onClick={() => setSpot((index + topOffers.length - 1) % topOffers.length)}><ChevronLeft size={18} /></button>
+                      <span className="text-xs font-semibold tabular-nums">{index + 1} / {topOffers.length}</span>
+                      <button type="button" aria-label="Next offer" onClick={() => setSpot((index + 1) % topOffers.length)}><ChevronRight size={18} /></button>
+                    </div>
+                  )}
+                </div>
+                <div aria-live="polite" aria-atomic="true">
+                  <button className="ow-feature-main" type="button" onClick={() => handleOfferClick(featured)}>
+                    <span className="ow-feature-copy" key={featured.id}>
+                      <span className="text-[13px] font-medium text-white/85">{categoryLabel(featured)} · {steps > 1 ? `${steps} milestones` : "Single reward"}</span>
+                      <strong>{featured.name}</strong>
+                      {featured.description && <span className="line-clamp-2 text-sm text-white/80">{featured.description}</span>}
+                      <span className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+                        <span className="ow-prize"><CurrencyToken className="size-4 shrink-0" /> {steps > 1 ? "Up to " : ""}{featured.points.toLocaleString("en-US")} {currency}</span>
+                        <span className="flex items-center gap-1 text-sm font-semibold">View details <ChevronRight size={16} /></span>
+                      </span>
+                    </span>
+                    <span key={`art-${featured.id}`} aria-hidden="true" className="ow-cover">
+                      <OfferArt offer={featured} rounded="" className="ow-blur" />
+                      <OfferArt offer={featured} rounded="" textClass="text-3xl" className="ow-tile" />
+                    </span>
+                  </button>
                 </div>
               </section>
             )}
@@ -947,20 +927,20 @@ export function OfferwallWidget({
                   )}
                 </div>
               ) : (
-                <ul className="mt-3 divide-y divide-[color:var(--ow-border)] overflow-hidden rounded-2xl border border-[color:var(--ow-border)] bg-[color:var(--ow-card)] shadow-[var(--ow-shadow)]">
+                <ul className="ow-catalog mt-3">
                   {filteredOffers.map((offer) => {
                     const steps = offer.conversionEvents?.length || 0
                     return (
-                      <li key={offer.id} className="[content-visibility:auto] [contain-intrinsic-size:auto_74px]">
+                      <li key={offer.id} className="[content-visibility:auto] [contain-intrinsic-size:auto_92px]">
                         <button
                           type="button"
                           onClick={() => handleOfferClick(offer)}
-                          className="flex w-full items-center gap-3 px-3.5 py-3 text-left outline-none transition-colors hover:bg-[color:var(--ow-soft)] focus-visible:bg-[color:var(--ow-soft)]"
+                          className="flex h-full w-full items-center gap-3 px-3.5 py-4 text-left outline-none transition-colors hover:bg-[color:var(--ow-soft)] focus-visible:bg-[color:var(--ow-soft)]"
                         >
-                          <OfferArt offer={offer} className="h-12 w-12 shrink-0" />
+                          <OfferArt offer={offer} className="h-12 w-12 shrink-0 sm:size-14" />
                           <div className="min-w-0 flex-1">
-                            <p className="truncate text-[14.5px] font-semibold">{offer.name}</p>
-                            <p className="mt-0.5 flex items-center gap-1.5 truncate text-[12.5px] text-[color:var(--ow-muted)]">
+                            <p className="line-clamp-2 text-[15px] font-bold leading-tight [overflow-wrap:anywhere]">{offer.name}</p>
+                            <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-[12.5px] text-[color:var(--ow-muted)]">
                               <span>{categoryLabel(offer)}</span>
                               {steps > 1 && (
                                 <>
@@ -971,7 +951,10 @@ export function OfferwallWidget({
                               <DeviceIcons devices={offer.devices} />
                             </p>
                           </div>
-                          <RewardPill points={offer.points} accent={accent} onAccent={onAccent} />
+                          <div className="text-center">
+                            {steps > 1 && <span className="mb-0.5 block text-[11px] text-[color:var(--ow-muted)]">Up to</span>}
+                            <RewardPill points={offer.points} accent={accent} onAccent={onAccent} />
+                          </div>
                         </button>
                       </li>
                     )
@@ -1252,6 +1235,7 @@ export function OfferwallWidget({
         )}
       </AnimatePresence>
     </div>
+    </MotionConfig>
   )
 }
 
@@ -1264,7 +1248,7 @@ function OfferwallSkeleton({ dark }: { dark: boolean }) {
       aria-label="Loading offers"
     >
       <div className="border-b border-[color:var(--ow-border)]">
-        <div className="mx-auto max-w-[720px] px-4 sm:px-6">
+        <div className="mx-auto max-w-[980px] px-4 sm:px-6">
           <div className="flex h-[60px] items-center justify-between">
             <div className="flex items-center gap-2.5">
               <div className={cn(shimmer, "h-9 w-9 rounded-[10px]")} />
@@ -1281,7 +1265,7 @@ function OfferwallSkeleton({ dark }: { dark: boolean }) {
           </div>
         </div>
       </div>
-      <div className="mx-auto max-w-[720px] px-4 sm:px-6">
+      <div className="mx-auto max-w-[980px] px-4 sm:px-6">
         <div className={cn(shimmer, "mt-4 h-11 rounded-xl")} />
         <div className="mt-3 flex gap-2 overflow-hidden">
           {Array.from({ length: 5 }).map((_, i) => (

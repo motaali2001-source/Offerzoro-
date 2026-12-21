@@ -1,6 +1,8 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { Outcomes } from "@/components/shared/outcomes"
+import { formatMoney } from "@/lib/money"
+import { useState, useEffect, useRef } from "react"
 import Link from "next/link"
 import { Shimmer } from "@/components/shared/ui-kit"
 import { cn } from "@/lib/utils"
@@ -76,7 +78,7 @@ function formatDate(iso: string) {
 
 function isoDaysAgo(days: number) {
   const d = new Date()
-  d.setDate(d.getDate() - days)
+  d.setUTCDate(d.getUTCDate() - Math.max(0, days - 1))
   return d.toISOString().split("T")[0]
 }
 
@@ -93,17 +95,27 @@ export function StatisticsDashboard() {
   const [showFilters, setShowFilters] = useState(false)
   const [preset, setPreset] = useState<number | null>(30)
 
-  const fetchStats = async (override?: typeof filters) => {
+  const [applied, setApplied] = useState(filters)
+  const [metric, setMetric] = useState<"conversions" | "payout">("conversions")
+  const [failed, setFailed] = useState(false)
+  const request = useRef(0)
+  const fetchStats = async (f: typeof filters, days: number | null = preset) => {
+    const id = ++request.current
     setLoading(true)
-    const f = override || filters
-    const result = await getPublisherStatistics(f)
-    if (!("error" in result)) {
+    setFailed(false)
+    try {
+      const result = await getPublisherStatistics(f)
+      if (id !== request.current) return
+      if ("error" in result) throw new Error("Report unavailable")
       setData(result as StatisticsData)
-      if (!f.startDate) {
-        setFilters((prev) => ({ ...prev, startDate: result.dateRange.start, endDate: result.dateRange.end }))
-      }
+      setApplied(f)
+      setFilters(f)
+      setPreset(days)
+    } catch {
+      if (id === request.current) setFailed(true)
+    } finally {
+      if (id === request.current) setLoading(false)
     }
-    setLoading(false)
   }
 
   useEffect(() => {
@@ -114,24 +126,21 @@ export function StatisticsDashboard() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  const invalidRange = !filters.startDate || !filters.endDate || filters.startDate > filters.endDate
   const applyFilters = () => {
-    setPreset(null)
-    fetchStats()
+    if (invalidRange) return
+    fetchStats(filters, null)
     setShowFilters(false)
   }
 
-  const resetFilters = () => {
-    setPreset(30)
-    const cleared = { startDate: "", endDate: "", offerId: undefined, status: "", country: "" }
-    setFilters(cleared)
-    fetchStats(cleared)
+  const applyPreset = (days: number, reset = false) => {
+    const base = reset ? { country: "", offerId: undefined, status: "" } : applied
+    fetchStats({ ...base, startDate: isoDaysAgo(days), endDate: isoDaysAgo(0) }, days)
   }
 
-  const applyPreset = (days: number) => {
-    setPreset(days)
-    const next = { ...filters, startDate: isoDaysAgo(days), endDate: new Date().toISOString().split("T")[0] }
-    setFilters(next)
-    fetchStats(next)
+  const resetFilters = () => {
+    applyPreset(30, true)
+    setShowFilters(false)
   }
 
   const exportCsv = () => {
@@ -169,17 +178,15 @@ export function StatisticsDashboard() {
     )
   }
 
-  if (!data) return null
+  if (!data) return <p role="alert">Unable to load statistics. <button className="underline" onClick={resetFilters}>Try again</button></p>
 
   const maxCountryPayout = Math.max(...data.countryStats.map((c) => Number(c.payout)), 1)
   const maxOfferPayout = Math.max(...data.topOffers.map((o) => Number(o.payout)), 1)
-  const statusTotal = data.conversionsByStatus.reduce((sum, s) => sum + s.count, 0)
-  const STATUS_BAR: Record<string, string> = {
-    approved: "bg-[#3DDC97]",
-    pending: "bg-[#F6C454]",
-    rejected: "bg-[#FF8080]",
-    chargeback: "bg-[#FDA460]",
-  }
+  const approved = data.conversionsByStatus.find((row) => row.status === "approved")
+  const earned = Number(approved?.payout ?? 0)
+  const clicks = data.summary.clicks
+  const statusName = applied.status === "chargeback" ? "Chargebacks" : applied.status || "All statuses"
+  const changeStatus = (status: string) => fetchStats({ ...applied, status })
   const fmtDay = (iso: string) =>
     new Date(iso + (iso.length === 10 ? "T00:00:00" : "")).toLocaleDateString("en-US", { month: "short", day: "numeric" })
   const RANGES = [
@@ -189,12 +196,13 @@ export function StatisticsDashboard() {
     { label: "Last 90 days", days: 90 },
   ]
   const rangeLabel = RANGES.find((r) => r.days === preset)?.label ?? "Custom range"
-  const filtersOn = Boolean(filters.offerId || filters.country || filters.status)
+  const filtersOn = Boolean(applied.offerId || applied.country || applied.status)
   const field =
     "h-11 w-full rounded-xl border border-white/10 bg-white/[0.04] px-3.5 text-base text-white outline-none focus:border-[#8C70FF] focus:ring-4 focus:ring-[#7C5CFF]/20 md:text-[14px] [color-scheme:dark]"
 
   return (
     <div className={cn("space-y-5 transition-opacity", loading && "opacity-60")}>
+      {failed && <p role="alert" className="text-oz-bad">Update failed. Previous report shown. Try refreshing.</p>}
       {/* Range, filters and export */}
       <div className="flex flex-wrap items-center gap-2">
         <DropdownMenu>
@@ -205,7 +213,7 @@ export function StatisticsDashboard() {
             >
               <Calendar className="h-4 w-4 text-[#B2A4FF]" />
               {rangeLabel}
-              <ChevronDown className="h-4 w-4 text-white/45" />
+              <ChevronDown className="h-4 w-4 text-oz-muted" />
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start" className="w-52 rounded-2xl border-white/10 bg-[#11121A] p-1.5">
@@ -220,21 +228,21 @@ export function StatisticsDashboard() {
               </DropdownMenuItem>
             ))}
             <DropdownMenuItem
-              onSelect={() => setShowFilters(true)}
+              onSelect={() => { setFilters(applied); setShowFilters(true) }}
               className="rounded-xl px-2.5 py-2 text-[13.5px] text-white/80 focus:bg-white/[0.06] focus:text-white"
             >
               Custom dates…
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
-        <span className={cn("text-[13px] text-white/40", rangeLabel !== "Custom range" && "hidden sm:inline")}>
+        <span className={cn("text-[13px] text-oz-muted", rangeLabel !== "Custom range" && "hidden sm:inline")}>
           {fmtDay(data.dateRange.start)} – {fmtDay(data.dateRange.end)}
           {data.dateRange.start.slice(0, 4) !== data.dateRange.end.slice(0, 4) ? `, ${data.dateRange.end.slice(0, 4)}` : ""}
         </span>
         <div className="ml-auto flex items-center gap-1.5">
           <button
             type="button"
-            onClick={() => setShowFilters(true)}
+            aria-label="Filters" onClick={() => { setFilters(applied); setShowFilters(true) }}
             className={cn(
               "flex h-10 items-center gap-2 rounded-full border px-3.5 text-[13px] font-medium transition-colors",
               filtersOn ? "border-[#7C5CFF]/50 bg-[#7C5CFF]/15 text-white" : "border-white/10 bg-white/[0.04] text-white/70 hover:text-white",
@@ -247,14 +255,14 @@ export function StatisticsDashboard() {
           <button
             type="button"
             onClick={exportCsv}
-            aria-label="Export CSV"
+            disabled={loading} aria-label="Export up to 100 recent conversions as CSV" title="CSV · Latest 100 conversions"
             className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-white/70 hover:text-white"
           >
             <Download className="h-4 w-4" />
           </button>
           <button
             type="button"
-            onClick={() => fetchStats()}
+            onClick={() => fetchStats(applied)}
             disabled={loading}
             aria-label="Refresh"
             className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-white/70 hover:text-white disabled:opacity-50"
@@ -287,6 +295,7 @@ export function StatisticsDashboard() {
                 </label>
               ))}
             </div>
+            {invalidRange && <p className="text-sm text-oz-warn">Choose both dates with the start on or before the end.</p>}
             <label className="block space-y-1.5">
               <span className="block text-[13px] font-medium text-white/70">Offer</span>
               <select
@@ -328,33 +337,36 @@ export function StatisticsDashboard() {
             <Button variant="frost" className="h-11 flex-1 rounded-full" onClick={resetFilters}>
               Reset
             </Button>
-            <Button variant="bright" className="h-11 flex-1 rounded-full font-semibold" onClick={applyFilters}>
+            <Button variant="bright" className="h-11 flex-1 rounded-full font-semibold" disabled={invalidRange} onClick={applyFilters}>
               Show results
             </Button>
           </div>
         </SheetContent>
       </Sheet>
 
-      <MetricStrip
-        items={[
-          { label: "Earnings", value: `$${data.summary.payout}`, note: `avg $${data.summary.avgPayout} per conversion`, tone: "brand" },
-          { label: "Conversions", value: data.summary.conversions.toLocaleString("en-US"), note: `${data.summary.conversionRate}% of clicks` },
-          { label: "Clicks", value: data.summary.clicks.toLocaleString("en-US"), note: "tracked clicks" },
-          { label: "EPC", value: `$${data.summary.epc}`, note: "earnings per click", tone: "good" },
-        ]}
-      />
-
+      <MetricStrip items={[
+        { label: "Approved earnings", value: formatMoney(earned), note: `${approved?.count ?? 0} approved conversions`, tone: "good" },
+        { label: "Clicks", value: clicks.toLocaleString("en-US"), note: "All tracked clicks" },
+        { label: "Approved conversion rate", value: clicks ? `${(100 * (approved?.count ?? 0) / clicks).toFixed(2)}%` : "—", note: "Approved ÷ clicks" },
+        { label: "Approved EPC", value: clicks ? formatMoney(earned / clicks) : "—", note: "Earnings per click", tone: "brand" },
+      ]} />
+      <Outcomes rows={data.conversionsByStatus} scope="All statuses · Select one to filter the charts and rows"
+        active={applied.status} disabled={loading} onSelect={changeStatus} />
       <Surface className="p-5 sm:p-6">
-        <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <Label>Earnings by day</Label>
-            <p className="mt-1.5 text-[13px] text-white/45">
-              {data.dailyStats.length} day{data.dailyStats.length === 1 ? "" : "s"} with activity
-            </p>
+            <Label>Daily activity · UTC</Label>
+            <p className="mt-1 text-2xl font-bold tabular-nums">{metric === "payout" ? formatMoney(data.summary.payout) : data.summary.conversions.toLocaleString("en-US")}</p>
+            <p className="mt-1 text-[13px] text-oz-muted"><span className="capitalize">{statusName}</span> · {data.dailyStats.length} active days</p>
+          </div>
+          <div className="oz-switch" role="group" aria-label="Daily metric">
+            <button type="button" aria-pressed={metric === "conversions"} onClick={() => setMetric("conversions")}>Conversions</button>
+            <button type="button" aria-pressed={metric === "payout"} onClick={() => setMetric("payout")}>Payout value</button>
           </div>
         </div>
+        {metric === "payout" && <p className="mt-2 text-xs text-oz-muted">Face value of the selected conversions. Only approved payouts count as earnings.</p>}
         {data.dailyStats.length === 0 ? (
-          <EmptyNote icon={TrendingUp} title="No earnings in this range" text="Pick a wider range to see the trend." className="py-12" />
+          <EmptyNote icon={TrendingUp} title="No matching conversions" text="Pick a wider range to see the trend." className="py-12" />
         ) : (
           <div className="-ml-3 mt-4 h-[260px]">
             <ResponsiveContainer width="100%" height="100%">
@@ -366,56 +378,22 @@ export function StatisticsDashboard() {
                   </linearGradient>
                 </defs>
                 <CartesianGrid vertical={false} stroke="rgba(255,255,255,0.06)" strokeDasharray="3 5" />
-                <XAxis dataKey="date" tickLine={false} axisLine={false} tick={{ fontSize: 11.5, fill: "rgba(255,255,255,0.4)" }} tickFormatter={fmtDay} minTickGap={24} />
-                <YAxis tickLine={false} axisLine={false} width={48} tick={{ fontSize: 11.5, fill: "rgba(255,255,255,0.35)" }} tickFormatter={(v) => `$${v}`} />
+                <XAxis dataKey="date" tickLine={false} axisLine={false} tick={{ fontSize: 11.5, fill: "rgba(255,255,255,0.64)" }} tickFormatter={fmtDay} minTickGap={24} />
+                <YAxis tickLine={false} axisLine={false} width={48} tick={{ fontSize: 11.5, fill: "rgba(255,255,255,0.64)" }} allowDecimals={metric === "payout"} tickFormatter={(v) => metric === "payout" ? `$${v}` : String(v)} />
                 <Tooltip
                   cursor={{ stroke: "rgba(255,255,255,0.18)" }}
                   contentStyle={{ borderRadius: 14, border: "1px solid rgba(255,255,255,0.1)", background: "#13141C", color: "#F4F5F9", fontSize: 13 }}
                   labelStyle={{ color: "rgba(255,255,255,0.55)" }}
                   itemStyle={{ color: "#F4F5F9" }}
-                  formatter={(value: number) => [`$${value.toFixed(2)}`, "Earnings"]}
+                  formatter={(value: number) => metric === "payout" ? [formatMoney(value), "Payout value"] : [value, "Conversions"]}
                   labelFormatter={(label) => fmtDay(String(label))}
                 />
-                <Area type="monotone" dataKey="payout" stroke="#A090FF" strokeWidth={2.4} fill="url(#reportArea)" isAnimationActive={false} />
+                <Area type="linear" dataKey={metric} dot={data.dailyStats.length === 1 ? { r: 5 } : false} stroke="#A090FF" strokeWidth={2.4} fill="url(#reportArea)" isAnimationActive={false} />
               </AreaChart>
             </ResponsiveContainer>
           </div>
         )}
 
-        {/* Status split under the chart */}
-        <div className="mt-5 border-t border-white/[0.06] pt-5">
-          <div className="flex items-center justify-between text-[12.5px] text-white/45">
-            <span>By status</span>
-            <span>{statusTotal.toLocaleString("en-US")} conversions</span>
-          </div>
-          <div className="mt-2.5 flex h-2.5 gap-1 overflow-hidden rounded-full">
-            {statusTotal > 0 ? (
-              ["approved", "pending", "rejected", "chargeback"].map((st) => {
-                const c = data.conversionsByStatus.find((x) => x.status === st)?.count || 0
-                return c ? <div key={st} className={cn("rounded-full", STATUS_BAR[st])} style={{ width: `${(c / statusTotal) * 100}%` }} /> : null
-              })
-            ) : (
-              <div className="w-full rounded-full bg-white/[0.06]" />
-            )}
-          </div>
-          <ul className="mt-3 grid grid-cols-2 gap-x-6 gap-y-2 sm:grid-cols-4">
-            {["approved", "pending", "rejected", "chargeback"].map((st) => {
-              const row = data.conversionsByStatus.find((x) => x.status === st)
-              return (
-                <li key={st} className="flex items-center justify-between gap-2 text-[13px]">
-                  <span className="flex items-center gap-2 capitalize text-white/60">
-                    <span className={cn("h-2 w-2 rounded-full", STATUS_BAR[st])} />
-                    {st}
-                  </span>
-                  <span className="tabular-nums text-white">
-                    {row?.count || 0}
-                    <span className="ml-1.5 text-white/40">${row?.payout || "0.00"}</span>
-                  </span>
-                </li>
-              )
-            })}
-          </ul>
-        </div>
       </Surface>
 
       <BreakdownCard
@@ -456,7 +434,7 @@ export function StatisticsDashboard() {
                 <OfferIcon src={c.offerImage} name={c.offerName} className="h-10 w-10 shrink-0 rounded-xl text-xs ring-1 ring-white/10" />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[14px] font-medium text-white">{c.offerName}</p>
-                  <p className="truncate text-[12.5px] text-white/45">
+                  <p className="truncate text-[12.5px] text-oz-muted">
                     {formatDate(c.createdAt)} · {flagEmoji(c.country)} {c.country}
                     <span className="hidden font-mono text-[11.5px] text-white/30 sm:inline"> · {c.transactionId || "no transaction ID"}</span>
                   </p>
@@ -484,7 +462,7 @@ function BreakdownCard({ offers, countries }: { offers: Row[]; countries: Row[] 
     <Surface className="p-5 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <Label>Where earnings come from</Label>
+          <Label>By payout value · selected statuses</Label>
           <p className="mt-1.5 text-[16px] font-semibold tracking-[-0.015em] text-white">{tab === "offers" ? "Top offers" : "Top countries"}</p>
         </div>
         <div role="tablist" aria-label="Breakdown" className="inline-flex rounded-full border border-white/[0.08] bg-white/[0.03] p-1">
@@ -514,7 +492,7 @@ function BreakdownCard({ offers, countries }: { offers: Row[]; countries: Row[] 
               <div
                 aria-hidden="true"
                 className="absolute inset-y-0 left-0 bg-[linear-gradient(90deg,rgba(124,92,255,0.22),rgba(124,92,255,0.04))]"
-                style={{ width: `${Math.max(4, r.share * 100)}%` }}
+                style={{ width: `${Math.max(0, r.share * 100)}%` }}
               />
               <div className="relative flex items-center gap-3">
                 <span className="w-5 text-center text-[12.5px] font-semibold tabular-nums text-white/35">{i + 1}</span>
@@ -525,7 +503,7 @@ function BreakdownCard({ offers, countries }: { offers: Row[]; countries: Row[] 
                 )}
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[14px] font-medium text-white">{r.name}</p>
-                  <p className="text-[12px] text-white/45">{r.sub}</p>
+                  <p className="text-[12px] text-oz-muted">{r.sub}</p>
                 </div>
                 <span className="text-[14px] font-semibold tabular-nums text-white">${r.value.toFixed(2)}</span>
               </div>

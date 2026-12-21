@@ -1,5 +1,6 @@
 "use client"
 
+import { Sparkline } from "@/components/shared/sparkline"
 import { useEffect, useMemo, useState } from "react"
 import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts"
 import { ArrowDownRight, ArrowUpRight, DollarSign, MousePointerClick, Percent, Target } from "lucide-react"
@@ -56,12 +57,13 @@ function Delta({ now, before }: { now: number; before: number }) {
 export function TodayCard({ initial, className }: { initial?: HomeMetrics; className?: string }) {
   const m = useLiveMetrics(initial)
   const rows = [
-    { label: "Earnings", icon: DollarSign, now: m.earnings.today, before: m.earnings.yesterday, show: formatMoney(m.earnings.today) },
-    { label: "Clicks", icon: MousePointerClick, now: m.clicks.today, before: m.clicks.yesterday, show: m.clicks.today.toLocaleString("en-US") },
-    { label: "Conversions", icon: Target, now: m.conversions.today, before: m.conversions.yesterday, show: m.conversions.today.toLocaleString("en-US") },
+    { label: "Earnings", icon: DollarSign, trend: m.daily.map((d) => d.earnings), now: m.earnings.today, before: m.earnings.yesterday, show: formatMoney(m.earnings.today) },
+    { label: "Clicks", icon: MousePointerClick, trend: m.daily.map((d) => d.clicks), now: m.clicks.today, before: m.clicks.yesterday, show: m.clicks.today.toLocaleString("en-US") },
+    { label: "Conversions", icon: Target, trend: m.daily.map((d) => d.conversions), now: m.conversions.today, before: m.conversions.yesterday, show: m.conversions.today.toLocaleString("en-US") },
     {
       label: "Conversion rate",
       icon: Percent,
+      trend: m.daily.map((d) => rate(d.conversions, d.clicks)),
       now: rate(m.conversions.today, m.clicks.today),
       before: rate(m.conversions.yesterday, m.clicks.yesterday),
       show: `${rate(m.conversions.today, m.clicks.today).toFixed(1)}%`,
@@ -78,6 +80,7 @@ export function TodayCard({ initial, className }: { initial?: HomeMetrics; class
             </span>
           </div>
           <p className="my-2 text-[clamp(1.25rem,2vw,1.8rem)] font-bold leading-tight tracking-tight tabular-nums text-white [overflow-wrap:anywhere]">{r.show}</p>
+          <Sparkline values={r.trend} />
           <p className="flex flex-wrap items-center gap-x-1.5 text-xs text-oz-muted">
             <Delta now={r.now} before={r.before} />
             <span>vs yesterday</span>

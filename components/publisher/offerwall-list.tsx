@@ -50,7 +50,7 @@ export function OfferwallList({ offerwalls, reviews = {}, maxWalls }: { offerwal
   }
 
   return (
-    <div className="space-y-3">
+    <div className="oz-walls">
       {offerwalls.map((wall) => {
         const color = wall.primaryColor || "#6F52FF"
         const ctr = wall.totalImpressions > 0 ? (wall.totalClicks / wall.totalImpressions) * 100 : 0
@@ -64,7 +64,7 @@ export function OfferwallList({ offerwalls, reviews = {}, maxWalls }: { offerwal
               className="pointer-events-none absolute -left-16 -top-20 h-56 w-72 rounded-full opacity-30"
               style={{ background: `radial-gradient(closest-side, ${color}, transparent)` }}
             />
-            <div className="relative flex flex-col gap-4 p-4 sm:p-5 md:flex-row md:items-center">
+            <div className="relative flex flex-col gap-4 p-4 sm:p-5">
               <div className="flex min-w-0 flex-1 items-center gap-4">
                 <span
                   className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.25)]"
@@ -96,21 +96,21 @@ export function OfferwallList({ offerwalls, reviews = {}, maxWalls }: { offerwal
                 </div>
               </div>
 
-              <dl className="grid grid-cols-3 gap-2 md:w-[300px] md:shrink-0">
+              <dl className="grid grid-cols-3 gap-2 ">
                 {[
                   ["Views", wall.totalImpressions.toLocaleString("en-US")],
                   ["Clicks", wall.totalClicks.toLocaleString("en-US")],
                   ["Conversions", wall.totalConversions.toLocaleString("en-US")],
                 ].map(([k, v]) => (
-                  <div key={k} className="rounded-2xl bg-white/[0.035] px-3 py-2.5">
+                  <div key={k} className="min-w-0 rounded-xl bg-white/[0.05] px-1 py-3 text-center [overflow-wrap:anywhere]">
                     <dd className="font-display text-[16px] font-semibold tracking-[-0.03em] tabular-nums text-white">{v}</dd>
-                    <dt className="text-[11.5px] text-white/45">{k}</dt>
+                    <dt className="text-[11.5px] text-oz-muted">{k}</dt>
                   </div>
                 ))}
               </dl>
 
               <div className="flex items-center gap-2 md:shrink-0">
-                <Button asChild variant="bright" className="h-10 flex-1 rounded-full px-5 font-semibold md:flex-none">
+                <Button asChild variant="bright" className="h-10 flex-1 rounded-full px-5 font-semibold">
                   <Link href={`/publisher/offerwall/${wall.id}`}>
                     <Settings2 /> Manage
                   </Link>
@@ -132,15 +132,18 @@ export function OfferwallList({ offerwalls, reviews = {}, maxWalls }: { offerwal
                 </Button>
               </div>
             </div>
-            <p className="relative border-t border-white/[0.05] px-4 py-2.5 text-[12px] text-white/40 sm:px-5">
-              {ctr.toFixed(1)}% of views turn into clicks
+            <p className="relative border-t border-white/[0.05] px-4 py-2.5 text-[12px] text-oz-muted sm:px-5">
+              {wall.totalImpressions ? `${ctr.toFixed(1)}% click-through rate` : "No views yet"}
+              <span className="mt-2 block h-1 overflow-hidden rounded-full bg-white/10">
+                <span className="oz-progress block h-full" style={{background: color, width: `${Math.min(100, ctr)}%`}} />
+              </span>
             </p>
           </article>
         )
       })}
 
       {!canCreate && (
-        <p className="px-1 pt-1 text-[13px] text-white/45">You&apos;re using all {limit} offerwall{limit === 1 ? "" : "s"}. Delete one to create another.</p>
+        <p className="col-span-full px-1 pt-1 text-[13px] text-white/45">You&apos;re using all {limit} offerwall{limit === 1 ? "" : "s"}. Delete one to create another.</p>
       )}
 
       <AlertDialog open={!!confirm} onOpenChange={(o) => !o && setConfirm(null)}>

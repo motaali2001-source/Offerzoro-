@@ -52,6 +52,8 @@ export interface DayRow {
   earnings: number
   margin: number
   pendingRevenue: number
+  pendingEarnings: number
+  chargebacks: number
 }
 
 export type BreakdownBy = "offer" | "publisher" | "country" | "network"
@@ -212,7 +214,9 @@ export async function moneyDaily({ from, to }: Range, filter?: MoneyFilter): Pro
         count(*) filter (where c.status = 'approved')::int as conversions,
         coalesce(sum(${REV}) filter (where c.status = 'approved'), 0) as revenue,
         coalesce(sum(${PAY}) filter (where c.status = 'approved'), 0) as earnings,
-        coalesce(sum(${REV}) filter (where c.status = 'pending'), 0) as pending_revenue
+        coalesce(sum(${REV}) filter (where c.status = 'pending'), 0) as pending_revenue,
+        coalesce(sum(${PAY}) filter (where c.status = 'pending'), 0) as pending_earnings,
+        count(*) filter (where c.status = 'chargeback')::int as chargebacks
       from conversion c left join offer o on o.id = c."offerId"
       where c."createdAt" >= ${from} and c."createdAt" < ${to} and ${REAL} ${convWhere(f)}
       group by 1
@@ -240,6 +244,8 @@ export async function moneyDaily({ from, to }: Range, filter?: MoneyFilter): Pro
       earnings: round(earnings),
       margin: round(revenue - earnings),
       pendingRevenue: round(n(r?.pending_revenue)),
+      pendingEarnings: round(n(r?.pending_earnings)),
+      chargebacks: n(r?.chargebacks),
     })
   }
   return out

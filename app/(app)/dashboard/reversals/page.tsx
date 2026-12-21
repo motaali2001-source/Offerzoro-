@@ -1,8 +1,9 @@
+import { ChargebackTrend } from "@/components/shared/chargeback-trend"
 import Link from "next/link"
-import { Ban, Coins, Percent, ShieldAlert, Undo2 } from "lucide-react"
+import { Ban, Coins, Percent, XCircle, Undo2 } from "lucide-react"
 import { PageHeader } from "@/components/layout/page-header"
 import { StatGrid, StatTile } from "@/components/shared/ui-kit"
-import { BulkReversal, HistoryPanel, RangeBar, ReversalBreakdown, RulesPanel, TrendChart } from "@/components/admin/reversals-center"
+import { BulkReversal, HistoryPanel, RangeBar, ReversalBreakdown, RulesPanel } from "@/components/admin/reversals-center"
 import { Panel } from "@/components/shared/ui-kit"
 import { getReversalsOverview } from "@/app/actions/reversals-admin"
 import { cleanFilters } from "@/lib/reversals/core"
@@ -46,19 +47,12 @@ export default async function ReversalsPage({ searchParams }: { searchParams: Pr
       <PageHeader
         eyebrow="Money & risk"
         icon={Undo2}
-        title="Reversals"
-        description="Everything taken back: by the networks, by your team, or by rules. Find where it comes from, reverse bad traffic in bulk, and let rules act before the money goes out."
+        title="Chargebacks & rejections"
+        description="Chargebacks reverse approved conversions. Rejected conversions were never approved."
       />
 
-      <StatGrid>
-        <StatTile icon={Percent} tone="rose" label="Reversal rate" value={`${t.rate}%`} hint={`${delta === 0 ? "Same as" : `${delta > 0 ? "+" : ""}${delta.toFixed(1)} pts vs`} the previous period`} />
-        <StatTile icon={Coins} tone="amber" label="Publisher earnings taken back" value={formatMoney(t.lost)} hint={`${formatMoney(t.revenueLost)} of your revenue reversed`} />
-        <StatTile icon={Undo2} tone="ink" label="Reversed · rejected" value={`${t.reversed.toLocaleString("en-US")} · ${t.rejected.toLocaleString("en-US")}`} hint={`of ${t.conversions.toLocaleString("en-US")} conversions`} />
-        <StatTile icon={ShieldAlert} tone="violet" label="Who reversed" value={`${t.byNetwork} · ${t.byAdmin} · ${t.byRule}`} hint="Networks · your team · rules" />
-      </StatGrid>
-
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex w-fit flex-wrap gap-1 rounded-full bg-oz-soft-2 p-1" role="tablist">
+        <div className="oz-switch flex-wrap" role="tablist">
           {TABS.map((x) => (
             <Link
               key={x.id}
@@ -72,14 +66,35 @@ export default async function ReversalsPage({ searchParams }: { searchParams: Pr
             </Link>
           ))}
         </div>
-        {tab === "overview" && <RangeBar from={data.report.from} to={data.report.to} base={`/dashboard/reversals?dim=${data.dim}`} />}
+        {tab === "overview" && <RangeBar key={data.report.from + data.report.to} from={data.report.from} to={data.report.to} base={`/dashboard/reversals?dim=${data.dim}`} />}
       </div>
 
       {tab === "overview" && (
         <>
-          <Panel title="Reversals over time" description={`${data.report.from} to ${data.report.to}`}>
-            <TrendChart trend={data.report.trend} />
-          </Panel>
+          <StatGrid>
+            <StatTile icon={Undo2} tone="rose" label="Chargebacks" value={t.reversed.toLocaleString("en-US")} hint={`${formatMoney(t.chargebackAmount)} in publisher payouts`} />
+            <StatTile icon={XCircle} tone="amber" label="Rejections" value={t.rejected.toLocaleString("en-US")} hint={`${formatMoney(t.rejectedAmount)} not earned`} />
+            <StatTile icon={Percent} tone="violet" label="Combined rate" value={t.conversions ? `${t.rate}%` : "—"} hint={`${t.reversed + t.rejected} of ${t.conversions.toLocaleString("en-US")} conversions`} />
+            <StatTile icon={Coins} tone="sky" label="Affected payout value" value={formatMoney(t.lost)} hint={`${formatMoney(t.revenueLost)} in reversed revenue`} />
+          </StatGrid>
+          <div className="grid gap-5 xl:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
+            <Panel title="Daily outcomes" description={`Conversion date · ${data.report.from} to ${data.report.to} IST`}>
+              <ChargebackTrend key={data.report.from + data.report.to} trend={data.report.trend} />
+            </Panel>
+            <Panel title="Source of decisions" description="Includes chargebacks and rejections">
+              <dl className="space-y-5">
+                {([["Networks", t.byNetwork], ["Admin team", t.byAdmin], ["Automated rules", t.byRule]] as const).map(([label, count]) => (
+                  <div key={label} className="grid grid-cols-[1fr_auto] gap-2 text-sm">
+                    <dt>{label}</dt><dd className="font-bold">{count.toLocaleString("en-US")}</dd>
+                    <div className="col-span-2 h-2 overflow-hidden rounded-full bg-oz-soft-2" aria-hidden="true">
+                      <div className="oz-fill h-full rounded-full bg-oz-brand" style={{ width: `${100 * count / Math.max(1, t.reversed + t.rejected)}%` }} />
+                    </div>
+                  </div>
+                ))}
+              </dl>
+              {t.conversions > 0 && <p className="mt-6 text-[13px] text-oz-muted">Combined rate {delta > 0 ? "+" : ""}{delta.toFixed(2)} percentage points vs previous period</p>}
+            </Panel>
+          </div>
           <ReversalBreakdown data={data} />
           <p className="flex items-center gap-2 text-[12.5px] text-oz-muted">
             <Ban className="h-3.5 w-3.5" /> To stop bad traffic before it converts, block IPs and sub IDs under{" "}

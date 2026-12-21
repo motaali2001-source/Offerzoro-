@@ -1,13 +1,14 @@
 'use client'
 
+import { Outcomes, summarizeConversions } from "@/components/shared/outcomes"
 import { formatMoney } from "@/lib/money"
 import { useEffect, useMemo, useRef, useState, useTransition } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet'
-import { Search, Loader2, Clock, CheckCircle2, XCircle, ListChecks, Download, SlidersHorizontal, Send, X } from 'lucide-react'
-import { EmptyNote, MetricStrip, StatusChip } from '@/components/publisher/studio'
+import { Search, Loader2, ListChecks, Download, SlidersHorizontal, Send, X } from 'lucide-react'
+import { EmptyNote, StatusChip } from '@/components/publisher/studio'
 import { LocalTime, formatLocal } from '@/components/shared/local-time'
 import { cn } from '@/lib/utils'
 import { searchPublisherConversions, type PublisherConversionFilters } from '@/app/actions/publisher'
@@ -65,6 +66,8 @@ export function PublisherConversionsTable({
   const [conversions, setConversions] = useState<PublisherConversion[]>(initialConversions)
   const [filters, setFilters] = useState<PublisherConversionFilters>(EMPTY_FILTERS)
   const [isSearching, startSearch] = useTransition()
+  const request = useRef(0)
+  const [failed, setFailed] = useState(false)
   const [hasSearched, setHasSearched] = useState(false)
   const [showFilters, setShowFilters] = useState(false)
   const [selected, setSelected] = useState<PublisherConversion | null>(null)
@@ -74,13 +77,18 @@ export function PublisherConversionsTable({
   }
 
   const handleSearch = (override?: Partial<PublisherConversionFilters>) => {
+    setFailed(false)
+    const id = ++request.current
     const applied = { ...filters, ...(override ?? {}) }
     startSearch(async () => {
       try {
         const results = await searchPublisherConversions(applied)
+        if (request.current !== id) return
         setConversions(results as PublisherConversion[])
         setHasSearched(true)
       } catch (error) {
+        if (request.current !== id) return
+        setFailed(true)
         console.error('Failed to search conversions:', error)
       }
     })
@@ -105,6 +113,8 @@ export function PublisherConversionsTable({
   }, [conversions])
 
   const handleReset = () => {
+    request.current++
+    setFailed(false)
     setFilters(EMPTY_FILTERS)
     setConversions(initialConversions)
     setHasSearched(false)
@@ -170,21 +180,14 @@ export function PublisherConversionsTable({
     handleSearch({ status })
   }
 
-  // Status summary computed from the full initial dataset so the totals stay
-  // stable regardless of the active filter. Pending shows immediately here.
-  const summary = ['pending', 'approved', 'rejected'].map((s) => {
-    const rows = initialConversions.filter((c) => c.status === s)
-    const total = rows.reduce((sum, c) => sum + parseFloat(c.payout?.toString() || '0'), 0)
-    return { status: s, count: rows.length, total }
-  })
-
+  const summary = summarizeConversions(conversions)
   const statusTabs = [
-    { value: '', label: 'All', icon: ListChecks },
-    { value: 'pending', label: 'Pending', icon: Clock },
-    { value: 'approved', label: 'Approved', icon: CheckCircle2 },
-    { value: 'rejected', label: 'Rejected', icon: XCircle },
+    { value: "", label: "All" },
+    { value: "approved", label: "Approved" },
+    { value: "pending", label: "Pending" },
+    { value: "chargeback", label: "Chargebacks" },
+    { value: "rejected", label: "Rejected" },
   ]
-
 
   // Group by day. The server and the first browser paint use UTC days (so
   // they match); after hydration the groups switch to the visitor's own days.
@@ -222,12 +225,10 @@ export function PublisherConversionsTable({
       key,
       label: label(key),
       rows,
-      total: rows.filter((r) => r.status !== 'rejected').reduce((sum, r) => sum + (parseFloat(r.payout?.toString() || '0') || 0), 0),
+      total: rows.filter((r) => r.status === 'approved').reduce((sum, r) => sum + (parseFloat(r.payout?.toString() || '0') || 0), 0),
     }))
   }, [conversions, localDays])
 
-  const earned = summary.find((x) => x.status === 'approved')
-  const pending = summary.find((x) => x.status === 'pending')
   const activeFilters = Object.entries(filters).filter(([k, v]) => k !== 'status' && v).length
 
   const field = (id: string, label: string, key: keyof PublisherConversionFilters, placeholder: string, extra?: { type?: string; upper?: boolean }) => (
@@ -246,26 +247,17 @@ export function PublisherConversionsTable({
 
   return (
     <div className="space-y-5">
-      <MetricStrip
-        items={[
-          { label: "Earned", value: formatMoney(earned?.total ?? 0), note: `${earned?.count ?? 0} approved`, tone: "good" },
-          { label: "In review", value: formatMoney(pending?.total ?? 0), note: `${pending?.count ?? 0} pending`, tone: "warn" },
-          {
-            label: "Approval rate",
-            value: `${initialConversions.length ? Math.round(((earned?.count ?? 0) / initialConversions.length) * 100) : 0}%`,
-            note: "of these conversions",
-          },
-          { label: "Conversions", value: initialConversions.length.toLocaleString('en-US'), note: "most recent 200" },
-        ]}
-      />
+      <Outcomes rows={summary} scope={conversions.length >= 200 ? "Latest 200 matches" : "Current results"}
+        active={filters.status} disabled={isSearching} onSelect={handleStatusFilter} />
+      {failed && <p role="alert" className="text-sm text-oz-bad">Search failed. The previous results are still shown. Please retry.</p>}
 
       {/* Search, status and tools */}
       <div className="space-y-3">
         <div className="flex gap-2">
-          <div className="relative flex-1">
+          <div className="relative min-w-0 flex-1">
             <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-white/40" />
             <input
-              placeholder="Search by offer name"
+              placeholder="Find offer"
               value={filters.offerName || ''}
               onChange={(e) => updateFilter('offerName', e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
@@ -311,7 +303,7 @@ export function PublisherConversionsTable({
         </div>
 
         <div className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden">
-          <div className="flex w-max gap-5 border-b border-white/[0.07]">
+          <div className="flex flex-wrap gap-x-5 gap-y-1 border-b border-white/[0.07]">
             {statusTabs.map((tab) => {
               const isActive = (filters.status || '') === tab.value
               return (
@@ -323,7 +315,7 @@ export function PublisherConversionsTable({
                   aria-pressed={isActive}
                   className={cn(
                     'relative -mb-px whitespace-nowrap pb-3 pt-1 text-[14px] font-medium transition-colors disabled:opacity-60',
-                    isActive ? 'text-white' : 'text-white/45 hover:text-white/80',
+                    isActive ? 'text-white' : 'text-oz-muted hover:text-white/80',
                   )}
                 >
                   {tab.label}
@@ -391,13 +383,13 @@ export function PublisherConversionsTable({
         </SheetContent>
       </Sheet>
 
-      <div className="flex items-center justify-between gap-3 text-[13px] text-white/45">
+      <div className="flex items-center justify-between gap-3 text-[13px] text-oz-muted">
         <span>
           {conversions.length.toLocaleString('en-US')} conversion{conversions.length === 1 ? '' : 's'}
           {hasSearched ? ' match your search' : ''}
         </span>
         {hasSearched && (
-          <button type="button" onClick={handleReset} className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[13px] font-medium text-[#C2B6FF] hover:bg-white/[0.05]">
+          <button type="button" onClick={handleReset} disabled={isSearching} className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[13px] font-medium text-[#C2B6FF] hover:bg-white/[0.05]">
             <X className="h-3.5 w-3.5" /> Clear search
           </button>
         )}
@@ -416,9 +408,9 @@ export function PublisherConversionsTable({
           {groups.map((g) => (
             <section key={g.key} aria-label={g.label}>
               <div className="mb-2 flex items-center gap-3">
-                <h3 className="text-[12px] font-semibold uppercase tracking-[0.14em] text-white/45">{g.label}</h3>
+                <h3 className="text-[12px] font-semibold uppercase tracking-[0.14em] text-oz-muted">{g.label}</h3>
                 <span className="h-px flex-1 bg-white/[0.06]" />
-                <span className="text-[12px] tabular-nums text-white/40">{formatMoney(g.total)}</span>
+                <span className="text-[12px] tabular-nums text-oz-muted">Approved · {formatMoney(g.total)}</span>
               </div>
               <ul className="overflow-hidden rounded-[20px] border border-white/[0.07] bg-[linear-gradient(180deg,rgba(255,255,255,0.035),rgba(255,255,255,0.012))]">
                 {g.rows.map((conv, i) => {
@@ -433,11 +425,11 @@ export function PublisherConversionsTable({
                         <OfferIcon src={conv.offerImage} name={conv.offerName} className="h-11 w-11 shrink-0 rounded-xl text-sm ring-1 ring-white/10" />
                         <div className="min-w-0 flex-1">
                           <p className="truncate text-[14.5px] font-medium text-white">{conv.offerName}</p>
-                          <p className="mt-0.5 flex min-w-0 items-center gap-1.5 truncate text-[12.5px] text-white/45">
+                          <p className="mt-0.5 flex min-w-0 items-center gap-1.5 truncate text-[12.5px] text-oz-muted">
                             <LocalTime value={conv.createdAt} mode="time" />
                             {conv.country ? <span>· {conv.country}</span> : null}
                             {conv.sub1 ? <span className="hidden truncate font-mono text-[11.5px] sm:inline">· {conv.sub1}</span> : null}
-                            <span className="hidden font-mono text-[11.5px] text-white/30 md:inline">· {conv.clickId.length > 14 ? `${conv.clickId.slice(0, 14)}…` : conv.clickId}</span>
+                            <span className="hidden font-mono text-[11.5px] text-white/30 md:inline">· {conv.clickId?.length > 14 ? `${conv.clickId.slice(0, 14)}…` : conv.clickId}</span>
                           </p>
                         </div>
                         <span
@@ -457,7 +449,7 @@ export function PublisherConversionsTable({
                           {conv.postbackStatus || 'not sent'}
                         </span>
                         <div className="flex shrink-0 flex-col items-end gap-1">
-                          <span className={cn('text-[15px] font-semibold tabular-nums text-white', conv.status === 'rejected' && 'text-white/35 line-through')}>
+                          <span className={cn('text-[15px] font-semibold tabular-nums text-white', conv.status === 'rejected' && 'text-white/60 line-through', conv.status === 'chargeback' && 'text-oz-bad')}>
                             {formatMoney(amount)}
                           </span>
                           <StatusChip status={conv.status} />

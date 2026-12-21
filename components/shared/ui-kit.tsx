@@ -1,3 +1,4 @@
+import { Sparkline } from "./sparkline"
 import type { ComponentType, ReactNode } from "react"
 import { cn } from "@/lib/utils"
 
@@ -64,8 +65,10 @@ export function HeroStat({
   label,
   value,
   hint,
+  trend,
   tone,
 }: {
+  trend?: number[]
   label: ReactNode
   value: ReactNode
   hint?: ReactNode
@@ -77,6 +80,7 @@ export function HeroStat({
       <p className={cn("mt-1.5 [overflow-wrap:anywhere] text-[22px] font-semibold leading-tight tracking-[-0.02em] tabular-nums", tone ? STAT_TONE[tone] : "text-oz-ink")}>
         {value}
       </p>
+      {trend && <Sparkline values={trend} />}
       {hint && <p className="mt-0.5 line-clamp-2 text-[12.5px] text-oz-muted">{hint}</p>}
     </div>
   )

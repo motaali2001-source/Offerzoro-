@@ -38,9 +38,9 @@ export interface ReportRow {
 export interface ReversalReport {
   from: string
   to: string
-  totals: { conversions: number; reversed: number; rejected: number; rate: number; lost: number; revenueLost: number; byAdmin: number; byNetwork: number; byRule: number }
+  totals: { chargebackAmount: number; rejectedAmount: number; conversions: number; reversed: number; rejected: number; rate: number; lost: number; revenueLost: number; byAdmin: number; byNetwork: number; byRule: number }
   previous: { rate: number; lost: number }
-  trend: { day: string; conversions: number; bad: number; lost: number }[]
+  trend: { day: string; chargebacks: number; chargebackAmount: number; rejectedAmount: number; conversions: number; bad: number; lost: number }[]
   rows: ReportRow[]
 }
 
@@ -66,7 +66,12 @@ function previousRange(from: string, to: string) {
   return { from: pFrom.toISOString().slice(0, 10), to: pTo.toISOString().slice(0, 10) }
 }
 
+const SPLIT = sql`
+  coalesce(sum(b.payout) filter (where b.status = 'chargeback'), 0) as chargeback_amount,
+  coalesce(sum(b.payout) filter (where b.status = 'rejected'), 0) as rejected_amount`
+
 const AGG = sql`
+  ${SPLIT},
   count(*)::int as conversions,
   count(*) filter (where b.status = 'chargeback')::int as reversed,
   count(*) filter (where b.status = 'rejected')::int as rejected,
@@ -100,7 +105,8 @@ export async function reversalReport(dim: Dimension, range: { from?: string; to?
       from base b left join "reversal_note" nt on nt.conversion_id = b.id
       where b.status in ('chargeback', 'rejected') ${only} group by 1`),
     db.execute(sql`with ${baseCte(from, to)}
-      select b.day::text as day, count(*)::int as conversions, count(*) filter (where b.status in ('chargeback', 'rejected'))::int as bad,
+      select b.day::text as day, ${SPLIT}, count(*) filter (where b.status = 'chargeback')::int as chargebacks,
+        count(*)::int as conversions, count(*) filter (where b.status in ('chargeback', 'rejected'))::int as bad,
         coalesce(sum(b.payout) filter (where b.status in ('chargeback', 'rejected')), 0) as lost
       from base b where ${statuses} ${only} group by b.day order by b.day`),
     db.execute(sql`with ${baseCte(from, to)}
@@ -127,7 +133,12 @@ export async function reversalReport(dim: Dimension, range: { from?: string; to?
       revenueLost: r2(n(r.revenue_lost)),
     }
   }
-  const t = toRow(rowsOf(totals)[0] ?? {})
+  const raw = rowsOf(totals)[0] ?? {}
+  const t = toRow(raw)
+  const split = (row?: Row) => ({
+    chargebackAmount: r2(n(row?.chargeback_amount)),
+    rejectedAmount: r2(n(row?.rejected_amount)),
+  })
   const p = toRow(rowsOf(prevTotals)[0] ?? {})
   const src = new Map(rowsOf(sources).map((r) => [String(r.source), n(r.n)]))
 
@@ -137,13 +148,14 @@ export async function reversalReport(dim: Dimension, range: { from?: string; to?
   for (let d = new Date(`${from}T00:00:00Z`); d <= new Date(`${to}T00:00:00Z`); d = new Date(d.getTime() + 86400000)) {
     const k = d.toISOString().slice(0, 10)
     const r = byDay.get(k)
-    days.push({ day: k, conversions: n(r?.conversions), bad: n(r?.bad), lost: r2(n(r?.lost)) })
+    days.push({ day: k, ...split(r), chargebacks: n(r?.chargebacks), conversions: n(r?.conversions), bad: n(r?.bad), lost: r2(n(r?.lost)) })
   }
 
   return {
     from,
     to,
     totals: {
+      ...split(raw),
       conversions: t.conversions,
       reversed: t.reversed,
       rejected: t.rejected,

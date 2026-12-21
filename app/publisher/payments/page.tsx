@@ -29,7 +29,7 @@ import { cn } from "@/lib/utils"
 
 export const dynamic = "force-dynamic"
 export const metadata = {
-  title: "Payments | OfferZoro Publisher",
+  title: "Wallet | OfferZoro Publisher",
   description: "Your next payout, withdrawals, every transaction, invoices and payout settings",
 }
 
@@ -103,9 +103,9 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
   return (
     <Screen>
       <ScreenHeader
-        note="Payments"
-        title="Your money"
-        subtitle={`Paid automatically ${w.schedule.label.toLowerCase()}, for earnings older than ${w.schedule.holdDays} days. Need it sooner? Withdraw now.`}
+        note="Finance"
+        title="Wallet"
+        subtitle={`Approved earnings unlock after ${w.schedule.holdDays} days. Payout schedule · ${w.schedule.label}`}
         actions={
           <div className="-mx-1 max-w-[calc(100vw-2rem)] overflow-x-auto px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             <SegmentedLinks items={TABS.map((t) => ({ href: href(t.key), label: t.label }))} active={href(tab)} />
@@ -147,20 +147,8 @@ function Overview({
   breakdown: Breakdown
 }) {
   const runIn = daysUntil(w.schedule.nextRun)
-  const p = w.schedule.nextRun
-  const runDate = new Date(Date.UTC(+p.slice(0, 4), +p.slice(5, 7) - 1, +p.slice(8, 10)))
-  const progress = w.minimum > 0 ? Math.min(100, (w.estimate.amount / w.minimum) * 100) : 100
-  const amount = w.estimate.ready ? w.estimate.net : w.estimate.amount
-
-  // Where every dollar is right now, in the order it moves.
-  const stages = [
-    { key: "review", label: "Waiting for approval", note: "Conversions the advertiser hasn't confirmed", value: w.pendingApproval, color: "#8A7FB8" },
-    { key: "hold", label: `In the ${w.schedule.holdDays}-day hold`, note: "Approved, getting old enough to pay", value: w.maturing, color: "#F6C454" },
-    { key: "ready", label: "Ready for the next payout", note: w.estimate.ready ? `Goes out ${formatRunDate(w.schedule.nextRun)}` : "Waiting for the minimum or your method", value: w.payable, color: "#7C5CFF" },
-    { key: "sending", label: "Being sent", note: w.inPayout > 0 ? "Arrives in 1–3 business days" : "Nothing right now", value: w.inPayout, color: "#5AC8FA" },
-    { key: "paid", label: "Paid to you", note: "All time", value: w.paidOut, color: "#3DDC97" },
-  ]
-  const biggest = Math.max(...stages.map((s) => s.value), 1)
+  const progress = w.minimum > 0 ? Math.min(100, Math.max(0, (w.estimate.amount / w.minimum) * 100)) : 100
+  const automatic = w.prefs.autoPayout && w.schedule.autoCreate
 
   // The next two weeks of earnings leaving the hold.
   const soon = w.maturingSoon.slice(0, 14)
@@ -171,100 +159,74 @@ function Overview({
 
   return (
     <>
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
-        <Surface className="overflow-hidden">
-          <div aria-hidden="true" className="pointer-events-none absolute -left-20 -top-24 h-72 w-72 rounded-full bg-[radial-gradient(closest-side,rgba(124,92,255,0.32),transparent)]" />
-          <div className="relative flex flex-row items-start gap-4 p-5 sm:gap-6 sm:p-7">
-            <div className="flex h-[108px] w-[78px] shrink-0 flex-col overflow-hidden rounded-2xl border border-white/10 bg-black/30 text-center sm:h-[132px] sm:w-[104px]">
-              <span className="bg-[#7C5CFF] py-1.5 text-[12px] font-semibold uppercase tracking-[0.12em] text-white">
-                {runDate.toLocaleDateString("en-US", { month: "short", timeZone: "UTC" })}
-              </span>
-              <span className="flex flex-1 flex-col items-center justify-center py-3">
-                <span className="font-display text-[32px] font-semibold leading-none tracking-[-0.04em] text-white sm:text-[40px]">{runDate.getUTCDate()}</span>
-                <span className="mt-1.5 text-[12px] text-white/50">{runIn <= 0 ? "Today" : runIn === 1 ? "Tomorrow" : `In ${runIn} days`}</span>
-              </span>
-            </div>
-            <div className="min-w-0 flex-1">
-              <Label>Next payout</Label>
-              <p className="mt-2 truncate font-display text-[32px] font-semibold leading-none tracking-[-0.04em] text-white tabular-nums sm:text-[50px]">{money(amount)}</p>
-              {w.estimate.ready ? (
-                <p className="mt-3 flex items-start gap-2 text-[14px] text-[#3DDC97]">
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" /> On track: {w.method?.label} to {w.method?.destination}
-                  {w.estimate.fee > 0 ? ` (${money(w.estimate.fee)} fee)` : ""}
-                </p>
-              ) : (
-                <p className="mt-3 flex items-start gap-2 text-[14px] text-white/65">
-                  <Clock3 className="mt-0.5 h-4 w-4 shrink-0 text-[#F6C454]" /> {w.estimate.reason}
-                </p>
-              )}
-              <div className="mt-5">
-                <div className="h-2 overflow-hidden rounded-full bg-white/[0.07]">
-                  <div className="h-full rounded-full bg-[linear-gradient(90deg,#7C5CFF,#3DDC97)]" style={{ width: `${Math.max(progress, w.estimate.amount > 0 ? 4 : 0)}%` }} />
-                </div>
-                <p className="mt-1.5 flex justify-between text-[12.5px] text-white/45">
-                  <span>{money(w.estimate.amount)} ready</span>
-                  <span>{w.method?.label ?? "Payout"} minimum {money(w.minimum)}</span>
-                </p>
-              </div>
-              <div className="mt-5 flex flex-wrap gap-2">
-                <WithdrawButton info={withdraw} startOpen={startWithdraw} />
-                <Link href={href("invoices")} className="inline-flex h-9 items-center gap-1.5 rounded-full border border-white/12 px-4 text-[13.5px] font-medium text-white/80 hover:bg-white/[0.06]">
-                  <FileText className="h-4 w-4" /> Invoices{openInvoices.length ? ` (${openInvoices.length} open)` : ""}
-                </Link>
-                <Link href={href("settings")} className="inline-flex h-9 items-center gap-1.5 rounded-full border border-white/12 px-4 text-[13.5px] font-medium text-white/80 hover:bg-white/[0.06]">
-                  <Wallet className="h-4 w-4" /> {w.method ? "Payout settings" : "Add a payout method"}
-                </Link>
-              </div>
-            </div>
+      <div className="grid gap-4 lg:grid-cols-[1.16fr_1fr]">
+        <section aria-label="Balance" className="oz-funds">
+          <svg aria-hidden="true" viewBox="0 0 620 300" preserveAspectRatio="none" fill="none">
+            {Array.from({ length: 38 }, (_, i) => (
+              <path key={i} d={`M -20 ${210+i*3} C 220 ${350-i*3} 330 ${330-i*7} 480 ${102+i*3} S 690 ${136-i*7} 720 0`}
+                stroke="currentColor" strokeWidth=".85" />
+            ))}
+          </svg>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="flex items-center gap-2 text-sm font-semibold"><Wallet size={18} /> Unlocked balance</h2>
+            <span className="rounded-lg border border-white/20 bg-black/10 px-2 py-1 text-xs font-bold tracking-wider">USD</span>
           </div>
-          <dl className="relative grid grid-cols-2 border-t border-white/[0.07] sm:grid-cols-4">
-            {[
-              ["Balance", money(w.balance), "text-white"],
-              [`In the ${w.schedule.holdDays}-day hold`, money(w.maturing), "text-white/70"],
-              [w.estimate.fee > 0 ? `${w.method?.label ?? "Method"} fee` : "Fee", w.estimate.fee > 0 ? `− ${money(w.estimate.fee)}` : "None", "text-white/70"],
-              ["You get", money(w.estimate.net), "text-[#C2B6FF]"],
-            ].map(([k, v, tone], i) => (
-              <div key={k} className={cn("min-w-0 px-5 py-4 sm:px-7", i % 2 === 1 && "border-l border-white/[0.07]", i >= 2 && "border-t border-white/[0.07] sm:border-t-0", i === 2 && "sm:border-l")}>
-                <dt className="truncate text-[12px] text-white/45">{k}</dt>
-                <dd className={cn("mt-1 truncate font-display text-[17px] font-semibold tabular-nums", tone)}>{v}</dd>
-              </div>
-            ))}
-          </dl>
-        </Surface>
-
-        <Surface className="p-5 sm:p-6">
-          <SurfaceHead label="Where your money is" title={`${money(w.balance + w.pendingApproval + w.inPayout)} on its way to you`} />
-          <ol className="relative mt-5 space-y-4">
-            <span aria-hidden="true" className="absolute bottom-2 left-[7px] top-2 w-px bg-white/10" />
-            {stages.map((s) => (
-              <li key={s.key} className="relative flex gap-3.5">
-                <span className="relative z-10 mt-1 h-[15px] w-[15px] shrink-0 rounded-full border-[3px] border-[#0D0E14]" style={{ background: s.color }} />
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-baseline justify-between gap-3">
-                    <p className="truncate text-[14px] font-medium text-white">{s.label}</p>
-                    <p className="shrink-0 font-display text-[15.5px] font-semibold tabular-nums text-white">{money(s.value)}</p>
-                  </div>
-                  <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-white/[0.05]">
-                    <div className="h-full rounded-full" style={{ width: `${s.value > 0 ? Math.max(3, (s.value / biggest) * 100) : 0}%`, background: s.color }} />
-                  </div>
-                  <p className="mt-1 text-[12px] text-white/40">{s.note}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
+          <div className="my-7">
+            <p className="font-display text-[clamp(2rem,4vw,3.45rem)] leading-tight font-bold tracking-[-.045em] tabular-nums [overflow-wrap:anywhere]">{money(w.estimate.amount)}</p>
+            <p className="mt-1.5 text-sm text-white/90">Approved balance {money(w.balance)} including {money(w.maturing)} on hold</p>
+          </div>
+          <div className="mt-auto flex flex-wrap items-center gap-2">
+            <WithdrawButton info={withdraw} startOpen={startWithdraw} />
+            <Link href={href("history")}>Transactions <ArrowUpRight size={15} /></Link>
+            <Link href={href("invoices")}><FileText size={15} /> Invoices{openInvoices.length ? ` (${openInvoices.length})` : ""}</Link>
+          </div>
+        </section>
+        <Surface className="flex flex-col justify-between gap-4 p-5 sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <Label>Next payout date</Label>
+            <span className="flex items-center gap-1.5 text-xs font-semibold text-[#C2B6FF]">
+              <CalendarClock size={15} /> {formatRunDate(w.schedule.nextRun)} · {runIn <= 0 ? "Today" : runIn === 1 ? "Tomorrow" : `In ${runIn} days`}
+            </span>
+          </div>
+          <div>
+            <p className="flex flex-wrap items-baseline gap-x-2 text-[13px] text-oz-muted">
+              <strong className="text-[28px] tracking-tight text-white tabular-nums">{money(w.estimate.net)}</strong>
+              Estimated after {money(w.estimate.fee)} fee
+            </p>
+            <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/10">
+              <div className="oz-progress h-full rounded-full" style={{ width: `${progress}%` }} />
+            </div>
+            <p className="mt-2 flex flex-wrap justify-between gap-1 text-xs tabular-nums text-oz-muted">
+              <span>{money(w.estimate.amount)} unlocked</span><span>{money(w.minimum)} minimum</span>
+            </p>
+          </div>
+          {w.estimate.ready && automatic ? (
+            <p className="flex items-center gap-2 text-sm text-[#54dfb7]"><CheckCircle2 size={16} /> Ready for automatic payout</p>
+          ) : (
+            <p className="flex items-start gap-2 text-sm text-oz-body"><Clock3 className="mt-0.5 shrink-0 text-[#F6C454]" size={16} /> {w.estimate.reason || "Automatic payouts are off."}</p>
+          )}
+          <Link href={href("settings")} className="flex items-center gap-2 border-t border-white/10 pt-3 text-sm font-semibold text-[#c6bdff] hover:text-white">
+            <Landmark size={16} /><span className="min-w-0 flex-1 truncate">{w.method ? `${w.method.label} · ${w.method.destination}` : "Add payout method"}</span> <ArrowUpRight size={16} />
+          </Link>
         </Surface>
       </div>
+      <MetricStrip items={[
+        { label: "Pending approval", value: money(w.pendingApproval), note: "Awaiting advertiser review" },
+        { label: "On hold", value: money(w.maturing), note: `Approved · ${w.schedule.holdDays}-day hold`, tone: "warn" },
+        { label: "In transit", value: money(w.inPayout), note: "Payouts in progress", tone: "brand" },
+        { label: "Paid out", value: money(w.paidOut), note: "All completed payouts", tone: "good" },
+      ]} />
 
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <Surface className="p-5 sm:p-6">
-          <SurfaceHead label="Leaving the hold" title={soon.length ? `${money(w.maturing)} over the next ${w.schedule.holdDays} days` : "Nothing in the hold right now"} />
+          <SurfaceHead label="Upcoming unlocks" title={soon.length ? `${money(w.maturing)} on hold · upcoming dates` : "No upcoming unlocks"} />
           {soon.length ? (
             <div className="mt-5 flex h-[150px] items-end gap-1.5" role="list" aria-label="Earnings becoming payable by day">
               {soon.map((s, i) => {
                 const d = new Date(`${s.date}T00:00:00Z`)
                 return (
-                  <div key={s.date} role="listitem" className="group relative flex h-full min-w-0 flex-1 flex-col justify-end" aria-label={`${formatRunDate(s.date)}: ${money(s.amount)}`}>
-                    <span className={cn("pointer-events-none absolute -top-1 z-10 -translate-y-full whitespace-nowrap rounded-lg border border-white/10 bg-[#15161F] px-2 py-1 text-[11.5px] text-white opacity-0 transition-opacity group-hover:opacity-100", tipSide(i, soon.length))}>
+                  <div key={s.date} role="listitem" tabIndex={0} className="group relative flex h-full min-w-0 flex-1 flex-col justify-end" aria-label={`${formatRunDate(s.date)}: ${money(s.amount)}`}>
+                    <span className={cn("pointer-events-none absolute -top-1 z-10 -translate-y-full whitespace-nowrap rounded-lg border border-white/10 bg-[#15161F] px-2 py-1 text-[11.5px] text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus:opacity-100", tipSide(i, soon.length))}>
                       {formatRunDate(s.date)} · {money(s.amount)}
                     </span>
                     <span className="block rounded-t-[4px] bg-[#F6C454]/80 transition-colors group-hover:bg-[#F6C454]" style={{ height: `${Math.max(4, (s.amount / soonMax) * 118)}px` }} />
@@ -376,7 +338,7 @@ function Earnings({ b }: { b: Breakdown }) {
             return (
               <div key={m.month} role="listitem" aria-label={`${monthName(m.month)}${current ? " so far" : ""}: ${money(m.amount)}`} className="group relative flex h-full min-w-0 flex-1 flex-col justify-end">
                 {m.amount > 0 && <span className="mb-1 hidden truncate text-center text-[10.5px] tabular-nums text-white/50 sm:block">{short(m.amount)}</span>}
-                <span className={cn("pointer-events-none absolute top-0 z-10 -translate-y-full whitespace-nowrap rounded-lg border border-white/10 bg-[#15161F] px-2 py-1 text-[11.5px] text-white opacity-0 transition-opacity group-hover:opacity-100", tipSide(i, months.length))}>
+                <span className={cn("pointer-events-none absolute top-0 z-10 -translate-y-full whitespace-nowrap rounded-lg border border-white/10 bg-[#15161F] px-2 py-1 text-[11.5px] text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus:opacity-100", tipSide(i, months.length))}>
                   {monthName(m.month)}
                   {current ? " so far" : ""}: {money(m.amount)}
                 </span>
@@ -439,7 +401,7 @@ function History({ w, ledger, paymentsOnly }: { w: PublisherWallet; ledger: Ledg
           {months.map((m, i) => (
             <div key={m.key} role="listitem" aria-label={`${m.label}: ${money(m.value)}`} className="group relative flex h-full min-w-0 flex-1 flex-col justify-end">
               {m.value > 0 && <span className="mb-1 hidden truncate text-center text-[10.5px] tabular-nums text-white/50 sm:block">{short(m.value)}</span>}
-              <span className={cn("pointer-events-none absolute top-0 z-10 -translate-y-full whitespace-nowrap rounded-lg border border-white/10 bg-[#15161F] px-2 py-1 text-[11.5px] text-white opacity-0 transition-opacity group-hover:opacity-100", tipSide(i, months.length))}>
+              <span className={cn("pointer-events-none absolute top-0 z-10 -translate-y-full whitespace-nowrap rounded-lg border border-white/10 bg-[#15161F] px-2 py-1 text-[11.5px] text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus:opacity-100", tipSide(i, months.length))}>
                 {m.label}: {money(m.value)}
               </span>
               <span
