@@ -1,6 +1,7 @@
 "use server"
 
 import { and, eq, sql } from "drizzle-orm"
+import { publisherForSession } from "@/lib/panel/current"
 import { revalidatePath } from "next/cache"
 import { db } from "@/lib/db"
 import { affiliate, offerwall } from "@/lib/db/schema"
@@ -29,7 +30,8 @@ export interface ChristmasWall {
 async function myAffiliateId(): Promise<number> {
   const session = await getRequestSession()
   if (!session?.user) throw new Error("Not signed in")
-  const [aff] = await db.select({ id: affiliate.id }).from(affiliate).where(eq(affiliate.email, session.user.email)).limit(1)
+  // Shared with the rest of the page: one lookup per request.
+  const aff = await publisherForSession()
   if (!aff) throw new Error("Publisher profile not found")
   return aff.id
 }

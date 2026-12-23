@@ -17,11 +17,23 @@ export class PanelAuthError extends Error {
   }
 }
 
+/**
+ * The publisher row for the signed-in user's email, or null. Read once per
+ * request: the layout, the page and every helper that needs it share this
+ * one lookup.
+ */
+export const publisherForSession = cache(async () => {
+  const session = await getRequestSession()
+  if (!session?.user) return null
+  const [row] = await db.select().from(affiliate).where(eq(affiliate.email, session.user.email)).limit(1)
+  return row ?? null
+})
+
 /** The signed-in, active publisher (once per request). */
 export const currentPublisher = cache(async () => {
   const session = await getRequestSession()
   if (!session?.user) throw new PanelAuthError("Please sign in again", 401)
-  const [row] = await db.select().from(affiliate).where(eq(affiliate.email, session.user.email)).limit(1)
+  const row = await publisherForSession()
   if (!row || row.status !== "active") throw new PanelAuthError("Your publisher account isn't active", 403)
   return row
 })

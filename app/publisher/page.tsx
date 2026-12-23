@@ -29,7 +29,7 @@ import { getLevelsConfig, levelStatus } from "@/lib/programs/levels"
 import { findReferrer, getReferralConfig, REF_COOKIE, referralCode, referralSnapshot } from "@/lib/programs/referrals"
 import { isCountryCode } from "@/lib/countries"
 import { cookies, headers } from "next/headers"
-import { qualityReport } from "@/lib/programs/quality"
+import { cachedQualityReport } from "@/lib/programs/quality"
 import { siteUrl } from "@/lib/panel/current"
 import { ProgramCards } from "@/components/publisher/program-cards"
 
@@ -124,7 +124,8 @@ export default async function PublisherPage() {
     )
   }
 
-  const [stats, recent, topOffers, offerwalls, goals] = await Promise.all([
+  // Everything on this page is independent, so it all loads at once.
+  const [stats, recent, topOffers, offerwalls, goals, wallet, news, level, invite, quality, christmas] = await Promise.all([
     getPublisherStats(),
     getPublisherConversions(6),
     getPublisherTopOffersWithImages().catch(() => ({ personal: [], network: [] })),
@@ -133,8 +134,6 @@ export default async function PublisherPage() {
       console.error("[publisher home] goals:", e)
       return null
     }),
-  ])
-  const [wallet, news, level, invite, quality, christmas] = await Promise.all([
     loadPublisherWallet(session.user.id).catch(() => null),
     liveAnnouncements(true).catch(() => []),
     levelStatus(profile.id).catch((e) => {
@@ -145,7 +144,7 @@ export default async function PublisherPage() {
       console.error("[publisher home] referrals:", e)
       return null
     }),
-    qualityReport(profile.id).catch((e) => {
+    cachedQualityReport(profile.id).catch((e) => {
       console.error("[publisher home] quality:", e)
       return null
     }),

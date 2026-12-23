@@ -1,4 +1,5 @@
 import { ChargebackTrend } from "@/components/shared/chargeback-trend"
+import { getRequestSession } from "@/lib/session"
 import { ChargebackList } from "@/components/publisher/chargeback-list"
 import Link from "next/link"
 import { redirect } from "next/navigation"
@@ -19,7 +20,9 @@ const RANGES = [
 ]
 
 export default async function PublisherReversalsPage({ searchParams }: { searchParams: Promise<{ days?: string }> }) {
-  const profile = await getPublisherProfile()
+  // Signed-out visitors go to sign-in instead of hitting an error.
+  const [signedIn, profile] = await Promise.all([getRequestSession(), getPublisherProfile().catch(() => null)])
+  if (!signedIn?.user) redirect("/sign-in")
   if (!profile) redirect("/publisher")
   const { days: raw } = await searchParams
   const days = RANGES.some((r) => r.days === Number(raw)) ? Number(raw) : 30

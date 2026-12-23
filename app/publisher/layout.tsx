@@ -8,7 +8,9 @@ import { getPublisherProfile } from "@/app/actions/publisher"
 import { ensureAdbreakOnly, ensureNumericPublisherIds } from "@/lib/db/ensure-schema"
 import { MIDNIGHT_VIEWPORT } from "@/lib/midnight"
 import { kickOutboundQueue } from "@/lib/postback/outbound"
-import { SupportWidget } from "@/components/publisher/support-chat"
+import { SupportWidget } from "@/components/publisher/support-widget"
+import { ensurePanelIndexes } from "@/lib/db/ensure-indexes"
+import { background } from "@/lib/ops/background"
 
 export const viewport = MIDNIGHT_VIEWPORT
 
@@ -28,6 +30,8 @@ export default async function PublisherRootLayout({
   if (!session?.user) redirect("/sign-in")
   // Panel views also send any postbacks that are due for a retry (after the page is sent).
   kickOutboundQueue()
+  // Adds the lookup indexes the panel relies on, once per server (after the page is sent).
+  background(ensurePanelIndexes)
 
   // Admins should use admin dashboard, not publisher portal
   if (role === "admin") {

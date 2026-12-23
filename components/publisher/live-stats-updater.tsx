@@ -20,6 +20,9 @@ export function LiveStatsUpdater() {
     "/api/publisher/stats",
     fetcher,
     {
+      // The page was just rendered with these numbers; the first refresh comes
+      // with the interval instead of repeating every query right after load.
+      revalidateOnMount: false,
       revalidateOnFocus: true,
       revalidateOnReconnect: true,
       refreshInterval: 30000, // Refresh every 30 seconds (reduced from 5 to prevent glitchiness)

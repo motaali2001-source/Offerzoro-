@@ -39,41 +39,33 @@ const KINDS: Record<LedgerFilter, LedgerKind[] | null> = {
 const SOURCE_LABEL: Record<string, string> = { offerwall: "Offerwall", smart: "Smart link", link: "Tracking link" }
 
 function entriesSql(affiliateId: number): SQL {
-  // Every line of money for this publisher, in one list.
+  // Every line of money for this publisher, in one list. Earnings and reviews
+  // carry their click ID; where the click came from is looked up afterwards,
+  // for the lines actually shown.
   return sql`
-    owc as materialized (
-      select distinct w."clickId" from "offerwall_click" w
-      join "offerwall" f on f."id" = w."offerwallId" and f."affiliateId" = ${affiliateId}
-    ),
     credited as materialized (
       select c."id", c."createdAt", c."payout", c."status", c."clickId", c."offerId", c."offerName"
       from "conversion" c
       where c."affiliateId" = ${affiliateId} and coalesce(c."externalOfferId", '') <> 'publisher-postback-test'
-        and (c."status" = 'approved' or exists (select 1 from "chargeback" k where k."conversionId" = c."id"))
+        and (c."status" = 'approved' or c."id" in (select k."conversionId" from "chargeback" k where k."conversionId" is not null))
     ),
     e as (
       select 'c' || c."id" as id, c."createdAt" as at, 1 as ord, 'earning' as kind,
-        coalesce(c."offerName", o."name", 'Offer') as title,
-        case when owc."clickId" is not null then 'offerwall' when s."click_id" is not null then 'smart' else 'link' end as source,
+        coalesce(c."offerName", o."name", 'Offer') as title, c."clickId" as click_id,
         c."payout"::numeric - coalesce(b."amount", 0)::numeric as amount, true as counts, null::text as status, o."image" as image,
         null::jsonb as extra
       from credited c
       left join "offer" o on o."id" = c."offerId"
       left join "conversion_bonus" b on b."conversion_id" = c."id"
-      left join owc on owc."clickId" = c."clickId"
-      left join "smart_click" s on s."click_id" = c."clickId"
       union all
       select 'b' || c."id", c."createdAt", 2, 'bonus', b."level_name" || ' level bonus', null,
         b."amount"::numeric, true, null, null, jsonb_build_object('pct', b."pct", 'offer', coalesce(c."offerName", o."name", 'Offer'))
       from "conversion_bonus" b join credited c on c."id" = b."conversion_id" left join "offer" o on o."id" = c."offerId"
       union all
-      select 'p' || c."id", c."createdAt", 1, 'review', coalesce(c."offerName", o."name", 'Offer'),
-        case when owc."clickId" is not null then 'offerwall' when s."click_id" is not null then 'smart' else 'link' end,
+      select 'p' || c."id", c."createdAt", 1, 'review', coalesce(c."offerName", o."name", 'Offer'), c."clickId",
         c."payout"::numeric, false, 'review', o."image", null
       from "conversion" c
       left join "offer" o on o."id" = c."offerId"
-      left join owc on owc."clickId" = c."clickId"
-      left join "smart_click" s on s."click_id" = c."clickId"
       where c."affiliateId" = ${affiliateId} and c."status" = 'pending' and coalesce(c."externalOfferId", '') <> 'publisher-postback-test'
       union all
       select 'r' || k."id", k."createdAt", 3, 'reversal', coalesce(c."offerName", o."name", 'Offer'), null,
@@ -186,14 +178,17 @@ function whereSql(kinds: LedgerKind[] | null, q: string, period: LedgerPeriod): 
     ${range}`
 }
 
-/** One page of the ledger, with the running balance worked out over the whole history. */
+/**
+ * One page of the ledger, with the running balance worked out over the whole
+ * history, the number of lines the filter keeps, and the money in and out for
+ * each month on the page. One query: the balance, the page and the month
+ * totals used to be three, one after another.
+ */
 export async function loadLedger(
   affiliateId: number,
   opts: { filter?: LedgerFilter; q?: string; period?: LedgerPeriod; limit?: number; offset?: number } = {},
 ): Promise<LedgerPage> {
   await ensureOpsSchema()
-  const a = rows(await db.execute(sql`select "balance" from "affiliate" where "id" = ${affiliateId}`))[0]
-  const balance = num(a?.balance)
   const kinds = KINDS[opts.filter ?? "all"] ?? null
   const q = (opts.q ?? "").trim().slice(0, 80)
   const period: LedgerPeriod = LEDGER_PERIODS.some((p) => p.key === opts.period) ? (opts.period as LedgerPeriod) : "all"
@@ -203,20 +198,45 @@ export async function loadLedger(
   const res = await db.execute(sql`
     with ${entriesSql(affiliateId)},
     o as (
-      select e.*, ${balance}::numeric - coalesce(sum(case when counts then amount else 0 end)
-        over (order by at desc, ord asc, id desc rows between unbounded preceding and 1 preceding), 0) as balance_after
+      select e.*, coalesce((select a."balance" from "affiliate" a where a."id" = ${affiliateId}), 0)::numeric
+        - coalesce(sum(case when counts then amount else 0 end)
+          over (order by at desc, ord asc, id desc rows between unbounded preceding and 1 preceding), 0) as balance_after
       from e
     ),
-    f as (select * from o ${where})
-    select f.*, count(*) over () as total from f
-    order by at desc, ord asc, id desc
-    limit ${limit} offset ${offset}
+    f as (
+      select o.*, to_char((at at time zone 'UTC') at time zone ${PAYOUT_TZ}, 'YYYY-MM') as month
+      from o ${where}
+    ),
+    page as (
+      select f.*, count(*) over () as total,
+        coalesce(sum(amount) filter (where counts and amount > 0) over (partition by month), 0) as month_in,
+        coalesce(sum(amount) filter (where counts and amount < 0) over (partition by month), 0) as month_out
+      from f
+      order by at desc, ord asc, id desc
+      limit ${limit} offset ${offset}
+    ),
+    walls as (
+      select distinct w."clickId" from "offerwall_click" w
+      join "offerwall" ow on ow."id" = w."offerwallId" and ow."affiliateId" = ${affiliateId}
+      where w."clickId" in (select click_id from page where click_id is not null)
+    )
+    select page.*,
+      case when page.kind in ('earning', 'review') then
+        case when walls."clickId" is not null then 'offerwall' when s."click_id" is not null then 'smart' else 'link' end
+      end as source
+    from page
+    left join walls on walls."clickId" = page.click_id
+    left join "smart_click" s on s."click_id" = page.click_id
+    order by page.at desc, page.ord asc, page.id desc
   `)
   const list = rows(res)
+  const months: LedgerPage["months"] = {}
   const entries: LedgerEntry[] = list.map((r) => {
     const d = describe(r)
     const at = toIso(r.at)
     const src = r.source == null ? null : String(r.source)
+    // Money in and out for each month shown (India time), for the lines the filter keeps.
+    if (r.month != null) months[String(r.month)] = { in: round(num(r.month_in)), out: round(num(r.month_out)) }
     return {
       id: String(r.id),
       at,
@@ -235,21 +255,6 @@ export async function loadLedger(
       receipt: d.receipt,
     }
   })
-  // Money in and out for each month shown (India time), for the lines the filter keeps.
-  const months: LedgerPage["months"] = {}
-  const keys = [...new Set(entries.map((e) => e.day.slice(0, 7)))]
-  if (keys.length) {
-    const m = rows(
-      await db.execute(sql`
-        with ${entriesSql(affiliateId)}
-        select to_char((at at time zone 'UTC') at time zone ${PAYOUT_TZ}, 'YYYY-MM') as m,
-          coalesce(sum(amount) filter (where counts and amount > 0), 0) as cin,
-          coalesce(sum(amount) filter (where counts and amount < 0), 0) as cout
-        from e ${where} group by 1
-      `),
-    )
-    for (const r of m) if (keys.includes(String(r.m))) months[String(r.m)] = { in: round(num(r.cin)), out: round(num(r.cout)) }
-  }
   return { entries, total: Number(list[0]?.total ?? 0), months }
 }
 

@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation"
+import { getRequestSession } from "@/lib/session"
 import { getAvailableOffers, getMyOffers, getPublisherProfile } from "@/app/actions/publisher"
 import { OffersList } from "@/components/publisher/offers-list"
 import { syncOffersSoonIfDue } from "@/lib/networks/auto-sync"
@@ -7,7 +8,9 @@ import { Screen } from "@/components/publisher/studio"
 export default async function BrowseOffersPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   // Network offers refresh in the background when the last sync is over 30 minutes old.
   syncOffersSoonIfDue()
-  const profile = await getPublisherProfile()
+  // Signed-out visitors go to sign-in instead of hitting an error.
+  const [signedIn, profile] = await Promise.all([getRequestSession(), getPublisherProfile().catch(() => null)])
+  if (!signedIn?.user) redirect("/sign-in")
   if (!profile || profile.status !== "active") redirect("/publisher")
 
   const [{ q }, offers, myOffers] = await Promise.all([searchParams, getAvailableOffers(), getMyOffers()])

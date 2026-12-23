@@ -15,6 +15,8 @@ import { searchPublisherConversions, type PublisherConversionFilters } from '@/a
 import { OfferIcon } from '@/components/home/offer-icon'
 import { ConversionSheet } from '@/components/publisher/conversion-sheet'
 
+const PAGE_ROWS = 50
+
 interface PublisherConversion {
   id: number
   clickId: string
@@ -71,6 +73,10 @@ export function PublisherConversionsTable({
   const [hasSearched, setHasSearched] = useState(false)
   const [showFilters, setShowFilters] = useState(false)
   const [selected, setSelected] = useState<PublisherConversion | null>(null)
+  // Rows are drawn 50 at a time: the page sends up to 200, and drawing them all
+  // up front made the page several times heavier to load.
+  const [shown, setShown] = useState(PAGE_ROWS)
+  useEffect(() => setShown(PAGE_ROWS), [conversions])
 
   const updateFilter = (key: keyof PublisherConversionFilters, value: string) => {
     setFilters((prev) => ({ ...prev, [key]: value }))
@@ -228,6 +234,17 @@ export function PublisherConversionsTable({
       total: rows.filter((r) => r.status === 'approved').reduce((sum, r) => sum + (parseFloat(r.payout?.toString() || '0') || 0), 0),
     }))
   }, [conversions, localDays])
+  const visibleGroups = useMemo(() => {
+    let left = shown
+    const out: typeof groups = []
+    for (const g of groups) {
+      if (left <= 0) break
+      out.push({ ...g, rows: g.rows.slice(0, left) })
+      left -= g.rows.length
+    }
+    return out
+  }, [groups, shown])
+  const hidden = Math.max(0, conversions.length - shown)
 
   const activeFilters = Object.entries(filters).filter(([k, v]) => k !== 'status' && v).length
 
@@ -405,7 +422,7 @@ export function PublisherConversionsTable({
         </div>
       ) : (
         <div className={cn('space-y-6 transition-opacity', isSearching && 'opacity-50')}>
-          {groups.map((g) => (
+          {visibleGroups.map((g) => (
             <section key={g.key} aria-label={g.label}>
               <div className="mb-2 flex items-center gap-3">
                 <h3 className="text-[12px] font-semibold uppercase tracking-[0.14em] text-oz-muted">{g.label}</h3>
@@ -461,6 +478,18 @@ export function PublisherConversionsTable({
               </ul>
             </section>
           ))}
+          {hidden > 0 && (
+            <div className="flex justify-center">
+              <button
+                type="button"
+                onClick={() => setShown((n) => n + PAGE_ROWS)}
+                className="inline-flex h-11 items-center gap-2 rounded-full border border-white/[0.1] bg-white/[0.04] px-5 text-[14px] font-medium text-white/80 transition-colors hover:border-white/[0.18] hover:text-white"
+              >
+                Show {Math.min(PAGE_ROWS, hidden)} more
+                <span className="text-white/45">({hidden.toLocaleString('en-US')} left)</span>
+              </button>
+            </div>
+          )}
         </div>
       )}
 

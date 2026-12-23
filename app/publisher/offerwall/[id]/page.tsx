@@ -1,4 +1,5 @@
 import { redirect, notFound } from "next/navigation"
+import { getRequestSession } from "@/lib/session"
 import { getPublisherProfile } from "@/app/actions/publisher"
 import { getOfferwallById, getOfferwallStats } from "@/app/actions/offerwall"
 import { OfferwallDashboard } from "@/components/publisher/offerwall-dashboard"
@@ -11,7 +12,9 @@ export default async function OfferwallDetailPage({
   params: Promise<{ id: string }>
   searchParams: Promise<{ setup?: string }>
 }) {
-  const profile = await getPublisherProfile()
+  // Signed-out visitors go to sign-in instead of hitting an error.
+  const [signedIn, profile] = await Promise.all([getRequestSession(), getPublisherProfile().catch(() => null)])
+  if (!signedIn?.user) redirect("/sign-in")
 
   if (!profile || profile.status !== "active") {
     redirect("/publisher")

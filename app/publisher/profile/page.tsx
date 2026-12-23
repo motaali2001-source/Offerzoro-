@@ -23,7 +23,9 @@ const TABS = [
 type Tab = (typeof TABS)[number]["id"]
 
 export default async function PublisherProfilePage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
-  const profile = await getPublisherProfile()
+  // Signed-out visitors go to sign-in instead of hitting an error.
+  const [signedIn, profile] = await Promise.all([getRequestSession(), getPublisherProfile().catch(() => null)])
+  if (!signedIn?.user) redirect("/sign-in")
   if (!profile || profile.status !== "active") {
     redirect("/publisher")
   }

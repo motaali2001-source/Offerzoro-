@@ -90,16 +90,18 @@ export interface PublisherWallet {
 
 export async function loadPublisherWallet(userId: string): Promise<PublisherWallet | null> {
   await ensureOpsSchema()
-  const settings = await getPayoutSettings()
-  const a = rows(
-    await db.execute(sql`
+  // The settings and the publisher's row don't depend on each other: read both at once.
+  const [settings, found] = await Promise.all([
+    getPayoutSettings(),
+    db.execute(sql`
       select a."id", a."visibleAffId", a."name", a."email", a."status", a."balance", a."payoutMethod", a."payoutDetails",
         coalesce(pm."payout_hold", false) as hold, pm."hold_reason", pm."method_changed_at",
         coalesce(pm."auto_payout", true) as auto_payout, pm."payout_minimum", pm."notify"
       from "affiliate" a left join "publisher_meta" pm on pm."affiliate_id" = a."id"
       where a."userId" = ${userId} limit 1
     `),
-  )[0]
+  ])
+  const a = rows(found)[0]
   if (!a) return null
   const affiliateId = Number(a.id)
   const [money, maturing, payouts, saved] = await Promise.all([

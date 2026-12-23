@@ -438,6 +438,20 @@ CREATE TABLE IF NOT EXISTS "postback_log" (
 );
 CREATE INDEX IF NOT EXISTS "postback_log_created_idx" ON "postback_log" ("created_at" DESC);
 
+-- Lookups the publisher panel and the postback endpoints make on every request
+-- (lib/db/ensure-indexes.ts adds these to databases created before them)
+CREATE INDEX IF NOT EXISTS "conversion_aff_created_idx" ON "conversion" ("affiliateId", "createdAt" DESC);
+CREATE INDEX IF NOT EXISTS "conversion_click_idx" ON "conversion" ("clickId");
+CREATE INDEX IF NOT EXISTS "conversion_created_idx" ON "conversion" ("createdAt");
+CREATE INDEX IF NOT EXISTS "click_aff_created_idx" ON "click" ("affiliateId", "createdAt" DESC);
+CREATE INDEX IF NOT EXISTS "click_created_idx" ON "click" ("createdAt");
+CREATE INDEX IF NOT EXISTS "offerwall_click_click_idx" ON "offerwall_click" ("clickId");
+CREATE INDEX IF NOT EXISTS "offerwall_click_wall_created_idx" ON "offerwall_click" ("offerwallId", "createdAt" DESC);
+CREATE INDEX IF NOT EXISTS "offerwall_click_created_idx" ON "offerwall_click" ("createdAt");
+CREATE INDEX IF NOT EXISTS "chargeback_aff_idx" ON "chargeback" ("affiliateId", "createdAt" DESC);
+CREATE INDEX IF NOT EXISTS "chargeback_conversion_idx" ON "chargeback" ("conversionId");
+CREATE INDEX IF NOT EXISTS "payout_aff_idx" ON "payout" ("affiliateId", "createdAt" DESC);
+
 -- ---------------------------------------------------------------------
 -- Part 3: starting data
 -- ---------------------------------------------------------------------

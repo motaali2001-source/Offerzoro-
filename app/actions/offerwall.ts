@@ -1,6 +1,7 @@
 "use server"
 
 import { findBlock as findTrafficBlock } from "@/lib/fraud/blocks"
+import { publisherForSession } from "@/lib/panel/current"
 import { db } from "@/lib/db"
 import { getRequestSession } from '@/lib/session'
 import { isLiveOffer } from "@/lib/live-offers"
@@ -26,14 +27,8 @@ import { postbackUrlProblem } from "@/lib/postback/url-guard"
 async function getPublisherAffiliateId() {
   const session = await getRequestSession()
   if (!session?.user) throw new Error("Not authenticated")
-  
-  const [aff] = await db
-    .select({ id: affiliate.id })
-    .from(affiliate)
-    .where(eq(affiliate.email, session.user.email))
-    .limit(1)
-  
-  return aff?.id
+  // Shared with the rest of the page: one lookup per request.
+  return (await publisherForSession())?.id
 }
 
 // Returns ALL offerwalls owned by the current publisher (newest first).

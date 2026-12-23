@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation"
+import { getRequestSession } from "@/lib/session"
 import Link from "next/link"
 import { Plus } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -11,7 +12,9 @@ import { getWallRules, wallReviews } from "@/lib/ops/wall-rules"
 import { getOfferwallDefaults } from "@/lib/ops/wall-defaults"
 
 export default async function OfferwallPage() {
-  const profile = await getPublisherProfile()
+  // Signed-out visitors go to sign-in instead of hitting an error.
+  const [signedIn, profile] = await Promise.all([getRequestSession(), getPublisherProfile().catch(() => null)])
+  if (!signedIn?.user) redirect("/sign-in")
   
   if (!profile) {
     redirect("/publisher")

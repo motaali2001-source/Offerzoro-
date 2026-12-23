@@ -25,6 +25,7 @@ import { loadBreakdown, loadLedger, type Breakdown, type LedgerPage } from "@/li
 import { formatRunDate, todayInTz } from "@/lib/payouts/config"
 import { invoicesForPublisher, periodLabel, type InvoiceRow } from "@/lib/invoices/core"
 import { getRequestSession } from "@/lib/session"
+import { getPublisherProfile } from "@/app/actions/publisher"
 import { cn } from "@/lib/utils"
 
 export const dynamic = "force-dynamic"
@@ -71,19 +72,24 @@ function daysUntil(ymd: string) {
 }
 
 export default async function PaymentsPage({ searchParams }: { searchParams: Promise<{ tab?: string; status?: string; withdraw?: string }> }) {
-  const session = await getRequestSession()
+  const [session, profile, sp] = await Promise.all([getRequestSession(), getPublisherProfile().catch(() => null), searchParams])
   if (!session?.user) redirect("/sign-in")
-  const w = await loadPublisherWallet(session.user.id)
-  if (!w) redirect("/publisher")
-  const sp = await searchParams
   // "method" was this tab's earlier name; old links still land on it.
   const asked = sp.tab === "method" ? "settings" : sp.tab
   const tab: Tab = TABS.some((t) => t.key === asked) ? (asked as Tab) : "overview"
-  const [invoices, breakdown, ledger] = await Promise.all([
-    invoicesForPublisher(w.affiliateId),
-    tab === "overview" ? loadBreakdown(w.affiliateId) : null,
-    tab === "history" ? loadLedger(w.affiliateId, { filter: sp.status ? "payouts" : "all", limit: 15 }) : null,
-  ])
+  const tabData = (affiliateId: number) =>
+    Promise.all([
+      invoicesForPublisher(affiliateId),
+      tab === "overview" ? loadBreakdown(affiliateId) : null,
+      tab === "history" ? loadLedger(affiliateId, { filter: sp.status ? "payouts" : "all", limit: 15 }) : null,
+    ])
+  // The layout has already looked the publisher up, so this tab's data starts
+  // loading now, alongside the wallet, instead of after it.
+  const early = profile ? tabData(profile.id) : null
+  early?.catch(() => {})
+  const w = await loadPublisherWallet(session.user.id)
+  if (!w) redirect("/publisher")
+  const [invoices, breakdown, ledger] = early && profile?.id === w.affiliateId ? await early : await tabData(w.affiliateId)
 
   const method = w.method ? (w.methods.find((m) => m.key === w.method!.key) ?? null) : null
   const withdraw: WithdrawInfo = {

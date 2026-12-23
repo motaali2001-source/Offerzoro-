@@ -2,7 +2,7 @@
 
 import { Sparkline } from "@/components/shared/sparkline"
 import { useEffect, useMemo, useState } from "react"
-import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts"
+import { AreaChart } from "@/components/shared/area-chart"
 import { ArrowDownRight, ArrowUpRight, DollarSign, MousePointerClick, Percent, Target } from "lucide-react"
 import { Label, Surface } from "@/components/publisher/studio"
 import { formatMoney } from "@/lib/money"
@@ -141,42 +141,15 @@ export function PerformanceCard({ initial, className }: { initial?: HomeMetrics;
           Your chart will appear here once traffic is recorded.
         </div>
         ) : (
-        <div className="-ml-3 mt-5 h-[210px] sm:h-[222px]">
-          <ResponsiveContainer width="100%" height="100%">
-            <AreaChart data={data} margin={{ top: 6, right: 6, bottom: 0, left: 0 }}>
-              <defs>
-                <linearGradient id="home-area" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#8C70FF" stopOpacity={0.45} />
-                  <stop offset="100%" stopColor="#8C70FF" stopOpacity={0} />
-                </linearGradient>
-              </defs>
-              <XAxis
-                dataKey="day"
-                tickLine={false}
-                axisLine={false}
-                tick={{ fontSize: 11.5, fill: "rgba(255,255,255,0.65)" }}
-                tickFormatter={dayLabel}
-                minTickGap={18}
-              />
-              <YAxis
-                tickLine={false}
-                axisLine={false}
-                width={44}
-                allowDecimals={key === "earnings"}
-                tick={{ fontSize: 11.5, fill: "rgba(255,255,255,0.65)" }}
-                tickFormatter={(v: number) => (key === "earnings" ? `$${v}` : String(v))}
-              />
-              <Tooltip
-                cursor={{ stroke: "rgba(255,255,255,0.18)" }}
-                contentStyle={{ borderRadius: 14, border: "1px solid rgba(255,255,255,0.1)", background: "#13141C", color: "#F4F5F9", fontSize: 13 }}
-                labelStyle={{ color: "rgba(255,255,255,0.55)" }}
-                itemStyle={{ color: "#F4F5F9" }}
-                labelFormatter={(l) => dayLabel(String(l))}
-                formatter={(v: number) => [key === "earnings" ? formatMoney(v) : v.toLocaleString("en-US"), KEYS.find((k) => k.key === key)?.label]}
-              />
-              <Area type="monotone" dataKey={key} stroke="#b4a1ff" strokeWidth={3} fill="url(#home-area)" dot={false} isAnimationActive={false} activeDot={{ r: 4, fill: "#fff", stroke: "#8C70FF", strokeWidth: 2 }} />
-            </AreaChart>
-          </ResponsiveContainer>
+        <div className="mt-5 h-[210px] sm:h-[222px]">
+          <AreaChart
+            data={data.map((d) => ({ key: d.day, value: d[key] || 0 }))}
+            name={KEYS.find((k) => k.key === key)?.label ?? ""}
+            wholeNumbers={key !== "earnings"}
+            formatKey={dayLabel}
+            formatTick={(v) => (key === "earnings" ? `$${v}` : v.toLocaleString("en-US"))}
+            formatValue={(v) => (key === "earnings" ? formatMoney(v) : v.toLocaleString("en-US"))}
+          />
         </div>
       )}
     </Surface>

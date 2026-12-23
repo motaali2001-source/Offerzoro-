@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation"
+import { getRequestSession } from "@/lib/session"
 import { ArrowRight, CheckCircle2, Send, ShieldCheck } from "lucide-react"
 import { getPublisherProfile } from "@/app/actions/publisher"
 import { PublisherPostbackForm } from "@/components/publisher/publisher-postback-form"
@@ -17,7 +18,9 @@ const STEPS = [
 ]
 
 export default async function PublisherPostbacksPage() {
-  const profile = await getPublisherProfile()
+  // Signed-out visitors go to sign-in instead of hitting an error.
+  const [signedIn, profile] = await Promise.all([getRequestSession(), getPublisherProfile().catch(() => null)])
+  if (!signedIn?.user) redirect("/sign-in")
   if (!profile || profile.status !== "active") redirect("/publisher")
   const configured = !!profile.postbackUrl
 

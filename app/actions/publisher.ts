@@ -1,6 +1,7 @@
 'use server'
 
 import { getRequestSession } from '@/lib/session'
+import { publisherForSession } from '@/lib/panel/current'
 import { isLiveOffer } from '@/lib/live-offers'
 import { db } from '@/lib/db'
 import { affiliate, offer, offerRequest, affiliateOffer, click, conversion, payout } from '@/lib/db/schema'
@@ -44,12 +45,9 @@ async function getSession() {
 // Get the affiliate profile linked to the current user (private helper).
 // Looked up once per request: the layout and every section of a page ask for it.
 const getPublisherProfileInternal = cache(async () => {
-  const session = await getSession()
-  const [profile] = await db
-    .select()
-    .from(affiliate)
-    .where(eq(affiliate.email, session.user.email))
-  return profile
+  // Signed out still throws "Unauthorized", as callers expect.
+  await getSession()
+  return (await publisherForSession()) ?? undefined
 })
 
 export async function getRecentPublisherPostbacks() {
@@ -202,8 +200,8 @@ export async function finishOnboarding() {
 
 export async function getAvailableOffers() {
   // Get all active public offers that publishers can apply for
-  const defaultCut = await getDefaultPublisherCutPercent()
-  const [offers, customs] = await Promise.all([
+  const [defaultCut, offers, customs] = await Promise.all([
+    getDefaultPublisherCutPercent(),
     db.select().from(offer).where(and(eq(offer.status, 'active'), isLiveOffer)).orderBy(desc(offer.createdAt)),
     myCustomCommissions(),
   ])
@@ -372,8 +370,7 @@ export async function getMyOffers() {
   const profile = await getPublisherProfileInternal()
   if (!profile) return []
   
-  const defaultCut = await getDefaultPublisherCutPercent()
-  const rows = await db
+  const [defaultCut, rows] = await Promise.all([getDefaultPublisherCutPercent(), db
     .select({
       id: affiliateOffer.id,
       offerId: affiliateOffer.offerId,
@@ -390,7 +387,7 @@ export async function getMyOffers() {
     .from(affiliateOffer)
     .innerJoin(offer, eq(affiliateOffer.offerId, offer.id))
     .where(eq(affiliateOffer.affiliateId, profile.id))
-    .orderBy(desc(affiliateOffer.createdAt))
+    .orderBy(desc(affiliateOffer.createdAt))])
 
   // The publisher's own payout (custom commission, else your margin): what
   // they are paid. The margin itself and the gross never leave the server.
@@ -444,12 +441,9 @@ export async function getPublisherStats() {
 }
 
 export async function getPublisherProfile() {
-  const session = await getSession()
-  const [profile] = await db
-    .select()
-    .from(affiliate)
-    .where(eq(affiliate.email, session.user.email))
-  return profile
+  // The same lookup the layout and the page's helpers share, so a page view
+  // reads the publisher once instead of once per caller.
+  return getPublisherProfileInternal()
 }
 
 export async function getPublisherConversions(limit: number = 10) {

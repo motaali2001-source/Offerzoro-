@@ -67,7 +67,9 @@ export function NotificationBell() {
   }, [])
 
   useEffect(() => {
-    void load()
+    // The first load waits until the page has finished loading (opening the
+    // bell sooner loads it right away).
+    const first = window.setTimeout(() => void load(), 2000)
     const tick = window.setInterval(() => {
       if (document.visibilityState === "visible") void load()
     }, 60_000)
@@ -77,6 +79,7 @@ export function NotificationBell() {
     }
     window.addEventListener("statsUpdated", onStats)
     return () => {
+      window.clearTimeout(first)
       window.clearInterval(tick)
       window.removeEventListener("statsUpdated", onStats)
     }
@@ -84,6 +87,7 @@ export function NotificationBell() {
 
   const onOpenChange = (next: boolean) => {
     setOpen(next)
+    if (next && !loaded) void load()
     if (next && unread > 0) {
       // Keep the new ones marked while the list is open, then clear the badge.
       setHighlightAfter(seenAt)

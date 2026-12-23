@@ -1,4 +1,5 @@
 import { sql } from "drizzle-orm"
+import { unstable_cache } from "next/cache"
 import { db } from "@/lib/db"
 import { computeRisk, FAST_SECONDS, formatSeconds } from "@/lib/fraud-risk"
 import { loadRiskInputs, riskInputFrom } from "@/lib/risk-inputs"
@@ -147,3 +148,16 @@ export async function qualityReport(affiliateId: number): Promise<QualityReport>
 }
 
 export const FAST_CONVERSION_SECONDS = FAST_SECONDS
+
+/**
+ * The same report, reused for up to 5 minutes. It covers 30 days and changes
+ * slowly, and it is the heaviest part of the panel home (two queries over a
+ * month of clicks), so the home page shows this one. The Traffic quality page
+ * itself always works it out fresh.
+ */
+export function cachedQualityReport(affiliateId: number): Promise<QualityReport> {
+  return unstable_cache(() => qualityReport(affiliateId), ["publisher-quality-report", String(affiliateId)], {
+    revalidate: 300,
+    tags: [`publisher-quality-${affiliateId}`],
+  })()
+}

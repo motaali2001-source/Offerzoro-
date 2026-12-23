@@ -9,6 +9,7 @@ import { RewardsHeader } from "@/components/publisher/rewards-header"
 import { InviteLink } from "@/components/publisher/invite-link"
 import { EmptyNote, Label, MetricStrip, Screen, Surface, SurfaceHead } from "@/components/publisher/studio"
 import { cn } from "@/lib/utils"
+import { background } from "@/lib/ops/background"
 
 export const dynamic = "force-dynamic"
 
@@ -18,8 +19,9 @@ const date = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month:
 export default async function InvitePage() {
   const profile = await getPublisherProfile().catch(() => null)
   if (!profile || profile.status !== "active") redirect("/publisher")
-  // Credit anything that came due since the daily run.
-  await settleReferrals(profile.id).catch((e) => console.error("[referrals] settle on page:", e))
+  // Credit anything that came due since the daily run. It runs after the page
+  // is sent (it takes a write transaction), so new credits show on the next view.
+  background(() => settleReferrals(profile.id).catch((e) => console.error("[referrals] settle on page:", e)))
   const [o, payout] = await Promise.all([referralOverview(profile), getPayoutSettings()])
   const link = `${siteUrl()}/r/${o.code}`
   const length = o.config.months ? `for ${o.config.months} months` : "for as long as you both stay active"
