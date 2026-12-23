@@ -2,13 +2,14 @@
 
 import { useEffect, useState } from "react"
 
-type Mode = "date" | "datetime" | "time" | "short"
+type Mode = "date" | "datetime" | "time" | "short" | "seconds"
 
 const OPTIONS: Record<Mode, Intl.DateTimeFormatOptions> = {
   date: { month: "short", day: "numeric", year: "numeric" },
   datetime: { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" },
   time: { hour: "numeric", minute: "2-digit" },
   short: { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" },
+  seconds: { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", second: "2-digit" },
 }
 
 function format(d: Date, mode: Mode, timeZone?: string) {

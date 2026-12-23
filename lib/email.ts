@@ -1,4 +1,5 @@
 import nodemailer from 'nodemailer'
+import { recordEmail } from '@/lib/email-log'
 
 // Outgoing mail goes through your own mailbox over SMTP (Hostinger:
 // smtp.hostinger.com, port 465). Set SMTP_HOST, SMTP_PORT, SMTP_USER (the
@@ -19,6 +20,8 @@ export interface EmailResult {
   messageId?: string
   /** Plain-language reason, safe to show an admin. */
   error?: string
+  /** How long the mail server took to accept (or refuse) the email. */
+  ms?: number
 }
 
 function smtpPort(): number {
@@ -76,6 +79,10 @@ export async function sendEmail({ to, subject, html, text }: EmailOptions): Prom
   const from = senderAddress()
   const fromName = (process.env.SMTP_FROM_NAME || 'OfferZoro').replace(/["<>]/g, '')
 
+  // Timed from the first connection to the mail server accepting the message,
+  // so a slow email shows whether the wait was here or after the handoff.
+  const started = Date.now()
+  const domain = to.split('@')[1] || 'unknown'
   try {
     const info = await getTransporter().sendMail({
       from: `"${fromName}" <${from}>`,
@@ -85,12 +92,18 @@ export async function sendEmail({ to, subject, html, text }: EmailOptions): Prom
       text: text || html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim(),
       replyTo: from,
     })
-    return { success: true, messageId: info.messageId }
+    const ms = Date.now() - started
+    const reply = typeof info.response === 'string' ? info.response : ''
+    console.log(`[email] accepted in ${ms} ms, to ${domain}: "${subject}" (${reply.slice(0, 120)})`)
+    await recordEmail({ recipient: to, subject, ok: true, ms, reply })
+    return { success: true, messageId: info.messageId, ms }
   } catch (error) {
+    const ms = Date.now() - started
     const reason = describeSmtpError(error)
-    const e = error as { code?: string; responseCode?: number }
-    console.error('[email] send failed:', e?.code ?? '', e?.responseCode ?? '', reason)
-    return { success: false, error: reason }
+    const e = error as { code?: string; responseCode?: number; response?: string }
+    console.error('[email] send failed after', ms, 'ms:', e?.code ?? '', e?.responseCode ?? '', reason)
+    await recordEmail({ recipient: to, subject, ok: false, ms, reply: e?.response ?? null, error: reason })
+    return { success: false, error: reason, ms }
   }
 }
 

@@ -5,9 +5,19 @@ import { SettingsForm } from "@/components/settings/settings-form"
 import { SignInSetupCard } from "@/components/settings/sign-in-setup-card"
 import { getConversionApproval, getPlatformDefaultCut } from "@/app/actions/admin"
 import { getSignInSetup } from "@/app/actions/sign-in-setup"
+import { EmailLogPanel } from "@/components/admin/email-log-panel"
+import { recentEmails } from "@/lib/email-log"
 
 export default async function SettingsPage() {
-  const [defaultCut, approvalMode, signInSetup] = await Promise.all([getPlatformDefaultCut(), getConversionApproval(), getSignInSetup()])
+  const [defaultCut, approvalMode, signInSetup, emailLog] = await Promise.all([
+    getPlatformDefaultCut(),
+    getConversionApproval(),
+    getSignInSetup(),
+    recentEmails(25).catch((error) => {
+      console.error("[settings] email log:", error)
+      return null
+    }),
+  ])
 
   return (
     <div className="portal-enter space-y-5">
@@ -15,7 +25,7 @@ export default async function SettingsPage() {
         eyebrow="System"
         icon={Settings}
         title="Settings"
-        description="Your margin, whether conversions wait for your review, and how publishers sign in."
+        description="Your margin, whether conversions wait for your review, how publishers sign in, and how fast emails go out."
       />
 
       <SettingsForm initialDefaultCut={defaultCut} initialApprovalMode={approvalMode} />
@@ -45,6 +55,8 @@ export default async function SettingsPage() {
       </div>
 
       <SignInSetupCard setup={signInSetup} />
+
+      <EmailLogPanel log={emailLog} />
     </div>
   )
 }

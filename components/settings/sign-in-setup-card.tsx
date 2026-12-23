@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { useRouter } from "next/navigation"
 import { toast } from "sonner"
 import { Check, Copy, Loader2, Mail, PlugZap, Send } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -22,7 +23,10 @@ function StatusPill({ on }: { on: boolean }) {
   )
 }
 
+const seconds = (ms: number) => (ms < 1000 ? `${ms} ms` : `${(ms / 1000).toFixed(1)} s`)
+
 export function SignInSetupCard({ setup }: { setup: SignInSetup }) {
+  const router = useRouter()
   const [checking, setChecking] = useState(false)
   const [sending, setSending] = useState(false)
   const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null)
@@ -47,11 +51,14 @@ export function SignInSetupCard({ setup }: { setup: SignInSetup }) {
     try {
       const r = await sendMeATestEmail()
       if (r.ok) {
-        setResult({ ok: true, text: `Sent to ${r.to}. Check the inbox (and spam, the first time).` })
+        const took = typeof r.ms === "number" ? ` Hostinger accepted it in ${seconds(r.ms)}.` : ""
+        setResult({ ok: true, text: `Sent to ${r.to}.${took} Check the inbox (and spam, the first time).` })
         toast.success("Test email sent")
       } else {
         setResult({ ok: false, text: r.error ?? "The email wasn't sent." })
       }
+      // Shows the new row in Email delivery below.
+      router.refresh()
     } catch {
       setResult({ ok: false, text: "Couldn't send. Please try again." })
     } finally {

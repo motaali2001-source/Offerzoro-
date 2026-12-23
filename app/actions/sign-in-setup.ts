@@ -48,12 +48,12 @@ export async function checkEmailServer(): Promise<{ ok: boolean; error?: string 
 }
 
 /** Sends a short test email to the signed-in admin. */
-export async function sendMeATestEmail(): Promise<{ ok: boolean; to?: string; error?: string }> {
+export async function sendMeATestEmail(): Promise<{ ok: boolean; to?: string; error?: string; ms?: number }> {
   await requirePermission("settings.manage")
   await requireAdmin()
   const session = await getRequestSession()
   const to = session?.user?.email
   if (!to) return { ok: false, error: "No email on your account." }
   const result = await sendTestEmail(to)
-  return result.success ? { ok: true, to } : { ok: false, to, error: result.error }
+  return result.success ? { ok: true, to, ms: result.ms } : { ok: false, to, error: result.error, ms: result.ms }
 }
