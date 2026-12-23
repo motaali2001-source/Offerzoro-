@@ -350,12 +350,12 @@ export function ConversionApprovalTable({
         {pendingConversions.length === 0 ? (
           <EmptyState icon={Inbox} title="Nothing to review" description="New conversions that need approval will land here." className="py-8" />
         ) : (
-          <ul className="divide-y divide-[#0F1222]/[0.05]">
+          <ul className="divide-y divide-white/[0.05]">
             {pendingConversions.map((conv) => {
               const offerLabel = conv.offerName || conv.offerNameRaw || (conv.externalOfferId ? `#${conv.externalOfferId}` : 'Unknown offer')
               const who = conv.affiliateName || (conv.affiliateAffId ? `#${conv.affiliateAffId}` : 'Unattributed')
               return (
-                <li key={conv.id} className="flex flex-col gap-3 rounded-2xl px-2.5 py-3.5 transition-colors hover:bg-[#F7F8FA] sm:flex-row sm:items-center">
+                <li key={conv.id} className="flex flex-col gap-3 rounded-2xl px-2.5 py-3.5 transition-colors hover:bg-white/[0.03] sm:flex-row sm:items-center">
                   <button
                     type="button"
                     onClick={() => setOpenId(conv.id)}
@@ -365,9 +365,9 @@ export function ConversionApprovalTable({
                     <OfferIcon name={offerLabel} className="h-11 w-11 shrink-0 rounded-lg text-[15px]" />
                     <div className="min-w-0">
                       <p className="truncate text-[14.5px] font-semibold">{offerLabel}</p>
-                      <p className="flex min-w-0 items-center gap-1.5 truncate text-[12.5px] text-[#5F6479]">
+                      <p className="flex min-w-0 items-center gap-1.5 truncate text-[12.5px] text-[#A3A1B5]">
                         <span className="truncate">
-                          <span className="font-medium text-[#0F1222]/75">{who}</span>
+                          <span className="font-medium text-[#CFCDE0]">{who}</span>
                           {' · '}
                           <LocalTime value={conv.createdAt} mode="short" />
                         </span>
@@ -388,7 +388,7 @@ export function ConversionApprovalTable({
                       <Button size="icon-sm" variant="outline" onClick={() => {
                           setRejectReason('')
                           setRejectAsk({ id: conv.id, name: conv.offerName || 'this conversion' })
-                        }} disabled={busy(conv.id) || bulk.running} className="text-rose-600" aria-label="Reject">
+                        }} disabled={busy(conv.id) || bulk.running} className="text-[#FF8A80]" aria-label="Reject">
                         <X />
                       </Button>
                     </div>
@@ -400,11 +400,11 @@ export function ConversionApprovalTable({
         )}
       </Panel>
 
-      <section className="overflow-hidden rounded-2xl bg-white ring-1 ring-[#0F1222]/[0.06] shadow-[0_18px_40px_-34px_rgba(28,20,66,0.35)]">
-        <header className="flex flex-col gap-3 border-b border-[#0F1222]/[0.06] p-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+      <section className="overflow-hidden rounded-2xl bg-[#0C0C12] ring-1 ring-white/[0.09] shadow-[0_18px_40px_-34px_rgba(28,20,66,0.35)]">
+        <header className="flex flex-col gap-3 border-b border-white/[0.06] p-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div>
             <h2 className="text-[17px] font-semibold tracking-[-0.02em]">{hasSearched ? 'Search results' : 'Recent conversions'}</h2>
-            <p className="text-[13px] text-[#5F6479]">
+            <p className="text-[13px] text-[#A3A1B5]">
               {hasSearched ? (conversions.length >= 500 ? 'Newest 500 matches · totals below are for these' : `${conversions.length} result${conversions.length === 1 ? '' : 's'}`) : 'Already approved or rejected'}
             </p>
           </div>
@@ -424,9 +424,9 @@ export function ConversionApprovalTable({
         </header>
 
         {showFilters && (
-          <div className="portal-enter border-b border-[#0F1222]/[0.06] bg-[#F7F8FA] p-4 sm:px-6">
+          <div className="portal-enter border-b border-white/[0.06] bg-white/[0.03] p-4 sm:px-6">
             <div className="mb-3.5 flex flex-wrap items-center gap-1.5">
-              <span className="mr-1 text-[12.5px] font-medium text-[#5F6479]">Quick dates</span>
+              <span className="mr-1 text-[12.5px] font-medium text-[#A3A1B5]">Quick dates</span>
               {[
                 ['Today', 0],
                 ['7 days', 6],
@@ -444,8 +444,8 @@ export function ConversionApprovalTable({
                   className={cn(
                     'rounded-full border px-3 py-1 text-[12.5px] font-medium',
                     filters.startDate === ymd(new Date(Date.now() - (back as number) * 86400000)) && filters.endDate === ymd(new Date())
-                      ? 'border-[#0F1222] bg-[#0F1222] text-white'
-                      : 'border-[#E4E7EE] bg-white text-[#3D4152] hover:border-[#C9CDD8]',
+                      ? 'border-white/30 bg-[#8B6CFF] text-white'
+                      : 'border-white/[0.1] bg-[#0C0C12] text-[#CFCDE0] hover:border-white/[0.18]',
                   )}
                 >
                   {label}
@@ -459,7 +459,7 @@ export function ConversionApprovalTable({
                   id="f-status"
                   value={filters.status || ''}
                   onChange={(e) => updateFilter('status', e.target.value)}
-                  className="h-10 w-full rounded-md border border-[#E4E7EE] bg-white px-3 text-[14px]"
+                  className="h-10 w-full rounded-md border border-white/[0.1] bg-[#0C0C12] px-3 text-[14px]"
                 >
                   <option value="">Any status</option>
                   <option value="pending">Pending</option>
@@ -474,7 +474,7 @@ export function ConversionApprovalTable({
                   id="f-network"
                   value={filters.network || ''}
                   onChange={(e) => updateFilter('network', e.target.value)}
-                  className="h-10 w-full rounded-md border border-[#E4E7EE] bg-white px-3 text-[14px]"
+                  className="h-10 w-full rounded-md border border-white/[0.1] bg-[#0C0C12] px-3 text-[14px]"
                 >
                   {NETWORKS.map(([v, l]) => (
                     <option key={v || 'all'} value={v}>
@@ -501,7 +501,7 @@ export function ConversionApprovalTable({
                     id={id}
                     type={type}
                     placeholder={ph}
-                    className="bg-white"
+                    className="bg-[#0C0C12]"
                     maxLength={key === 'country' ? 2 : undefined}
                     value={(filters as Record<string, string>)[key] || ''}
                     onChange={(e) => updateFilter(key as keyof ConversionSearchFilters, e.target.value)}
@@ -523,7 +523,7 @@ export function ConversionApprovalTable({
         )}
 
         {hasSearched && conversions.length > 0 && (
-          <dl className="grid grid-cols-2 border-b border-[#0F1222]/[0.06] sm:grid-cols-3 lg:grid-cols-6">
+          <dl className="grid grid-cols-2 border-b border-white/[0.06] sm:grid-cols-3 lg:grid-cols-6">
             {[
               ['Approved', summary.approved.toLocaleString('en-US')],
               ['Publisher earnings', formatMoney(summary.payout)],
@@ -532,9 +532,9 @@ export function ConversionApprovalTable({
               ['Pending', `${summary.pending} · ${formatMoney(summary.pendingPayout)}`],
               ['Chargebacks', summary.reversed.toLocaleString('en-US')],
             ].map(([k, v], i) => (
-              <div key={k} className={cn('px-4 py-3 sm:px-6', i > 0 && 'border-l border-[#0F1222]/[0.06]')}>
-                <dt className="text-[12px] text-[#5F6479]">{k}</dt>
-                <dd className="mt-0.5 text-[15px] font-semibold tabular-nums text-[#0F1222]">{v}</dd>
+              <div key={k} className={cn('px-4 py-3 sm:px-6', i > 0 && 'border-l border-white/[0.06]')}>
+                <dt className="text-[12px] text-[#A3A1B5]">{k}</dt>
+                <dd className="mt-0.5 text-[15px] font-semibold tabular-nums text-[#ECEBF5]">{v}</dd>
               </div>
             ))}
           </dl>
@@ -564,7 +564,7 @@ export function ConversionApprovalTable({
                     tabIndex={0}
                     onClick={() => setOpenId(conv.id)}
                     onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), setOpenId(conv.id))}
-                    className="cursor-pointer focus-visible:bg-[#F2F0FF] focus-visible:outline-none"
+                    className="cursor-pointer focus-visible:bg-[#8B6CFF]/[0.12] focus-visible:outline-none"
                   >
                     <TableCell className="max-w-[240px] truncate font-semibold">{renderOffer(conv)}</TableCell>
                     <TableCell>{renderAffiliate(conv)}</TableCell>
@@ -574,20 +574,20 @@ export function ConversionApprovalTable({
                         {conv.status}
                       </Badge>
                     </TableCell>
-                    <TableCell className="text-[13px] text-[#0F1222]/70">
+                    <TableCell className="text-[13px] text-[#CFCDE0]">
                       {conv.country ? conv.country.toUpperCase() : '—'}
-                      <span className="block text-[11.5px] text-[#0F1222]/45">{networkLabel(conv.network)}</span>
+                      <span className="block text-[11.5px] text-[#A3A1B5]">{networkLabel(conv.network)}</span>
                     </TableCell>
-                    <TableCell className="font-mono text-[12px] text-[#0F1222]/55">
+                    <TableCell className="font-mono text-[12px] text-[#A3A1B5]">
                       <span className="flex items-center gap-1.5">
                         {ipDot(conv.ipAddress)}
                         {conv.ipAddress || '—'}
                       </span>
                     </TableCell>
-                    <TableCell className="font-mono text-[12px] text-[#0F1222]/45" title={conv.clickId}>
+                    <TableCell className="font-mono text-[12px] text-[#A3A1B5]" title={conv.clickId}>
                       {conv.clickId.slice(0, 12)}
                     </TableCell>
-                    <TableCell className="text-[13px] text-[#0F1222]/60">
+                    <TableCell className="text-[13px] text-[#CFCDE0]">
                       <LocalTime value={conv.createdAt} mode="short" />
                     </TableCell>
                   </TableRow>
@@ -614,7 +614,7 @@ export function ConversionApprovalTable({
             rows={3}
             maxLength={300}
             placeholder="Reason (optional), e.g. duplicate or fraud"
-            className="w-full resize-none rounded-xl border border-[#DFE2EA] bg-[#F7F8FA] px-3.5 py-2.5 text-[14px] outline-none focus:border-[#7C5CFF]"
+            className="w-full resize-none rounded-xl border border-white/[0.1] bg-white/[0.03] px-3.5 py-2.5 text-[14px] outline-none focus:border-[#8B6CFF]"
           />
           <DialogFooter>
             <Button variant="outline" onClick={() => setRejectAsk(null)}>

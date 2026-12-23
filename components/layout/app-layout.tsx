@@ -43,6 +43,8 @@ import type { AdminCounts } from "@/app/actions/admin-console"
 import { setMyAvailability } from "@/app/actions/team"
 import { AREA_ACCESS, PERMISSIONS, type Area, type Permission, type Team } from "@/lib/ops/teams"
 import { cn } from "@/lib/utils"
+import { ObsidianFont } from "@/components/shared/obsidian-font"
+import "@/app/obsidian.css"
 
 export interface ShellCounts extends AdminCounts {
   supportWaiting: number
@@ -166,7 +168,7 @@ function Nav({
                     <span
                       className={cn(
                         "ml-auto min-w-[22px] rounded-full px-1.5 py-0.5 text-center text-[11px] font-semibold tabular-nums",
-                        BAD_BADGES.has(item.badge!) ? "bg-[#63273f] text-[#ffceda]" : active ? "bg-white/20 text-white" : "bg-[#34324f] text-[#eceaff]",
+                        BAD_BADGES.has(item.badge!) ? "bg-[#FF8A80]/20 text-[#FFB4AD]" : active ? "bg-white/20 text-white" : "bg-white/[0.08] text-[#CFCDE0]",
                       )}
                     >
                       {count > 99 ? "99+" : count}
@@ -195,7 +197,7 @@ function Avatar({ name, size = 36 }: { name?: string; size?: number }) {
   return (
     <span
       style={{ width: size, height: size }}
-      className="flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#5B3DF5] to-[#9B7BFF] text-[13px] font-semibold text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.25)]"
+      className="flex shrink-0 items-center justify-center rounded-[10px] bg-[#8B6CFF] text-[13px] font-semibold text-white"
     >
       {initials(name)}
     </span>
@@ -212,12 +214,12 @@ function AvailabilitySwitch({ available, onChange, compact }: { available: boole
       onClick={() => onChange(!available)}
       className={cn(
         "flex w-full items-center gap-2.5 rounded-lg text-left transition-colors",
-        compact ? "px-2.5 py-1.5 hover:bg-white/10" : "px-3 py-2 hover:bg-[#F4F5F8]",
+        compact ? "px-2.5 py-1.5 hover:bg-white/[0.06]" : "px-3 py-2 hover:bg-white/[0.04]",
       )}
     >
-      <span className={cn("h-2 w-2 shrink-0 rounded-full", available ? "bg-[#12B76A] shadow-[0_0_0_3px_rgba(18,183,106,0.18)]" : "bg-[#F79009]")} />
-      <span className={cn("min-w-0 flex-1 text-[12.5px] font-medium", compact ? "text-[#cac9db]" : "text-[#3D4152]")}>{available ? "Available for chats" : "Away"}</span>
-      <span className={cn("relative h-[18px] w-8 shrink-0 rounded-full transition-colors", available ? "bg-[#12B76A]" : "bg-[#D3D7E1]")}>
+      <span className={cn("h-2 w-2 shrink-0 rounded-full", available ? "bg-[#4BE3B0] shadow-[0_0_0_3px_rgba(75,227,176,0.18)]" : "bg-[#FFC857]")} />
+      <span className={cn("min-w-0 flex-1 text-[12.5px] font-medium", compact ? "text-[#A3A1B5]" : "text-[#CFCDE0]")}>{available ? "Available for chats" : "Away"}</span>
+      <span className={cn("relative h-[18px] w-8 shrink-0 rounded-full transition-colors", available ? "bg-[#4BE3B0]" : "bg-white/[0.16]")}>
         <span className={cn("absolute top-[2px] h-[14px] w-[14px] rounded-full bg-white shadow transition-all", available ? "left-[16px]" : "left-[2px]")} />
       </span>
     </button>
@@ -239,7 +241,7 @@ function QuickActions({ team, onInvite, features }: { team: Team; onInvite: () =
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          className="flex h-9 items-center gap-1.5 rounded-lg bg-[#0F1222] px-3 text-[13px] font-semibold text-white shadow-[0_6px_16px_-8px_rgba(15,18,34,0.6)] transition hover:bg-[#262A3D]"
+          className="flex h-10 items-center gap-1.5 rounded-[10px] bg-[#8B6CFF] px-3.5 text-[13.5px] font-semibold text-white transition hover:bg-[#9C82FF]"
         >
           <Plus className="h-4 w-4" /> New <ChevronDown className="h-3.5 w-3.5 opacity-70" />
         </button>
@@ -331,23 +333,23 @@ export function AppLayout({ children, user, counts: initialCounts, me, features 
   }
 
   const items = GROUPS.flatMap((group) => group.items)
-  const current = items.find((item) => isActive(pathname, item))
   const hasAlerts = counts && items.some((item) =>
     item.badge && AREA_ACCESS[item.area].includes(me.team) &&
     (!item.feature || features[item.feature]) && Number(counts[item.badge]) > 0
   )
 
   return (
-    <div className="admin-console min-h-screen bg-[#f3f4fa] font-sans text-ink">
+    <div className="admin-console midnight obsidian min-h-screen font-sans text-ink">
+      <ObsidianFont />
       {/* Desktop sidebar */}
-      <aside className="oz-rail fixed inset-y-0 left-0 z-40 hidden w-[250px] flex-col lg:flex">
-        <div className="flex h-[72px] shrink-0 items-center gap-3 px-5">
+      <aside className="oz-rail fixed inset-y-0 left-0 z-40 hidden w-[240px] flex-col lg:flex">
+        <div className="flex h-16 shrink-0 items-center gap-2.5 px-5">
           <Link href="/dashboard" aria-label="Admin home">
             <BrandLockup tone="light" />
           </Link>
-          <span className="rounded-md bg-[#6346de] px-1.5 py-0.5 text-[10.5px] font-semibold uppercase tracking-[0.06em] text-white">Admin</span>
+          <span className="rounded-md bg-[#8B6CFF]/20 px-1.5 py-0.5 text-[12px] font-medium text-[#CBC0FF]">Admin</span>
         </div>
-        <div className="mx-3 mb-5 shrink-0 rounded-2xl border border-white/10 bg-white/[.05] p-1.5">
+        <div className="mx-3 mb-4 shrink-0 rounded-[12px] border border-white/[0.09] bg-[#0C0C12] p-1.5">
           <div className="flex items-center gap-2.5 px-1.5 py-1.5">
             <Avatar name={user?.name} />
             <span className="min-w-0 flex-1 leading-tight">
@@ -366,7 +368,7 @@ export function AppLayout({ children, user, counts: initialCounts, me, features 
           <Link
             href="/"
             target="_blank"
-            className="flex items-center justify-center gap-1.5 rounded-lg border border-white/10 py-2 text-[13px] font-medium text-white/75 transition hover:bg-white/10 hover:text-white"
+            className="flex items-center justify-center gap-1.5 rounded-[10px] border border-white/10 py-2 text-[13px] font-medium text-[#CFCDE0] transition hover:bg-white/[0.06] hover:text-white"
           >
             <ArrowUpRight className="h-4 w-4" /> Website
           </Link>
@@ -374,7 +376,7 @@ export function AppLayout({ children, user, counts: initialCounts, me, features 
             type="button"
             onClick={signOut}
             disabled={signingOut}
-            className="flex items-center justify-center gap-1.5 rounded-lg border border-white/10 py-2 text-[13px] font-medium text-white/75 transition hover:bg-[#FDECEC] hover:text-[#C2272D]"
+            className="flex items-center justify-center gap-1.5 rounded-[10px] border border-white/10 py-2 text-[13px] font-medium text-[#CFCDE0] transition hover:bg-[#FF8A80]/[0.12] hover:text-[#FF8A80]"
           >
             <LogOut className="h-4 w-4" /> {signingOut ? "..." : "Sign out"}
           </button>
@@ -382,38 +384,38 @@ export function AppLayout({ children, user, counts: initialCounts, me, features 
       </aside>
 
       {/* Phone / tablet top bar */}
-      <header className="sticky top-0 z-[60] border-b border-[#E9EBF1] bg-white/95 backdrop-blur lg:hidden">
+      <header className="sticky top-0 z-[60] border-b border-white/[0.08] bg-[#060609]/90 backdrop-blur lg:hidden">
         <div className="flex h-16 items-center gap-2.5 px-3 sm:px-5">
           <button
             type="button"
             onClick={() => setOpen((v) => !v)}
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
-            className="relative flex h-10 w-10 items-center justify-center rounded-lg border border-[#E4E7EE] bg-white text-[#0F1222] transition hover:bg-[#F7F8FA]"
+            className="relative flex h-10 w-10 items-center justify-center rounded-[10px] border border-white/[0.1] bg-[#0C0C12] text-[#ECEBF5] transition hover:border-white/20"
           >
             {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-            {!open && hasAlerts && <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-[#5B3DF5] ring-2 ring-white" />}
+            {!open && hasAlerts && <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-[#8B6CFF] ring-2 ring-[#060609]" />}
           </button>
           <Link href="/dashboard" aria-label="Admin home">
-            <BrandLockup tone="dark" />
+            <BrandLockup tone="light" />
           </Link>
           <div className="ml-auto flex items-center gap-2">
             {features.support && (
-              <Link href="/dashboard/support" aria-label="Support chats" className="relative flex h-10 w-10 items-center justify-center rounded-lg border border-[#E4E7EE] text-[#3D4152]">
+              <Link href="/dashboard/support" aria-label="Support chats" className="relative flex h-10 w-10 items-center justify-center rounded-[10px] border border-white/[0.1] bg-[#0C0C12] text-[#CFCDE0]">
                 <MessagesSquare className="h-5 w-5" />
                 {supportWaiting > 0 && (
-                  <span className="absolute -right-1 -top-1 min-w-[18px] rounded-full bg-[#5B3DF5] px-1 text-center text-[10.5px] font-semibold leading-[18px] text-white">{supportWaiting}</span>
+                  <span className="absolute -right-1 -top-1 min-w-[18px] rounded-full bg-[#8B6CFF] px-1 text-center text-[10.5px] font-semibold leading-[18px] text-white">{supportWaiting}</span>
                 )}
               </Link>
             )}
           </div>
         </div>
         {open && (
-          <div className="h-[calc(100dvh-64px)] overflow-y-auto bg-white px-3 pb-10 pt-4 sm:px-5">
-            <div className="mb-4 flex items-center gap-3 rounded-xl border border-[#ECEEF3] bg-[#FAFBFC] p-3">
+          <div className="h-[calc(100dvh-64px)] overflow-y-auto bg-[#060609] px-3 pb-10 pt-4 sm:px-5">
+            <div className="mb-4 flex items-center gap-3 rounded-[12px] border border-white/[0.09] bg-[#0C0C12] p-3">
               <Avatar name={user?.name} size={40} />
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[15px] font-semibold text-[#0F1222]">{user?.name || "Admin"}</span>
+                <span className="block truncate text-[15px] font-semibold text-[#ECEBF5]">{user?.name || "Admin"}</span>
                 <RoleChip team={me.team} />
               </span>
             </div>
@@ -421,14 +423,14 @@ export function AppLayout({ children, user, counts: initialCounts, me, features 
             <div className="mt-3">
               <AdminSearch onNavigate={() => setOpen(false)} />
             </div>
-            <div className="oz-rail mt-5 rounded-2xl p-3">
+            <div className="oz-rail mt-5 rounded-[14px] border border-white/[0.09] p-3">
               <Nav counts={counts} team={me.team} features={features} onNavigate={() => setOpen(false)} large />
             </div>
-            <div className="mt-5 grid grid-cols-2 gap-2 border-t border-[#E9EBF1] pt-4">
-              <Link href="/" className="flex items-center justify-center gap-2 rounded-lg border border-[#E4E7EE] py-3 text-[15px] font-medium text-[#3D4152]">
+            <div className="mt-5 grid grid-cols-2 gap-2 border-t border-white/[0.08] pt-4">
+              <Link href="/" className="flex items-center justify-center gap-2 rounded-[10px] border border-white/[0.1] py-3 text-[15px] font-medium text-[#CFCDE0]">
                 <ArrowUpRight className="h-5 w-5" /> Website
               </Link>
-              <button type="button" onClick={signOut} className="flex items-center justify-center gap-2 rounded-lg border border-[#E4E7EE] py-3 text-[15px] font-medium text-[#3D4152]">
+              <button type="button" onClick={signOut} className="flex items-center justify-center gap-2 rounded-[10px] border border-[#FF8A80]/25 py-3 text-[15px] font-medium text-[#FF8A80]">
                 <LogOut className="h-5 w-5" /> Sign out
               </button>
             </div>
@@ -436,31 +438,30 @@ export function AppLayout({ children, user, counts: initialCounts, me, features 
         )}
       </header>
 
-      <div className="lg:pl-[250px]">
+      <div className="lg:pl-[240px]">
         {/* Desktop top bar */}
-        <div className="sticky top-0 z-30 hidden border-b border-[#E9EBF1] bg-white/85 backdrop-blur-md lg:block">
-          <div className="mx-auto flex h-[72px] max-w-[1440px] items-center gap-4 px-8">
-            <span className="hidden max-w-52 truncate text-sm font-semibold text-oz-body xl:block">{current?.label ?? "Admin"}</span>
-            <div className="min-w-0 max-w-[420px] flex-1">
+        <div className="sticky top-0 z-30 hidden border-b border-white/[0.08] bg-[#060609]/90 backdrop-blur-md lg:block">
+          <div className="mx-auto flex h-16 max-w-[1480px] items-center gap-3 px-7">
+            <div className="min-w-0 max-w-[520px] flex-1">
               <AdminSearch />
             </div>
             <div className="ml-auto flex items-center gap-2.5">
               <Link
                 href="/dashboard#attention"
-                className="flex h-9 items-center gap-2 rounded-lg border border-[#E4E7EE] bg-white px-3 text-[13px] font-medium text-[#3D4152] transition hover:bg-[#F7F8FA]"
+                className="flex h-10 items-center gap-2 rounded-[10px] border border-white/[0.1] bg-[#0C0C12] px-3.5 text-[13.5px] font-medium text-[#CFCDE0] transition hover:border-white/20 hover:text-white"
               >
-                {hasAlerts && <span aria-hidden="true" className="size-2 rounded-full bg-[#5B3DF5]" />}
+                {hasAlerts && <span aria-hidden="true" className="size-2 rounded-full bg-[#8B6CFF]" />}
                 Review queues
               </Link>
               {features.support && (
                 <Link
                   href="/dashboard/support"
                   aria-label="Support chats"
-                  className="relative flex h-9 w-9 items-center justify-center rounded-lg border border-[#E4E7EE] bg-white text-[#3D4152] transition hover:bg-[#F7F8FA]"
+                  className="relative flex h-10 w-10 items-center justify-center rounded-[10px] border border-white/[0.1] bg-[#0C0C12] text-[#CFCDE0] transition hover:border-white/20 hover:text-white"
                 >
                   <MessagesSquare className="h-[18px] w-[18px]" />
                   {supportWaiting > 0 && (
-                    <span className="absolute -right-1.5 -top-1.5 min-w-[18px] rounded-full bg-[#5B3DF5] px-1 text-center text-[10.5px] font-semibold leading-[18px] text-white ring-2 ring-white">
+                    <span className="absolute -right-1.5 -top-1.5 min-w-[18px] rounded-full bg-[#8B6CFF] px-1 text-center text-[10.5px] font-semibold leading-[18px] text-white ring-2 ring-[#060609]">
                       {supportWaiting}
                     </span>
                   )}
@@ -470,7 +471,7 @@ export function AppLayout({ children, user, counts: initialCounts, me, features 
             </div>
           </div>
         </div>
-        <main className="mx-auto max-w-[1440px] px-4 pb-16 pt-5 sm:px-6 sm:pt-6 lg:px-8 lg:pt-8">{children}</main>
+        <main className="mx-auto max-w-[1480px] px-4 pb-16 pt-5 sm:px-6 sm:pt-6 lg:px-7">{children}</main>
       </div>
       <InviteDialog open={inviteOpen} onOpenChange={setInviteOpen} />
     </div>

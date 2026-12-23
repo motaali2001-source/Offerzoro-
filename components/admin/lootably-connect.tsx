@@ -66,12 +66,12 @@ export function LootablyConnectDialog({ open, onOpenChange, setup }: { open: boo
             <Input value={form.countries} onChange={(e) => set({ countries: e.target.value.toUpperCase() })} placeholder="All countries" />
           </Field>
           {result && (
-            <div className={cn("flex gap-2.5 rounded-2xl p-3.5 text-[13px] ring-1 ring-inset", result.ok ? "bg-emerald-50 text-emerald-800 ring-emerald-200" : "bg-rose-50 text-rose-800 ring-rose-200")}>
+            <div className={cn("flex gap-2.5 rounded-2xl p-3.5 text-[13px] ring-1 ring-inset", result.ok ? "bg-[#4BE3B0]/[0.12] text-[#4BE3B0] ring-[#4BE3B0]/30" : "bg-[#FF8A80]/[0.12] text-[#FF8A80] ring-[#FF8A80]/30")}>
               {result.ok ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" /> : <XCircle className="mt-0.5 h-4 w-4 shrink-0" />}
               <div className="min-w-0">
                 <p className="font-medium">{result.text}</p>
                 {result.sample?.map((s) => (
-                  <p key={s} className="truncate text-[12px] text-emerald-700">
+                  <p key={s} className="truncate text-[12px] text-[#4BE3B0]">
                     · {s}
                   </p>
                 ))}
@@ -85,7 +85,7 @@ export function LootablyConnectDialog({ open, onOpenChange, setup }: { open: boo
               type="button"
               variant="ghost"
               disabled={busy !== null}
-              className="text-rose-700 hover:bg-rose-50 hover:text-rose-800"
+              className="text-[#FF8A80] hover:bg-[#FF8A80]/[0.12] hover:text-[#FF8A80]"
               onClick={async () => {
                 if (!window.confirm("Disconnect Lootably? Its offers leave every wall until you connect it again.")) return
                 setBusy("disconnect")
@@ -147,7 +147,7 @@ export function LootablyPanel({ n, onEdit, postback, webhook }: { n: NetworkEntr
   const s = n.lootably
   if (!s) {
     return (
-      <div className="mt-4 rounded-2xl bg-[#F7F5FF] p-4 ring-1 ring-inset ring-[#4C2EE6]/10">
+      <div className="mt-4 rounded-2xl bg-[#8B6CFF]/[0.1] p-4 ring-1 ring-inset ring-[#8B6CFF]/10">
         <p className="text-[14px] font-semibold text-ink">Connect Lootably to pull its offers</p>
         <p className="mt-1 text-[12.5px] leading-relaxed text-muted-foreground">
           You need the API key and placement ID from Lootably&apos;s Offers API page, and the placement&apos;s Postback Secret. OfferZoro fetches the offers, keeps them
@@ -161,24 +161,24 @@ export function LootablyPanel({ n, onEdit, postback, webhook }: { n: NetworkEntr
   }
   return (
     <div className="mt-4 space-y-3">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-2xl bg-[#F7F8FA] px-4 py-3 text-[12.5px] text-muted-foreground ring-1 ring-inset ring-ink/[0.05]">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-2xl bg-white/[0.03] px-4 py-3 text-[12.5px] text-muted-foreground ring-1 ring-inset ring-ink/[0.05]">
         <span>
           Placement <b className="font-mono font-semibold text-ink">{s.placementId}</b>
         </span>
         <span>
           API key <b className="font-mono font-semibold text-ink">{s.keyHint}</b>
         </span>
-        <span className={s.secretSet || s.webhookSecretSet ? "" : "font-semibold text-rose-700"}>
+        <span className={s.secretSet || s.webhookSecretSet ? "" : "font-semibold text-[#FF8A80]"}>
           {s.secretSet ? "Postback Secret saved" : "No Postback Secret"} · {s.webhookSecretSet ? "Webhook Secret saved" : "No Webhook Secret"}
         </span>
         <span>{s.countries === "all" ? "All countries" : s.countries.split(",").join(", ")}</span>
-        <button type="button" onClick={onEdit} className="ml-auto font-semibold text-[#4C2EE6] hover:underline">
+        <button type="button" onClick={onEdit} className="ml-auto font-semibold text-[#B9A9FF] hover:underline">
           Edit
         </button>
       </div>
       <div className="rounded-2xl p-4 ring-1 ring-inset ring-ink/[0.06]">
         <p className="flex items-center gap-1.5 text-[13.5px] font-semibold text-ink">
-          <ShieldCheck className="h-4 w-4 text-emerald-600" /> Postback
+          <ShieldCheck className="h-4 w-4 text-[#4BE3B0]" /> Postback
         </p>
         <ol className="mt-2 list-decimal space-y-1 pl-5 text-[12.5px] leading-relaxed text-muted-foreground marker:font-semibold marker:text-ink">
           <li>
@@ -202,7 +202,7 @@ export function LootablyPanel({ n, onEdit, postback, webhook }: { n: NetworkEntr
             "No postback from Lootably yet."
           )}
         </p>
-        {check && <p className={cn("mt-2 rounded-xl px-3 py-2 text-[12.5px]", check.ok ? "bg-emerald-50 text-emerald-800" : "bg-rose-50 text-rose-800")}>{check.text}</p>}
+        {check && <p className={cn("mt-2 rounded-xl px-3 py-2 text-[12.5px]", check.ok ? "bg-[#4BE3B0]/[0.12] text-[#4BE3B0]" : "bg-[#FF8A80]/[0.12] text-[#FF8A80]")}>{check.text}</p>}
         <Button
           size="sm"
           variant="outline"
@@ -221,7 +221,7 @@ export function LootablyPanel({ n, onEdit, postback, webhook }: { n: NetworkEntr
 
       <div className="rounded-2xl p-4 ring-1 ring-inset ring-ink/[0.06]">
         <p className="flex items-center gap-1.5 text-[13.5px] font-semibold text-ink">
-          <ShieldCheck className="h-4 w-4 text-emerald-600" /> Conversion Webhooks <span className="font-normal text-muted-foreground">(alternative to the postback)</span>
+          <ShieldCheck className="h-4 w-4 text-[#4BE3B0]" /> Conversion Webhooks <span className="font-normal text-muted-foreground">(alternative to the postback)</span>
         </p>
         <ol className="mt-2 list-decimal space-y-1 pl-5 text-[12.5px] leading-relaxed text-muted-foreground marker:font-semibold marker:text-ink">
           <li>
@@ -234,7 +234,7 @@ export function LootablyPanel({ n, onEdit, postback, webhook }: { n: NetworkEntr
           Approved credits the publisher, Rejected takes it back. You can keep the postback on too: the same conversion is counted once.
         </p>
         {webhook && <div className="mt-3">{webhook}</div>}
-        <div className="mt-3 flex items-start gap-3 rounded-xl bg-[#F7F8FA] px-3 py-2.5 ring-1 ring-inset ring-ink/[0.05]">
+        <div className="mt-3 flex items-start gap-3 rounded-xl bg-white/[0.03] px-3 py-2.5 ring-1 ring-inset ring-ink/[0.05]">
           <div className="min-w-0 flex-1">
             <p className="text-[13px] font-semibold text-ink">Credit pending conversions</p>
             <p className="text-[12px] leading-relaxed text-muted-foreground">
@@ -255,7 +255,7 @@ export function LootablyPanel({ n, onEdit, postback, webhook }: { n: NetworkEntr
             }
           />
         </div>
-        {wcheck && <p className={cn("mt-2 rounded-xl px-3 py-2 text-[12.5px]", wcheck.ok ? "bg-emerald-50 text-emerald-800" : "bg-rose-50 text-rose-800")}>{wcheck.text}</p>}
+        {wcheck && <p className={cn("mt-2 rounded-xl px-3 py-2 text-[12.5px]", wcheck.ok ? "bg-[#4BE3B0]/[0.12] text-[#4BE3B0]" : "bg-[#FF8A80]/[0.12] text-[#FF8A80]")}>{wcheck.text}</p>}
         <Button
           size="sm"
           variant="outline"

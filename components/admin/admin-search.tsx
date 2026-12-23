@@ -91,10 +91,10 @@ export function AdminSearch({ dark = false, onNavigate }: { dark?: boolean; onNa
         placeholder="Search publishers, offers, click or transaction IDs"
         aria-label="Search the admin"
         className={cn(
-          "h-11 w-full rounded-full pl-11 pr-10 text-[14px] outline-none transition",
+          "h-11 w-full rounded-[10px] pl-11 pr-10 text-[14px] outline-none transition",
           dark
             ? "bg-white/[0.07] text-white ring-1 ring-inset ring-white/10 placeholder:text-white/35 focus:ring-white/30"
-            : "bg-white text-ink ring-1 ring-inset ring-ink/[0.08] placeholder:text-muted-foreground focus:ring-brand-400",
+            : "bg-[#0C0C12] text-[#ECEBF5] ring-1 ring-inset ring-white/10 placeholder:text-[#8A889C] focus:ring-[#8B6CFF]/70",
         )}
       />
       {pending ? (
@@ -108,7 +108,7 @@ export function AdminSearch({ dark = false, onNavigate }: { dark?: boolean; onNa
       )}
 
       {open && q.trim().length >= 2 && (
-        <div className="absolute left-0 right-0 top-[calc(100%+8px)] z-50 max-h-[420px] overflow-y-auto rounded-xl bg-white p-2 text-ink shadow-[0_30px_80px_-30px_rgba(28,20,66,0.5)] ring-1 ring-ink/[0.08]">
+        <div className="absolute left-0 right-0 top-[calc(100%+8px)] z-50 max-h-[420px] overflow-y-auto rounded-[12px] bg-[#111118] p-2 text-[#ECEBF5] shadow-[0_30px_80px_-30px_rgba(0,0,0,0.9)] ring-1 ring-white/10">
           {results.length === 0 ? (
             <p className="px-3 py-6 text-center text-sm text-muted-foreground">{pending ? "Searching..." : "No matches"}</p>
           ) : (
@@ -120,16 +120,16 @@ export function AdminSearch({ dark = false, onNavigate }: { dark?: boolean; onNa
                   type="button"
                   onMouseEnter={() => setActive(i)}
                   onClick={() => go(r)}
-                  className={cn("flex w-full items-center gap-3 rounded-3xl px-3 py-2.5 text-left", i === active && "bg-canvas")}
+                  className={cn("flex w-full items-center gap-3 rounded-[10px] px-3 py-2.5 text-left", i === active && "bg-white/[0.06]")}
                 >
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[#8B6CFF]/[0.14] text-[#CBC0FF]">
                     <Icon className="h-4 w-4" />
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[14px] font-medium">{r.title}</span>
                     <span className="block truncate text-[12px] text-muted-foreground">{r.subtitle}</span>
                   </span>
-                  <span className="shrink-0 rounded-full bg-canvas px-2 py-0.5 text-[11px] text-muted-foreground">{LABELS[r.type]}</span>
+                  <span className="shrink-0 rounded-md bg-white/[0.06] px-2 py-0.5 text-[11.5px] text-[#A3A1B5]">{LABELS[r.type]}</span>
                 </button>
               )
             })

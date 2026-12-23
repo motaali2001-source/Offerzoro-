@@ -28,8 +28,8 @@ export function SupportNameBar({ userId, initial }: { userId: string; initial: s
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl bg-white px-4 py-3 text-[13.5px] ring-1 ring-[#0F1222]/[0.06]">
-      <ShieldCheck className="h-4 w-4 shrink-0 text-[#12B76A]" />
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl bg-[#0C0C12] px-4 py-3 text-[13.5px] ring-1 ring-white/[0.09]">
+      <ShieldCheck className="h-4 w-4 shrink-0 text-[#4BE3B0]" />
       {editing ? (
         <form
           className="flex flex-1 flex-wrap items-center gap-2"
@@ -38,7 +38,7 @@ export function SupportNameBar({ userId, initial }: { userId: string; initial: s
             save()
           }}
         >
-          <span className="text-[#5F6479]">Publishers see you as</span>
+          <span className="text-[#A3A1B5]">Publishers see you as</span>
           <Input value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={24} className="h-9 w-40" autoFocus aria-label="Support name" />
           <Button type="submit" size="sm" disabled={busy}>
             {busy ? <Loader2 className="animate-spin" /> : <Check />} Save
@@ -57,8 +57,8 @@ export function SupportNameBar({ userId, initial }: { userId: string; initial: s
         </form>
       ) : (
         <>
-          <p className="min-w-0 flex-1 text-[#5F6479]">
-            Publishers see you as <b className="font-semibold text-[#0F1222]">{name}</b> from OfferZoro Support, never your name or email.
+          <p className="min-w-0 flex-1 text-[#A3A1B5]">
+            Publishers see you as <b className="font-semibold text-[#ECEBF5]">{name}</b> from OfferZoro Support, never your name or email.
           </p>
           <Button size="sm" variant="outline" onClick={() => setEditing(true)}>
             <Pencil /> Change

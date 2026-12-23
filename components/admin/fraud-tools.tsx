@@ -55,7 +55,7 @@ export function FraudSignalsView({ data }: { data: FraudToolsData }) {
               <span className="text-oz-body">{b.label}</span>
               <span className="relative h-6 overflow-hidden rounded-md bg-oz-soft">
                 <span
-                  className={cn("absolute inset-y-0 left-0 rounded-md", b.key === "lt10s" || b.key === "lt30s" ? "bg-[#D9534F]" : "bg-[#8A94A8]")}
+                  className={cn("absolute inset-y-0 left-0 rounded-md", b.key === "lt10s" || b.key === "lt30s" ? "bg-[#E5484D]" : "bg-[#8A94A8]")}
                   style={{ width: `${(b.conversions / maxN) * 100}%` }}
                 />
                 <span className="absolute inset-y-0 left-2 flex items-center text-[12px] font-semibold tabular-nums text-oz-ink">{int(b.conversions)}</span>
@@ -307,7 +307,7 @@ export function BlocksPanel({ data }: { data: FraudToolsData }) {
                   key={k}
                   type="button"
                   onClick={() => setD({ ...d, kind: k })}
-                  className={cn("flex-1 rounded-full py-1.5 text-[13px] font-semibold", d.kind === k ? "bg-white text-oz-ink shadow-sm" : "text-oz-muted")}
+                  className={cn("flex-1 rounded-full py-1.5 text-[13px] font-semibold", d.kind === k ? "bg-[#0C0C12] text-oz-ink shadow-sm" : "text-oz-muted")}
                 >
                   {k === "ip" ? "An IP" : k === "sub" ? "A sub ID" : "Publisher on an offer"}
                 </button>

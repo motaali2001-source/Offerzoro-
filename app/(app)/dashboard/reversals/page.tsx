@@ -59,7 +59,7 @@ export default async function ReversalsPage({ searchParams }: { searchParams: Pr
               href={x.id === "overview" ? `/dashboard/reversals?from=${data.report.from}&to=${data.report.to}` : `/dashboard/reversals?tab=${x.id}`}
               role="tab"
               aria-selected={tab === x.id}
-              className={cn("flex items-center gap-1.5 rounded-full px-4 py-2 text-[13.5px] font-semibold", tab === x.id ? "bg-white text-oz-ink shadow-[0_1px_2px_rgba(16,24,40,0.08)]" : "text-oz-muted hover:text-oz-ink")}
+              className={cn("flex items-center gap-1.5 rounded-full px-4 py-2 text-[13.5px] font-semibold", tab === x.id ? "bg-[#0C0C12] text-oz-ink shadow-[0_1px_2px_rgba(16,24,40,0.08)]" : "text-oz-muted hover:text-oz-ink")}
             >
               {x.label}
               {x.id === "rules" && openAlerts > 0 && <span className="rounded-full bg-oz-bad px-1.5 text-[11px] font-bold leading-[18px] text-white">{openAlerts}</span>}

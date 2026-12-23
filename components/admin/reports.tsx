@@ -34,7 +34,7 @@ function Change({ now, before }: { now: number; before: number }) {
   const p = Math.round(((now - before) / before) * 100)
   if (p === 0) return <span>Same as the period before</span>
   return (
-    <span className={cn("inline-flex items-center gap-0.5", p > 0 ? "text-[#047857]" : "text-[#C2272D]")}>
+    <span className={cn("inline-flex items-center gap-0.5", p > 0 ? "text-[#4BE3B0]" : "text-[#FF8A80]")}>
       {p > 0 ? <ArrowUpRight className="h-3.5 w-3.5" /> : <ArrowDownRight className="h-3.5 w-3.5" />}
       {Math.abs(p)}% vs the period before
     </span>
@@ -179,7 +179,7 @@ export function AdminReports() {
       <button
         type="button"
         onClick={() => setSort((s) => ({ key: k, desc: s.key === k ? !s.desc : true }))}
-        className={cn("inline-flex items-center gap-1 hover:text-[#0F1222]", sort.key === k && "text-[#0F1222]")}
+        className={cn("inline-flex items-center gap-1 hover:text-[#ECEBF5]", sort.key === k && "text-[#ECEBF5]")}
       >
         {children}
         {sort.key === k && <span aria-hidden="true">{sort.desc ? "↓" : "↑"}</span>}
@@ -212,7 +212,7 @@ export function AdminReports() {
               }}
               className={cn(
                 "rounded-md px-3 py-1.5 text-[13px] font-medium transition-colors",
-                days === pr.days ? "bg-[#0F1222] text-white" : "text-[#5F6479] hover:text-[#0F1222]",
+                days === pr.days ? "bg-[#8B6CFF] text-white" : "text-[#A3A1B5] hover:text-[#ECEBF5]",
               )}
             >
               {pr.label}
@@ -228,23 +228,23 @@ export function AdminReports() {
           }}
         >
           <Input type="date" aria-label="From" value={custom.start} onChange={(e) => setCustom((c) => ({ ...c, start: e.target.value }))} className="h-9 w-[150px]" />
-          <span className="text-[13px] text-[#8A8FA3]">to</span>
+          <span className="text-[13px] text-[#8A889C]">to</span>
           <Input type="date" aria-label="To" value={custom.end} onChange={(e) => setCustom((c) => ({ ...c, end: e.target.value }))} className="h-9 w-[150px]" />
           <Button type="submit" variant="outline" size="sm" disabled={!custom.start || !custom.end || custom.start > custom.end}>
             Apply
           </Button>
         </form>
-        {loading && <Loader2 className="h-4 w-4 animate-spin text-[#8A8FA3]" aria-label="Loading" />}
+        {loading && <Loader2 className="h-4 w-4 animate-spin text-[#8A889C]" aria-label="Loading" />}
         {report && (
-          <span className="ml-auto text-[12.5px] text-[#5F6479]">
+          <span className="ml-auto text-[12.5px] text-[#A3A1B5]">
             {report.range.start === report.range.end ? report.range.start : `${report.range.start} → ${report.range.end}`}
           </span>
         )}
       </div>
 
       {report && (
-        <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[#E6E8EF] bg-white p-2.5">
-          <span className="flex items-center gap-1.5 pl-1 text-[12.5px] font-medium text-[#5F6479]">
+        <div className="flex flex-wrap items-center gap-2 rounded-xl border border-white/[0.09] bg-[#0C0C12] p-2.5">
+          <span className="flex items-center gap-1.5 pl-1 text-[12.5px] font-medium text-[#A3A1B5]">
             <ListFilter className="h-4 w-4" /> Filter
           </span>
           {[
@@ -283,7 +283,7 @@ export function AdminReports() {
               value={f.value}
               onChange={(e) => f.onChange(e.target.value)}
               disabled={loading}
-              className={cn("h-9 max-w-[220px] rounded-lg border bg-white px-2.5 text-[13px]", f.value ? "border-[#5B3DF5] font-medium text-[#3B22C9]" : "border-[#E4E7EE] text-[#3D4152]")}
+              className={cn("h-9 max-w-[220px] rounded-lg border bg-[#0C0C12] px-2.5 text-[13px]", f.value ? "border-[#8B6CFF] font-medium text-[#CBC0FF]" : "border-white/[0.1] text-[#CFCDE0]")}
             >
               {f.options.map(([v, l]) => (
                 <option key={v || "all"} value={v}>
@@ -293,14 +293,14 @@ export function AdminReports() {
             </select>
           ))}
           {activeFilters.length > 0 && (
-            <button type="button" onClick={() => load(period, {})} className="ml-auto inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-[#5F6479] hover:bg-[#F4F5F8] hover:text-[#0F1222]">
+            <button type="button" onClick={() => load(period, {})} className="ml-auto inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-[#A3A1B5] hover:bg-white/[0.04] hover:text-[#ECEBF5]">
               <X className="h-3.5 w-3.5" /> Clear filters
             </button>
           )}
         </div>
       )}
 
-      {error && <p className="rounded-lg border border-[#F6C9CB] bg-[#FDECEC] px-4 py-3 text-[13.5px] text-[#C2272D]">{error}</p>}
+      {error && <p className="rounded-lg border border-[#FF8A80]/30 bg-[#FF8A80]/[0.12] px-4 py-3 text-[13.5px] text-[#FF8A80]">{error}</p>}
 
       {!report || !t || !p ? (
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -338,7 +338,7 @@ export function AdminReports() {
                 key={f.key}
                 type="button"
                 onClick={() => refilter({ [f.key]: null })}
-                className="inline-flex items-center gap-1 rounded-full bg-[#F2F0FF] px-3 py-1 font-medium text-[#3B22C9] hover:bg-[#E7E2FF]"
+                className="inline-flex items-center gap-1 rounded-full bg-[#8B6CFF]/[0.12] px-3 py-1 font-medium text-[#CBC0FF] hover:bg-[#8B6CFF]/[0.16]"
                 aria-label={`Remove ${f.label}`}
               >
                 {f.label} <X className="h-3.5 w-3.5" />
@@ -370,7 +370,7 @@ export function AdminReports() {
                     role="tab"
                     aria-selected={tab === k}
                     onClick={() => setTab(k)}
-                    className={cn("shrink-0 whitespace-nowrap rounded-md px-3 py-1.5 text-[13px] font-medium", tab === k ? "bg-[#0F1222] text-white" : "text-[#5F6479] hover:text-[#0F1222]")}
+                    className={cn("shrink-0 whitespace-nowrap rounded-md px-3 py-1.5 text-[13px] font-medium", tab === k ? "bg-[#8B6CFF] text-white" : "text-[#A3A1B5] hover:text-[#ECEBF5]")}
                   >
                     {label}
                   </button>
@@ -382,9 +382,9 @@ export function AdminReports() {
             {rows.length === 0 ? (
               <EmptyState icon={BarChart3} title="Nothing in this period" description="Clicks and conversions show up here as they happen." className="py-10" />
             ) : (
-              <div className="overflow-x-auto border-t border-[#EEF0F4]">
+              <div className="overflow-x-auto border-t border-white/[0.08]">
                 <table className="oz-report-table w-full min-w-[950px] text-[13.5px]">
-                  <thead className="bg-[#F9FAFB] text-[12px] text-[#5F6479]">
+                  <thead className="bg-white/[0.025] text-[12px] text-[#A3A1B5]">
                     <tr>
                       <th className="px-5 py-2.5 text-left font-medium">{tab === "offer" ? "Offer" : tab === "publisher" ? "Publisher" : tab === "country" ? "Country" : tab === "network" ? "Network" : "Day"}</th>
                       <SortHead k="clicks">Clicks</SortHead>
@@ -398,16 +398,16 @@ export function AdminReports() {
                       <th className="w-20 px-5 py-2.5" />
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#EEF0F4]">
+                  <tbody className="divide-y divide-white/[0.08]">
                     {rows.map((r) => {
                       const href = tab === "offer" ? `/dashboard/offers/${r.key}` : tab === "publisher" ? `/dashboard/affiliates/${r.key}` : null
                       const name = (
                         <span className="flex min-w-0 items-center gap-2.5">
                           {tab === "offer" && <OfferIcon src={r.image} name={r.label} className="h-7 w-7 shrink-0 rounded-md text-[11px]" />}
                           <span className="min-w-0">
-                            <span className="block truncate font-medium text-[#0F1222]">{r.label}</span>
+                            <span className="block truncate font-medium text-[#ECEBF5]">{r.label}</span>
                             {(r.sub || r.pending > 0) && (
-                              <span className="block truncate text-[12px] text-[#8A8FA3]">
+                              <span className="block truncate text-[12px] text-[#8A889C]">
                                 {[r.sub, r.pending > 0 ? `${formatMoney(r.pending)} pending` : null].filter(Boolean).join(" · ")}
                               </span>
                             )}
@@ -415,10 +415,10 @@ export function AdminReports() {
                         </span>
                       )
                       return (
-                        <tr key={r.key} className="hover:bg-[#F9FAFB]">
+                        <tr key={r.key} className="hover:bg-white/[0.025]">
                           <td className="max-w-[320px] px-5 py-2.5">
                             {href && /^\d+$/.test(r.key) ? (
-                              <Link href={href} className="hover:text-[#4C2EE6]">
+                              <Link href={href} className="hover:text-[#B9A9FF]">
                                 {name}
                               </Link>
                             ) : (
@@ -431,9 +431,9 @@ export function AdminReports() {
                             {r.reversed && r.key !== "??" ? <Link className="text-oz-bad underline underline-offset-4" href={conversionsHref(r, "chargeback")} aria-label={`View ${r.reversed} chargebacks for ${r.label}`}>{r.reversed}</Link> : r.reversed}
                           </td>
                           <td className="px-3 py-2.5 text-right tabular-nums">{pct(r.cr)}</td>
-                          <td className="px-3 py-2.5 text-right font-semibold tabular-nums text-[#0F1222]">{formatMoney(r.revenue)}</td>
+                          <td className="px-3 py-2.5 text-right font-semibold tabular-nums text-[#ECEBF5]">{formatMoney(r.revenue)}</td>
                           <td className="px-3 py-2.5 text-right tabular-nums">{formatMoney(r.earnings)}</td>
-                          <td className="px-3 py-2.5 text-right tabular-nums text-[#047857]">{formatMoney(r.margin)}</td>
+                          <td className="px-3 py-2.5 text-right tabular-nums text-[#4BE3B0]">{formatMoney(r.margin)}</td>
                           <td className="px-3 py-2.5 text-right tabular-nums">{epc(r.epc)}</td>
                           <td className="px-5 py-2.5">
                             <span className="flex justify-end gap-0.5">
@@ -441,7 +441,7 @@ export function AdminReports() {
                                 <button
                                   type="button"
                                   onClick={() => refilter(drill(r)!)}
-                                  className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[#8A8FA3] hover:bg-[#F2F0FF] hover:text-[#3B22C9]"
+                                  className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[#8A889C] hover:bg-[#8B6CFF]/[0.12] hover:text-[#CBC0FF]"
                                   title={`Only ${r.label}`}
                                   aria-label={`Filter to ${r.label}`}
                                 >
@@ -450,7 +450,7 @@ export function AdminReports() {
                               )}
                               <Link
                                 href={conversionsHref(r)}
-                                className="inline-flex h-7 items-center rounded-md px-1.5 text-[12px] font-medium text-[#8A8FA3] hover:bg-[#F4F5F8] hover:text-[#0F1222]"
+                                className="inline-flex h-7 items-center rounded-md px-1.5 text-[12px] font-medium text-[#8A889C] hover:bg-white/[0.04] hover:text-[#ECEBF5]"
                                 title="See these conversions"
                               >
                                 Conv.

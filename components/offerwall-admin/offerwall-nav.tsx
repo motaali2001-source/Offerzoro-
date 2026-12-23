@@ -22,7 +22,7 @@ export function OfferwallNav({ active }: { active: OfferwallSection }) {
           aria-current={active === item.key ? "page" : undefined}
           className={cn(
             "pressable shrink-0 rounded-full px-4 py-2 text-[13.5px] font-semibold ring-1 ring-inset transition-colors",
-            active === item.key ? "bg-[#0F1222] text-white ring-[#0F1222]" : "bg-white text-[#0F1222] ring-[#0F1222]/10 hover:bg-[#F7F8FA]",
+            active === item.key ? "bg-[#8B6CFF] text-white ring-white/30" : "bg-[#0C0C12] text-[#ECEBF5] ring-white/10 hover:bg-white/[0.03]",
           )}
         >
           {item.label}

@@ -53,7 +53,7 @@ export function PublisherActions({ id, userId, status }: { id: number; userId: s
           <Button onClick={() => change("active")} disabled={busy} className="bg-emerald-600 shadow-none hover:bg-emerald-500">
             {busy ? <Loader2 className="animate-spin" /> : <Check />} Approve
           </Button>
-          <Button variant="outline" onClick={() => change("rejected", "Reject this application?")} disabled={busy} className="text-rose-600">
+          <Button variant="outline" onClick={() => change("rejected", "Reject this application?")} disabled={busy} className="text-[#FF8A80]">
             <X /> Reject
           </Button>
         </>
@@ -99,22 +99,22 @@ export function BalanceCheck({ id, initial, paidOut, open }: { id: number; initi
     <div id="balance" className="scroll-mt-24 space-y-3">
       <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {[
-          { label: "Available to withdraw", value: formatMoney(row.stored.available), tone: row.stored.available < 0 ? "text-[#C2272D]" : "text-[#0F1222]" },
-          { label: "Pending approval", value: formatMoney(row.stored.pending), tone: "text-[#0F1222]" },
-          { label: "Payout requests", value: formatMoney(open.amount), hint: `${open.count} open`, tone: "text-[#0F1222]" },
-          { label: "Paid out, all time", value: formatMoney(paidOut), tone: "text-[#0F1222]" },
+          { label: "Available to withdraw", value: formatMoney(row.stored.available), tone: row.stored.available < 0 ? "text-[#FF8A80]" : "text-[#ECEBF5]" },
+          { label: "Pending approval", value: formatMoney(row.stored.pending), tone: "text-[#ECEBF5]" },
+          { label: "Payout requests", value: formatMoney(open.amount), hint: `${open.count} open`, tone: "text-[#ECEBF5]" },
+          { label: "Paid out, all time", value: formatMoney(paidOut), tone: "text-[#ECEBF5]" },
         ].map((m) => (
-          <div key={m.label} className="rounded-lg border border-[#EEF0F4] px-3 py-2.5">
-            <dt className="truncate text-[12px] text-[#5F6479]">{m.label}</dt>
+          <div key={m.label} className="rounded-lg border border-white/[0.08] px-3 py-2.5">
+            <dt className="truncate text-[12px] text-[#A3A1B5]">{m.label}</dt>
             <dd className={cn("mt-0.5 truncate text-[17px] font-semibold tabular-nums", m.tone)}>{m.value}</dd>
-            {m.hint && <dd className="text-[11.5px] text-[#8A8FA3]">{m.hint}</dd>}
+            {m.hint && <dd className="text-[11.5px] text-[#8A889C]">{m.hint}</dd>}
           </div>
         ))}
       </dl>
       {off ? (
-        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-[#F6DCA5] bg-[#FEF5E2] px-4 py-3">
-          <Scale className="h-5 w-5 shrink-0 text-[#9A5B00]" />
-          <p className="min-w-0 flex-1 text-[13px] text-[#6B4100]">
+        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-[#FFC857]/30 bg-[#FFC857]/[0.12] px-4 py-3">
+          <Scale className="h-5 w-5 shrink-0 text-[#FFC857]" />
+          <p className="min-w-0 flex-1 text-[13px] text-[#FFC857]">
             From conversions and payouts, available should be <b className="font-semibold">{formatMoney(row.expected.available)}</b> and pending{" "}
             <b className="font-semibold">{formatMoney(row.expected.pending)}</b>. The stored balance is off by{" "}
             <b className="font-semibold">
@@ -128,7 +128,7 @@ export function BalanceCheck({ id, initial, paidOut, open }: { id: number; initi
           </Button>
         </div>
       ) : (
-        <p className="flex items-center gap-1.5 text-[12.5px] text-[#047857]">
+        <p className="flex items-center gap-1.5 text-[12.5px] text-[#4BE3B0]">
           <Check className="h-3.5 w-3.5" /> Balance matches approved earnings minus payouts.
         </p>
       )}

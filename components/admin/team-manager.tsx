@@ -34,8 +34,8 @@ export function RoleChip({ team, className }: { team: Team; className?: string }
 function CopyLink({ link }: { link: string }) {
   const [copied, setCopied] = useState(false)
   return (
-    <div className="flex items-center gap-2 rounded-xl border border-[#E4E7EE] bg-[#F7F8FA] p-1.5 pl-3">
-      <span className="min-w-0 flex-1 truncate font-mono text-[12px] text-[#3D4152]">{link}</span>
+    <div className="flex items-center gap-2 rounded-xl border border-white/[0.1] bg-white/[0.03] p-1.5 pl-3">
+      <span className="min-w-0 flex-1 truncate font-mono text-[12px] text-[#CFCDE0]">{link}</span>
       <Button
         size="sm"
         variant="outline"
@@ -106,26 +106,26 @@ export function InviteDialog({ open, onOpenChange }: { open: boolean; onOpenChan
             }}
           >
             <label className="block space-y-1.5">
-              <span className="text-[13px] font-medium text-[#3D4152]">Email</span>
+              <span className="text-[13px] font-medium text-[#CFCDE0]">Email</span>
               <Input type="email" required autoFocus value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@company.com" />
             </label>
             <fieldset className="space-y-2">
-              <legend className="mb-1.5 text-[13px] font-medium text-[#3D4152]">Role</legend>
+              <legend className="mb-1.5 text-[13px] font-medium text-[#CFCDE0]">Role</legend>
               {TEAMS.map((t) => (
                 <label
                   key={t}
                   className={cn(
                     "flex cursor-pointer items-start gap-3 rounded-xl border p-3 transition-colors",
-                    team === t ? "border-[#5B3DF5] bg-[#F7F5FF] ring-1 ring-[#5B3DF5]" : "border-[#E4E7EE] hover:bg-[#F9FAFB]",
+                    team === t ? "border-[#8B6CFF] bg-[#8B6CFF]/[0.1] ring-1 ring-[#8B6CFF]" : "border-white/[0.1] hover:bg-white/[0.025]",
                   )}
                 >
-                  <input type="radio" name="team" value={t} checked={team === t} onChange={() => setTeam(t)} className="mt-1 accent-[#5B3DF5]" />
+                  <input type="radio" name="team" value={t} checked={team === t} onChange={() => setTeam(t)} className="mt-1 accent-[#B9A9FF]" />
                   <span className="min-w-0">
-                    <span className="flex items-center gap-2 text-[14px] font-semibold text-[#0F1222]">
+                    <span className="flex items-center gap-2 text-[14px] font-semibold text-[#ECEBF5]">
                       {TEAM_INFO[t].label}
-                      {t === "owner" && <span className="text-[11.5px] font-medium text-[#C2272D]">Full control</span>}
+                      {t === "owner" && <span className="text-[11.5px] font-medium text-[#FF8A80]">Full control</span>}
                     </span>
-                    <span className="block text-[12.5px] text-[#5F6479]">{TEAM_INFO[t].description}</span>
+                    <span className="block text-[12.5px] text-[#A3A1B5]">{TEAM_INFO[t].description}</span>
                   </span>
                 </label>
               ))}
@@ -165,12 +165,12 @@ export function TeamManager({ initial }: { initial: { members: TeamMember[]; inv
     <div className="space-y-5">
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {TEAMS.map((t) => (
-          <div key={t} className="rounded-2xl border border-[#E6E8EF] bg-white p-4 shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
+          <div key={t} className="rounded-2xl border border-white/[0.09] bg-[#0C0C12] p-4 shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
             <div className="flex items-center justify-between">
               <RoleChip team={t} />
-              <span className="text-[22px] font-semibold tabular-nums text-[#0F1222]">{counts[t]}</span>
+              <span className="text-[22px] font-semibold tabular-nums text-[#ECEBF5]">{counts[t]}</span>
             </div>
-            <p className="mt-2 line-clamp-2 text-[12.5px] leading-relaxed text-[#5F6479]">{TEAM_INFO[t].description}</p>
+            <p className="mt-2 line-clamp-2 text-[12.5px] leading-relaxed text-[#A3A1B5]">{TEAM_INFO[t].description}</p>
           </div>
         ))}
       </div>
@@ -185,35 +185,35 @@ export function TeamManager({ initial }: { initial: { members: TeamMember[]; inv
         }
         bodyClassName="px-0 pb-1"
       >
-        <ul className="divide-y divide-[#EEF0F4] border-t border-[#EEF0F4]">
+        <ul className="divide-y divide-white/[0.08] border-t border-white/[0.08]">
           {members.map((m) => (
             <li key={m.userId} className="flex flex-wrap items-center gap-3 px-5 py-3.5">
               <span className="relative">
-                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-[#5B3DF5] to-[#8C70FF] text-[13px] font-semibold text-white">
+                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-[#8B6CFF] to-[#8B6CFF] text-[13px] font-semibold text-white">
                   {initials(m.name)}
                 </span>
                 <span
-                  className={cn("absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full ring-2 ring-white", m.online && m.available ? "bg-[#12B76A]" : m.online ? "bg-[#F79009]" : "bg-[#C5C9D3]")}
+                  className={cn("absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full ring-2 ring-[#060609]", m.online && m.available ? "bg-[#4BE3B0]" : m.online ? "bg-[#FFC857]" : "bg-white/[0.2]")}
                   title={m.online ? (m.available ? "Online" : "Away") : "Offline"}
                 />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="flex items-center gap-2 text-[14.5px] font-semibold text-[#0F1222]">
+                <span className="flex items-center gap-2 text-[14.5px] font-semibold text-[#ECEBF5]">
                   <span className="truncate">{m.name}</span>
-                  {m.isMe && <span className="text-[12px] font-medium text-[#8A8FA3]">(you)</span>}
+                  {m.isMe && <span className="text-[12px] font-medium text-[#8A889C]">(you)</span>}
                 </span>
-                <span className="block truncate text-[12.5px] text-[#5F6479]">
-                  {m.email} · {m.online && !m.available ? "Away" : seen(m.lastSeenAt)} · publishers see <b className="font-medium text-[#0F1222]">{m.supportName}</b>
+                <span className="block truncate text-[12.5px] text-[#A3A1B5]">
+                  {m.email} · {m.online && !m.available ? "Away" : seen(m.lastSeenAt)} · publishers see <b className="font-medium text-[#ECEBF5]">{m.supportName}</b>
                 </span>
               </span>
-              <span className="hidden text-right text-[12.5px] text-[#5F6479] sm:block">
-                <b className="font-semibold tabular-nums text-[#0F1222]">{m.openChats}</b> open chat{m.openChats === 1 ? "" : "s"}
+              <span className="hidden text-right text-[12.5px] text-[#A3A1B5] sm:block">
+                <b className="font-semibold tabular-nums text-[#ECEBF5]">{m.openChats}</b> open chat{m.openChats === 1 ? "" : "s"}
               </span>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <button type="button" className="flex items-center gap-1.5 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-[#5B3DF5]/40" disabled={busy}>
+                  <button type="button" className="flex items-center gap-1.5 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-[#8B6CFF]/40" disabled={busy}>
                     <RoleChip team={m.team} />
-                    <MoreHorizontal className="h-4 w-4 text-[#8A8FA3]" />
+                    <MoreHorizontal className="h-4 w-4 text-[#8A889C]" />
                   </button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-56">
@@ -236,7 +236,7 @@ export function TeamManager({ initial }: { initial: { members: TeamMember[]; inv
                     <>
                       <DropdownMenuSeparator />
                       <DropdownMenuItem
-                        className="text-[#C2272D] focus:text-[#C2272D]"
+                        className="text-[#FF8A80] focus:text-[#FF8A80]"
                         onSelect={() => {
                           if (confirm(`Remove ${m.name} from the admin team? They'll be signed out and lose admin access.`)) {
                             act(() => removeMember(m.userId), `${m.name} was removed`)
@@ -256,20 +256,20 @@ export function TeamManager({ initial }: { initial: { members: TeamMember[]; inv
 
       <Panel title="Pending invites" description="Invites expire after 7 days. A new link replaces the old one." bodyClassName="px-0 pb-1">
         {invites.length === 0 ? (
-          <p className="mx-5 mb-4 rounded-xl bg-[#F7F8FA] px-4 py-4 text-center text-[13px] text-[#5F6479]">No pending invites.</p>
+          <p className="mx-5 mb-4 rounded-xl bg-white/[0.03] px-4 py-4 text-center text-[13px] text-[#A3A1B5]">No pending invites.</p>
         ) : (
-          <ul className="divide-y divide-[#EEF0F4] border-t border-[#EEF0F4]">
+          <ul className="divide-y divide-white/[0.08] border-t border-white/[0.08]">
             {invites.map((i) => (
               <li key={i.id} className="space-y-2 px-5 py-3">
                 <div className="flex flex-wrap items-center gap-3">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F2F3F7] text-[#5F6479]">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/[0.04] text-[#A3A1B5]">
                     <Mail className="h-4 w-4" />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[14px] font-medium text-[#0F1222]">{i.email}</span>
-                    <span className="block text-[12.5px] text-[#5F6479]">
+                    <span className="block truncate text-[14px] font-medium text-[#ECEBF5]">{i.email}</span>
+                    <span className="block text-[12.5px] text-[#A3A1B5]">
                       {i.invitedBy ? `Invited by ${i.invitedBy} · ` : ""}
-                      {i.expired ? <span className="text-[#C2272D]">Expired</span> : `Expires ${new Date(i.expiresAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}`}
+                      {i.expired ? <span className="text-[#FF8A80]">Expired</span> : `Expires ${new Date(i.expiresAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}`}
                     </span>
                   </span>
                   <RoleChip team={i.team} />

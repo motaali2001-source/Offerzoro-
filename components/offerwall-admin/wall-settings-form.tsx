@@ -63,10 +63,10 @@ export function WallSettingsForm({ wall }: { wall: WallDetail["wall"] }) {
   return (
     <Panel title="Wall settings" description="You can change any of these on the publisher's behalf. They see the change straight away.">
       <div className="space-y-5">
-        <div className="flex items-center justify-between gap-3 rounded-2xl bg-[#F7F8FA] px-4 py-3">
+        <div className="flex items-center justify-between gap-3 rounded-2xl bg-white/[0.03] px-4 py-3">
           <div>
-            <p className="text-[14px] font-semibold text-[#0F1222]">{form.isActive ? "Live" : "Paused"}</p>
-            <p className="text-[12.5px] text-[#5F6479]">A paused wall shows no offers to its users.</p>
+            <p className="text-[14px] font-semibold text-[#ECEBF5]">{form.isActive ? "Live" : "Paused"}</p>
+            <p className="text-[12.5px] text-[#A3A1B5]">A paused wall shows no offers to its users.</p>
           </div>
           <Switch checked={form.isActive} onCheckedChange={(v) => set("isActive", v)} aria-label="Wall is live" />
         </div>
@@ -93,11 +93,11 @@ export function WallSettingsForm({ wall }: { wall: WallDetail["wall"] }) {
                 type="color"
                 value={form.primaryColor}
                 onChange={(e) => set("primaryColor", e.target.value)}
-                className="h-11 w-14 cursor-pointer rounded-xl border border-[#DFE2EA] bg-white p-1"
+                className="h-11 w-14 cursor-pointer rounded-xl border border-white/[0.1] bg-[#0C0C12] p-1"
                 aria-label="Accent colour"
               />
               <Input value={form.primaryColor} onChange={(e) => set("primaryColor", e.target.value)} className="font-mono" aria-label="Accent colour hex" />
-              <select value={form.theme} onChange={(e) => set("theme", e.target.value)} className="h-11 rounded-xl border border-[#DFE2EA] bg-[#F7F8FA] px-3 text-[14px]" aria-label="Theme">
+              <select value={form.theme} onChange={(e) => set("theme", e.target.value)} className="h-11 rounded-xl border border-white/[0.1] bg-white/[0.03] px-3 text-[14px]" aria-label="Theme">
                 <option value="dark">Dark</option>
                 <option value="light">Light</option>
               </select>
@@ -113,7 +113,7 @@ export function WallSettingsForm({ wall }: { wall: WallDetail["wall"] }) {
                 key={m}
                 type="button"
                 onClick={() => set("postbackUrl", form.postbackUrl + m)}
-                className="rounded-lg bg-[#F5F2FF] px-2 py-0.5 font-mono text-[11.5px] text-[#0F1222]/80 hover:bg-[#ECE6FD]"
+                className="rounded-lg bg-[#8B6CFF]/[0.12] px-2 py-0.5 font-mono text-[11.5px] text-[#CFCDE0] hover:bg-[#ECE6FD]"
               >
                 {m}
               </button>
@@ -134,9 +134,9 @@ export function WallSettingsForm({ wall }: { wall: WallDetail["wall"] }) {
 function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
   return (
     <label className="block min-w-0">
-      <span className="text-[12.5px] font-medium text-[#5F6479]">{label}</span>
+      <span className="text-[12.5px] font-medium text-[#A3A1B5]">{label}</span>
       <div className="mt-1">{children}</div>
-      {hint && <span className="mt-1 block text-[12px] text-[#5F6479]">{hint}</span>}
+      {hint && <span className="mt-1 block text-[12px] text-[#A3A1B5]">{hint}</span>}
     </label>
   )
 }

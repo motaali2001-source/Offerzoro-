@@ -56,7 +56,7 @@ export default async function OfferwallsPage() {
             key={c.label}
             href={c.href}
             className={`pressable inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] font-semibold ring-1 ring-inset ${
-              c.warn ? "bg-rose-50 text-rose-700 ring-rose-200" : "bg-white text-[#0F1222] ring-[#0F1222]/10 hover:bg-[#F7F8FA]"
+              c.warn ? "bg-[#FF8A80]/[0.12] text-[#FF8A80] ring-[#FF8A80]/30" : "bg-[#0C0C12] text-[#ECEBF5] ring-white/10 hover:bg-white/[0.03]"
             }`}
           >
             <c.icon className="h-3.5 w-3.5" />

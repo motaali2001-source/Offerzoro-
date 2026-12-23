@@ -230,7 +230,7 @@ export default function OffersPage() {
       <Card className="gap-0 p-0">
         <div className="flex flex-col gap-2.5 p-3 sm:p-4 lg:flex-row">
           <div className="flex-1 relative">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#0F1222]/40" />
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#A3A1B5]" />
             <Input
               placeholder="Search by name or ID"
               value={search}
@@ -266,7 +266,7 @@ export default function OffersPage() {
         
         {/* Bulk Actions */}
         {selectedOffers.length > 0 && (
-          <div className="mx-3 mb-3 flex flex-wrap items-center gap-3 rounded-2xl bg-[#0F1222] p-2.5 pl-4 text-white sm:mx-4 sm:mb-4">
+          <div className="mx-3 mb-3 flex flex-wrap items-center gap-3 rounded-[12px] bg-[#8B6CFF]/[0.16] p-2.5 pl-4 text-white ring-1 ring-[#8B6CFF]/40 sm:mx-4 sm:mb-4">
             <span className="text-[13.5px] font-semibold">{selectedOffers.length} selected</span>
             <div className="flex gap-2">
               <Button size="sm" variant="outline" onClick={() => handleBulkAction("activate")}>
@@ -311,7 +311,7 @@ export default function OffersPage() {
           <>
             <div className="overflow-x-auto">
             <table className="w-full">
-              <thead className="border-b border-[#0F1222]/[0.06]">
+              <thead className="border-b border-white/[0.06]">
                 <tr>
                   <th className="p-3 text-left">
                     <input
@@ -321,17 +321,17 @@ export default function OffersPage() {
                       className="rounded"
                     />
                   </th>
-                  <th className="px-3 py-3 text-left text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#0F1222]/45">Offer</th>
-                  <th className="px-3 py-3 text-left text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#0F1222]/45">Status</th>
-                  <th className="px-3 py-3 text-left text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#0F1222]/45">Payout / Pub</th>
-                  <th className="px-3 py-3 text-left text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#0F1222]/45">EPC</th>
-                  <th className="px-3 py-3 text-left text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#0F1222]/45">Category</th>
-                  <th className="px-3 py-3 text-left text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#0F1222]/45">Countries</th>
-                  <th className="px-3 py-3 text-left text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#0F1222]/45">Source</th>
-                  <th className="px-3 py-3 text-left text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#0F1222]/45">Actions</th>
+                  <th className="px-3 py-3 text-left text-[12.5px] font-medium text-[#A3A1B5]">Offer</th>
+                  <th className="px-3 py-3 text-left text-[12.5px] font-medium text-[#A3A1B5]">Status</th>
+                  <th className="px-3 py-3 text-left text-[12.5px] font-medium text-[#A3A1B5]">Payout / Pub</th>
+                  <th className="px-3 py-3 text-left text-[12.5px] font-medium text-[#A3A1B5]">EPC</th>
+                  <th className="px-3 py-3 text-left text-[12.5px] font-medium text-[#A3A1B5]">Category</th>
+                  <th className="px-3 py-3 text-left text-[12.5px] font-medium text-[#A3A1B5]">Countries</th>
+                  <th className="px-3 py-3 text-left text-[12.5px] font-medium text-[#A3A1B5]">Source</th>
+                  <th className="px-3 py-3 text-left text-[12.5px] font-medium text-[#A3A1B5]">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#0F1222]/[0.05]">
+              <tbody className="divide-y divide-white/[0.05]">
                 {filteredOffers.map((offer) => (
                   <tr
                     key={offer.id}
@@ -341,7 +341,7 @@ export default function OffersPage() {
                       if ((e.target as HTMLElement).closest("a, button, input, label, [role=menuitem], [role=menu]")) return
                       router.push(`/dashboard/offers/${offer.id}`)
                     }}
-                    className="cursor-pointer transition-colors hover:bg-[#F7F8FA]"
+                    className="cursor-pointer transition-colors hover:bg-white/[0.03]"
                   >
                     <td className="px-3 py-3">
                       <input
@@ -357,11 +357,11 @@ export default function OffersPage() {
                         <div className="min-w-0">
                           <Link
                             href={`/dashboard/offers/${offer.id}`}
-                            className="block max-w-[240px] truncate text-[14px] font-semibold text-[#0F1222] underline-offset-2 hover:text-[#5B3DF5] hover:underline"
+                            className="block max-w-[240px] truncate text-[14px] font-semibold text-[#ECEBF5] underline-offset-2 hover:text-[#B9A9FF] hover:underline"
                           >
                             {offer.name}
                           </Link>
-                          <p className="text-[12px] text-[#5F6479]">#{offer.id}</p>
+                          <p className="text-[12px] text-[#A3A1B5]">#{offer.id}</p>
                         </div>
                       </div>
                     </td>
@@ -373,13 +373,13 @@ export default function OffersPage() {
                     <td className="px-3 py-3">
                       <span className="block text-[14px] font-semibold tabular-nums">${Number(offer.payoutAmount || 0).toFixed(2)}</span>
                       {offer.publisherPayout !== undefined && (
-                        <span className="block whitespace-nowrap text-[12px] tabular-nums text-[#5F6479]" title="What publishers see and earn after your margin">
+                        <span className="block whitespace-nowrap text-[12px] tabular-nums text-[#A3A1B5]" title="What publishers see and earn after your margin">
                           Pub ${Number(offer.publisherPayout).toFixed(2)}
                         </span>
                       )}
                     </td>
                     <td className="px-3 py-3">
-                      <span className="text-[13.5px] font-medium tabular-nums text-emerald-700">${Number(offer.epc || 0).toFixed(2)}</span>
+                      <span className="text-[13.5px] font-medium tabular-nums text-[#4BE3B0]">${Number(offer.epc || 0).toFixed(2)}</span>
                     </td>
                     <td className="px-3 py-3">
                       <Badge variant="secondary" className="capitalize">{offer.category}</Badge>
@@ -677,7 +677,7 @@ function EditOfferModal({
         </DialogHeader>
 
         {isAdbreak && (
-          <div className="flex items-start gap-2 rounded-lg border border-blue-200 bg-blue-50 p-3 text-xs text-blue-700 ">
+          <div className="flex items-start gap-2 rounded-lg border border-[#6CCBFF]/30 bg-[#6CCBFF]/[0.12] p-3 text-xs text-[#8FB4FF] ">
             <Info className="mt-0.5 h-4 w-4 flex-shrink-0" />
             <span>
               This offer comes from {sourceName}. Re-running &quot;Sync offers&quot; may overwrite
@@ -707,7 +707,7 @@ function EditOfferModal({
           </div>
 
           {detectedSteps.length > 0 && (
-            <div className="rounded-lg border border-border bg-[#F7F8FA] p-3">
+            <div className="rounded-lg border border-border bg-white/[0.03] p-3">
               <div className="mb-2 flex items-center gap-2">
                 <ListChecks className="h-4 w-4 text-primary" />
                 <p className="text-sm font-medium">
@@ -760,7 +760,7 @@ function EditOfferModal({
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="flex h-24 w-24 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed border-muted-foreground/25 bg-[#F7F8FA] text-muted-foreground transition-colors hover:border-muted-foreground/50 hover:bg-muted"
+                  className="flex h-24 w-24 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed border-muted-foreground/25 bg-white/[0.03] text-muted-foreground transition-colors hover:border-muted-foreground/50 hover:bg-muted"
                 >
                   {uploading ? (
                     <div className="h-5 w-5 animate-spin rounded-full border border-primary border-t-transparent" />

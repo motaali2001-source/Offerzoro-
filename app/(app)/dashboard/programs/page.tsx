@@ -36,14 +36,14 @@ export default async function ProgramsPage({ searchParams }: { searchParams: Pro
         <StatTile icon={Users} tone="amber" label="Paid to referrers this month" value={formatMoney(data.referralTotals.earnedThisMonth)} hint={`${formatMoney(data.referralTotals.earnedAll)} all time`} />
       </StatGrid>
 
-      <div className="flex w-fit gap-1 rounded-full bg-[#0F1222]/[0.055] p-1" role="tablist">
+      <div className="flex w-fit gap-1 rounded-full bg-white/[0.055] p-1" role="tablist">
         {TABS.map((t) => (
           <Link
             key={t.id}
             href={t.id === "levels" ? "/dashboard/programs" : `/dashboard/programs?tab=${t.id}`}
             role="tab"
             aria-selected={tab === t.id}
-            className={cn("rounded-full px-4 py-2 text-[13.5px] font-semibold", tab === t.id ? "bg-white text-[#0F1222] shadow-[0_1px_2px_rgba(28,20,66,0.08)]" : "text-[#0F1222]/55 hover:text-[#0F1222]")}
+            className={cn("rounded-full px-4 py-2 text-[13.5px] font-semibold", tab === t.id ? "bg-[#0C0C12] text-[#ECEBF5] shadow-[0_1px_2px_rgba(28,20,66,0.08)]" : "text-[#A3A1B5] hover:text-[#ECEBF5]")}
           >
             {t.label}
           </Link>

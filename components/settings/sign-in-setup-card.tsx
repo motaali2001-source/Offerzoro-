@@ -13,7 +13,7 @@ function StatusPill({ on }: { on: boolean }) {
     <span
       className={cn(
         "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold",
-        on ? "bg-emerald-500/12 text-emerald-600 dark:text-emerald-400" : "bg-amber-500/12 text-amber-700 dark:text-amber-400",
+        on ? "bg-emerald-500/12 text-[#4BE3B0] dark:text-emerald-400" : "bg-amber-500/12 text-[#FFC857] dark:text-amber-400",
       )}
     >
       <span className={cn("h-1.5 w-1.5 rounded-full", on ? "bg-emerald-500" : "bg-amber-500")} aria-hidden="true" />
@@ -70,7 +70,7 @@ export function SignInSetupCard({ setup }: { setup: SignInSetup }) {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <Mail className="h-5 w-5 text-brand-600" />
+          <Mail className="h-5 w-5 text-[#B9A9FF]" />
           Sign-in and email
         </CardTitle>
         <CardDescription>
@@ -107,7 +107,7 @@ export function SignInSetupCard({ setup }: { setup: SignInSetup }) {
             </div>
           )}
           {result && (
-            <p role="status" className={cn("text-sm", result.ok ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400")}>
+            <p role="status" className={cn("text-sm", result.ok ? "text-[#4BE3B0] dark:text-emerald-400" : "text-[#FF8A80] dark:text-red-400")}>
               {result.text}
             </p>
           )}
@@ -132,7 +132,7 @@ export function SignInSetupCard({ setup }: { setup: SignInSetup }) {
           <div className="flex items-center gap-2">
             <code className="min-w-0 flex-1 truncate rounded-lg border bg-muted/40 px-3 py-2 font-mono text-xs">{setup.google.origin}</code>
             <Button type="button" variant="outline" size="icon" onClick={copyOrigin} aria-label="Copy the JavaScript origin">
-              {copied ? <Check className="h-4 w-4 text-green-600" /> : <Copy className="h-4 w-4" />}
+              {copied ? <Check className="h-4 w-4 text-[#4BE3B0]" /> : <Copy className="h-4 w-4" />}
             </Button>
           </div>
         </section>

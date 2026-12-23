@@ -48,7 +48,7 @@ export default async function FraudPage({ searchParams }: { searchParams: Promis
               href={t.id === "risk" ? "/dashboard/fraud" : `/dashboard/fraud?tab=${t.id}`}
               role="tab"
               aria-selected={tab === t.id}
-              className={cn("rounded-full px-4 py-2 text-[13.5px] font-semibold", tab === t.id ? "bg-white text-oz-ink shadow-[0_1px_2px_rgba(16,24,40,0.08)]" : "text-oz-muted hover:text-oz-ink")}
+              className={cn("rounded-full px-4 py-2 text-[13.5px] font-semibold", tab === t.id ? "bg-[#0C0C12] text-oz-ink shadow-[0_1px_2px_rgba(16,24,40,0.08)]" : "text-oz-muted hover:text-oz-ink")}
             >
               {t.label}
             </Link>
@@ -60,7 +60,7 @@ export default async function FraudPage({ searchParams }: { searchParams: Promis
               <Link
                 key={d}
                 href={`/dashboard/fraud?tab=signals&days=${d}`}
-                className={cn("rounded-full px-3 py-1.5 text-[12.5px] font-semibold", days === d ? "bg-white text-oz-ink shadow-sm" : "text-oz-body hover:text-oz-ink")}
+                className={cn("rounded-full px-3 py-1.5 text-[12.5px] font-semibold", days === d ? "bg-[#0C0C12] text-oz-ink shadow-sm" : "text-oz-body hover:text-oz-ink")}
               >
                 {d} days
               </Link>

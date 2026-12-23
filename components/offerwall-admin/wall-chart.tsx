@@ -26,10 +26,10 @@ export function WallMiniChart({
 }) {
   const total = data.reduce((s, d) => s + d[dataKey], 0)
   return (
-    <figure className="min-w-0 rounded-xl bg-white p-4 ring-1 ring-[#0F1222]/[0.06] sm:p-5">
+    <figure className="min-w-0 rounded-xl bg-[#0C0C12] p-4 ring-1 ring-white/[0.06] sm:p-5">
       <figcaption className="flex items-baseline justify-between gap-2">
-        <span className="text-[13px] font-medium text-[#5F6479]">{title}</span>
-        <span className="text-[20px] font-semibold tracking-[-0.03em] tabular-nums text-[#0F1222]">{total.toLocaleString("en-US")}</span>
+        <span className="text-[13px] font-medium text-[#A3A1B5]">{title}</span>
+        <span className="text-[20px] font-semibold tracking-[-0.03em] tabular-nums text-[#ECEBF5]">{total.toLocaleString("en-US")}</span>
       </figcaption>
       <div className="mt-3 h-[150px]">
         <ResponsiveContainer width="100%" height="100%">

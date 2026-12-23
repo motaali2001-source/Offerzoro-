@@ -28,10 +28,10 @@ function ago(iso: string | null) {
 }
 
 const STATUS: Record<string, { label: string; tone: string }> = {
-  approved: { label: "Approved", tone: "bg-[#E7F8F1] text-[#047857]" },
-  pending: { label: "Pending", tone: "bg-[#FEF5E2] text-[#9A5B00]" },
-  rejected: { label: "Rejected", tone: "bg-[#F2F3F7] text-[#5F6479]" },
-  chargeback: { label: "Reversed", tone: "bg-[#FDECEC] text-[#C2272D]" },
+  approved: { label: "Approved", tone: "bg-[#4BE3B0]/[0.12] text-[#4BE3B0]" },
+  pending: { label: "Pending", tone: "bg-[#FFC857]/[0.12] text-[#FFC857]" },
+  rejected: { label: "Rejected", tone: "bg-white/[0.04] text-[#A3A1B5]" },
+  chargeback: { label: "Reversed", tone: "bg-[#FF8A80]/[0.12] text-[#FF8A80]" },
 }
 
 /** "+12% vs last week" style hint. */
@@ -88,7 +88,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
   return (
     <div className="portal-enter space-y-6">
       {(denied || welcome) && (
-        <div className={cn("flex items-start gap-3 rounded-xl px-4 py-3 text-[13.5px]", denied ? "bg-[#FEF5E2] text-[#7A4A00]" : "bg-[#E7F8F1] text-[#065F46]")}>
+        <div className={cn("flex items-start gap-3 rounded-xl px-4 py-3 text-[13.5px]", denied ? "bg-[#FFC857]/[0.12] text-[#FFC857]" : "bg-[#4BE3B0]/[0.12] text-[#4BE3B0]")}>
           {denied ? <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" /> : <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />}
           <p>
             {denied
@@ -172,33 +172,33 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
           description={open.length > 0 ? `${open.length} ${open.length === 1 ? "queue has" : "queues have"} work waiting` : "Every queue is clear"}
           bodyClassName="px-0 pb-1"
         >
-          <ul className="divide-y divide-[#EEF0F4] border-t border-[#EEF0F4]">
+          <ul className="divide-y divide-white/[0.08] border-t border-white/[0.08]">
             {visibleQueues.map((q) => {
               const hot = q.count > 0
               return (
                 <li key={q.label}>
-                  <Link href={q.href} className="group flex items-center gap-3 px-5 py-3.5 transition-colors hover:bg-[#F9FAFB]">
+                  <Link href={q.href} className="group flex items-center gap-3 px-5 py-3.5 transition-colors hover:bg-white/[0.025]">
                     <span
                       className={cn(
                         "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg",
-                        !hot ? "bg-[#E7F8F1] text-[#047857]" : q.danger ? "bg-[#FDECEC] text-[#C2272D]" : "bg-[#F2F0FF] text-[#4C2EE6]",
+                        !hot ? "bg-[#4BE3B0]/[0.12] text-[#4BE3B0]" : q.danger ? "bg-[#FF8A80]/[0.12] text-[#FF8A80]" : "bg-[#8B6CFF]/[0.12] text-[#B9A9FF]",
                       )}
                     >
                       {hot ? <q.icon className="h-4 w-4" /> : <CheckCircle2 className="h-4 w-4" />}
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[14px] font-medium text-[#0F1222]">{q.label}</span>
-                      <span className="block truncate text-[12.5px] text-[#5F6479]">{hot ? q.detail : "All clear"}</span>
+                      <span className="block truncate text-[14px] font-medium text-[#ECEBF5]">{q.label}</span>
+                      <span className="block truncate text-[12.5px] text-[#A3A1B5]">{hot ? q.detail : "All clear"}</span>
                     </span>
                     <span
                       className={cn(
                         "min-w-8 rounded-full px-2 py-0.5 text-center text-[12.5px] font-semibold tabular-nums",
-                        !hot ? "bg-[#F2F3F7] text-[#8A8FA3]" : q.danger ? "bg-[#FDECEC] text-[#C2272D]" : "bg-[#0F1222] text-white",
+                        !hot ? "bg-white/[0.04] text-[#8A889C]" : q.danger ? "bg-[#FF8A80]/[0.12] text-[#FF8A80]" : "bg-[#8B6CFF] text-white",
                       )}
                     >
                       {q.count}
                     </span>
-                    <span className={cn("hidden min-w-16 whitespace-nowrap text-right text-[13px] font-medium min-[480px]:block", hot ? "text-[#4C2EE6]" : "text-transparent")}>{q.cta} →</span>
+                    <span className={cn("hidden min-w-16 whitespace-nowrap text-right text-[13px] font-medium min-[480px]:block", hot ? "text-[#B9A9FF]" : "text-transparent")}>{q.cta} →</span>
                   </Link>
                 </li>
               )
@@ -239,18 +239,18 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
           {data.recent.length === 0 ? (
             <EmptyState icon={Gift} title="No conversions yet" description="As soon as a publisher's user completes an offer, it shows up here." />
           ) : (
-            <ul className="divide-y divide-[#EEF0F4] border-t border-[#EEF0F4]">
+            <ul className="divide-y divide-white/[0.08] border-t border-white/[0.08]">
               {data.recent.map((r) => {
                 const st = STATUS[r.status] ?? STATUS.pending
                 return (
-                  <li key={r.id} className="relative flex items-center gap-3 px-5 py-3 transition-colors hover:bg-[#F9FAFB]">
+                  <li key={r.id} className="relative flex items-center gap-3 px-5 py-3 transition-colors hover:bg-white/[0.025]">
                     <Link href={`/dashboard/conversions?open=${r.id}`} className="absolute inset-0" aria-label={`Open conversion ${r.id}`} />
                     <OfferIcon src={r.offerImage} name={r.offerName} className="h-9 w-9 shrink-0 rounded-lg text-[13px]" />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-[14px] font-medium text-[#0F1222]">{r.offerName}</p>
-                      <p className="truncate text-[12.5px] text-[#5F6479]">
+                      <p className="truncate text-[14px] font-medium text-[#ECEBF5]">{r.offerName}</p>
+                      <p className="truncate text-[12.5px] text-[#A3A1B5]">
                         {r.affiliateId ? (
-                          <Link href={`/dashboard/affiliates/${r.affiliateId}`} className="relative z-10 hover:text-[#4C2EE6] hover:underline">
+                          <Link href={`/dashboard/affiliates/${r.affiliateId}`} className="relative z-10 hover:text-[#B9A9FF] hover:underline">
                             {r.affiliateName || `Publisher ${r.affiliateId}`}
                           </Link>
                         ) : (
@@ -260,10 +260,10 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
                       </p>
                     </div>
                     <span className={cn("rounded-full px-2 py-0.5 text-[11.5px] font-medium", st.tone)}>{st.label}</span>
-                    <span className="hidden w-20 text-right text-[12.5px] tabular-nums text-[#8A8FA3] sm:block" title="Revenue from the network">
+                    <span className="hidden w-20 text-right text-[12.5px] tabular-nums text-[#8A889C] sm:block" title="Revenue from the network">
                       {money(r.revenue)}
                     </span>
-                    <span className="w-20 text-right text-[14px] font-semibold tabular-nums text-[#0F1222]" title="Publisher earns">
+                    <span className="w-20 text-right text-[14px] font-semibold tabular-nums text-[#ECEBF5]" title="Publisher earns">
                       {money(r.payout)}
                     </span>
                   </li>
@@ -279,39 +279,39 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
               title="Levels & referrals"
               description="This month"
               action={
-                <Link href="/dashboard/programs" className="text-[13px] font-semibold text-[#4C2EE6] hover:underline">
+                <Link href="/dashboard/programs" className="text-[13px] font-semibold text-[#B9A9FF] hover:underline">
                   Open
                 </Link>
               }
             >
               <dl className="grid grid-cols-2 gap-3 text-[13px]">
                 <div>
-                  <dt className="text-[#5F6479]">Level bonuses</dt>
-                  <dd className="text-[18px] font-semibold tabular-nums text-[#0F1222]">{formatMoney(programs.bonus)}</dd>
-                  <dd className="text-[12px] text-[#5F6479]">
+                  <dt className="text-[#A3A1B5]">Level bonuses</dt>
+                  <dd className="text-[18px] font-semibold tabular-nums text-[#ECEBF5]">{formatMoney(programs.bonus)}</dd>
+                  <dd className="text-[12px] text-[#A3A1B5]">
                     {programs.levelsOn ? `${programs.earningBonus} publisher${programs.earningBonus === 1 ? "" : "s"} earning one` : "Levels are off"}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-[#5F6479]">Joined by invite</dt>
-                  <dd className="text-[18px] font-semibold tabular-nums text-[#0F1222]">{programs.signups}</dd>
-                  <dd className="text-[12px] text-[#5F6479]">{programs.referralsOn ? `${formatMoney(programs.referralPaid)} paid to referrers` : "Referrals are off"}</dd>
+                  <dt className="text-[#A3A1B5]">Joined by invite</dt>
+                  <dd className="text-[18px] font-semibold tabular-nums text-[#ECEBF5]">{programs.signups}</dd>
+                  <dd className="text-[12px] text-[#A3A1B5]">{programs.referralsOn ? `${formatMoney(programs.referralPaid)} paid to referrers` : "Referrals are off"}</dd>
                 </div>
               </dl>
             </Panel>
           )}
           <Panel title="Top publishers" description="By earnings, last 7 days" bodyClassName="px-0 pb-1">
             {data.topPublishers.length === 0 ? (
-              <p className="mx-5 mb-4 rounded-lg bg-[#F7F8FA] px-4 py-5 text-center text-[13.5px] text-[#5F6479]">No approved earnings this week yet.</p>
+              <p className="mx-5 mb-4 rounded-lg bg-white/[0.03] px-4 py-5 text-center text-[13.5px] text-[#A3A1B5]">No approved earnings this week yet.</p>
             ) : (
-              <ol className="divide-y divide-[#EEF0F4] border-t border-[#EEF0F4]">
+              <ol className="divide-y divide-white/[0.08] border-t border-white/[0.08]">
                 {data.topPublishers.map((p, i) => (
                   <li key={p.key}>
-                    <Link href={`/dashboard/affiliates/${p.key}`} className="flex items-center gap-3 px-5 py-3 transition-colors hover:bg-[#F9FAFB]">
-                      <span className="w-5 text-[13px] font-medium tabular-nums text-[#8A8FA3]">{i + 1}</span>
-                      <span className="min-w-0 flex-1 truncate text-[14px] font-medium text-[#0F1222]">{p.label}</span>
-                      <span className="text-[12.5px] text-[#5F6479]">{p.conversions} conv.</span>
-                      <span className="w-20 text-right text-[14px] font-semibold tabular-nums text-[#0F1222]">{money(p.earnings)}</span>
+                    <Link href={`/dashboard/affiliates/${p.key}`} className="flex items-center gap-3 px-5 py-3 transition-colors hover:bg-white/[0.025]">
+                      <span className="w-5 text-[13px] font-medium tabular-nums text-[#8A889C]">{i + 1}</span>
+                      <span className="min-w-0 flex-1 truncate text-[14px] font-medium text-[#ECEBF5]">{p.label}</span>
+                      <span className="text-[12.5px] text-[#A3A1B5]">{p.conversions} conv.</span>
+                      <span className="w-20 text-right text-[14px] font-semibold tabular-nums text-[#ECEBF5]">{money(p.earnings)}</span>
                     </Link>
                   </li>
                 ))}
@@ -321,16 +321,16 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
 
           <Panel title="Top offers" description="By revenue, last 7 days" bodyClassName="px-0 pb-1">
             {data.topOffers.length === 0 ? (
-              <p className="mx-5 mb-4 rounded-lg bg-[#F7F8FA] px-4 py-5 text-center text-[13.5px] text-[#5F6479]">No approved revenue this week yet.</p>
+              <p className="mx-5 mb-4 rounded-lg bg-white/[0.03] px-4 py-5 text-center text-[13.5px] text-[#A3A1B5]">No approved revenue this week yet.</p>
             ) : (
-              <ol className="divide-y divide-[#EEF0F4] border-t border-[#EEF0F4]">
+              <ol className="divide-y divide-white/[0.08] border-t border-white/[0.08]">
                 {data.topOffers.map((o) => (
                   <li key={o.key}>
-                    <Link href={`/dashboard/offers/${o.key}`} className="flex items-center gap-3 px-5 py-3 transition-colors hover:bg-[#F9FAFB]">
+                    <Link href={`/dashboard/offers/${o.key}`} className="flex items-center gap-3 px-5 py-3 transition-colors hover:bg-white/[0.025]">
                       <OfferIcon src={o.image} name={o.label} className="h-8 w-8 shrink-0 rounded-lg text-xs" />
-                      <span className="min-w-0 flex-1 truncate text-[14px] font-medium text-[#0F1222]">{o.label}</span>
-                      <span className="text-[12.5px] text-[#5F6479]">{o.conversions} conv.</span>
-                      <span className="w-20 text-right text-[14px] font-semibold tabular-nums text-[#0F1222]">{money(o.revenue)}</span>
+                      <span className="min-w-0 flex-1 truncate text-[14px] font-medium text-[#ECEBF5]">{o.label}</span>
+                      <span className="text-[12.5px] text-[#A3A1B5]">{o.conversions} conv.</span>
+                      <span className="w-20 text-right text-[14px] font-semibold tabular-nums text-[#ECEBF5]">{money(o.revenue)}</span>
                     </Link>
                   </li>
                 ))}
@@ -350,15 +350,15 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
             }
           >
             {!adbreak ? (
-              <p className="rounded-lg bg-[#F7F8FA] px-4 py-5 text-[13.5px] text-[#5F6479]">Couldn&apos;t load AdBreak Media right now.</p>
+              <p className="rounded-lg bg-white/[0.03] px-4 py-5 text-[13.5px] text-[#A3A1B5]">Couldn&apos;t load AdBreak Media right now.</p>
             ) : (
               <div className="space-y-3">
-                <div className="flex items-center gap-2.5 rounded-lg bg-[#F7F8FA] px-3.5 py-3">
-                  <span className={cn("h-2.5 w-2.5 shrink-0 rounded-full", adbreak.status === "serving" ? "bg-[#10B981]" : adbreak.paused ? "bg-[#B4B8C5]" : "bg-[#F59E0B]")} />
-                  <span className="text-[13.5px] font-medium text-[#0F1222]">
+                <div className="flex items-center gap-2.5 rounded-lg bg-white/[0.03] px-3.5 py-3">
+                  <span className={cn("h-2.5 w-2.5 shrink-0 rounded-full", adbreak.status === "serving" ? "bg-[#4BE3B0]" : adbreak.paused ? "bg-[#B4B8C5]" : "bg-[#FFC857]")} />
+                  <span className="text-[13.5px] font-medium text-[#ECEBF5]">
                     {adbreak.paused ? "Paused" : adbreak.status === "serving" ? "Serving offers" : adbreak.status === "needs-setup" ? "Needs its API keys" : "Check status"}
                   </span>
-                  <span className="ml-auto text-[12.5px] text-[#5F6479]">{adbreak.paused ? "" : `Updated ${ago(adbreak.lastSyncedAt)}`}</span>
+                  <span className="ml-auto text-[12.5px] text-[#A3A1B5]">{adbreak.paused ? "" : `Updated ${ago(adbreak.lastSyncedAt)}`}</span>
                 </div>
                 <dl className="grid grid-cols-3 gap-2">
                   {[
@@ -366,9 +366,9 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
                     { label: "Approved · 30d", value: adbreak.conversions30d.toLocaleString("en-US") },
                     { label: "Revenue · 30d", value: formatMoney(adbreak.revenue30d) },
                   ].map((m) => (
-                    <div key={m.label} className="rounded-lg border border-[#EEF0F4] px-3 py-2.5">
-                      <dt className="truncate text-[12px] text-[#5F6479]">{m.label}</dt>
-                      <dd className="mt-0.5 truncate text-[16px] font-semibold tabular-nums text-[#0F1222]">{m.value}</dd>
+                    <div key={m.label} className="rounded-lg border border-white/[0.08] px-3 py-2.5">
+                      <dt className="truncate text-[12px] text-[#A3A1B5]">{m.label}</dt>
+                      <dd className="mt-0.5 truncate text-[16px] font-semibold tabular-nums text-[#ECEBF5]">{m.value}</dd>
                     </div>
                   ))}
                 </dl>
@@ -387,19 +387,19 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
           description="Their stored balance doesn't match approved earnings minus payouts. Open a publisher to see the numbers and fix it."
           bodyClassName="px-0 pb-1"
         >
-          <ul className="divide-y divide-[#EEF0F4] border-t border-[#EEF0F4]">
+          <ul className="divide-y divide-white/[0.08] border-t border-white/[0.08]">
             {data.mismatches.map((m) => (
               <li key={m.affiliateId}>
-                <Link href={`/dashboard/affiliates/${m.affiliateId}#balance`} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-5 py-3 transition-colors hover:bg-[#F9FAFB]">
+                <Link href={`/dashboard/affiliates/${m.affiliateId}#balance`} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-5 py-3 transition-colors hover:bg-white/[0.025]">
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[14px] font-medium text-[#0F1222]">{m.name}</span>
-                    <span className="block truncate text-[12.5px] text-[#5F6479]">{m.email}</span>
+                    <span className="block truncate text-[14px] font-medium text-[#ECEBF5]">{m.name}</span>
+                    <span className="block truncate text-[12.5px] text-[#A3A1B5]">{m.email}</span>
                   </span>
-                  <span className="text-[12.5px] text-[#5F6479]">
-                    Stored <b className="font-semibold tabular-nums text-[#0F1222]">{money(m.stored.available)}</b> · should be{" "}
-                    <b className="font-semibold tabular-nums text-[#0F1222]">{money(m.expected.available)}</b>
+                  <span className="text-[12.5px] text-[#A3A1B5]">
+                    Stored <b className="font-semibold tabular-nums text-[#ECEBF5]">{money(m.stored.available)}</b> · should be{" "}
+                    <b className="font-semibold tabular-nums text-[#ECEBF5]">{money(m.expected.available)}</b>
                   </span>
-                  <span className={cn("w-24 text-right text-[13px] font-semibold tabular-nums", m.diff > 0 ? "text-[#C2272D]" : "text-[#9A5B00]")}>
+                  <span className={cn("w-24 text-right text-[13px] font-semibold tabular-nums", m.diff > 0 ? "text-[#FF8A80]" : "text-[#FFC857]")}>
                     {m.diff > 0 ? "+" : ""}
                     {money(m.diff)}
                   </span>

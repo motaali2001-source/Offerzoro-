@@ -19,14 +19,14 @@ const money = (v: number) => `$${v.toLocaleString("en-US", { minimumFractionDigi
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" })
 
 const METHOD_TONE: Record<MethodKey, string> = {
-  paypal: "bg-[#E8F1FF] text-[#1D4ED8]",
-  upi: "bg-[#FFF1E6] text-[#C2410C]",
-  bank: "bg-[#ECFDF3] text-[#047857]",
-  usdt: "bg-[#E6FAF5] text-[#0F766E]",
+  paypal: "bg-[#6CCBFF]/[0.12] text-[#8FB4FF]",
+  upi: "bg-[#FFB37A]/[0.12] text-[#FFB37A]",
+  bank: "bg-[#4BE3B0]/[0.12] text-[#4BE3B0]",
+  usdt: "bg-[#4BE3B0]/[0.12] text-[#4BE3B0]",
 }
 
 export function MethodBadge({ method, label }: { method: MethodKey | null; label: string }) {
-  return <span className={cn("inline-flex items-center rounded-md px-1.5 py-0.5 text-[11.5px] font-semibold", method ? METHOD_TONE[method] : "bg-[#F2F3F7] text-[#5F6479]")}>{label}</span>
+  return <span className={cn("inline-flex items-center rounded-md px-1.5 py-0.5 text-[11.5px] font-semibold", method ? METHOD_TONE[method] : "bg-white/[0.04] text-[#A3A1B5]")}>{label}</span>
 }
 
 function csvCell(v: string | number) {
@@ -68,7 +68,7 @@ function CopyText({ text }: { text: string }) {
         await navigator.clipboard.writeText(text).catch(() => null)
         toast.success("Copied")
       }}
-      className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[#8A8FA3] hover:bg-[#F2F3F7] hover:text-[#0F1222]"
+      className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[#8A889C] hover:bg-white/[0.04] hover:text-[#ECEBF5]"
       aria-label="Copy payment details"
     >
       <Copy className="h-3.5 w-3.5" />
@@ -93,7 +93,7 @@ function MarkPaidDialog({ rows, onClose }: { rows: QueueRow[]; onClose: () => vo
           </DialogDescription>
         </DialogHeader>
         <label className="block space-y-1.5">
-          <span className="text-[13px] font-medium text-[#3D4152]">{hint}</span>
+          <span className="text-[13px] font-medium text-[#CFCDE0]">{hint}</span>
           <Input value={ref} onChange={(e) => setRef(e.target.value)} placeholder="Optional, but helps with support questions" autoFocus />
         </label>
         <DialogFooter>
@@ -195,7 +195,7 @@ export function RunDialog({ open, onOpenChange, canManage, nextRun }: { open: bo
           </DialogDescription>
         </DialogHeader>
         {loading || !data ? (
-          <div className="flex items-center justify-center py-14 text-[#5F6479]">
+          <div className="flex items-center justify-center py-14 text-[#A3A1B5]">
             <Loader2 className="mr-2 h-5 w-5 animate-spin" /> Working it out…
           </div>
         ) : (
@@ -206,19 +206,19 @@ export function RunDialog({ open, onOpenChange, canManage, nextRun }: { open: bo
                 ["Total", money(data.total)],
                 ["After fees", money(data.net)],
               ].map(([k, v]) => (
-                <div key={k} className="rounded-xl bg-[#F7F8FA] px-3 py-2.5">
-                  <p className="text-[12px] text-[#5F6479]">{k}</p>
-                  <p className="text-[17px] font-semibold tabular-nums text-[#0F1222]">{v}</p>
+                <div key={k} className="rounded-xl bg-white/[0.03] px-3 py-2.5">
+                  <p className="text-[12px] text-[#A3A1B5]">{k}</p>
+                  <p className="text-[17px] font-semibold tabular-nums text-[#ECEBF5]">{v}</p>
                 </div>
               ))}
             </div>
             {data.eligible.length > 0 ? (
-              <ul className="divide-y divide-[#EEF0F4] rounded-xl border border-[#EEF0F4]">
+              <ul className="divide-y divide-white/[0.08] rounded-xl border border-white/[0.08]">
                 {data.eligible.map((c) => (
                   <li key={c.affiliateId} className="flex items-center gap-3 px-3.5 py-2.5">
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[13.5px] font-medium text-[#0F1222]">{c.name}</span>
-                      <span className="block truncate text-[12px] text-[#8A8FA3]">{c.destination}</span>
+                      <span className="block truncate text-[13.5px] font-medium text-[#ECEBF5]">{c.name}</span>
+                      <span className="block truncate text-[12px] text-[#8A889C]">{c.destination}</span>
                     </span>
                     <MethodBadge method={c.method} label={c.methodLabel} />
                     <span className="w-20 text-right text-[13.5px] font-semibold tabular-nums">{money(c.amount)}</span>
@@ -226,17 +226,17 @@ export function RunDialog({ open, onOpenChange, canManage, nextRun }: { open: bo
                 ))}
               </ul>
             ) : (
-              <p className="rounded-xl bg-[#F7F8FA] px-4 py-5 text-center text-[13.5px] text-[#5F6479]">Nobody is ready to be paid right now.</p>
+              <p className="rounded-xl bg-white/[0.03] px-4 py-5 text-center text-[13.5px] text-[#A3A1B5]">Nobody is ready to be paid right now.</p>
             )}
             {data.skipped.length > 0 && (
-              <details className="rounded-xl border border-[#EEF0F4] px-3.5 py-2.5">
-                <summary className="cursor-pointer text-[13px] font-medium text-[#3D4152]">Skipped ({data.skipped.length}) and why</summary>
+              <details className="rounded-xl border border-white/[0.08] px-3.5 py-2.5">
+                <summary className="cursor-pointer text-[13px] font-medium text-[#CFCDE0]">Skipped ({data.skipped.length}) and why</summary>
                 <ul className="mt-2 space-y-1.5">
                   {data.skipped.map((c) => (
                     <li key={c.affiliateId} className="flex items-center gap-2 text-[12.5px]">
-                      <span className="min-w-0 flex-1 truncate text-[#0F1222]">{c.name}</span>
-                      <span className="shrink-0 text-[#5F6479]">{c.reason}</span>
-                      <span className="w-16 shrink-0 text-right tabular-nums text-[#8A8FA3]">{money(c.amount)}</span>
+                      <span className="min-w-0 flex-1 truncate text-[#ECEBF5]">{c.name}</span>
+                      <span className="shrink-0 text-[#A3A1B5]">{c.reason}</span>
+                      <span className="w-16 shrink-0 text-right tabular-nums text-[#8A889C]">{money(c.amount)}</span>
                     </li>
                   ))}
                 </ul>
@@ -333,9 +333,9 @@ export function PayoutQueue({ board }: { board: PayoutsBoard }) {
             }
             bodyClassName="px-0 pb-1"
           >
-            <div className="border-t border-[#EEF0F4]">
+            <div className="border-t border-white/[0.08]">
               {board.canManage && (
-                <label className="flex items-center gap-2 px-5 py-2 text-[12.5px] text-[#5F6479]">
+                <label className="flex items-center gap-2 px-5 py-2 text-[12.5px] text-[#A3A1B5]">
                   <Checkbox
                     checked={picked.length === rows.length}
                     onCheckedChange={(v) =>
@@ -352,32 +352,32 @@ export function PayoutQueue({ board }: { board: PayoutsBoard }) {
                   Select all
                 </label>
               )}
-              <ul className="divide-y divide-[#EEF0F4] border-t border-[#EEF0F4]">
+              <ul className="divide-y divide-white/[0.08] border-t border-white/[0.08]">
                 {rows.map((r) => (
-                  <li key={r.id} className={cn("flex flex-wrap items-center gap-x-3 gap-y-2 px-5 py-3", selected.has(r.id) && "bg-[#FAF9FF]")}>
+                  <li key={r.id} className={cn("flex flex-wrap items-center gap-x-3 gap-y-2 px-5 py-3", selected.has(r.id) && "bg-[#8B6CFF]/[0.08]")}>
                     {board.canManage && <Checkbox checked={selected.has(r.id)} onCheckedChange={() => toggle(r.id)} aria-label={`Select payout ${r.id}`} />}
                     <span className="min-w-0 flex-1 basis-56">
-                      <Link href={`/dashboard/affiliates/${r.affiliateId}`} className="block truncate text-[14px] font-semibold text-[#0F1222] hover:text-[#4C2EE6]">
+                      <Link href={`/dashboard/affiliates/${r.affiliateId}`} className="block truncate text-[14px] font-semibold text-[#ECEBF5] hover:text-[#B9A9FF]">
                         {r.publisher}
                       </Link>
-                      <span className="flex min-w-0 items-center gap-1 text-[12.5px] text-[#5F6479]">
+                      <span className="flex min-w-0 items-center gap-1 text-[12.5px] text-[#A3A1B5]">
                         <span className="truncate font-mono">{r.details || r.destination}</span>
                         {r.details && <CopyText text={r.details} />}
                       </span>
                       {r.note?.startsWith("Withdraw now") && (
-                        <span className="mt-1 mr-1 inline-flex items-center gap-1 rounded-md bg-[#F2F0FF] px-1.5 py-0.5 text-[11.5px] font-medium text-[#4C2EE6]">
+                        <span className="mt-1 mr-1 inline-flex items-center gap-1 rounded-md bg-[#8B6CFF]/[0.12] px-1.5 py-0.5 text-[11.5px] font-medium text-[#B9A9FF]">
                           Withdraw now: asked for early{r.note.includes("early fee") ? `, ${r.note.slice(r.note.indexOf("early fee"))}` : ""}
                         </span>
                       )}
                       {r.detailsChanged && (
-                        <span className="mt-1 inline-flex items-center gap-1 rounded-md bg-[#FEF5E2] px-1.5 py-0.5 text-[11.5px] font-medium text-[#9A5B00]">
+                        <span className="mt-1 inline-flex items-center gap-1 rounded-md bg-[#FFC857]/[0.12] px-1.5 py-0.5 text-[11.5px] font-medium text-[#FFC857]">
                           <AlertTriangle className="h-3 w-3" /> Payout details changed after this was created
                         </span>
                       )}
                     </span>
                     <span className="text-right">
-                      <span className="block text-[14.5px] font-semibold tabular-nums text-[#0F1222]">{money(r.net)}</span>
-                      <span className="block text-[11.5px] text-[#8A8FA3]">
+                      <span className="block text-[14.5px] font-semibold tabular-nums text-[#ECEBF5]">{money(r.net)}</span>
+                      <span className="block text-[11.5px] text-[#8A889C]">
                         {r.fee > 0 ? `${money(r.amount)} − ${money(r.fee)} fee` : "No fee"} · {day(r.createdAt)}
                       </span>
                     </span>
@@ -386,7 +386,7 @@ export function PayoutQueue({ board }: { board: PayoutsBoard }) {
                         <Button size="sm" variant="outline" onClick={() => setPaying([r])}>
                           Paid
                         </Button>
-                        <Button size="sm" variant="ghost" className="text-[#C2272D] hover:bg-[#FDECEC] hover:text-[#C2272D]" onClick={() => setRejecting(r)}>
+                        <Button size="sm" variant="ghost" className="text-[#FF8A80] hover:bg-[#FF8A80]/[0.12] hover:text-[#FF8A80]" onClick={() => setRejecting(r)}>
                           Reject
                         </Button>
                       </span>
@@ -421,16 +421,16 @@ export function HoldsPanel({ board, canHold }: { board: PayoutsBoard; canHold: b
       bodyClassName="px-0 pb-1"
     >
       {board.holds.length === 0 ? (
-        <p className="mx-5 mb-4 rounded-xl bg-[#F7F8FA] px-4 py-4 text-center text-[13px] text-[#5F6479]">No one is on hold.</p>
+        <p className="mx-5 mb-4 rounded-xl bg-white/[0.03] px-4 py-4 text-center text-[13px] text-[#A3A1B5]">No one is on hold.</p>
       ) : (
-        <ul className="divide-y divide-[#EEF0F4] border-t border-[#EEF0F4]">
+        <ul className="divide-y divide-white/[0.08] border-t border-white/[0.08]">
           {board.holds.map((h) => (
             <li key={h.affiliateId} className="flex flex-wrap items-center gap-3 px-5 py-3">
               <span className="min-w-0 flex-1">
-                <Link href={`/dashboard/affiliates/${h.affiliateId}`} className="block truncate text-[14px] font-semibold text-[#0F1222] hover:text-[#4C2EE6]">
+                <Link href={`/dashboard/affiliates/${h.affiliateId}`} className="block truncate text-[14px] font-semibold text-[#ECEBF5] hover:text-[#B9A9FF]">
                   {h.name}
                 </Link>
-                <span className="block truncate text-[12.5px] text-[#5F6479]">
+                <span className="block truncate text-[12.5px] text-[#A3A1B5]">
                   {h.reason || "No reason given"}
                   {h.since ? ` · since ${day(h.since)}` : ""}
                 </span>
@@ -465,16 +465,16 @@ export function RunsPanel({ board }: { board: PayoutsBoard }) {
   return (
     <Panel title="Recent payout runs" bodyClassName="px-0 pb-1">
       {board.runs.length === 0 ? (
-        <p className="mx-5 mb-4 rounded-xl bg-[#F7F8FA] px-4 py-4 text-center text-[13px] text-[#5F6479]">No runs yet. The first one happens on {formatRunDate(board.nextRun)}.</p>
+        <p className="mx-5 mb-4 rounded-xl bg-white/[0.03] px-4 py-4 text-center text-[13px] text-[#A3A1B5]">No runs yet. The first one happens on {formatRunDate(board.nextRun)}.</p>
       ) : (
-        <ul className="divide-y divide-[#EEF0F4] border-t border-[#EEF0F4]">
+        <ul className="divide-y divide-white/[0.08] border-t border-white/[0.08]">
           {board.runs.map((r) => (
             <li key={r.id} className="flex items-center gap-3 px-5 py-2.5 text-[13.5px]">
               <span className="min-w-0 flex-1">
-                <span className="block font-medium text-[#0F1222]">{formatRunDate(r.date)}</span>
-                <span className="block text-[12px] text-[#8A8FA3]">{r.kind === "scheduled" ? "On schedule" : `Started by ${r.by ?? "an admin"}`}</span>
+                <span className="block font-medium text-[#ECEBF5]">{formatRunDate(r.date)}</span>
+                <span className="block text-[12px] text-[#8A889C]">{r.kind === "scheduled" ? "On schedule" : `Started by ${r.by ?? "an admin"}`}</span>
               </span>
-              <span className="text-[12.5px] text-[#5F6479]">{r.count} payout{r.count === 1 ? "" : "s"}</span>
+              <span className="text-[12.5px] text-[#A3A1B5]">{r.count} payout{r.count === 1 ? "" : "s"}</span>
               <span className="w-24 text-right font-semibold tabular-nums">{money(r.total)}</span>
             </li>
           ))}

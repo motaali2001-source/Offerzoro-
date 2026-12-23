@@ -34,7 +34,7 @@ export function PublisherProgramsPanel({ affiliateId, data }: { affiliateId: num
     <Panel icon={Trophy} title="Level, referrals & quality" description="What this publisher sees under Rewards and Traffic quality.">
       <div className="space-y-4">
         {/* Level */}
-        <div className="rounded-xl bg-[#F7F5FF] p-3.5 ring-1 ring-inset ring-[#0F1222]/[0.05]">
+        <div className="rounded-xl bg-[#8B6CFF]/[0.1] p-3.5 ring-1 ring-inset ring-white/[0.05]">
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
               <p className="text-[14px] font-semibold text-oz-ink">
@@ -56,7 +56,7 @@ export function PublisherProgramsPanel({ affiliateId, data }: { affiliateId: num
                 value={level.pinned ?? ""}
                 disabled={busy}
                 onChange={(e) => run(() => pinLevel(affiliateId, e.target.value || null), e.target.value ? "Level pinned" : "Level follows earnings again")}
-                className="h-9 shrink-0 rounded-lg border border-oz-line bg-white px-2 text-[13px] text-oz-ink"
+                className="h-9 shrink-0 rounded-lg border border-oz-line bg-[#0C0C12] px-2 text-[13px] text-oz-ink"
                 aria-label="Pin level"
               >
                 <option value="">By earnings</option>
@@ -72,7 +72,7 @@ export function PublisherProgramsPanel({ affiliateId, data }: { affiliateId: num
         </div>
 
         {/* Referrals */}
-        <div className="rounded-xl p-3.5 ring-1 ring-inset ring-[#0F1222]/[0.06]">
+        <div className="rounded-xl p-3.5 ring-1 ring-inset ring-white/[0.06]">
           <p className="text-[13px] text-oz-muted">
             Referred by{" "}
             {data.referredBy ? (
@@ -127,7 +127,7 @@ export function PublisherProgramsPanel({ affiliateId, data }: { affiliateId: num
         </div>
 
         {/* Quality */}
-        <div className="rounded-xl p-3.5 ring-1 ring-inset ring-[#0F1222]/[0.06]">
+        <div className="rounded-xl p-3.5 ring-1 ring-inset ring-white/[0.06]">
           <div className="flex items-center gap-3">
             <span
               className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-[3px] text-[14px] font-semibold tabular-nums text-oz-ink"
@@ -142,7 +142,7 @@ export function PublisherProgramsPanel({ affiliateId, data }: { affiliateId: num
                 {quality.metrics.clicks.toLocaleString("en-US")} clicks, 30 days
               </p>
             </div>
-            <Link href="/dashboard/fraud" className="ml-auto shrink-0 text-[12.5px] font-semibold text-[#4C2EE6] hover:underline">
+            <Link href="/dashboard/fraud" className="ml-auto shrink-0 text-[12.5px] font-semibold text-[#B9A9FF] hover:underline">
               Fraud &amp; risk
             </Link>
           </div>

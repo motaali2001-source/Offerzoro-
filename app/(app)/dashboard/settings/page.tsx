@@ -30,16 +30,16 @@ export default async function SettingsPage() {
           <Link
             key={l.href}
             href={l.href}
-            className="flex items-center gap-3 rounded-2xl bg-white px-5 py-4 ring-1 ring-[#0F1222]/[0.06] transition-colors hover:bg-[#F9FAFB]"
+            className="flex items-center gap-3 rounded-2xl bg-[#0C0C12] px-5 py-4 ring-1 ring-white/[0.09] transition-colors hover:bg-white/[0.025]"
           >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EEEBFF] text-[#4C2EE6]">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#8B6CFF]/[0.14] text-[#B9A9FF]">
               <l.icon className="h-[18px] w-[18px]" />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block text-[14.5px] font-semibold text-[#0F1222]">{l.title}</span>
-              <span className="block text-[13px] text-[#5F6479]">{l.text}</span>
+              <span className="block text-[14.5px] font-semibold text-[#ECEBF5]">{l.title}</span>
+              <span className="block text-[13px] text-[#A3A1B5]">{l.text}</span>
             </span>
-            <ArrowRight className="h-4 w-4 shrink-0 text-[#8A8FA3]" />
+            <ArrowRight className="h-4 w-4 shrink-0 text-[#8A889C]" />
           </Link>
         ))}
       </div>

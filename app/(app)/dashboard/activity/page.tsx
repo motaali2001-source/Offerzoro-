@@ -10,14 +10,14 @@ import { cn } from "@/lib/utils"
 export const dynamic = "force-dynamic"
 
 const DOT: Record<string, string> = {
-  team: "bg-[#5B3DF5]",
-  payout: "bg-[#12B76A]",
+  team: "bg-[#8B6CFF]",
+  payout: "bg-[#4BE3B0]",
   balance: "bg-[#0EA5E9]",
-  publisher: "bg-[#F79009]",
+  publisher: "bg-[#FFC857]",
   conversion: "bg-[#E25AA6]",
   support: "bg-[#0369A1]",
   settings: "bg-[#5F6479]",
-  announcement: "bg-[#8C70FF]",
+  announcement: "bg-[#8B6CFF]",
 }
 
 function link(t: string | null, id: string | null): string | null {
@@ -49,7 +49,7 @@ export default async function ActivityPage({ searchParams }: { searchParams: Pro
             href={key ? `/dashboard/activity?g=${key}` : "/dashboard/activity"}
             className={cn(
               "rounded-full border px-3 py-1.5 text-[13px] font-medium transition-colors",
-              (g ?? "") === key ? "border-[#5B3DF5] bg-[#F2F0FF] text-[#4C2EE6]" : "border-[#E4E7EE] bg-white text-[#3D4152] hover:bg-[#F7F8FA]",
+              (g ?? "") === key ? "border-[#8B6CFF] bg-[#8B6CFF]/[0.12] text-[#B9A9FF]" : "border-white/[0.1] bg-[#0C0C12] text-[#CFCDE0] hover:bg-white/[0.03]",
             )}
           >
             {label}
@@ -61,7 +61,7 @@ export default async function ActivityPage({ searchParams }: { searchParams: Pro
             name="q"
             defaultValue={q}
             placeholder="Search activity"
-            className="h-9 w-full rounded-lg border border-[#E4E7EE] bg-white px-3 text-[13.5px] outline-none focus:border-[#5B3DF5] focus:ring-[3px] focus:ring-[#5B3DF5]/15"
+            className="h-9 w-full rounded-lg border border-white/[0.1] bg-[#0C0C12] px-3 text-[13.5px] outline-none focus:border-[#8B6CFF] focus:ring-[3px] focus:ring-[#8B6CFF]/15"
           />
         </form>
       </div>
@@ -72,16 +72,16 @@ export default async function ActivityPage({ searchParams }: { searchParams: Pro
       ) : (
         [...byDay.entries()].map(([dayLabel, list]) => (
           <Panel key={dayLabel} title={dayLabel} bodyClassName="px-0 pb-1">
-            <ul className="divide-y divide-[#EEF0F4] border-t border-[#EEF0F4]">
+            <ul className="divide-y divide-white/[0.08] border-t border-white/[0.08]">
               {list.map((r) => {
                 const href = link(r.targetType, r.targetId)
                 const group = r.action.split(".")[0]
                 const body = (
                   <>
-                    <span className={cn("mt-1.5 h-2 w-2 shrink-0 rounded-full", DOT[group] ?? "bg-[#C5C9D3]")} />
+                    <span className={cn("mt-1.5 h-2 w-2 shrink-0 rounded-full", DOT[group] ?? "bg-white/[0.2]")} />
                     <span className="min-w-0 flex-1">
-                      <span className="block text-[14px] text-[#0F1222]">{r.summary}</span>
-                      <span className="block text-[12px] text-[#8A8FA3]">
+                      <span className="block text-[14px] text-[#ECEBF5]">{r.summary}</span>
+                      <span className="block text-[12px] text-[#8A889C]">
                         {r.actor} · {new Date(r.createdAt).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}
                       </span>
                     </span>
@@ -90,7 +90,7 @@ export default async function ActivityPage({ searchParams }: { searchParams: Pro
                 return (
                   <li key={r.id}>
                     {href ? (
-                      <Link href={href} className="flex items-start gap-3 px-5 py-3 hover:bg-[#F9FAFB]">
+                      <Link href={href} className="flex items-start gap-3 px-5 py-3 hover:bg-white/[0.025]">
                         {body}
                       </Link>
                     ) : (

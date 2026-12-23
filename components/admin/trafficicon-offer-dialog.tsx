@@ -34,7 +34,7 @@ const EMPTY: Form = {
   perGoal: false,
 }
 
-const field = "h-10 w-full rounded-lg border border-[#E4E7EE] bg-white px-3 text-[13.5px] outline-none focus:border-[#5B3DF5]"
+const field = "h-10 w-full rounded-lg border border-white/[0.1] bg-[#0C0C12] px-3 text-[13.5px] outline-none focus:border-[#8B6CFF]"
 const DEVICES = [
   ["android", "Android"],
   ["ios", "iPhone / iPad"],
@@ -54,9 +54,9 @@ function Field({ label, hint, children, className, group }: { label: string; hin
   const Tag = group ? "div" : "label"
   return (
     <Tag className={cn("block space-y-1.5", className)} {...(group ? { role: "group", "aria-label": label } : {})}>
-      <span className="block text-[13px] font-semibold text-[#0F1222]">{label}</span>
+      <span className="block text-[13px] font-semibold text-[#ECEBF5]">{label}</span>
       {children}
-      {hint && <span className="block text-[12px] leading-relaxed text-[#5F6479]">{hint}</span>}
+      {hint && <span className="block text-[12px] leading-relaxed text-[#A3A1B5]">{hint}</span>}
     </Tag>
   )
 }
@@ -145,7 +145,7 @@ export function TrafficIconOfferDialog({ open, onOpenChange, offerId, onSaved }:
 
         {loading ? (
           <div className="flex justify-center py-12">
-            <Loader2 className="h-6 w-6 animate-spin text-[#8A8FA3]" />
+            <Loader2 className="h-6 w-6 animate-spin text-[#8A889C]" />
           </div>
         ) : (
           <div className="space-y-4">
@@ -153,7 +153,7 @@ export function TrafficIconOfferDialog({ open, onOpenChange, offerId, onSaved }:
               label="Tracking link"
               hint={
                 linkId ? (
-                  <span className="flex items-center gap-1 text-emerald-700">
+                  <span className="flex items-center gap-1 text-[#4BE3B0]">
                     <CheckCircle2 className="h-3.5 w-3.5" /> Offer ID {linkId} found. OfferZoro adds its click ID as sub1 on every click.
                   </span>
                 ) : (
@@ -162,7 +162,7 @@ export function TrafficIconOfferDialog({ open, onOpenChange, offerId, onSaved }:
               }
             >
               <div className="relative">
-                <Link2 className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-[#8A8FA3]" />
+                <Link2 className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-[#8A889C]" />
                 <input
                   className={cn(field, "pl-9 font-mono text-[12.5px]")}
                   value={form.url}
@@ -182,13 +182,13 @@ export function TrafficIconOfferDialog({ open, onOpenChange, offerId, onSaved }:
                 <input className={field} value={form.externalId} onChange={(e) => set({ externalId: e.target.value.trim() })} placeholder="e.g. 456" />
               </Field>
               <Field label="Status" group>
-                <div className="flex h-10 rounded-lg border border-[#E4E7EE] bg-white p-0.5">
+                <div className="flex h-10 rounded-lg border border-white/[0.1] bg-[#0C0C12] p-0.5">
                   {(["active", "paused"] as const).map((s) => (
                     <button
                       key={s}
                       type="button"
                       onClick={() => set({ status: s })}
-                      className={cn("flex-1 rounded-md text-[13px] font-semibold", form.status === s ? "bg-[#0F1222] text-white" : "text-[#5F6479] hover:text-[#0F1222]")}
+                      className={cn("flex-1 rounded-md text-[13px] font-semibold", form.status === s ? "bg-[#8B6CFF] text-white" : "text-[#A3A1B5] hover:text-[#ECEBF5]")}
                     >
                       {s === "active" ? "Live" : "Paused"}
                     </button>
@@ -220,22 +220,22 @@ export function TrafficIconOfferDialog({ open, onOpenChange, offerId, onSaved }:
               </Field>
             </div>
 
-            <div className="rounded-xl border border-[#E6E8EF] p-3.5">
+            <div className="rounded-xl border border-white/[0.09] p-3.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-[13px] font-semibold text-[#0F1222]">What Traffic Icon pays you (USD)</p>
-                <label className="flex items-center gap-2 text-[12.5px] text-[#3D4152]">
-                  <input type="checkbox" checked={form.perGoal} onChange={(e) => set({ perGoal: e.target.checked, payoutType: e.target.checked ? "cpe" : form.payoutType })} className="h-4 w-4 accent-[#5B3DF5]" />
+                <p className="text-[13px] font-semibold text-[#ECEBF5]">What Traffic Icon pays you (USD)</p>
+                <label className="flex items-center gap-2 text-[12.5px] text-[#CFCDE0]">
+                  <input type="checkbox" checked={form.perGoal} onChange={(e) => set({ perGoal: e.target.checked, payoutType: e.target.checked ? "cpe" : form.payoutType })} className="h-4 w-4 accent-[#B9A9FF]" />
                   Pays per goal
                 </label>
               </div>
               {!form.perGoal ? (
                 <div className="relative mt-2.5 w-40">
-                  <span className="pointer-events-none absolute left-3 top-2.5 text-[13.5px] text-[#8A8FA3]">$</span>
+                  <span className="pointer-events-none absolute left-3 top-2.5 text-[13.5px] text-[#8A889C]">$</span>
                   <input className={cn(field, "pl-6 tabular-nums")} inputMode="decimal" aria-label="Payout in USD" value={form.payout} onChange={(e) => set({ payout: e.target.value.replace(/[^0-9.]/g, "") })} placeholder="2.50" />
                 </div>
               ) : (
                 <div className="mt-2.5 space-y-2">
-                  <div className="grid grid-cols-[72px_1fr_96px_32px] gap-2 text-[11.5px] font-medium text-[#8A8FA3]">
+                  <div className="grid grid-cols-[72px_1fr_96px_32px] gap-2 text-[11.5px] font-medium text-[#8A889C]">
                     <span>Goal ID</span>
                     <span>What the user does</span>
                     <span>Payout</span>
@@ -268,7 +268,7 @@ export function TrafficIconOfferDialog({ open, onOpenChange, offerId, onSaved }:
                         type="button"
                         disabled={form.goals.length <= 2}
                         onClick={() => set({ goals: form.goals.filter((_, j) => j !== i) })}
-                        className="flex h-10 items-center justify-center rounded-lg text-[#8A8FA3] hover:bg-rose-50 hover:text-rose-600 disabled:opacity-30"
+                        className="flex h-10 items-center justify-center rounded-lg text-[#8A889C] hover:bg-[#FF8A80]/[0.12] hover:text-[#FF8A80] disabled:opacity-30"
                         aria-label={`Remove goal ${i + 1}`}
                       >
                         <Trash2 className="h-4 w-4" />
@@ -279,15 +279,15 @@ export function TrafficIconOfferDialog({ open, onOpenChange, offerId, onSaved }:
                     <button
                       type="button"
                       onClick={() => set({ goals: [...form.goals, { id: String(form.goals.length + 1), name: "", payout: "" }] })}
-                      className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#4C2EE6]"
+                      className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#B9A9FF]"
                     >
                       <Plus className="h-4 w-4" /> Add goal
                     </button>
-                    <span className="text-[13px] text-[#5F6479]">
-                      Total <b className="tabular-nums text-[#0F1222]">${total.toFixed(2)}</b>
+                    <span className="text-[13px] text-[#A3A1B5]">
+                      Total <b className="tabular-nums text-[#ECEBF5]">${total.toFixed(2)}</b>
                     </span>
                   </div>
-                  <p className="text-[12px] leading-relaxed text-[#5F6479]">Goal ID is the goal value Traffic Icon sends back in the postback ({"{goal}"}), usually 1, 2, 3…</p>
+                  <p className="text-[12px] leading-relaxed text-[#A3A1B5]">Goal ID is the goal value Traffic Icon sends back in the postback ({"{goal}"}), usually 1, 2, 3…</p>
                 </div>
               )}
             </div>
@@ -305,7 +305,7 @@ export function TrafficIconOfferDialog({ open, onOpenChange, offerId, onSaved }:
                         key={k}
                         type="button"
                         onClick={() => set({ devices: on ? form.devices.filter((d) => d !== k) : [...form.devices, k] })}
-                        className={cn("h-10 rounded-lg border px-3 text-[13px] font-medium", on ? "border-[#5B3DF5] bg-[#F2F0FF] text-[#3B22C9]" : "border-[#E4E7EE] bg-white text-[#3D4152]")}
+                        className={cn("h-10 rounded-lg border px-3 text-[13px] font-medium", on ? "border-[#8B6CFF] bg-[#8B6CFF]/[0.12] text-[#CBC0FF]" : "border-white/[0.1] bg-[#0C0C12] text-[#CFCDE0]")}
                       >
                         {label}
                       </button>
@@ -317,9 +317,9 @@ export function TrafficIconOfferDialog({ open, onOpenChange, offerId, onSaved }:
 
             <Field label="Image" hint="The offer's icon or banner. Paste its link or upload one." group>
               <div className="flex gap-2">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[#E4E7EE] bg-[#F7F8FA]">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-white/[0.1] bg-white/[0.03]">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  {form.image ? <img src={form.image} alt="" className="h-full w-full object-cover" /> : <ImagePlus className="h-4 w-4 text-[#8A8FA3]" />}
+                  {form.image ? <img src={form.image} alt="" className="h-full w-full object-cover" /> : <ImagePlus className="h-4 w-4 text-[#8A889C]" />}
                 </span>
                 <input className={field} value={form.image} onChange={(e) => set({ image: e.target.value.trim() })} placeholder="https://…/icon.png" />
                 <Button type="button" variant="outline" className="h-10 shrink-0" disabled={uploading} onClick={() => fileRef.current?.click()}>
@@ -337,12 +337,12 @@ export function TrafficIconOfferDialog({ open, onOpenChange, offerId, onSaved }:
               <Textarea rows={4} value={form.description} onChange={(e) => set({ description: e.target.value })} placeholder={"Install the app and reach level 20 within 7 days.\nNew users only. No VPN."} />
             </Field>
 
-            {error && <p className="rounded-xl bg-rose-50 px-3.5 py-2.5 text-[13px] text-rose-800 ring-1 ring-inset ring-rose-200">{error}</p>}
+            {error && <p className="rounded-xl bg-[#FF8A80]/[0.12] px-3.5 py-2.5 text-[13px] text-[#FF8A80] ring-1 ring-inset ring-[#FF8A80]/30">{error}</p>}
           </div>
         )}
 
         <DialogFooter className="items-center gap-2 sm:justify-between">
-          <span className="text-[12.5px] text-[#5F6479]">{total > 0 ? `You get $${total.toFixed(2)} per conversion` : ""}</span>
+          <span className="text-[12.5px] text-[#A3A1B5]">{total > 0 ? `You get $${total.toFixed(2)} per conversion` : ""}</span>
           <div className="flex gap-2">
             <Button variant="outline" onClick={() => onOpenChange(false)}>
               Cancel

@@ -64,14 +64,14 @@ export function OfferMarginEditor({ id, gross, cutPercent, defaultCut }: { id: n
       }}
     >
       <label className="space-y-1.5">
-        <span className="block text-[12.5px] font-medium text-[#5F6479]">Your margin on this offer (%)</span>
+        <span className="block text-[12.5px] font-medium text-[#A3A1B5]">Your margin on this offer (%)</span>
         <Input type="number" step="0.01" min="0" max="100" value={value} onChange={(e) => setValue(e.target.value)} placeholder={`${defaultCut} (default)`} className="w-44" />
       </label>
       <Button type="submit" size="sm" disabled={busy} className="mb-0.5">
         {busy && <Loader2 className="animate-spin" />} Save
       </Button>
-      <p className="mb-1.5 text-[13px] text-[#5F6479]">
-        Publishers see and earn <b className="font-semibold tabular-nums text-[#0F1222]">{formatMoney(net)}</b> of {formatMoney(gross)}
+      <p className="mb-1.5 text-[13px] text-[#A3A1B5]">
+        Publishers see and earn <b className="font-semibold tabular-nums text-[#ECEBF5]">{formatMoney(net)}</b> of {formatMoney(gross)}
         {value.trim() === "" ? " (your default margin)" : ""}.
       </p>
     </form>

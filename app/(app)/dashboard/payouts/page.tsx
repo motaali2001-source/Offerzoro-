@@ -15,10 +15,10 @@ const money = (v: number) => `$${v.toLocaleString("en-US", { minimumFractionDigi
 const day = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "—")
 
 const STATUS: Record<string, string> = {
-  completed: "bg-[#E7F8F1] text-[#047857]",
-  rejected: "bg-[#FDECEC] text-[#C2272D]",
-  cancelled: "bg-[#F2F3F7] text-[#5F6479]",
-  failed: "bg-[#FDECEC] text-[#C2272D]",
+  completed: "bg-[#4BE3B0]/[0.12] text-[#4BE3B0]",
+  rejected: "bg-[#FF8A80]/[0.12] text-[#FF8A80]",
+  cancelled: "bg-white/[0.04] text-[#A3A1B5]",
+  failed: "bg-[#FF8A80]/[0.12] text-[#FF8A80]",
 }
 
 export default async function PayoutsPage({
@@ -57,14 +57,14 @@ export default async function PayoutsPage({
         </HeroStats>
       </PageHeader>
 
-      <nav className="flex gap-1 overflow-x-auto rounded-xl border border-[#E6E8EF] bg-white p-1" aria-label="Payout sections">
+      <nav className="flex gap-1 overflow-x-auto rounded-xl border border-white/[0.09] bg-[#0C0C12] p-1" aria-label="Payout sections">
         {tabs.map(([key, label]) => (
           <Link
             key={key}
             href={key === "invoices" ? "/dashboard/invoices" : `/dashboard/payouts${key === "queue" ? "" : `?tab=${key}`}`}
             className={cn(
               "whitespace-nowrap rounded-lg px-3.5 py-2 text-[13.5px] font-medium transition-colors",
-              tab === key ? "bg-[#0F1222] text-white" : "text-[#3D4152] hover:bg-[#F4F5F8]",
+              tab === key ? "bg-[#8B6CFF] text-white" : "text-[#CFCDE0] hover:bg-white/[0.04]",
             )}
           >
             {label}
@@ -92,18 +92,18 @@ export default async function PayoutsPage({
               ["Average payout", money(history.totals.count ? history.totals.net / history.totals.count : 0), filtered ? "For these filters" : "Last 500 settled"],
               ["Rejected or failed", history.totals.rejected.toLocaleString("en-US"), "Money went back to balances"],
             ].map(([label, value, hint]) => (
-              <div key={label} className="rounded-xl border border-[#E6E8EF] bg-white px-4 py-3.5">
-                <p className="text-[13px] font-medium text-[#5F6479]">{label}</p>
-                <p className="mt-1.5 text-[22px] font-semibold tracking-[-0.02em] tabular-nums text-[#0F1222]">{value}</p>
-                <p className="mt-0.5 text-[12.5px] text-[#8A8FA3]">{hint}</p>
+              <div key={label} className="rounded-xl border border-white/[0.09] bg-[#0C0C12] px-4 py-3.5">
+                <p className="text-[13px] font-medium text-[#A3A1B5]">{label}</p>
+                <p className="mt-1.5 text-[22px] font-semibold tracking-[-0.02em] tabular-nums text-[#ECEBF5]">{value}</p>
+                <p className="mt-0.5 text-[12.5px] text-[#8A889C]">{hint}</p>
               </div>
             ))}
           </div>
           {history.byMethod.length > 1 && (
             <div className="flex flex-wrap gap-2">
               {history.byMethod.map((m) => (
-                <span key={m.method} className="rounded-full border border-[#E6E8EF] bg-white px-3 py-1 text-[12.5px] text-[#3D4152]">
-                  <span className="font-semibold text-[#0F1222]">{m.method}</span> · {money(m.net)} · {m.count}
+                <span key={m.method} className="rounded-full border border-white/[0.09] bg-[#0C0C12] px-3 py-1 text-[12.5px] text-[#CFCDE0]">
+                  <span className="font-semibold text-[#ECEBF5]">{m.method}</span> · {money(m.net)} · {m.count}
                 </span>
               ))}
             </div>
@@ -111,35 +111,35 @@ export default async function PayoutsPage({
           <Panel title="Payout history" description="Paid and rejected payouts, newest first." action={<ExportHistory rows={history.rows} />} bodyClassName="px-0 pb-1">
             <form className="flex flex-wrap gap-2 px-5 pb-4" action="/dashboard/payouts">
               <input type="hidden" name="tab" value="history" />
-              <select name="status" defaultValue={status ?? ""} className="h-9 rounded-lg border border-[#E4E7EE] bg-white px-2.5 text-[13px]" aria-label="Status">
+              <select name="status" defaultValue={status ?? ""} className="h-9 rounded-lg border border-white/[0.1] bg-[#0C0C12] px-2.5 text-[13px]" aria-label="Status">
                 <option value="">Paid and rejected</option>
                 <option value="completed">Paid</option>
                 <option value="rejected">Rejected</option>
                 <option value="failed">Failed</option>
               </select>
-              <select name="method" defaultValue={method ?? ""} className="h-9 rounded-lg border border-[#E4E7EE] bg-white px-2.5 text-[13px]" aria-label="Method">
+              <select name="method" defaultValue={method ?? ""} className="h-9 rounded-lg border border-white/[0.1] bg-[#0C0C12] px-2.5 text-[13px]" aria-label="Method">
                 <option value="">All methods</option>
                 <option value="paypal">PayPal</option>
                 <option value="upi">UPI</option>
                 <option value="bank">Bank transfer</option>
                 <option value="usdt">USDT</option>
               </select>
-              <label className="flex items-center gap-1.5 text-[12.5px] text-[#5F6479]">
+              <label className="flex items-center gap-1.5 text-[12.5px] text-[#A3A1B5]">
                 From
-                <input type="date" name="from" defaultValue={from} className="h-9 rounded-lg border border-[#E4E7EE] bg-white px-2 text-[13px]" />
+                <input type="date" name="from" defaultValue={from} className="h-9 rounded-lg border border-white/[0.1] bg-[#0C0C12] px-2 text-[13px]" />
               </label>
-              <label className="flex items-center gap-1.5 text-[12.5px] text-[#5F6479]">
+              <label className="flex items-center gap-1.5 text-[12.5px] text-[#A3A1B5]">
                 to
-                <input type="date" name="to" defaultValue={to} className="h-9 rounded-lg border border-[#E4E7EE] bg-white px-2 text-[13px]" />
+                <input type="date" name="to" defaultValue={to} className="h-9 rounded-lg border border-white/[0.1] bg-[#0C0C12] px-2 text-[13px]" />
               </label>
-              <input name="min" defaultValue={min} inputMode="decimal" placeholder="Min $" className="h-9 w-20 rounded-lg border border-[#E4E7EE] bg-white px-2.5 text-[13px] outline-none focus:border-[#5B3DF5]" aria-label="Minimum amount" />
+              <input name="min" defaultValue={min} inputMode="decimal" placeholder="Min $" className="h-9 w-20 rounded-lg border border-white/[0.1] bg-[#0C0C12] px-2.5 text-[13px] outline-none focus:border-[#8B6CFF]" aria-label="Minimum amount" />
               <div className="relative">
-                <Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-[#8A8FA3]" />
-                <input name="q" defaultValue={q} placeholder="Publisher, email, ID, reference" className="h-9 w-56 rounded-lg border border-[#E4E7EE] bg-white pl-8 pr-3 text-[13px] outline-none focus:border-[#5B3DF5]" />
+                <Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-[#8A889C]" />
+                <input name="q" defaultValue={q} placeholder="Publisher, email, ID, reference" className="h-9 w-56 rounded-lg border border-white/[0.1] bg-[#0C0C12] pl-8 pr-3 text-[13px] outline-none focus:border-[#8B6CFF]" />
               </div>
-              <button className="h-9 rounded-lg bg-[#0F1222] px-3.5 text-[13px] font-medium text-white">Apply</button>
+              <button className="h-9 rounded-lg bg-[#8B6CFF] px-3.5 text-[13px] font-medium text-white">Apply</button>
               {filtered && (
-                <Link href="/dashboard/payouts?tab=history" className="inline-flex h-9 items-center px-2 text-[13px] font-medium text-[#5F6479] hover:text-[#0F1222]">
+                <Link href="/dashboard/payouts?tab=history" className="inline-flex h-9 items-center px-2 text-[13px] font-medium text-[#A3A1B5] hover:text-[#ECEBF5]">
                   Clear
                 </Link>
               )}
@@ -147,10 +147,10 @@ export default async function PayoutsPage({
             {history.rows.length === 0 ? (
               <EmptyState icon={Wallet} title="No payouts found" description={filtered ? "Try other filters." : "Paid and rejected payouts show up here."} />
             ) : (
-              <div className="relative overflow-x-auto border-t border-[#EEF0F4]">
+              <div className="relative overflow-x-auto border-t border-white/[0.08]">
                 <table className="w-full min-w-[900px] text-[13.5px]">
                   <thead>
-                    <tr className="text-left text-[12px] text-[#8A8FA3]">
+                    <tr className="text-left text-[12px] text-[#8A889C]">
                       <th className="px-5 py-2 font-medium">Publisher</th>
                       <th className="px-3 py-2 font-medium">Sent to</th>
                       <th className="px-3 py-2 text-right font-medium">Amount</th>
@@ -160,44 +160,44 @@ export default async function PayoutsPage({
                       <th className="px-5 py-2 text-right font-medium">Settled</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#EEF0F4]">
+                  <tbody className="divide-y divide-white/[0.08]">
                     {history.rows.map((h) => (
-                      <tr key={h.id} className="hover:bg-[#F9FAFB]">
+                      <tr key={h.id} className="hover:bg-white/[0.025]">
                         <td className="px-5 py-2.5">
-                          <Link href={`/dashboard/affiliates/${h.affiliateId}`} className="font-medium text-[#0F1222] hover:text-[#4C2EE6]">
+                          <Link href={`/dashboard/affiliates/${h.affiliateId}`} className="font-medium text-[#ECEBF5] hover:text-[#B9A9FF]">
                             {h.publisher}
                           </Link>
-                          <span className="block text-[11.5px] text-[#8A8FA3]">#{h.id} · created {day(h.createdAt)}</span>
+                          <span className="block text-[11.5px] text-[#8A889C]">#{h.id} · created {day(h.createdAt)}</span>
                         </td>
                         <td className="px-3 py-2.5">
                           <MethodBadge method={h.methodKey} label={h.method} />
-                          <span className="mt-0.5 block max-w-[200px] truncate font-mono text-[11.5px] text-[#5F6479]">{h.destination}</span>
+                          <span className="mt-0.5 block max-w-[200px] truncate font-mono text-[11.5px] text-[#A3A1B5]">{h.destination}</span>
                         </td>
                         <td className="px-3 py-2.5 text-right font-semibold tabular-nums">
                           {money(h.amount - h.fee)}
-                          {h.fee > 0 && <span className="block text-[11.5px] font-normal text-[#8A8FA3]">fee {money(h.fee)}</span>}
+                          {h.fee > 0 && <span className="block text-[11.5px] font-normal text-[#8A889C]">fee {money(h.fee)}</span>}
                         </td>
                         <td className="px-3 py-2.5">
                           <span className={cn("rounded-full px-2 py-0.5 text-[11.5px] font-medium capitalize", STATUS[h.status] ?? STATUS.cancelled)}>{h.status === "completed" ? "Paid" : h.status}</span>
-                          {h.paidBy && <span className="mt-0.5 block text-[11.5px] text-[#8A8FA3]">by {h.paidBy}</span>}
+                          {h.paidBy && <span className="mt-0.5 block text-[11.5px] text-[#8A889C]">by {h.paidBy}</span>}
                         </td>
-                        <td className="max-w-[220px] truncate px-3 py-2.5 font-mono text-[12px] text-[#5F6479]" title={h.reason ?? h.reference ?? ""}>
+                        <td className="max-w-[220px] truncate px-3 py-2.5 font-mono text-[12px] text-[#A3A1B5]" title={h.reason ?? h.reference ?? ""}>
                           {h.status === "rejected" ? h.reason ?? "—" : h.reference ?? "—"}
                         </td>
                         <td className="px-3 py-2.5 text-[12px]">
                           {h.invoices.length ? (
-                            <Link href={`/dashboard/invoices?q=${encodeURIComponent(h.invoices[0])}`} className="font-mono text-[#4C2EE6] hover:underline">
+                            <Link href={`/dashboard/invoices?q=${encodeURIComponent(h.invoices[0])}`} className="font-mono text-[#B9A9FF] hover:underline">
                               {h.invoices[0]}
                               {h.invoices.length > 1 ? ` +${h.invoices.length - 1}` : ""}
                             </Link>
                           ) : (
-                            <span className="text-[#8A8FA3]">—</span>
+                            <span className="text-[#8A889C]">—</span>
                           )}
                         </td>
-                        <td className="px-5 py-2.5 text-right text-[#5F6479]">
+                        <td className="px-5 py-2.5 text-right text-[#A3A1B5]">
                           {day(h.processedAt)}
                           {h.status === "completed" && (
-                            <Link href={`/receipt/payout/${h.id}`} target="_blank" className="block text-[11.5px] font-medium text-[#4C2EE6] hover:underline">
+                            <Link href={`/receipt/payout/${h.id}`} target="_blank" className="block text-[11.5px] font-medium text-[#B9A9FF] hover:underline">
                               Receipt
                             </Link>
                           )}

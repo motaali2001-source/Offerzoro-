@@ -88,7 +88,7 @@ const STATUS_BADGE: Record<string, "success" | "warning" | "destructive" | "seco
 
 function Avatar({ name }: { name: string }) {
   return (
-    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#8F74FF] to-[#4A2BDE] text-[14px] font-semibold text-white">
+    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#8B6CFF] to-[#8B6CFF] text-[14px] font-semibold text-white">
       {(name || "?").charAt(0).toUpperCase()}
     </span>
   )
@@ -279,13 +279,13 @@ export function PublishersManager({ initialStatus = "", perms }: { initialStatus
       <div className="space-y-5" aria-busy="true">
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {[0, 1, 2, 3].map((i) => (
-            <div key={i} className="rounded-xl bg-white p-5 ring-1 ring-[#0F1222]/[0.06]">
+            <div key={i} className="rounded-xl bg-[#0C0C12] p-5 ring-1 ring-white/[0.09]">
               <Shimmer className="h-3.5 w-20" />
               <Shimmer className="mt-4 h-7 w-16" />
             </div>
           ))}
         </div>
-        <div className="space-y-3 rounded-2xl bg-white p-6 ring-1 ring-[#0F1222]/[0.06]">
+        <div className="space-y-3 rounded-2xl bg-[#0C0C12] p-6 ring-1 ring-white/[0.09]">
           {[0, 1, 2, 3, 4].map((i) => (
             <div key={i} className="flex items-center gap-3">
               <Shimmer className="h-10 w-10 rounded-xl" />
@@ -302,7 +302,7 @@ export function PublishersManager({ initialStatus = "", perms }: { initialStatus
     list.length === 0 ? (
       <EmptyState icon={CheckCircle} title="You're all caught up" description="New applications will show up here." className="py-8" />
     ) : (
-        <ul className="divide-y divide-[#0F1222]/[0.05]">
+        <ul className="divide-y divide-white/[0.05]">
           {list.map((pub) => (
             <li key={pub.id} className="flex flex-col gap-3 rounded-2xl px-2.5 py-3.5 sm:flex-row sm:items-center">
               <div className="flex min-w-0 flex-1 items-center gap-3">
@@ -311,12 +311,12 @@ export function PublishersManager({ initialStatus = "", perms }: { initialStatus
                   <Link href={`/dashboard/affiliates/${pub.id}`} className="block truncate text-[14.5px] font-semibold hover:underline">
                     {pub.name}
                   </Link>
-                  <p className="truncate text-[12.5px] text-[#5F6479]">
+                  <p className="truncate text-[12.5px] text-[#A3A1B5]">
                     {pub.email}
                     {pub.company ? ` · ${pub.company}` : ""}
                   </p>
                   {pub.website && (
-                    <a href={pub.website} target="_blank" rel="noopener noreferrer" className="mt-0.5 inline-flex items-center gap-1 text-[12.5px] font-medium text-[#4C2EE6] hover:underline">
+                    <a href={pub.website} target="_blank" rel="noopener noreferrer" className="mt-0.5 inline-flex items-center gap-1 text-[12.5px] font-medium text-[#B9A9FF] hover:underline">
                       <Globe className="h-3 w-3" /> {pub.website.replace(/^https?:\/\//, "")}
                     </a>
                   )}
@@ -326,7 +326,7 @@ export function PublishersManager({ initialStatus = "", perms }: { initialStatus
                 <Button size="sm" onClick={() => setPublisherStatus(pub, "approve")} disabled={processing === pub.id} className="bg-emerald-600 shadow-none hover:bg-emerald-500">
                   {processing === pub.id ? <Loader2 className="animate-spin" /> : <CheckCircle />} Approve
                 </Button>
-                <Button size="sm" variant="outline" onClick={() => setPublisherStatus(pub, "reject")} disabled={processing === pub.id} className="text-rose-600">
+                <Button size="sm" variant="outline" onClick={() => setPublisherStatus(pub, "reject")} disabled={processing === pub.id} className="text-[#FF8A80]">
                   <XCircle /> Reject
                 </Button>
               </div>
@@ -357,8 +357,8 @@ export function PublishersManager({ initialStatus = "", perms }: { initialStatus
 
       {pendingList.length > 0 && status !== "pending" && approvalQueue}
 
-      <section className="overflow-hidden rounded-2xl bg-white ring-1 ring-[#0F1222]/[0.06] shadow-[0_18px_40px_-34px_rgba(28,20,66,0.35)]">
-        <div className="flex flex-col gap-3 border-b border-[#0F1222]/[0.06] p-3 sm:p-4 lg:flex-row lg:flex-wrap lg:items-center">
+      <section className="overflow-hidden rounded-2xl bg-[#0C0C12] ring-1 ring-white/[0.09] shadow-[0_18px_40px_-34px_rgba(28,20,66,0.35)]">
+        <div className="flex flex-col gap-3 border-b border-white/[0.06] p-3 sm:p-4 lg:flex-row lg:flex-wrap lg:items-center">
           <div className="-mx-3 flex gap-1.5 overflow-x-auto px-3 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden">
             {STATUS_TABS.map((t) => (
               <button
@@ -368,7 +368,7 @@ export function PublishersManager({ initialStatus = "", perms }: { initialStatus
                 aria-pressed={status === t.value}
                 className={cn(
                   "inline-flex h-10 shrink-0 select-none items-center rounded-full px-4 text-[13.5px] font-semibold transition-[background-color,color,transform] duration-150 active:scale-95",
-                  status === t.value ? "bg-[#0F1222] text-white" : "bg-[#0F1222]/[0.05] text-[#0F1222]/65 hover:bg-[#0F1222]/[0.09]",
+                  status === t.value ? "bg-[#8B6CFF] text-white" : "bg-white/[0.05] text-[#CFCDE0] hover:bg-white/[0.09]",
                 )}
               >
                 {t.label}
@@ -380,7 +380,7 @@ export function PublishersManager({ initialStatus = "", perms }: { initialStatus
               <select
                 value={levelFilter}
                 onChange={(e) => setLevelFilter(e.target.value)}
-                className="h-10 min-w-0 flex-1 rounded-full border border-[#E4E7EE] bg-white px-3 text-[13px] font-medium text-[#3D4152] lg:flex-none"
+                className="h-10 min-w-0 flex-1 rounded-full border border-white/[0.1] bg-[#0C0C12] px-3 text-[13px] font-medium text-[#CFCDE0] lg:flex-none"
                 aria-label="Filter by level or referrals"
               >
                 <option value="">All levels</option>
@@ -397,7 +397,7 @@ export function PublishersManager({ initialStatus = "", perms }: { initialStatus
             <select
               value={tagFilter}
               onChange={(e) => setTagFilter(e.target.value)}
-              className="h-10 min-w-0 flex-1 rounded-full border border-[#E4E7EE] bg-white px-3 text-[13px] font-medium text-[#3D4152] lg:flex-none"
+              className="h-10 min-w-0 flex-1 rounded-full border border-white/[0.1] bg-[#0C0C12] px-3 text-[13px] font-medium text-[#CFCDE0] lg:flex-none"
               aria-label="Filter by tag"
             >
               <option value="">All tags</option>
@@ -412,7 +412,7 @@ export function PublishersManager({ initialStatus = "", perms }: { initialStatus
           </div>
           <div className="flex flex-1 gap-2 lg:min-w-[400px]">
             <div className="relative flex-1">
-              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#0F1222]/40" />
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#A3A1B5]" />
               <Input placeholder="Search name, email, company or ID" value={search} onChange={(e) => setSearch(e.target.value)} className="pl-10" aria-label="Search publishers" />
             </div>
             <Button variant="outline" size="icon" className="h-11 w-11 shrink-0" onClick={() => fetchData(true)} aria-label="Refresh">
@@ -424,8 +424,8 @@ export function PublishersManager({ initialStatus = "", perms }: { initialStatus
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 border-b border-[#0F1222]/[0.06] bg-[#FAFBFC] px-3 py-2.5 sm:px-4">
-          <span className="text-[12.5px] font-medium text-[#5F6479]">Filter</span>
+        <div className="flex flex-wrap items-center gap-2 border-b border-white/[0.06] bg-white/[0.02] px-3 py-2.5 sm:px-4">
+          <span className="text-[12.5px] font-medium text-[#A3A1B5]">Filter</span>
           {[
             {
               label: "Country",
@@ -453,7 +453,7 @@ export function PublishersManager({ initialStatus = "", perms }: { initialStatus
               value={f.value}
               onChange={(e) => f.set(e.target.value)}
               aria-label={f.label}
-              className={cn("h-8 rounded-full border bg-white px-3 text-[12.5px] font-medium", f.value ? "border-[#5B3DF5] text-[#3B22C9]" : "border-[#E4E7EE] text-[#3D4152]")}
+              className={cn("h-8 rounded-full border bg-[#0C0C12] px-3 text-[12.5px] font-medium", f.value ? "border-[#8B6CFF] text-[#CBC0FF]" : "border-white/[0.1] text-[#CFCDE0]")}
             >
               {f.options.map(([v, l]) => (
                 <option key={v || "all"} value={v}>
@@ -463,15 +463,15 @@ export function PublishersManager({ initialStatus = "", perms }: { initialStatus
             </select>
           ))}
           <span className="ml-auto flex items-center gap-2">
-            <span className="text-[12.5px] text-[#5F6479]">Sort</span>
-            <select value={sortKey} onChange={(e) => setSortKey(e.target.value as SortKey)} aria-label="Sort" className="h-8 rounded-full border border-[#E4E7EE] bg-white px-3 text-[12.5px] font-medium text-[#3D4152]">
+            <span className="text-[12.5px] text-[#A3A1B5]">Sort</span>
+            <select value={sortKey} onChange={(e) => setSortKey(e.target.value as SortKey)} aria-label="Sort" className="h-8 rounded-full border border-white/[0.1] bg-[#0C0C12] px-3 text-[12.5px] font-medium text-[#CFCDE0]">
               {SORTS.map((o) => (
                 <option key={o.key} value={o.key}>
                   {o.label}
                 </option>
               ))}
             </select>
-            <span className="text-[12.5px] tabular-nums text-[#8A8FA3]">{filtered.length} shown</span>
+            <span className="text-[12.5px] tabular-nums text-[#8A889C]">{filtered.length} shown</span>
             {moreFilters && (
               <button
                 type="button"
@@ -481,7 +481,7 @@ export function PublishersManager({ initialStatus = "", perms }: { initialStatus
                   setActivity("")
                   setSortKey("earnings")
                 }}
-                className="text-[12.5px] font-medium text-[#4C2EE6] hover:underline"
+                className="text-[12.5px] font-medium text-[#B9A9FF] hover:underline"
               >
                 Reset
               </button>
@@ -490,8 +490,8 @@ export function PublishersManager({ initialStatus = "", perms }: { initialStatus
         </div>
 
         {picked.length > 0 && (
-          <div className="flex flex-wrap items-center gap-2 border-b border-[#0F1222]/[0.06] bg-[#FAF9FF] px-4 py-2.5">
-            <span className="text-[13px] font-semibold text-[#3B22C9]">{picked.length} selected</span>
+          <div className="flex flex-wrap items-center gap-2 border-b border-white/[0.06] bg-[#8B6CFF]/[0.08] px-4 py-2.5">
+            <span className="text-[13px] font-semibold text-[#CBC0FF]">{picked.length} selected</span>
             {perms.manage && picked.some((p) => p.status === "pending") && (
               <Button size="sm" variant="outline" disabled={bulkBusy} onClick={() => bulk("approve")}>
                 Approve
@@ -510,7 +510,7 @@ export function PublishersManager({ initialStatus = "", perms }: { initialStatus
             <Button size="sm" variant="ghost" onClick={() => setSelected(new Set())}>
               Clear
             </Button>
-            {bulkBusy && <Loader2 className="h-4 w-4 animate-spin text-[#5B3DF5]" />}
+            {bulkBusy && <Loader2 className="h-4 w-4 animate-spin text-[#B9A9FF]" />}
           </div>
         )}
 
@@ -520,21 +520,21 @@ export function PublishersManager({ initialStatus = "", perms }: { initialStatus
           <EmptyState icon={Users} title="No publishers found" description="Try another search or status." />
         ) : (
           <>
-            <ul className="divide-y divide-[#0F1222]/[0.05] md:hidden">
+            <ul className="divide-y divide-white/[0.05] md:hidden">
               {filtered.map((pub) => (
                 <li key={pub.id}>
-                  <Link href={`/dashboard/affiliates/${pub.id}`} className="flex items-center gap-3 px-4 py-3.5 active:bg-[#F7F8FA]">
+                  <Link href={`/dashboard/affiliates/${pub.id}`} className="flex items-center gap-3 px-4 py-3.5 active:bg-white/[0.03]">
                     <Avatar name={pub.name} />
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-[14.5px] font-semibold">{pub.name}</p>
-                      <p className="truncate text-[12.5px] text-[#5F6479]">
+                      <p className="truncate text-[12.5px] text-[#A3A1B5]">
                         #{pub.visibleAffId || pub.id} · ${parseFloat(pub.totalEarnings || "0").toFixed(2)} · {pub.totalConversions || 0} conv.
                       </p>
                     </div>
                     <Badge variant={STATUS_BADGE[pub.status] || "secondary"} className="capitalize">
                       {pub.status}
                     </Badge>
-                    <ChevronRight className="h-4 w-4 shrink-0 text-[#0F1222]/30" />
+                    <ChevronRight className="h-4 w-4 shrink-0 text-[#A3A1B5]" />
                   </Link>
                 </li>
               ))}
@@ -563,7 +563,7 @@ export function PublishersManager({ initialStatus = "", perms }: { initialStatus
                 </TableHeader>
                 <TableBody>
                   {filtered.map((pub) => (
-                    <TableRow key={pub.id} className={cn(selected.has(pub.id) && "bg-[#FAF9FF]")}>
+                    <TableRow key={pub.id} className={cn(selected.has(pub.id) && "bg-[#8B6CFF]/[0.08]")}>
                       <TableCell>
                         <Checkbox
                           checked={selected.has(pub.id)}
@@ -583,10 +583,10 @@ export function PublishersManager({ initialStatus = "", perms }: { initialStatus
                           <Avatar name={pub.name} />
                           <span className="min-w-0">
                             <span className="flex max-w-[260px] items-center gap-1.5">
-                              <span className="truncate font-semibold text-[#0F1222] group-hover:underline">{pub.name}</span>
+                              <span className="truncate font-semibold text-[#ECEBF5] group-hover:underline">{pub.name}</span>
                               {pub.level && pub.level.index > 0 && (
                                 <span
-                                  className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#F5F2FF] px-1.5 py-0.5 text-[11px] font-semibold text-[#3D4152]"
+                                  className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#8B6CFF]/[0.12] px-1.5 py-0.5 text-[11px] font-semibold text-[#CFCDE0]"
                                   title={pub.level.pinned ? "Level pinned by an admin" : "Level from monthly earnings"}
                                 >
                                   <span className="h-1.5 w-1.5 rounded-full" style={{ background: LEVEL_DOT[Math.min(pub.level.index, LEVEL_DOT.length - 1)] }} />
@@ -594,15 +594,15 @@ export function PublishersManager({ initialStatus = "", perms }: { initialStatus
                                 </span>
                               )}
                             </span>
-                            <span className="block max-w-[220px] truncate text-[12.5px] text-[#5F6479]">
+                            <span className="block max-w-[220px] truncate text-[12.5px] text-[#A3A1B5]">
                               #{pub.visibleAffId || pub.id} · {pub.email}
                             </span>
                             {(pub.tags?.length || pub.hold || pub.referredBy || (pub.referrals ?? 0) > 0) && (
                               <span className="mt-1 flex flex-wrap gap-1">
-                                {pub.hold && <span className="rounded-md bg-[#FEF5E2] px-1.5 py-0.5 text-[11px] font-semibold text-[#9A5B00]">payouts held</span>}
-                                {pub.referredBy && <span className="rounded-md bg-[#E9F8F1] px-1.5 py-0.5 text-[11px] font-semibold text-[#0F7A4A]">invited by {pub.referredBy}</span>}
+                                {pub.hold && <span className="rounded-md bg-[#FFC857]/[0.12] px-1.5 py-0.5 text-[11px] font-semibold text-[#FFC857]">payouts held</span>}
+                                {pub.referredBy && <span className="rounded-md bg-[#4BE3B0]/[0.12] px-1.5 py-0.5 text-[11px] font-semibold text-[#4BE3B0]">invited by {pub.referredBy}</span>}
                                 {(pub.referrals ?? 0) > 0 && (
-                                  <span className="rounded-md bg-[#EEF4FF] px-1.5 py-0.5 text-[11px] font-semibold text-[#2B59C3]">invited {pub.referrals}</span>
+                                  <span className="rounded-md bg-[#6CCBFF]/[0.1] px-1.5 py-0.5 text-[11px] font-semibold text-[#8FB4FF]">invited {pub.referrals}</span>
                                 )}
                                 <TagPills tags={pub.tags} />
                               </span>
@@ -610,7 +610,7 @@ export function PublishersManager({ initialStatus = "", perms }: { initialStatus
                           </span>
                         </Link>
                       </TableCell>
-                      <TableCell className="max-w-[180px] text-[13px] text-[#0F1222]/75">
+                      <TableCell className="max-w-[180px] text-[13px] text-[#CFCDE0]">
                         <span className="flex items-center gap-1.5">
                           {pub.country ? (
                             <>
@@ -621,49 +621,49 @@ export function PublishersManager({ initialStatus = "", perms }: { initialStatus
                             "—"
                           )}
                           {pub.website && (
-                            <a href={pub.website} target="_blank" rel="noopener noreferrer" className="inline-flex text-[#4C2EE6]" aria-label="Website">
+                            <a href={pub.website} target="_blank" rel="noopener noreferrer" className="inline-flex text-[#B9A9FF]" aria-label="Website">
                               <Globe className="h-3.5 w-3.5" />
                             </a>
                           )}
                         </span>
                         {(pub.trafficSources?.length ?? 0) > 0 && (
-                          <span className="mt-0.5 block truncate text-[11.5px] text-[#0F1222]/50">{(pub.trafficSources ?? []).map(sourceLabel).join(", ")}</span>
+                          <span className="mt-0.5 block truncate text-[11.5px] text-[#A3A1B5]">{(pub.trafficSources ?? []).map(sourceLabel).join(", ")}</span>
                         )}
                       </TableCell>
                       <TableCell className="text-[13px]">
                         <span className="font-semibold tabular-nums">${parseFloat(pub.earnings30 || "0").toFixed(2)}</span>
-                        <span className="block text-[11.5px] tabular-nums text-[#0F1222]/50">
+                        <span className="block text-[11.5px] tabular-nums text-[#A3A1B5]">
                           {(pub.conversions30 ?? 0).toLocaleString("en-US")} conv · {(pub.clicks30 ?? 0).toLocaleString("en-US")} clicks
                         </span>
                       </TableCell>
                       <TableCell className="text-[13px]">
                         <span className="font-semibold tabular-nums">${parseFloat(pub.totalEarnings || "0").toFixed(2)}</span>
-                        <span className="block text-[11.5px] tabular-nums text-[#0F1222]/50">{(pub.totalConversions || 0).toLocaleString("en-US")} conversions</span>
+                        <span className="block text-[11.5px] tabular-nums text-[#A3A1B5]">{(pub.totalConversions || 0).toLocaleString("en-US")} conversions</span>
                       </TableCell>
                       <TableCell className="text-[13px] tabular-nums">
                         {(() => {
                           const r = reversalRate(pub)
-                          if (r === null) return <span className="text-[#0F1222]/40">—</span>
+                          if (r === null) return <span className="text-[#A3A1B5]">—</span>
                           return (
-                            <Link href={`/dashboard/reversals?dim=publisher`} className={cn("font-semibold", r >= 0.2 ? "text-[#C2272D]" : r >= 0.1 ? "text-[#B45309]" : "text-[#047857]")}>
+                            <Link href={`/dashboard/reversals?dim=publisher`} className={cn("font-semibold", r >= 0.2 ? "text-[#FF8A80]" : r >= 0.1 ? "text-[#FFC857]" : "text-[#4BE3B0]")}>
                               {(r * 100).toFixed(1)}%
-                              <span className="block text-[11.5px] font-normal text-[#0F1222]/50">{pub.reversed30} reversed</span>
+                              <span className="block text-[11.5px] font-normal text-[#A3A1B5]">{pub.reversed30} reversed</span>
                             </Link>
                           )
                         })()}
                       </TableCell>
                       <TableCell className="text-[13px] font-medium tabular-nums">
                         ${parseFloat(pub.balance || "0").toFixed(2)}
-                        {pub.hold && <span className="block text-[11.5px] font-normal text-[#9A5B00]">on hold</span>}
+                        {pub.hold && <span className="block text-[11.5px] font-normal text-[#FFC857]">on hold</span>}
                       </TableCell>
                       <TableCell>
                         <Badge variant={STATUS_BADGE[pub.status] || "secondary"} className="capitalize">
                           {pub.status}
                         </Badge>
                       </TableCell>
-                      <TableCell className="text-[13px] text-[#0F1222]/60">
+                      <TableCell className="text-[13px] text-[#CFCDE0]">
                         {activeLabel(pub.lastActive)}
-                        <span className="block text-[11.5px] text-[#0F1222]/40">
+                        <span className="block text-[11.5px] text-[#A3A1B5]">
                           joined <LocalTime value={pub.createdAt} />
                         </span>
                       </TableCell>
@@ -671,10 +671,10 @@ export function PublishersManager({ initialStatus = "", perms }: { initialStatus
                         <div className="flex justify-end gap-1.5">
                           {pub.status === "pending" && (
                             <>
-                              <Button size="icon-sm" variant="outline" onClick={() => setPublisherStatus(pub, "approve")} disabled={processing === pub.id} className="text-emerald-600" aria-label={`Approve ${pub.name}`}>
+                              <Button size="icon-sm" variant="outline" onClick={() => setPublisherStatus(pub, "approve")} disabled={processing === pub.id} className="text-[#4BE3B0]" aria-label={`Approve ${pub.name}`}>
                                 <CheckCircle />
                               </Button>
-                              <Button size="icon-sm" variant="outline" onClick={() => setPublisherStatus(pub, "reject")} disabled={processing === pub.id} className="text-rose-600" aria-label={`Reject ${pub.name}`}>
+                              <Button size="icon-sm" variant="outline" onClick={() => setPublisherStatus(pub, "reject")} disabled={processing === pub.id} className="text-[#FF8A80]" aria-label={`Reject ${pub.name}`}>
                                 <XCircle />
                               </Button>
                             </>

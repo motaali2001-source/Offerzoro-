@@ -26,11 +26,11 @@ function ago(iso: string | null) {
 }
 
 const STATUS: Record<NetworkEntry["status"], { label: string; tone: string; dot: string }> = {
-  serving: { label: "Serving offers", tone: "bg-emerald-50 text-emerald-700 ring-emerald-200", dot: "bg-emerald-500" },
-  idle: { label: "No live offers", tone: "bg-[#F7F8FA] text-[#5F6479] ring-slate-200", dot: "bg-slate-400" },
-  paused: { label: "Paused", tone: "bg-amber-50 text-amber-800 ring-amber-200", dot: "bg-amber-500" },
-  "needs-setup": { label: "Needs setup", tone: "bg-[#F7F8FA] text-[#5F6479] ring-slate-200", dot: "bg-slate-300" },
-  error: { label: "Sync error", tone: "bg-rose-50 text-rose-700 ring-rose-200", dot: "bg-rose-500" },
+  serving: { label: "Serving offers", tone: "bg-[#4BE3B0]/[0.12] text-[#4BE3B0] ring-[#4BE3B0]/30", dot: "bg-emerald-500" },
+  idle: { label: "No live offers", tone: "bg-white/[0.03] text-[#A3A1B5] ring-white/10", dot: "bg-white/25" },
+  paused: { label: "Paused", tone: "bg-[#FFC857]/[0.12] text-[#FFC857] ring-[#FFC857]/30", dot: "bg-amber-500" },
+  "needs-setup": { label: "Needs setup", tone: "bg-white/[0.03] text-[#A3A1B5] ring-white/10", dot: "bg-white/20" },
+  error: { label: "Sync error", tone: "bg-[#FF8A80]/[0.12] text-[#FF8A80] ring-[#FF8A80]/30", dot: "bg-rose-500" },
 }
 
 const KIND_LABEL = { "built-in": "Built-in", custom: "Custom API", other: "Other source" }
@@ -41,11 +41,11 @@ function PostbackRow({ url, label = "Postback" }: { url: string; label?: string 
   const masked = url.replace(/(token=)([^&]{4})[^&]*/, (_m, k, head) => `${k}${head}••••••••`)
   return (
     <div className="flex items-center gap-2 rounded-2xl bg-canvas px-3 py-2 ring-1 ring-inset ring-ink/[0.06]">
-      <span className="shrink-0 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{label}</span>
+      <span className="shrink-0 text-[12.5px] font-medium text-muted-foreground">{label}</span>
       <code className="min-w-0 flex-1 truncate font-mono text-[12px] text-ink" title={show ? url : undefined}>
         {show ? url : masked}
       </code>
-      <button type="button" onClick={() => setShow((v) => !v)} aria-label={show ? "Hide token" : "Show token"} className="rounded-full p-1.5 text-muted-foreground hover:bg-white hover:text-ink">
+      <button type="button" onClick={() => setShow((v) => !v)} aria-label={show ? "Hide token" : "Show token"} className="rounded-full p-1.5 text-muted-foreground hover:bg-white/[0.06] hover:text-ink">
         {show ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
       </button>
       <button
@@ -57,9 +57,9 @@ function PostbackRow({ url, label = "Postback" }: { url: string; label?: string 
           toast.success("Postback URL copied")
           setTimeout(() => setCopied(false), 1500)
         }}
-        className="rounded-full p-1.5 text-muted-foreground hover:bg-white hover:text-ink"
+        className="rounded-full p-1.5 text-muted-foreground hover:bg-white/[0.06] hover:text-ink"
       >
-        {copied ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
+        {copied ? <Check className="h-3.5 w-3.5 text-[#4BE3B0]" /> : <Copy className="h-3.5 w-3.5" />}
       </button>
     </div>
   )
@@ -92,7 +92,7 @@ function NetworkCard({ n }: { n: NetworkEntry }) {
   }
 
   return (
-    <div className={cn("flex flex-col rounded-2xl bg-white p-5 ring-1 sm:p-6", n.status === "error" ? "ring-rose-200" : "ring-ink/[0.06]")}>
+    <div className={cn("flex flex-col rounded-2xl bg-[#0C0C12] p-5 ring-1 sm:p-6", n.status === "error" ? "ring-[#FF8A80]/30" : "ring-ink/[0.06]")}>
       <div className="flex items-start gap-3">
         <span
           className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-[17px] font-semibold text-white"
@@ -119,7 +119,7 @@ function NetworkCard({ n }: { n: NetworkEntry }) {
           { label: "Revenue", value: money(n.revenue30d), sub: `margin ${money(n.revenue30d - n.payout30d)}` },
           { label: n.kind === "custom" ? "Last sync" : "Offers updated", value: ago(n.lastSyncedAt), sub: n.lastConversion ? `last conv. ${ago(n.lastConversion)}` : "no conversions yet" },
         ].map((k) => (
-          <div key={k.label} className="rounded-2xl bg-[#F7F8FA] p-3 ring-1 ring-inset ring-ink/[0.04]">
+          <div key={k.label} className="rounded-2xl bg-white/[0.03] p-3 ring-1 ring-inset ring-ink/[0.04]">
             <p className="text-[11px] text-muted-foreground">{k.label}</p>
             <p className="mt-0.5 truncate text-[17px] font-semibold tabular-nums text-ink">{k.value}</p>
             <p className="truncate text-[11px] text-muted-foreground">{k.sub}</p>
@@ -129,10 +129,10 @@ function NetworkCard({ n }: { n: NetworkEntry }) {
 
       {n.topOffers.length > 0 && (
         <div className="mt-4 flex items-center gap-2">
-          <span className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Top</span>
+          <span className="text-[12.5px] font-medium text-muted-foreground">Top</span>
           <div className="flex min-w-0 flex-1 gap-2 overflow-hidden">
             {n.topOffers.map((o) => (
-              <a key={o.id} href={`/dashboard/offers/${o.id}`} className="flex min-w-0 items-center gap-2 rounded-full bg-canvas py-1 pl-1 pr-3 hover:bg-brand-50">
+              <a key={o.id} href={`/dashboard/offers/${o.id}`} className="flex min-w-0 items-center gap-2 rounded-full bg-white/[0.05] py-1 pl-1 pr-3 hover:bg-[#8B6CFF]/[0.14]">
                 <OfferIcon src={o.image} name={o.name} className="h-6 w-6 shrink-0 rounded-full text-[10px]" />
                 <span className="truncate text-[12px] font-medium text-ink">{o.name}</span>
               </a>
@@ -148,7 +148,7 @@ function NetworkCard({ n }: { n: NetworkEntry }) {
         </div>
       )}
       {n.lastSyncMessage && (
-        <p className="mt-4 rounded-2xl bg-rose-50 p-3 text-[12px] text-rose-700 ring-1 ring-inset ring-rose-200">{n.lastSyncMessage}</p>
+        <p className="mt-4 rounded-2xl bg-[#FF8A80]/[0.12] p-3 text-[12px] text-[#FF8A80] ring-1 ring-inset ring-[#FF8A80]/30">{n.lastSyncMessage}</p>
       )}
 
       {n.connect === "torox" && <ToroxPanel n={n} onEdit={() => setConnecting(true)} />}
@@ -183,7 +183,7 @@ function NetworkCard({ n }: { n: NetworkEntry }) {
           variant={n.paused ? "default" : "outline"}
           disabled={busy !== null || (n.offersTotal === 0 && !n.paused && n.kind !== "custom")}
           onClick={() => run("pause")}
-          className={n.paused ? "bg-brand-600 hover:bg-brand-500" : ""}
+          className={n.paused ? "bg-[#8B6CFF] hover:bg-[#9C82FF]" : ""}
         >
           {busy === "pause" ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : n.paused ? <Play className="mr-1 h-4 w-4" /> : <Pause className="mr-1 h-4 w-4" />}
           {n.paused ? "Resume network" : "Pause network"}
@@ -221,14 +221,14 @@ export function NetworkHub({
           { label: "Conversions · 30 days", value: totals.conversions30d.toLocaleString("en-US") },
           { label: "Revenue · 30 days", value: money(totals.revenue30d) },
         ].map((k, i) => (
-          <div key={k.label} className={cn("rounded-xl p-4 ring-1 sm:p-5", i === 0 ? "portal-glow bg-ink text-white ring-white/10" : "bg-white ring-ink/[0.06] shadow-[0_14px_34px_-30px_rgba(28,20,66,0.35)]")}>
+          <div key={k.label} className={cn("rounded-xl p-4 ring-1 sm:p-5", i === 0 ? "portal-glow text-white ring-[#8B6CFF]/40" : "bg-[#0C0C12] ring-ink/[0.06] shadow-[0_14px_34px_-30px_rgba(28,20,66,0.35)]")}>
             <p className={cn("text-[12px]", i === 0 ? "text-[#D3CBFF]" : "text-muted-foreground")}>{k.label}</p>
             <p className="mt-2 text-[26px] font-semibold tracking-[-0.03em] tabular-nums">{k.value}</p>
           </div>
         ))}
       </div>
 
-      <div className="flex w-fit max-w-full gap-1 overflow-x-auto rounded-full bg-[#0F1222]/[0.055] p-1 [scrollbar-width:none]">
+      <div className="flex w-fit max-w-full gap-1 overflow-x-auto rounded-full bg-white/[0.055] p-1 [scrollbar-width:none]">
         {(
           [
             ["all", `All (${entries.length})`],
@@ -240,7 +240,7 @@ export function NetworkHub({
             key={id}
             type="button"
             onClick={() => setFilter(id)}
-            className={cn("shrink-0 rounded-full px-4 py-2 text-[13.5px] font-semibold transition-colors", filter === id ? "bg-white text-ink shadow-[0_1px_2px_rgba(28,20,66,0.08),0_4px_12px_-6px_rgba(28,20,66,0.18)]" : "text-ink/55 hover:text-ink")}
+            className={cn("shrink-0 rounded-full px-4 py-2 text-[13.5px] font-semibold transition-colors", filter === id ? "bg-[#0C0C12] text-ink shadow-[0_1px_2px_rgba(28,20,66,0.08),0_4px_12px_-6px_rgba(28,20,66,0.18)]" : "text-ink/55 hover:text-ink")}
           >
             {label}
           </button>
@@ -248,7 +248,7 @@ export function NetworkHub({
       </div>
 
       {shown.length === 0 ? (
-        <p className="rounded-2xl bg-white p-10 text-center text-sm text-muted-foreground ring-1 ring-ink/[0.06]">Nothing here.</p>
+        <p className="rounded-2xl bg-[#0C0C12] p-10 text-center text-sm text-muted-foreground ring-1 ring-ink/[0.06]">Nothing here.</p>
       ) : (
         <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
           {shown.map((n) => (

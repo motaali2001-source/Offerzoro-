@@ -11,12 +11,12 @@ import { retryOutboundPostbacks } from "@/app/actions/postbacks"
 import type { OutboundSummary } from "@/lib/postback/outbound"
 
 const STATUS: Record<string, { label: string; className: string }> = {
-  sent: { label: "Delivered", className: "bg-emerald-50 text-emerald-700 ring-emerald-200" },
-  queued: { label: "Sending", className: "bg-sky-50 text-sky-700 ring-sky-200" },
-  sending: { label: "Sending", className: "bg-sky-50 text-sky-700 ring-sky-200" },
-  retry: { label: "Retrying", className: "bg-amber-50 text-amber-800 ring-amber-200" },
-  failed: { label: "Failed", className: "bg-rose-50 text-rose-700 ring-rose-200" },
-  skipped: { label: "Not needed", className: "bg-[#F5F2FF] text-[#5F6479] ring-[#0F1222]/10" },
+  sent: { label: "Delivered", className: "bg-[#4BE3B0]/[0.12] text-[#4BE3B0] ring-[#4BE3B0]/30" },
+  queued: { label: "Sending", className: "bg-[#6CCBFF]/[0.12] text-[#6CCBFF] ring-[#6CCBFF]/30" },
+  sending: { label: "Sending", className: "bg-[#6CCBFF]/[0.12] text-[#6CCBFF] ring-[#6CCBFF]/30" },
+  retry: { label: "Retrying", className: "bg-[#FFC857]/[0.12] text-[#FFC857] ring-[#FFC857]/30" },
+  failed: { label: "Failed", className: "bg-[#FF8A80]/[0.12] text-[#FF8A80] ring-[#FF8A80]/30" },
+  skipped: { label: "Not needed", className: "bg-[#8B6CFF]/[0.12] text-[#A3A1B5] ring-white/10" },
 }
 
 /**
@@ -65,7 +65,7 @@ export function OutboundPostbacks({ initial }: { initial: OutboundSummary }) {
       ) : (
         <div className="mt-4 overflow-x-auto border-t border-oz-line">
           <table className="w-full min-w-[860px] text-left text-[13px]">
-            <thead className="text-[11.5px] uppercase tracking-[0.06em] text-oz-muted">
+            <thead className="text-[12.5px] text-oz-muted">
               <tr>
                 <th className="px-5 py-2.5 font-semibold">Postback</th>
                 <th className="px-3 py-2.5 font-semibold">Publisher</th>

@@ -56,7 +56,7 @@ export function OfferwallGlobalSettings({
     })
   }
 
-  const field = "block text-[12.5px] font-medium text-[#5F6479]"
+  const field = "block text-[12.5px] font-medium text-[#A3A1B5]"
 
   return (
     <Panel
@@ -65,7 +65,7 @@ export function OfferwallGlobalSettings({
       description={
         <>
           What publishers can do with their walls. Changes apply to new walls and the next time a publisher saves. Your margin and conversion approval are in{" "}
-          <Link href="/dashboard/settings" className="font-medium text-[#4C2EE6] hover:underline">
+          <Link href="/dashboard/settings" className="font-medium text-[#B9A9FF] hover:underline">
             Settings
           </Link>
           .
@@ -91,10 +91,10 @@ export function OfferwallGlobalSettings({
             <Input type="number" min="1" max="50" step="1" value={maxWalls} onChange={(e) => setMaxWalls(e.target.value)} />
           </label>
         </fieldset>
-        <div className="flex items-start justify-between gap-4 rounded-2xl bg-[#F7F5FF] p-4 ring-1 ring-inset ring-[#0F1222]/[0.05]">
+        <div className="flex items-start justify-between gap-4 rounded-2xl bg-[#8B6CFF]/[0.1] p-4 ring-1 ring-inset ring-white/[0.05]">
           <div>
-            <p className="text-[14px] font-semibold text-[#0F1222]">New walls need approval</p>
-            <p className="mt-0.5 text-[12.5px] leading-relaxed text-[#5F6479]">
+            <p className="text-[14px] font-semibold text-[#ECEBF5]">New walls need approval</p>
+            <p className="mt-0.5 text-[12.5px] leading-relaxed text-[#A3A1B5]">
               New walls start paused and show up at the top of the list with Approve and Turn down. The publisher is emailed either way.
             </p>
           </div>
@@ -105,7 +105,7 @@ export function OfferwallGlobalSettings({
             {busy && <Loader2 className="animate-spin" />} Save rules
           </Button>
         ) : (
-          <p className="text-[12.5px] text-[#5F6479]">Only Owners and the Offers &amp; tracking team can change these.</p>
+          <p className="text-[12.5px] text-[#A3A1B5]">Only Owners and the Offers &amp; tracking team can change these.</p>
         )}
       </form>
     </Panel>

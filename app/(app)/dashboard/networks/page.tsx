@@ -21,13 +21,13 @@ async function HubData() {
   const [hub, auto] = await Promise.all([getNetworkHub(), getAutoSyncStatus()])
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-2xl bg-white px-4 py-3 text-[13.5px] text-[#5F6479] ring-1 ring-[#0F1222]/[0.06]">
-        <RefreshCw className="h-4 w-4 text-[#4C2EE6]" />
-        <span className="font-semibold text-[#0F1222]">Offers sync automatically every {SYNC_EVERY_MINUTES} minutes.</span>
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-2xl bg-[#0C0C12] px-4 py-3 text-[13.5px] text-[#A3A1B5] ring-1 ring-white/[0.09]">
+        <RefreshCw className="h-4 w-4 text-[#B9A9FF]" />
+        <span className="font-semibold text-[#ECEBF5]">Offers sync automatically every {SYNC_EVERY_MINUTES} minutes.</span>
         {auto ? (
           <span>
             Last run {ago(auto.at)}: {auto.synced} new, {auto.updated} updated
-            {auto.errors.length ? <span className="text-rose-600"> · {auto.errors.join(" · ")}</span> : null}
+            {auto.errors.length ? <span className="text-[#FF8A80]"> · {auto.errors.join(" · ")}</span> : null}
           </span>
         ) : (
           <span>The first automatic run hasn&apos;t happened yet.</span>

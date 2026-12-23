@@ -29,25 +29,25 @@ const PAGE = 100
 type Group = "credit" | "resend" | "approve" | "reverse" | "same" | "skip"
 
 const STATES: Record<RowState, { label: string; done?: string; group: Group; className: string }> = {
-  credit: { label: "Credit", done: "Credited", group: "credit", className: "bg-emerald-50 text-emerald-700 ring-emerald-200" },
-  resend: { label: "Re-send", done: "Re-sent", group: "resend", className: "bg-sky-50 text-sky-700 ring-sky-200" },
-  approve: { label: "Approve", done: "Approved", group: "approve", className: "bg-violet-50 text-violet-700 ring-violet-200" },
-  reverse: { label: "Reverse", done: "Reversed", group: "reverse", className: "bg-rose-50 text-rose-700 ring-rose-200" },
-  pending: { label: "Pending", group: "same", className: "bg-amber-50 text-amber-800 ring-amber-200" },
+  credit: { label: "Credit", done: "Credited", group: "credit", className: "bg-[#4BE3B0]/[0.12] text-[#4BE3B0] ring-[#4BE3B0]/30" },
+  resend: { label: "Re-send", done: "Re-sent", group: "resend", className: "bg-[#6CCBFF]/[0.12] text-[#6CCBFF] ring-[#6CCBFF]/30" },
+  approve: { label: "Approve", done: "Approved", group: "approve", className: "bg-[#8B6CFF]/[0.12] text-[#CBC0FF] ring-[#8B6CFF]/30" },
+  reverse: { label: "Reverse", done: "Reversed", group: "reverse", className: "bg-[#FF8A80]/[0.12] text-[#FF8A80] ring-[#FF8A80]/30" },
+  pending: { label: "Pending", group: "same", className: "bg-[#FFC857]/[0.12] text-[#FFC857] ring-[#FFC857]/30" },
   delivered: { label: "Already done", group: "same", className: "bg-oz-soft-2 text-oz-muted ring-oz-line" },
   "rejected-before": { label: "Rejected earlier", group: "same", className: "bg-oz-soft-2 text-oz-muted ring-oz-line" },
   "reverse-skipped": { label: "Reversal off", group: "same", className: "bg-oz-soft-2 text-oz-muted ring-oz-line" },
   "nothing-to-reverse": { label: "Nothing to reverse", group: "same", className: "bg-oz-soft-2 text-oz-muted ring-oz-line" },
   repeat: { label: "Repeat row", group: "same", className: "bg-oz-soft-2 text-oz-muted ring-oz-line" },
-  "network-pending": { label: "Pending at network", group: "same", className: "bg-amber-50 text-amber-800 ring-amber-200" },
-  blocked: { label: "Blocked", group: "skip", className: "bg-rose-50 text-rose-700 ring-rose-200" },
-  "not-found": { label: "No click", group: "skip", className: "bg-orange-50 text-orange-800 ring-orange-200" },
-  "wrong-wall": { label: "Other offerwall", group: "skip", className: "bg-orange-50 text-orange-800 ring-orange-200" },
-  "wrong-network": { label: "Other network", group: "skip", className: "bg-orange-50 text-orange-800 ring-orange-200" },
-  "offer-mismatch": { label: "Offer differs", group: "skip", className: "bg-orange-50 text-orange-800 ring-orange-200" },
-  invalid: { label: "No ID", group: "skip", className: "bg-orange-50 text-orange-800 ring-orange-200" },
-  ambiguous: { label: "Pick offerwall", group: "skip", className: "bg-orange-50 text-orange-800 ring-orange-200" },
-  error: { label: "Error", group: "skip", className: "bg-rose-50 text-rose-700 ring-rose-200" },
+  "network-pending": { label: "Pending at network", group: "same", className: "bg-[#FFC857]/[0.12] text-[#FFC857] ring-[#FFC857]/30" },
+  blocked: { label: "Blocked", group: "skip", className: "bg-[#FF8A80]/[0.12] text-[#FF8A80] ring-[#FF8A80]/30" },
+  "not-found": { label: "No click", group: "skip", className: "bg-[#FFB37A]/[0.12] text-[#FFB37A] ring-[#FFB37A]/30" },
+  "wrong-wall": { label: "Other offerwall", group: "skip", className: "bg-[#FFB37A]/[0.12] text-[#FFB37A] ring-[#FFB37A]/30" },
+  "wrong-network": { label: "Other network", group: "skip", className: "bg-[#FFB37A]/[0.12] text-[#FFB37A] ring-[#FFB37A]/30" },
+  "offer-mismatch": { label: "Offer differs", group: "skip", className: "bg-[#FFB37A]/[0.12] text-[#FFB37A] ring-[#FFB37A]/30" },
+  invalid: { label: "No ID", group: "skip", className: "bg-[#FFB37A]/[0.12] text-[#FFB37A] ring-[#FFB37A]/30" },
+  ambiguous: { label: "Pick offerwall", group: "skip", className: "bg-[#FFB37A]/[0.12] text-[#FFB37A] ring-[#FFB37A]/30" },
+  error: { label: "Error", group: "skip", className: "bg-[#FF8A80]/[0.12] text-[#FF8A80] ring-[#FF8A80]/30" },
 }
 
 const ACTIONABLE = new Set<RowState>(["credit", "resend", "approve", "reverse"])
@@ -693,7 +693,7 @@ export function MissingPostbacks({ setup }: { setup: MissingPostbackSetup }) {
                       setApprove(o.value)
                       resetResults()
                     }}
-                    className="mt-0.5 h-4 w-4 accent-[#5B3DF5]"
+                    className="mt-0.5 h-4 w-4 accent-[#B9A9FF]"
                   />
                   <span>
                     <span className="block text-[13.5px] font-semibold text-oz-ink">{o.title}</span>
@@ -710,7 +710,7 @@ export function MissingPostbacks({ setup }: { setup: MissingPostbackSetup }) {
                     setReverse(e.target.checked)
                     resetResults()
                   }}
-                  className="mt-0.5 h-4 w-4 accent-[#5B3DF5]"
+                  className="mt-0.5 h-4 w-4 accent-[#B9A9FF]"
                 />
                 <span>
                   Also reverse conversions the file marks as reversed or rejected

@@ -63,9 +63,9 @@ export function SupportSnapshot({ data }: { data: SupportNumbers }) {
     >
       <dl className="grid grid-cols-2 gap-3">
         {rows.map(([k, v]) => (
-          <div key={k} className="rounded-xl bg-[#F7F8FA] px-4 py-3">
-            <dt className="text-[12.5px] text-[#5F6479]">{k}</dt>
-            <dd className="mt-0.5 text-[24px] font-semibold tabular-nums text-[#0F1222]">{v}</dd>
+          <div key={k} className="rounded-xl bg-white/[0.03] px-4 py-3">
+            <dt className="text-[12.5px] text-[#A3A1B5]">{k}</dt>
+            <dd className="mt-0.5 text-[24px] font-semibold tabular-nums text-[#ECEBF5]">{v}</dd>
           </div>
         ))}
       </dl>

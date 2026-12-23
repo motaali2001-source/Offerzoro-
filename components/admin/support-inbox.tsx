@@ -79,9 +79,9 @@ const ago = (iso: string) => {
 }
 
 const STATUS_PILL: Record<Conv["status"], string> = {
-  open: "bg-[#FEF5E2] text-[#9A5B00]",
-  waiting: "bg-[#E6F5FD] text-[#0369A1]",
-  resolved: "bg-[#E7F8F1] text-[#047857]",
+  open: "bg-[#FFC857]/[0.12] text-[#FFC857]",
+  waiting: "bg-[#6CCBFF]/[0.12] text-[#6CCBFF]",
+  resolved: "bg-[#4BE3B0]/[0.12] text-[#4BE3B0]",
 }
 const STATUS_LABEL: Record<Conv["status"], string> = { open: "Needs reply", waiting: "Answered", resolved: "Resolved" }
 
@@ -111,10 +111,10 @@ function NewChatDialog({ open, onOpenChange, presetPublisher, onCreated }: { ope
         </DialogHeader>
         <div className="space-y-3">
           {picked ? (
-            <div className="flex items-center justify-between rounded-xl border border-[#E4E7EE] px-3 py-2">
+            <div className="flex items-center justify-between rounded-xl border border-white/[0.1] px-3 py-2">
               <span className="min-w-0">
                 <span className="block truncate text-[14px] font-semibold">{picked.name}</span>
-                <span className="block truncate text-[12px] text-[#5F6479]">{picked.email}</span>
+                <span className="block truncate text-[12px] text-[#A3A1B5]">{picked.email}</span>
               </span>
               <Button size="sm" variant="ghost" onClick={() => setPick(null)}>
                 Change
@@ -123,16 +123,16 @@ function NewChatDialog({ open, onOpenChange, presetPublisher, onCreated }: { ope
           ) : (
             <div>
               <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a publisher by name, email or ID" autoFocus />
-              <ul className="mt-1.5 max-h-56 overflow-y-auto rounded-xl border border-[#EEF0F4]">
+              <ul className="mt-1.5 max-h-56 overflow-y-auto rounded-xl border border-white/[0.08]">
                 {matches.map((p) => (
                   <li key={p.id}>
-                    <button type="button" onClick={() => setPick(p.id)} className="w-full px-3 py-2 text-left hover:bg-[#F7F8FA]">
+                    <button type="button" onClick={() => setPick(p.id)} className="w-full px-3 py-2 text-left hover:bg-white/[0.03]">
                       <span className="block text-[13.5px] font-medium">{p.name}</span>
-                      <span className="block text-[12px] text-[#8A8FA3]">{p.email}</span>
+                      <span className="block text-[12px] text-[#8A889C]">{p.email}</span>
                     </button>
                   </li>
                 ))}
-                {matches.length === 0 && <li className="px-3 py-3 text-[13px] text-[#8A8FA3]">No match</li>}
+                {matches.length === 0 && <li className="px-3 py-3 text-[13px] text-[#8A889C]">No match</li>}
               </ul>
             </div>
           )}
@@ -178,10 +178,10 @@ function SavedRepliesDialog({ open, onOpenChange, saved, onChange }: { open: boo
         </DialogHeader>
         <ul className="max-h-60 space-y-1.5 overflow-y-auto">
           {saved.map((s) => (
-            <li key={s.id} className="flex items-start gap-2 rounded-xl border border-[#EEF0F4] px-3 py-2">
+            <li key={s.id} className="flex items-start gap-2 rounded-xl border border-white/[0.08] px-3 py-2">
               <span className="min-w-0 flex-1">
                 <span className="block text-[13.5px] font-semibold">{s.title}</span>
-                <span className="line-clamp-2 text-[12.5px] text-[#5F6479]">{s.body}</span>
+                <span className="line-clamp-2 text-[12.5px] text-[#A3A1B5]">{s.body}</span>
               </span>
               <Button
                 size="icon-sm"
@@ -199,9 +199,9 @@ function SavedRepliesDialog({ open, onOpenChange, saved, onChange }: { open: boo
               </Button>
             </li>
           ))}
-          {saved.length === 0 && <li className="rounded-xl bg-[#F7F8FA] px-3 py-3 text-center text-[13px] text-[#5F6479]">No saved replies yet.</li>}
+          {saved.length === 0 && <li className="rounded-xl bg-white/[0.03] px-3 py-3 text-center text-[13px] text-[#A3A1B5]">No saved replies yet.</li>}
         </ul>
-        <div className="space-y-2 border-t border-[#EEF0F4] pt-3">
+        <div className="space-y-2 border-t border-white/[0.08] pt-3">
           <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Title, e.g. Payout schedule" />
           <Textarea rows={3} value={body} onChange={(e) => setBody(e.target.value)} placeholder="Hi {name}, payouts go out on…" />
           <div className="flex justify-end">
@@ -341,14 +341,14 @@ export function SupportInbox({ me }: { me: { userId: string; team: Team; name: s
   const agentsByTeam = useMemo(() => TEAMS.map((t) => ({ team: t, list: agents.filter((a) => a.team === t) })).filter((g) => g.list.length), [agents])
 
   return (
-    <div className="grid h-[calc(100dvh-150px)] min-h-[560px] grid-cols-1 overflow-hidden rounded-2xl border border-[#E6E8EF] bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04)] lg:grid-cols-[330px_minmax(0,1fr)] 2xl:grid-cols-[330px_minmax(0,1fr)_300px]">
+    <div className="grid h-[calc(100dvh-150px)] min-h-[560px] grid-cols-1 overflow-hidden rounded-2xl border border-white/[0.09] bg-[#0C0C12] shadow-[0_1px_2px_rgba(16,24,40,0.04)] lg:grid-cols-[330px_minmax(0,1fr)] 2xl:grid-cols-[330px_minmax(0,1fr)_300px]">
       {/* List */}
-      <aside className={cn("flex min-h-0 flex-col border-r border-[#EEF0F4]", active && "max-lg:hidden")}>
-        <div className="space-y-2.5 border-b border-[#EEF0F4] p-3">
+      <aside className={cn("flex min-h-0 flex-col border-r border-white/[0.08]", active && "max-lg:hidden")}>
+        <div className="space-y-2.5 border-b border-white/[0.08] p-3">
           <div className="flex items-center gap-2">
             <div className="relative flex-1">
-              <Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-[#8A8FA3]" />
-              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search chats" className="h-9 w-full rounded-lg border border-[#E4E7EE] pl-8 pr-2 text-[13px] outline-none focus:border-[#5B3DF5]" />
+              <Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-[#8A889C]" />
+              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search chats" className="h-9 w-full rounded-lg border border-white/[0.1] pl-8 pr-2 text-[13px] outline-none focus:border-[#8B6CFF]" />
             </div>
             <Button size="icon" className="h-9 w-9" onClick={() => setNewOpen(true)} aria-label="Message a publisher">
               <MessageSquarePlus />
@@ -360,27 +360,27 @@ export function SupportInbox({ me }: { me: { userId: string; team: Team; name: s
                 key={t.key}
                 type="button"
                 onClick={() => setFilter(t.key)}
-                className={cn("flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[12.5px] font-medium", filter === t.key ? "bg-[#0F1222] text-white" : "text-[#3D4152] hover:bg-[#F4F5F8]")}
+                className={cn("flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[12.5px] font-medium", filter === t.key ? "bg-[#8B6CFF] text-white" : "text-[#CFCDE0] hover:bg-white/[0.04]")}
               >
                 {t.label}
-                {t.n ? <span className={cn("rounded-full px-1.5 text-[11px]", filter === t.key ? "bg-white/20" : "bg-[#EEF0F5]")}>{t.n}</span> : null}
+                {t.n ? <span className={cn("rounded-full px-1.5 text-[11px]", filter === t.key ? "bg-white/20" : "bg-white/[0.05]")}>{t.n}</span> : null}
               </button>
             ))}
           </div>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto">
           {list === null ? (
-            <div className="flex justify-center py-10 text-[#8A8FA3]">
+            <div className="flex justify-center py-10 text-[#8A889C]">
               <Loader2 className="h-5 w-5 animate-spin" />
             </div>
           ) : list.length === 0 ? (
             <div className="px-6 py-12 text-center">
-              <Inbox className="mx-auto h-8 w-8 text-[#C5C9D3]" />
-              <p className="mt-2 text-[14px] font-semibold text-[#0F1222]">{filter === "mine" ? "No chats waiting for you" : "Nothing here"}</p>
-              <p className="mt-1 text-[12.5px] text-[#5F6479]">New chats from publishers land here automatically.</p>
+              <Inbox className="mx-auto h-8 w-8 text-[#8A889C]" />
+              <p className="mt-2 text-[14px] font-semibold text-[#ECEBF5]">{filter === "mine" ? "No chats waiting for you" : "Nothing here"}</p>
+              <p className="mt-1 text-[12.5px] text-[#A3A1B5]">New chats from publishers land here automatically.</p>
             </div>
           ) : (
-            <ul className="divide-y divide-[#F0F1F5]">
+            <ul className="divide-y divide-white/[0.07]">
               {list.map((c) => {
                 const unread = c.adminUnread > 0 && c.assignedTo === me.userId
                 return (
@@ -391,25 +391,25 @@ export function SupportInbox({ me }: { me: { userId: string; team: Team; name: s
                         setActive(c.id)
                         router.replace(`/dashboard/support?c=${c.id}`, { scroll: false })
                       }}
-                      className={cn("flex w-full gap-2.5 px-3.5 py-3 text-left transition-colors", active === c.id ? "bg-[#F2F0FF]" : "hover:bg-[#F9FAFB]")}
+                      className={cn("flex w-full gap-2.5 px-3.5 py-3 text-left transition-colors", active === c.id ? "bg-[#8B6CFF]/[0.12]" : "hover:bg-white/[0.025]")}
                     >
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#8F74FF] to-[#4A2BDE] text-[13px] font-semibold text-white">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#8B6CFF] to-[#8B6CFF] text-[13px] font-semibold text-white">
                         {c.publisherName.charAt(0).toUpperCase()}
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="flex items-center justify-between gap-2">
-                          <span className={cn("truncate text-[13.5px]", unread ? "font-bold text-[#0F1222]" : "font-semibold text-[#0F1222]")}>{c.publisherName}</span>
-                          <span className="shrink-0 text-[11px] text-[#8A8FA3]">{ago(c.lastMessageAt)}</span>
+                          <span className={cn("truncate text-[13.5px]", unread ? "font-bold text-[#ECEBF5]" : "font-semibold text-[#ECEBF5]")}>{c.publisherName}</span>
+                          <span className="shrink-0 text-[11px] text-[#8A889C]">{ago(c.lastMessageAt)}</span>
                         </span>
-                        <span className={cn("block truncate text-[12.5px]", unread ? "font-medium text-[#0F1222]" : "text-[#3D4152]")}>{c.subject}</span>
-                        <span className="block truncate text-[12px] text-[#8A8FA3]">{c.preview}</span>
+                        <span className={cn("block truncate text-[12.5px]", unread ? "font-medium text-[#ECEBF5]" : "text-[#CFCDE0]")}>{c.subject}</span>
+                        <span className="block truncate text-[12px] text-[#8A889C]">{c.preview}</span>
                         <span className="mt-1 flex items-center gap-1.5">
                           <span className={cn("rounded px-1.5 py-px text-[10.5px] font-semibold", STATUS_PILL[c.status])}>{STATUS_LABEL[c.status]}</span>
-                          <span className="truncate text-[11px] text-[#8A8FA3]">
+                          <span className="truncate text-[11px] text-[#8A889C]">
                             {c.topicLabel}
                             {c.assignedTo && c.assignedTo !== me.userId ? ` · ${c.assigneeName}` : !c.assignedTo ? " · Unassigned" : ""}
                           </span>
-                          {unread && <span className="ml-auto h-2 w-2 shrink-0 rounded-full bg-[#5B3DF5]" />}
+                          {unread && <span className="ml-auto h-2 w-2 shrink-0 rounded-full bg-[#8B6CFF]" />}
                         </span>
                       </span>
                     </button>
@@ -426,27 +426,27 @@ export function SupportInbox({ me }: { me: { userId: string; team: Team; name: s
         {!active || !conv ? (
           <div className="flex flex-1 flex-col items-center justify-center px-6 text-center">
             {active ? (
-              <Loader2 className="h-6 w-6 animate-spin text-[#8A8FA3]" />
+              <Loader2 className="h-6 w-6 animate-spin text-[#8A889C]" />
             ) : (
               <>
-                <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#F2F0FF] text-[#5B3DF5]">
+                <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#8B6CFF]/[0.12] text-[#B9A9FF]">
                   <Inbox className="h-6 w-6" />
                 </span>
-                <p className="mt-3 text-[15px] font-semibold text-[#0F1222]">Pick a chat</p>
-                <p className="mt-1 max-w-xs text-[13px] text-[#5F6479]">Chats are routed by topic to the right team, then to whoever is online with the fewest open chats.</p>
+                <p className="mt-3 text-[15px] font-semibold text-[#ECEBF5]">Pick a chat</p>
+                <p className="mt-1 max-w-xs text-[13px] text-[#A3A1B5]">Chats are routed by topic to the right team, then to whoever is online with the fewest open chats.</p>
               </>
             )}
           </div>
         ) : (
           <>
-            <header className="flex flex-wrap items-center gap-2 border-b border-[#EEF0F4] px-4 py-3">
+            <header className="flex flex-wrap items-center gap-2 border-b border-white/[0.08] px-4 py-3">
               <button type="button" className="lg:hidden" onClick={() => setActive(null)} aria-label="Back to chats">
-                <ArrowLeft className="h-5 w-5 text-[#5F6479]" />
+                <ArrowLeft className="h-5 w-5 text-[#A3A1B5]" />
               </button>
               <div className="min-w-0 flex-1">
-                <p className="truncate text-[15px] font-semibold text-[#0F1222]">{conv.subject}</p>
-                <p className="truncate text-[12.5px] text-[#5F6479]">
-                  <Link href={`/dashboard/affiliates/${conv.affiliateId}`} className="font-medium text-[#3D4152] hover:text-[#4C2EE6]">
+                <p className="truncate text-[15px] font-semibold text-[#ECEBF5]">{conv.subject}</p>
+                <p className="truncate text-[12.5px] text-[#A3A1B5]">
+                  <Link href={`/dashboard/affiliates/${conv.affiliateId}`} className="font-medium text-[#CFCDE0] hover:text-[#B9A9FF]">
                     {conv.publisherName}
                   </Link>{" "}
                   · {conv.topicLabel} · #{conv.id}
@@ -463,16 +463,16 @@ export function SupportInbox({ me }: { me: { userId: string; team: Team; name: s
                   {seesAll &&
                     agentsByTeam.map((g) => (
                       <div key={g.team}>
-                        <DropdownMenuLabel className="text-[11px] uppercase tracking-wide text-[#8A8FA3]">{TEAM_INFO[g.team].label}</DropdownMenuLabel>
+                        <DropdownMenuLabel className="text-[12.5px] text-[#8A889C]">{TEAM_INFO[g.team].label}</DropdownMenuLabel>
                         {g.list.map((a) => (
                           <DropdownMenuItem key={a.userId} disabled={a.userId === conv.assignedTo} onSelect={() => act(() => adminAssignConversation(conv.id, a.userId), `Assigned to ${a.name}`)}>
-                            <span className={cn("h-2 w-2 rounded-full", a.online ? "bg-[#12B76A]" : "bg-[#C5C9D3]")} /> {a.name}
+                            <span className={cn("h-2 w-2 rounded-full", a.online ? "bg-[#4BE3B0]" : "bg-white/[0.2]")} /> {a.name}
                           </DropdownMenuItem>
                         ))}
                       </div>
                     ))}
                   <DropdownMenuSeparator />
-                  <DropdownMenuLabel className="text-[11px] uppercase tracking-wide text-[#8A8FA3]">Send to a team</DropdownMenuLabel>
+                  <DropdownMenuLabel className="text-[12.5px] text-[#8A889C]">Send to a team</DropdownMenuLabel>
                   {TEAMS.filter((t) => t !== "owner").map((t) => (
                     <DropdownMenuItem key={t} onSelect={() => act(() => adminAssignConversation(conv.id, `team:${t}`), `Moved to ${TEAM_INFO[t].label}`)}>
                       {TEAM_INFO[t].label}
@@ -491,15 +491,15 @@ export function SupportInbox({ me }: { me: { userId: string; team: Team; name: s
               )}
             </header>
 
-            <div className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-[#FAFBFC] px-4 py-4">
+            <div className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-white/[0.02] px-4 py-4">
               {messages.map((m) =>
                 m.sender === "system" ? (
-                  <p key={m.id} className="text-center text-[11.5px] text-[#8A8FA3]">
+                  <p key={m.id} className="text-center text-[11.5px] text-[#8A889C]">
                     {m.body} · {ago(m.createdAt)}
                   </p>
                 ) : (
                   <div key={m.id} className={cn("flex flex-col", m.sender === "admin" ? "items-end" : "items-start")}>
-                    <span className="mb-1 px-1 text-[11.5px] text-[#8A8FA3]">
+                    <span className="mb-1 px-1 text-[11.5px] text-[#8A889C]">
                       {m.sender === "admin" ? m.senderName ?? "Admin" : conv.publisherName}
                       {m.internal ? " · internal note" : m.sender === "admin" && m.publicName ? ` · seen as ${m.publicName}` : ""} · {ago(m.createdAt)}
                     </span>
@@ -507,10 +507,10 @@ export function SupportInbox({ me }: { me: { userId: string; team: Team; name: s
                       className={cn(
                         "max-w-[78%] whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2.5 text-[14px] leading-relaxed",
                         m.internal
-                          ? "rounded-br-md border border-[#F7DDA4] bg-[#FFF8E6] text-[#5C3D00]"
+                          ? "rounded-br-md border border-[#FFC857]/30 bg-[#FFC857]/[0.12] text-[#FFC857]"
                           : m.sender === "admin"
-                            ? "rounded-br-md bg-[#5B3DF5] text-white"
-                            : "rounded-bl-md border border-[#E6E8EF] bg-white text-[#0F1222]",
+                            ? "rounded-br-md bg-[#8B6CFF] text-white"
+                            : "rounded-bl-md border border-white/[0.09] bg-[#0C0C12] text-[#ECEBF5]",
                       )}
                     >
                       {m.internal && <Lock className="mb-0.5 mr-1 inline h-3 w-3" />}
@@ -522,8 +522,8 @@ export function SupportInbox({ me }: { me: { userId: string; team: Team; name: s
               <div ref={endRef} />
             </div>
 
-            <div className="border-t border-[#EEF0F4] p-3">
-              <div className={cn("rounded-xl border p-1.5 transition-colors", internal ? "border-[#F7DDA4] bg-[#FFFBF0]" : "border-[#E4E7EE] focus-within:border-[#5B3DF5]")}>
+            <div className="border-t border-white/[0.08] p-3">
+              <div className={cn("rounded-xl border p-1.5 transition-colors", internal ? "border-[#FFC857]/30 bg-[#FFC857]/[0.08]" : "border-white/[0.1] focus-within:border-[#8B6CFF]")}>
                 <textarea
                   value={draft}
                   onChange={(e) => setDraft(e.target.value)}
@@ -545,12 +545,12 @@ export function SupportInbox({ me }: { me: { userId: string; team: Team; name: s
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="start" className="w-72">
-                      {saved.length === 0 && <DropdownMenuLabel className="font-normal text-[#8A8FA3]">No saved replies yet</DropdownMenuLabel>}
+                      {saved.length === 0 && <DropdownMenuLabel className="font-normal text-[#8A889C]">No saved replies yet</DropdownMenuLabel>}
                       {saved.map((s) => (
                         <DropdownMenuItem key={s.id} onSelect={() => setDraft((d) => (d ? `${d}\n` : "") + s.body.replaceAll("{name}", firstName || "there"))}>
                           <span className="min-w-0">
                             <span className="block truncate font-medium">{s.title}</span>
-                            <span className="block truncate text-[12px] text-[#8A8FA3]">{s.body}</span>
+                            <span className="block truncate text-[12px] text-[#8A889C]">{s.body}</span>
                           </span>
                         </DropdownMenuItem>
                       ))}
@@ -565,11 +565,11 @@ export function SupportInbox({ me }: { me: { userId: string; team: Team; name: s
                   <button
                     type="button"
                     onClick={() => setInternal((v) => !v)}
-                    className={cn("flex h-8 items-center gap-1 rounded-md px-2 text-[12.5px] font-medium", internal ? "bg-[#FEF5E2] text-[#9A5B00]" : "text-[#5F6479] hover:bg-[#F4F5F8]")}
+                    className={cn("flex h-8 items-center gap-1 rounded-md px-2 text-[12.5px] font-medium", internal ? "bg-[#FFC857]/[0.12] text-[#FFC857]" : "text-[#A3A1B5] hover:bg-white/[0.04]")}
                   >
                     <Lock className="h-3.5 w-3.5" /> Internal note
                   </button>
-                  <span className="ml-auto hidden text-[11.5px] text-[#8A8FA3] sm:inline">Enter to send · Shift+Enter for a new line</span>
+                  <span className="ml-auto hidden text-[11.5px] text-[#8A889C] sm:inline">Enter to send · Shift+Enter for a new line</span>
                   <Button size="sm" disabled={busy || !draft.trim()} onClick={send}>
                     {busy ? <Loader2 className="animate-spin" /> : <Send />} {internal ? "Add note" : "Send"}
                   </Button>
@@ -581,44 +581,44 @@ export function SupportInbox({ me }: { me: { userId: string; team: Team; name: s
       </section>
 
       {/* Context */}
-      <aside className="hidden min-h-0 overflow-y-auto border-l border-[#EEF0F4] p-4 2xl:block">
+      <aside className="hidden min-h-0 overflow-y-auto border-l border-white/[0.08] p-4 2xl:block">
         {ctx ? (
           <div className="space-y-4 text-[13px]">
             <div>
-              <p className="text-[15px] font-semibold text-[#0F1222]">{ctx.name}</p>
-              <p className="truncate text-[12.5px] text-[#5F6479]">{ctx.email}</p>
-              <p className="mt-1 text-[12px] text-[#8A8FA3]">
+              <p className="text-[15px] font-semibold text-[#ECEBF5]">{ctx.name}</p>
+              <p className="truncate text-[12.5px] text-[#A3A1B5]">{ctx.email}</p>
+              <p className="mt-1 text-[12px] text-[#8A889C]">
                 #{ctx.publisherId} · <span className="capitalize">{ctx.status}</span>
                 {ctx.country ? ` · ${ctx.country}` : ""} · {ctx.chats} chat{ctx.chats === 1 ? "" : "s"}
               </p>
             </div>
-            <div className="rounded-xl bg-[#F7F8FA] p-3">
-              <p className="text-[12px] text-[#5F6479]">Balance</p>
-              <p className="text-[20px] font-semibold tabular-nums text-[#0F1222]">{money(ctx.balance)}</p>
+            <div className="rounded-xl bg-white/[0.03] p-3">
+              <p className="text-[12px] text-[#A3A1B5]">Balance</p>
+              <p className="text-[20px] font-semibold tabular-nums text-[#ECEBF5]">{money(ctx.balance)}</p>
               {ctx.nextPayout && (
-                <p className="mt-1 text-[12px] text-[#5F6479]">
-                  Next payout {ctx.nextPayout.date}: {ctx.nextPayout.ready ? <b className="text-[#047857]">{money(ctx.nextPayout.amount)}</b> : ctx.nextPayout.reason}
+                <p className="mt-1 text-[12px] text-[#A3A1B5]">
+                  Next payout {ctx.nextPayout.date}: {ctx.nextPayout.ready ? <b className="text-[#4BE3B0]">{money(ctx.nextPayout.amount)}</b> : ctx.nextPayout.reason}
                 </p>
               )}
-              {ctx.hold && <p className="mt-1 text-[12px] font-medium text-[#9A5B00]">Payouts on hold</p>}
+              {ctx.hold && <p className="mt-1 text-[12px] font-medium text-[#FFC857]">Payouts on hold</p>}
             </div>
             <div>
-              <p className="text-[12px] font-medium text-[#8A8FA3]">Payout method</p>
-              <p className="truncate font-mono text-[12.5px] text-[#0F1222]">{ctx.method ?? "Not set"}</p>
+              <p className="text-[12px] font-medium text-[#8A889C]">Payout method</p>
+              <p className="truncate font-mono text-[12.5px] text-[#ECEBF5]">{ctx.method ?? "Not set"}</p>
             </div>
             <div>
-              <p className="mb-1.5 text-[12px] font-medium text-[#8A8FA3]">Latest conversions</p>
+              <p className="mb-1.5 text-[12px] font-medium text-[#8A889C]">Latest conversions</p>
               <ul className="space-y-1.5">
                 {ctx.recent.map((r) => (
                   <li key={r.id}>
-                    <Link href={`/dashboard/conversions?open=${r.id}`} className="flex items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-[#F7F8FA]">
+                    <Link href={`/dashboard/conversions?open=${r.id}`} className="flex items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-white/[0.03]">
                       <span className="min-w-0 flex-1 truncate">{r.offer}</span>
-                      <span className="text-[11px] capitalize text-[#8A8FA3]">{r.status === "chargeback" ? "reversed" : r.status}</span>
+                      <span className="text-[11px] capitalize text-[#8A889C]">{r.status === "chargeback" ? "reversed" : r.status}</span>
                       <span className="font-medium tabular-nums">{money(r.payout)}</span>
                     </Link>
                   </li>
                 ))}
-                {ctx.recent.length === 0 && <li className="text-[12.5px] text-[#8A8FA3]">None yet</li>}
+                {ctx.recent.length === 0 && <li className="text-[12.5px] text-[#8A889C]">None yet</li>}
               </ul>
             </div>
             <Button asChild variant="outline" size="sm" className="w-full">
@@ -626,12 +626,12 @@ export function SupportInbox({ me }: { me: { userId: string; team: Team; name: s
                 <ExternalLink /> Open publisher page
               </Link>
             </Button>
-            <div className="flex items-center gap-2 text-[12px] text-[#8A8FA3]">
+            <div className="flex items-center gap-2 text-[12px] text-[#8A889C]">
               Routed to <RoleChip team={conv?.team ?? "support"} />
             </div>
           </div>
         ) : (
-          <p className="text-[13px] text-[#8A8FA3]">Publisher details show here.</p>
+          <p className="text-[13px] text-[#8A889C]">Publisher details show here.</p>
         )}
       </aside>
 

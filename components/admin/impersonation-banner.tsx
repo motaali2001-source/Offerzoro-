@@ -36,7 +36,7 @@ export function ImpersonationBanner() {
   }
 
   return (
-    <div className="sticky top-0 z-[60] flex items-center justify-center gap-3 bg-amber-500 px-4 py-2 text-sm font-medium text-amber-950">
+    <div className="sticky top-0 z-[60] flex items-center justify-center gap-3 bg-amber-500 px-4 py-2 text-sm font-medium text-[#FFC857]">
       <ShieldAlert className="h-4 w-4 shrink-0" />
       <span className="text-pretty">
         You are viewing as{" "}
@@ -47,7 +47,7 @@ export function ImpersonationBanner() {
         variant="outline"
         onClick={handleStop}
         disabled={stopping}
-        className="h-7 border-amber-700 bg-amber-100 px-3 text-amber-950 hover:bg-amber-200"
+        className="h-7 border-amber-700 bg-[#FFC857]/[0.12] px-3 text-[#FFC857] hover:bg-amber-200"
       >
         {stopping ? <Loader2 className="h-3 w-3 animate-spin" /> : "Exit impersonation"}
       </Button>

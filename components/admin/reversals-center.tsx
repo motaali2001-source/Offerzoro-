@@ -107,7 +107,7 @@ export function RangeBar({ from, to, base }: { from: string; to: string; base: s
     <div className="flex flex-wrap items-center gap-2">
       <div className="flex rounded-full bg-oz-soft-2 p-0.5">
         {[7, 30, 90].map((d) => (
-          <button key={d} type="button" onClick={() => preset(d)} className="rounded-full px-3 py-1.5 text-[12.5px] font-semibold text-oz-body hover:bg-white hover:text-oz-ink">
+          <button key={d} type="button" onClick={() => preset(d)} className="rounded-full px-3 py-1.5 text-[12.5px] font-semibold text-oz-body hover:bg-white/[0.06] hover:text-oz-ink">
             {d} days
           </button>
         ))}
@@ -167,7 +167,7 @@ export function ReversalBreakdown({ data }: { data: ReversalsOverview }) {
               role="tab"
               aria-selected={dim === d}
               scroll={false}
-              className={cn("rounded-full px-3 py-1.5 text-[12.5px] font-semibold", dim === d ? "bg-white text-oz-ink shadow-[0_1px_2px_rgba(16,24,40,0.08)]" : "text-oz-muted hover:text-oz-ink")}
+              className={cn("rounded-full px-3 py-1.5 text-[12.5px] font-semibold", dim === d ? "bg-[#0C0C12] text-oz-ink shadow-[0_1px_2px_rgba(16,24,40,0.08)]" : "text-oz-muted hover:text-oz-ink")}
             >
               {DIM_LABELS[d]}
             </Link>
@@ -544,7 +544,7 @@ export function BulkReversal({ pickers, initial, canManage }: { pickers: Reversa
                 { t: "Offers", rows: preview.offers },
               ].map((g) => (
                 <div key={g.t}>
-                  <p className="mb-1.5 text-[12px] font-semibold uppercase tracking-wide text-oz-muted">{g.t}</p>
+                  <p className="mb-1.5 text-[12.5px] font-medium text-oz-muted">{g.t}</p>
                   <ul className="space-y-1">
                     {g.rows.map((r) => (
                       <li key={r.id} className="flex items-center justify-between gap-2 text-[13px]">

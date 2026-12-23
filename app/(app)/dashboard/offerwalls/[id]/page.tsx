@@ -93,7 +93,7 @@ export default async function OfferwallDetailPage({
             aria-current={tab === x.key ? "page" : undefined}
             className={cn(
               "pressable shrink-0 rounded-full px-4 py-2 text-[13.5px] font-semibold ring-1 ring-inset",
-              tab === x.key ? "bg-[#0F1222] text-white ring-[#0F1222]" : "bg-white text-[#0F1222] ring-[#0F1222]/10 hover:bg-[#F7F8FA]",
+              tab === x.key ? "bg-[#8B6CFF] text-white ring-white/30" : "bg-[#0C0C12] text-[#ECEBF5] ring-white/10 hover:bg-white/[0.03]",
             )}
           >
             {x.label}
@@ -142,25 +142,25 @@ export default async function OfferwallDetailPage({
               title="Top offers on this wall"
               description="Last 30 days, by conversions."
               action={
-                <Link href={`/dashboard/offerwalls/${id}?tab=offers`} className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#4C2EE6]">
+                <Link href={`/dashboard/offerwalls/${id}?tab=offers`} className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#B9A9FF]">
                   Manage <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               }
             >
               {detail.topOffers.length === 0 ? (
-                <p className="text-[13.5px] text-[#5F6479]">No clicks in the last 30 days.</p>
+                <p className="text-[13.5px] text-[#A3A1B5]">No clicks in the last 30 days.</p>
               ) : (
                 <ul className="space-y-2.5">
                   {detail.topOffers.map((o) => (
                     <li key={o.id} className="flex items-center gap-3">
                       <OfferIcon src={o.image} name={o.name} className="h-10 w-10 shrink-0 rounded-xl" />
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-[14px] font-semibold text-[#0F1222]">{o.name}</p>
-                        <p className="text-[12.5px] text-[#5F6479]">
+                        <p className="truncate text-[14px] font-semibold text-[#ECEBF5]">{o.name}</p>
+                        <p className="text-[12.5px] text-[#A3A1B5]">
                           {o.conversions} of {o.clicks} clicks · {o.clicks ? ((o.conversions / o.clicks) * 100).toFixed(1) : "0.0"}%
                         </p>
                       </div>
-                      <p className="shrink-0 text-[14px] font-semibold tabular-nums text-[#0F1222]">{money(o.payout)}</p>
+                      <p className="shrink-0 text-[14px] font-semibold tabular-nums text-[#ECEBF5]">{money(o.payout)}</p>
                     </li>
                   ))}
                 </ul>
@@ -170,19 +170,19 @@ export default async function OfferwallDetailPage({
             <div className="space-y-5">
               <Panel title="Where users are" description="Clicks by country, last 30 days.">
                 {detail.countries.length === 0 ? (
-                  <p className="text-[13.5px] text-[#5F6479]">No clicks yet.</p>
+                  <p className="text-[13.5px] text-[#A3A1B5]">No clicks yet.</p>
                 ) : (
                   <ul className="space-y-2">
                     {detail.countries.map((c) => (
                       <li key={c.country} className="text-[13px]">
                         <div className="flex justify-between gap-2">
-                          <span className="font-semibold text-[#0F1222]">{c.country}</span>
-                          <span className="tabular-nums text-[#5F6479]">
+                          <span className="font-semibold text-[#ECEBF5]">{c.country}</span>
+                          <span className="tabular-nums text-[#A3A1B5]">
                             {c.clicks} clicks · {c.conversions} conv.
                           </span>
                         </div>
-                        <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-[#F5F2FF]">
-                          <div className="h-full rounded-full bg-[#5B3DF5]" style={{ width: `${(c.clicks / maxCountry) * 100}%` }} />
+                        <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-[#8B6CFF]/[0.12]">
+                          <div className="h-full rounded-full bg-[#8B6CFF]" style={{ width: `${(c.clicks / maxCountry) * 100}%` }} />
                         </div>
                       </li>
                     ))}
@@ -191,11 +191,11 @@ export default async function OfferwallDetailPage({
               </Panel>
               <Panel title="Devices" icon={Smartphone}>
                 {detail.devices.length === 0 ? (
-                  <p className="text-[13.5px] text-[#5F6479]">No clicks yet.</p>
+                  <p className="text-[13.5px] text-[#A3A1B5]">No clicks yet.</p>
                 ) : (
                   <div className="flex flex-wrap gap-2">
                     {detail.devices.map((d) => (
-                      <span key={d.device} className="rounded-full bg-[#F7F8FA] px-3 py-1.5 text-[13px] font-semibold capitalize text-[#0F1222]">
+                      <span key={d.device} className="rounded-full bg-white/[0.03] px-3 py-1.5 text-[13px] font-semibold capitalize text-[#ECEBF5]">
                         {d.device} · {Math.round((d.clicks / deviceTotal) * 100)}%
                       </span>
                     ))}
@@ -205,26 +205,26 @@ export default async function OfferwallDetailPage({
               <Panel title="Rewards" icon={Coins}>
                 <dl className="grid grid-cols-2 gap-3 text-[13px]">
                   <div>
-                    <dt className="text-[#5F6479]">Users get</dt>
-                    <dd className="font-semibold text-[#0F1222]">
+                    <dt className="text-[#A3A1B5]">Users get</dt>
+                    <dd className="font-semibold text-[#ECEBF5]">
                       {wall.userPayoutPercent}% · {wall.pointsPerDollar.toLocaleString("en-US")} {wall.currencyName}/$1
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-[#5F6479]">Given, 30 days</dt>
-                    <dd className="font-semibold text-[#0F1222]">
+                    <dt className="text-[#A3A1B5]">Given, 30 days</dt>
+                    <dd className="font-semibold text-[#ECEBF5]">
                       {t.points30.toLocaleString("en-US")} {wall.currencyName}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-[#5F6479]">Postbacks, 7 days</dt>
-                    <dd className="font-semibold text-[#0F1222]">
+                    <dt className="text-[#A3A1B5]">Postbacks, 7 days</dt>
+                    <dd className="font-semibold text-[#ECEBF5]">
                       {detail.postbacks.sent7d} sent · {detail.postbacks.failed7d} failed
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-[#5F6479]">All time</dt>
-                    <dd className="font-semibold text-[#0F1222]">
+                    <dt className="text-[#A3A1B5]">All time</dt>
+                    <dd className="font-semibold text-[#ECEBF5]">
                       {t.conversionsAll.toLocaleString("en-US")} conv. · {t.clicksAll.toLocaleString("en-US")} clicks
                     </dd>
                   </div>
@@ -246,12 +246,12 @@ export default async function OfferwallDetailPage({
 function Notice({ tone, href, children }: { tone: "warn" | "bad" | "muted" | "boost"; href?: string; children: React.ReactNode }) {
   const cls =
     tone === "bad"
-      ? "bg-rose-50 text-rose-800 ring-rose-200"
+      ? "bg-[#FF8A80]/[0.12] text-[#FF8A80] ring-[#FF8A80]/30"
       : tone === "warn"
-        ? "bg-amber-50 text-amber-900 ring-amber-200"
+        ? "bg-[#FFC857]/[0.12] text-[#FFC857] ring-[#FFC857]/30"
         : tone === "boost"
-          ? "bg-amber-100 text-amber-950 ring-amber-300"
-          : "bg-[#F5F2FF] text-[#3D3566] ring-[#0F1222]/10"
+          ? "bg-[#FFC857]/[0.12] text-[#FFC857] ring-[#FFC857]/30"
+          : "bg-[#8B6CFF]/[0.12] text-[#CBC0FF] ring-white/10"
   const Icon = tone === "boost" ? Zap : AlertTriangle
   const inner = (
     <>

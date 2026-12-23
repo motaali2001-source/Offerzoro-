@@ -118,7 +118,7 @@ export function UsersPanel({
               reload()
             }}
           >
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#0F1222]/40" />
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#A3A1B5]" />
             <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search user ID or IP, then press Enter" className="pl-10" />
           </form>
           <div className="flex gap-1.5">
@@ -131,7 +131,7 @@ export function UsersPanel({
                   reload({ f })
                 }}
                 className={`pressable rounded-full px-3.5 py-1.5 text-[13px] font-semibold capitalize ring-1 ring-inset ${
-                  filter === f ? "bg-[#0F1222] text-white ring-[#0F1222]" : "bg-white text-[#0F1222] ring-[#0F1222]/10"
+                  filter === f ? "bg-[#8B6CFF] text-white ring-white/30" : "bg-[#0C0C12] text-[#ECEBF5] ring-white/10"
                 }`}
               >
                 {f === "flagged" && filter !== "flagged" && flaggedCount ? `Flagged (${flaggedCount})` : f}
@@ -144,38 +144,38 @@ export function UsersPanel({
           {users.length === 0 ? (
             <EmptyState icon={Users} title="No users here" description={filter === "all" ? "Users appear after their first offer click." : "Nothing matches this filter."} />
           ) : (
-            <ul className="divide-y divide-[#0F1222]/[0.06]">
+            <ul className="divide-y divide-white/[0.06]">
               {users.map((u) => (
                 <li key={`${u.wallId}:${u.userId}`} className="px-5 py-3.5 sm:px-6" style={{ contentVisibility: "auto", containIntrinsicSize: "0 96px" }}>
                   <div className="flex items-start gap-3">
                     <span
                       className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${
-                        u.blocked ? "bg-rose-100 text-rose-700" : u.flags.length ? "bg-amber-100 text-amber-800" : "bg-emerald-50 text-emerald-700"
+                        u.blocked ? "bg-[#FF8A80]/[0.12] text-[#FF8A80]" : u.flags.length ? "bg-[#FFC857]/[0.12] text-[#FFC857]" : "bg-[#4BE3B0]/[0.12] text-[#4BE3B0]"
                       }`}
                     >
                       {u.blocked ? <Ban className="h-4 w-4" /> : u.flags.length ? <ShieldAlert className="h-4 w-4" /> : <ShieldCheck className="h-4 w-4" />}
                     </span>
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                        <p className="truncate font-mono text-[13.5px] font-semibold text-[#0F1222]">{u.userId}</p>
-                        {wallId === null && <span className="text-[12px] text-[#5F6479]">on {u.wallName}</span>}
+                        <p className="truncate font-mono text-[13.5px] font-semibold text-[#ECEBF5]">{u.userId}</p>
+                        {wallId === null && <span className="text-[12px] text-[#A3A1B5]">on {u.wallName}</span>}
                         {u.blocked && (
-                          <span className="rounded-full bg-rose-50 px-2 py-0.5 text-[11.5px] font-semibold text-rose-700">
+                          <span className="rounded-full bg-[#FF8A80]/[0.12] px-2 py-0.5 text-[11.5px] font-semibold text-[#FF8A80]">
                             {u.blocked.kind === "ip" ? "IP blocked" : "Blocked"}
                             {u.blocked.scope === "all" ? " everywhere" : ""}
                           </span>
                         )}
                         {u.flags.map((f) => (
-                          <span key={f} className="rounded-full bg-amber-50 px-2 py-0.5 text-[11.5px] font-semibold text-amber-800">
+                          <span key={f} className="rounded-full bg-[#FFC857]/[0.12] px-2 py-0.5 text-[11.5px] font-semibold text-[#FFC857]">
                             {f}
                           </span>
                         ))}
                       </div>
-                      <p className="mt-1 text-[12.5px] text-[#5F6479]">
+                      <p className="mt-1 text-[12.5px] text-[#A3A1B5]">
                         {u.conversions.toLocaleString("en-US")} conversion{u.conversions === 1 ? "" : "s"} of {u.clicks.toLocaleString("en-US")} click{u.clicks === 1 ? "" : "s"} · {u.points.toLocaleString("en-US")} points · avg{" "}
                         {fmtSeconds(u.avgSecondsToConvert)} to convert
                       </p>
-                      <p className="text-[12.5px] text-[#5F6479]">
+                      <p className="text-[12.5px] text-[#A3A1B5]">
                         {u.lastIp ?? "No IP"}
                         {u.lastCountry ? ` · ${u.lastCountry}` : ""} · {u.ips} IP{u.ips === 1 ? "" : "s"} · last seen <LocalTime value={u.lastSeen} mode="short" />
                       </p>
@@ -226,7 +226,7 @@ export function UsersPanel({
           <select
             value={manual.kind}
             onChange={(e) => setManual((m) => ({ ...m, kind: e.target.value as "user" | "ip" }))}
-            className="h-11 rounded-xl border border-[#DFE2EA] bg-[#F7F8FA] px-3 text-[14px]"
+            className="h-11 rounded-xl border border-white/[0.1] bg-white/[0.03] px-3 text-[14px]"
             aria-label="What to block"
           >
             <option value="user">User ID</option>
@@ -238,16 +238,16 @@ export function UsersPanel({
           </Button>
         </form>
         {blocks.length === 0 ? (
-          <p className="mt-4 text-[13.5px] text-[#5F6479]">Nobody is blocked.</p>
+          <p className="mt-4 text-[13.5px] text-[#A3A1B5]">Nobody is blocked.</p>
         ) : (
           <ul className="mt-4 space-y-2">
             {blocks.map((b) => (
-              <li key={b.id} className="flex items-center gap-3 rounded-2xl bg-[#F7F8FA] px-3.5 py-2.5">
+              <li key={b.id} className="flex items-center gap-3 rounded-2xl bg-white/[0.03] px-3.5 py-2.5">
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[13.5px] font-semibold text-[#0F1222]">
+                  <p className="truncate text-[13.5px] font-semibold text-[#ECEBF5]">
                     {b.kind === "ip" ? "IP" : "User"} <span className="font-mono">{b.value}</span>
                   </p>
-                  <p className="truncate text-[12px] text-[#5F6479]">
+                  <p className="truncate text-[12px] text-[#A3A1B5]">
                     {b.wallId === 0 ? "Every wall" : b.wallName ?? `Wall #${b.wallId}`} · <LocalTime value={b.createdAt} mode="date" />
                     {b.reason ? ` · ${b.reason}` : ""}
                   </p>
@@ -280,11 +280,11 @@ export function UsersPanel({
                       type="button"
                       onClick={() => setDraft({ ...draft, scope })}
                       className={`rounded-2xl px-3 py-2.5 text-left text-[13.5px] ring-1 ring-inset ${
-                        draft.scope === scope ? "bg-[#0F1222] text-white ring-[#0F1222]" : "bg-white text-[#0F1222] ring-[#0F1222]/10"
+                        draft.scope === scope ? "bg-[#8B6CFF] text-white ring-white/30" : "bg-[#0C0C12] text-[#ECEBF5] ring-white/10"
                       }`}
                     >
                       <span className="block font-semibold">{scope === "wall" ? "This wall" : "Every wall"}</span>
-                      <span className={`block text-[12px] ${draft.scope === scope ? "text-white/60" : "text-[#5F6479]"}`}>
+                      <span className={`block text-[12px] ${draft.scope === scope ? "text-white/60" : "text-[#A3A1B5]"}`}>
                         {scope === "wall" ? draft.wallName ?? "Only here" : "All publishers"}
                       </span>
                     </button>
@@ -292,7 +292,7 @@ export function UsersPanel({
                 </div>
               )}
               <label className="block">
-                <span className="text-[12.5px] font-medium text-[#5F6479]">Reason (only you see this)</span>
+                <span className="text-[12.5px] font-medium text-[#A3A1B5]">Reason (only you see this)</span>
                 <Input value={draft.reason} onChange={(e) => setDraft({ ...draft, reason: e.target.value })} placeholder="e.g. VPN farm" className="mt-1" />
               </label>
             </div>

@@ -14,9 +14,9 @@ const money = (v: number) => `$${v.toLocaleString("en-US", { minimumFractionDigi
 const day = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "—")
 
 const STATUS: Record<string, { label: string; tone: string }> = {
-  issued: { label: "Open", tone: "bg-[#FEF5E2] text-[#9A5B00]" },
-  paid: { label: "Paid", tone: "bg-[#E7F8F1] text-[#047857]" },
-  void: { label: "Cancelled", tone: "bg-[#F2F3F7] text-[#5F6479]" },
+  issued: { label: "Open", tone: "bg-[#FFC857]/[0.12] text-[#FFC857]" },
+  paid: { label: "Paid", tone: "bg-[#4BE3B0]/[0.12] text-[#4BE3B0]" },
+  void: { label: "Cancelled", tone: "bg-white/[0.04] text-[#A3A1B5]" },
 }
 
 const monthLabel = (m: string) => new Date(`${m}-01T00:00:00Z`).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" })
@@ -64,7 +64,7 @@ export default async function InvoicesPage({
         description={affiliateId || offerId ? `Showing ${affiliateId ? `publisher #${affiliateId}` : ""}${affiliateId && offerId ? " and " : ""}${offerId ? `offer #${offerId}` : ""}. ` : undefined}
         action={
           <div className="flex flex-wrap items-center gap-2">
-            <div className="flex rounded-lg border border-[#E4E7EE] bg-white p-0.5" role="tablist" aria-label="Status">
+            <div className="flex rounded-lg border border-white/[0.1] bg-[#0C0C12] p-0.5" role="tablist" aria-label="Status">
               {[
                 ["", "All"],
                 ["issued", "Open"],
@@ -76,7 +76,7 @@ export default async function InvoicesPage({
                   href={keep({ status: k || undefined })}
                   role="tab"
                   aria-selected={(sp.status ?? "") === k}
-                  className={cn("rounded-md px-3 py-1.5 text-[13px] font-medium", (sp.status ?? "") === k ? "bg-[#0F1222] text-white" : "text-[#5F6479] hover:text-[#0F1222]")}
+                  className={cn("rounded-md px-3 py-1.5 text-[13px] font-medium", (sp.status ?? "") === k ? "bg-[#8B6CFF] text-white" : "text-[#A3A1B5] hover:text-[#ECEBF5]")}
                 >
                   {label}
                 </Link>
@@ -90,7 +90,7 @@ export default async function InvoicesPage({
         <form className="flex flex-wrap gap-2 px-5 pb-4" action="/dashboard/invoices">
           {sp.status && <input type="hidden" name="status" value={sp.status} />}
           {affiliateId && <input type="hidden" name="publisher" value={affiliateId} />}
-          <select name="month" defaultValue={sp.month ?? ""} className="h-9 rounded-lg border border-[#E4E7EE] bg-white px-2.5 text-[13px]" aria-label="Month">
+          <select name="month" defaultValue={sp.month ?? ""} className="h-9 rounded-lg border border-white/[0.1] bg-[#0C0C12] px-2.5 text-[13px]" aria-label="Month">
             <option value="">All months</option>
             {data.months.map((m) => (
               <option key={m} value={m}>
@@ -98,14 +98,14 @@ export default async function InvoicesPage({
               </option>
             ))}
           </select>
-          <input name="offer" defaultValue={sp.offer ?? ""} inputMode="numeric" placeholder="Offer ID" className="h-9 w-24 rounded-lg border border-[#E4E7EE] bg-white px-3 text-[13px] outline-none focus:border-[#5B3DF5]" aria-label="Offer ID" />
+          <input name="offer" defaultValue={sp.offer ?? ""} inputMode="numeric" placeholder="Offer ID" className="h-9 w-24 rounded-lg border border-white/[0.1] bg-[#0C0C12] px-3 text-[13px] outline-none focus:border-[#8B6CFF]" aria-label="Offer ID" />
           <div className="relative min-w-[200px] flex-1 sm:flex-none">
-            <Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-[#8A8FA3]" />
-            <input name="q" defaultValue={sp.q} placeholder="Publisher, email, invoice number" className="h-9 w-full rounded-lg border border-[#E4E7EE] bg-white pl-8 pr-3 text-[13px] outline-none focus:border-[#5B3DF5] sm:w-64" />
+            <Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-[#8A889C]" />
+            <input name="q" defaultValue={sp.q} placeholder="Publisher, email, invoice number" className="h-9 w-full rounded-lg border border-white/[0.1] bg-[#0C0C12] pl-8 pr-3 text-[13px] outline-none focus:border-[#8B6CFF] sm:w-64" />
           </div>
-          <button className="h-9 rounded-lg bg-[#0F1222] px-3.5 text-[13px] font-medium text-white">Apply</button>
+          <button className="h-9 rounded-lg bg-[#8B6CFF] px-3.5 text-[13px] font-medium text-white">Apply</button>
           {filtered && (
-            <Link href={keep({ month: undefined, q: undefined, offer: undefined, publisher: undefined })} className="inline-flex h-9 items-center px-2 text-[13px] font-medium text-[#5F6479] hover:text-[#0F1222]">
+            <Link href={keep({ month: undefined, q: undefined, offer: undefined, publisher: undefined })} className="inline-flex h-9 items-center px-2 text-[13px] font-medium text-[#A3A1B5] hover:text-[#ECEBF5]">
               Clear
             </Link>
           )}
@@ -118,10 +118,10 @@ export default async function InvoicesPage({
             description={filtered || sp.status ? "Try another month, status or search." : "Use Make invoices to create last month's invoices for every publisher in one go."}
           />
         ) : (
-          <div className="relative overflow-x-auto border-t border-[#EEF0F4]">
+          <div className="relative overflow-x-auto border-t border-white/[0.08]">
             <table className="w-full min-w-[860px] text-[13.5px]">
               <thead>
-                <tr className="text-left text-[12px] text-[#8A8FA3]">
+                <tr className="text-left text-[12px] text-[#8A889C]">
                   <th className="px-5 py-2 font-medium">Invoice</th>
                   <th className="px-3 py-2 font-medium">Publisher</th>
                   <th className="px-3 py-2 font-medium">Period</th>
@@ -131,44 +131,44 @@ export default async function InvoicesPage({
                   <th className="w-12 px-5 py-2" />
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EEF0F4]">
+              <tbody className="divide-y divide-white/[0.08]">
                 {data.rows.map((r) => {
                   const st = STATUS[r.status] ?? STATUS.void
                   return (
-                    <tr key={r.id} className="hover:bg-[#F9FAFB]">
+                    <tr key={r.id} className="hover:bg-white/[0.025]">
                       <td className="px-5 py-2.5">
-                        <Link href={`/invoice/${r.id}`} target="_blank" className="font-mono text-[12.5px] font-semibold text-[#0F1222] hover:text-[#4C2EE6]">
+                        <Link href={`/invoice/${r.id}`} target="_blank" className="font-mono text-[12.5px] font-semibold text-[#ECEBF5] hover:text-[#B9A9FF]">
                           {r.number}
                         </Link>
-                        <span className="flex items-center gap-1 text-[11.5px] text-[#8A8FA3]">
+                        <span className="flex items-center gap-1 text-[11.5px] text-[#8A889C]">
                           {day(r.createdAt)}
                           {r.createdBy ? ` · ${r.createdBy}` : ""}
-                          {r.emailedAt && <MailCheck className="h-3 w-3 text-[#047857]" aria-label="Emailed" />}
+                          {r.emailedAt && <MailCheck className="h-3 w-3 text-[#4BE3B0]" aria-label="Emailed" />}
                         </span>
                       </td>
                       <td className="px-3 py-2.5">
-                        <Link href={keep({ publisher: String(r.affiliateId) })} className="font-medium text-[#0F1222] hover:text-[#4C2EE6]">
+                        <Link href={keep({ publisher: String(r.affiliateId) })} className="font-medium text-[#ECEBF5] hover:text-[#B9A9FF]">
                           {r.publisher}
                         </Link>
-                        <span className="block text-[11.5px] text-[#8A8FA3]">
+                        <span className="block text-[11.5px] text-[#8A889C]">
                           #{r.visibleAffId ?? r.affiliateId} · {r.email}
                         </span>
                       </td>
                       <td className="px-3 py-2.5">
-                        <span className="block text-[#0F1222]">{periodLabel(r.periodStart, r.periodEnd)}</span>
-                        <span className="block text-[11.5px] text-[#8A8FA3]">{r.offerName ? `#${r.offerId} · ${r.offerName}` : "All offers"}</span>
+                        <span className="block text-[#ECEBF5]">{periodLabel(r.periodStart, r.periodEnd)}</span>
+                        <span className="block text-[11.5px] text-[#8A889C]">{r.offerName ? `#${r.offerId} · ${r.offerName}` : "All offers"}</span>
                       </td>
-                      <td className="px-3 py-2.5 text-right tabular-nums text-[#3D4152]">
+                      <td className="px-3 py-2.5 text-right tabular-nums text-[#CFCDE0]">
                         {r.conversions.toLocaleString("en-US")}
-                        {r.reversedCount > 0 && <span className="block text-[11.5px] text-[#C2272D]">{r.reversedCount} reversed</span>}
+                        {r.reversedCount > 0 && <span className="block text-[11.5px] text-[#FF8A80]">{r.reversedCount} reversed</span>}
                       </td>
                       <td className="px-3 py-2.5 text-right font-semibold tabular-nums">
                         {money(r.total)}
-                        {r.referral > 0 && <span className="block text-[11.5px] font-normal text-[#8A8FA3]">incl. {money(r.referral)} referrals</span>}
+                        {r.referral > 0 && <span className="block text-[11.5px] font-normal text-[#8A889C]">incl. {money(r.referral)} referrals</span>}
                       </td>
                       <td className="px-3 py-2.5">
                         <span className={cn("rounded-full px-2 py-0.5 text-[11.5px] font-medium", st.tone)}>{st.label}</span>
-                        <span className="mt-0.5 block max-w-[180px] truncate text-[11.5px] text-[#8A8FA3]" title={r.voidReason ?? r.paidReference ?? ""}>
+                        <span className="mt-0.5 block max-w-[180px] truncate text-[11.5px] text-[#8A889C]" title={r.voidReason ?? r.paidReference ?? ""}>
                           {r.status === "paid" ? `${day(r.paidAt)}${r.payoutId ? ` · payout #${r.payoutId}` : r.paidReference ? ` · ${r.paidReference}` : ""}` : r.status === "void" ? r.voidReason : "Paid with the next payout"}
                         </span>
                       </td>

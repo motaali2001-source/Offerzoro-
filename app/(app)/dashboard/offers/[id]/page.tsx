@@ -13,10 +13,10 @@ import { cn } from "@/lib/utils"
 export const dynamic = "force-dynamic"
 
 const CONV: Record<string, { label: string; tone: string }> = {
-  approved: { label: "Approved", tone: "bg-[#E7F8F1] text-[#047857]" },
-  pending: { label: "Pending", tone: "bg-[#FEF5E2] text-[#9A5B00]" },
-  rejected: { label: "Rejected", tone: "bg-[#F2F3F7] text-[#5F6479]" },
-  chargeback: { label: "Reversed", tone: "bg-[#FDECEC] text-[#C2272D]" },
+  approved: { label: "Approved", tone: "bg-[#4BE3B0]/[0.12] text-[#4BE3B0]" },
+  pending: { label: "Pending", tone: "bg-[#FFC857]/[0.12] text-[#FFC857]" },
+  rejected: { label: "Rejected", tone: "bg-white/[0.04] text-[#A3A1B5]" },
+  chargeback: { label: "Reversed", tone: "bg-[#FF8A80]/[0.12] text-[#FF8A80]" },
 }
 
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" })
@@ -94,14 +94,14 @@ export default async function OfferPage({ params }: { params: Promise<{ id: stri
       <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-2">
         <Panel title="Publishers on this offer · 30 days" bodyClassName="px-0 pb-1">
           {data.publishers.length === 0 ? (
-            <p className="mx-5 mb-4 rounded-lg bg-[#F7F8FA] px-4 py-4 text-center text-[13px] text-[#5F6479]">No publisher sent traffic to it in the last 30 days.</p>
+            <p className="mx-5 mb-4 rounded-lg bg-white/[0.03] px-4 py-4 text-center text-[13px] text-[#A3A1B5]">No publisher sent traffic to it in the last 30 days.</p>
           ) : (
-            <ul className="divide-y divide-[#EEF0F4] border-t border-[#EEF0F4]">
+            <ul className="divide-y divide-white/[0.08] border-t border-white/[0.08]">
               {data.publishers.map((p) => (
                 <li key={p.affiliateId}>
-                  <Link href={`/dashboard/affiliates/${p.affiliateId}`} className="flex items-center gap-3 px-5 py-2.5 hover:bg-[#F9FAFB]">
-                    <span className="min-w-0 flex-1 truncate text-[13.5px] font-medium text-[#0F1222]">{p.name}</span>
-                    <span className="text-[12px] text-[#5F6479]">
+                  <Link href={`/dashboard/affiliates/${p.affiliateId}`} className="flex items-center gap-3 px-5 py-2.5 hover:bg-white/[0.025]">
+                    <span className="min-w-0 flex-1 truncate text-[13.5px] font-medium text-[#ECEBF5]">{p.name}</span>
+                    <span className="text-[12px] text-[#A3A1B5]">
                       {p.clicks} clicks · {p.conversions} conv.
                     </span>
                     <span className="w-20 text-right text-[13.5px] font-semibold tabular-nums">{formatMoney(p.earnings)}</span>
@@ -124,17 +124,17 @@ export default async function OfferPage({ params }: { params: Promise<{ id: stri
           bodyClassName="px-0 pb-1"
         >
           {data.recent.length === 0 ? (
-            <p className="mx-5 mb-4 rounded-lg bg-[#F7F8FA] px-4 py-4 text-center text-[13px] text-[#5F6479]">No conversions yet.</p>
+            <p className="mx-5 mb-4 rounded-lg bg-white/[0.03] px-4 py-4 text-center text-[13px] text-[#A3A1B5]">No conversions yet.</p>
           ) : (
-            <ul className="divide-y divide-[#EEF0F4] border-t border-[#EEF0F4]">
+            <ul className="divide-y divide-white/[0.08] border-t border-white/[0.08]">
               {data.recent.map((c) => {
                 const st = CONV[c.status] ?? CONV.pending
                 return (
                   <li key={c.id}>
-                    <Link href={`/dashboard/conversions?open=${c.id}`} className="flex items-center gap-3 px-5 py-2.5 hover:bg-[#F9FAFB]">
+                    <Link href={`/dashboard/conversions?open=${c.id}`} className="flex items-center gap-3 px-5 py-2.5 hover:bg-white/[0.025]">
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-[13.5px] font-medium text-[#0F1222]">{c.publisher}</span>
-                        <span className="block text-[12px] text-[#8A8FA3]">
+                        <span className="block truncate text-[13.5px] font-medium text-[#ECEBF5]">{c.publisher}</span>
+                        <span className="block text-[12px] text-[#8A889C]">
                           #{c.id} · {day(c.createdAt)}
                         </span>
                       </span>
@@ -152,18 +152,18 @@ export default async function OfferPage({ params }: { params: Promise<{ id: stri
       <Panel title="Targeting">
         <dl className="grid grid-cols-1 gap-x-6 gap-y-3 text-[13.5px] sm:grid-cols-3">
           <div>
-            <dt className="text-[12px] text-[#5F6479]">Countries</dt>
-            <dd className="font-medium text-[#0F1222]">
+            <dt className="text-[12px] text-[#A3A1B5]">Countries</dt>
+            <dd className="font-medium text-[#ECEBF5]">
               {countryNames.length ? `${countryNames.join(", ")}${o.countries.length > 12 ? ` +${o.countries.length - 12} more` : ""}` : "Worldwide"}
             </dd>
           </div>
           <div>
-            <dt className="text-[12px] text-[#5F6479]">Devices</dt>
-            <dd className={cn("font-medium text-[#0F1222]", o.devices.length > 0 && "capitalize")}>{o.devices.length ? o.devices.join(", ") : "All devices"}</dd>
+            <dt className="text-[12px] text-[#A3A1B5]">Devices</dt>
+            <dd className={cn("font-medium text-[#ECEBF5]", o.devices.length > 0 && "capitalize")}>{o.devices.length ? o.devices.join(", ") : "All devices"}</dd>
           </div>
           <div className="min-w-0">
-            <dt className="text-[12px] text-[#5F6479]">Offer link</dt>
-            <dd className="truncate font-mono text-[12px] text-[#0F1222]" title={o.url}>
+            <dt className="text-[12px] text-[#A3A1B5]">Offer link</dt>
+            <dd className="truncate font-mono text-[12px] text-[#ECEBF5]" title={o.url}>
               {o.url}
             </dd>
           </div>

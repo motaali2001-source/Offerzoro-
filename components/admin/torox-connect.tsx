@@ -107,11 +107,11 @@ export function ToroxConnectDialog({ open, onOpenChange, setup }: { open: boolea
             />
           </Field>
 
-          <button type="button" onClick={() => setAdvanced((v) => !v)} className="flex items-center gap-1 text-[13px] font-semibold text-[#4C2EE6]">
+          <button type="button" onClick={() => setAdvanced((v) => !v)} className="flex items-center gap-1 text-[13px] font-semibold text-[#B9A9FF]">
             <ChevronDown className={cn("h-4 w-4 transition-transform", advanced && "rotate-180")} /> Advanced
           </button>
           {advanced && (
-            <div className="space-y-3 rounded-2xl bg-[#F7F8FA] p-4 ring-1 ring-inset ring-ink/[0.05]">
+            <div className="space-y-3 rounded-2xl bg-white/[0.03] p-4 ring-1 ring-inset ring-ink/[0.05]">
               <Field label="Countries" hint="Blank = every country Torox has. Or a list like US, GB, IN to fetch those only.">
                 <Input value={form.countries} onChange={(e) => set({ countries: e.target.value.toUpperCase() })} placeholder="All countries" />
               </Field>
@@ -124,7 +124,7 @@ export function ToroxConnectDialog({ open, onOpenChange, setup }: { open: boolea
                       onClick={() => set({ platform: p })}
                       className={cn(
                         "rounded-full px-3.5 py-1.5 text-[13px] font-semibold capitalize ring-1 ring-inset",
-                        form.platform === p ? "bg-ink text-white ring-ink" : "bg-white text-ink/70 ring-ink/10 hover:text-ink",
+                        form.platform === p ? "bg-[#8B6CFF]/25 text-white ring-[#8B6CFF]/60" : "bg-[#0C0C12] text-ink/70 ring-ink/10 hover:text-ink",
                       )}
                     >
                       {p}
@@ -142,14 +142,14 @@ export function ToroxConnectDialog({ open, onOpenChange, setup }: { open: boolea
             <div
               className={cn(
                 "flex gap-2.5 rounded-2xl p-3.5 text-[13px] ring-1 ring-inset",
-                result.ok ? "bg-emerald-50 text-emerald-800 ring-emerald-200" : "bg-rose-50 text-rose-800 ring-rose-200",
+                result.ok ? "bg-[#4BE3B0]/[0.12] text-[#4BE3B0] ring-[#4BE3B0]/30" : "bg-[#FF8A80]/[0.12] text-[#FF8A80] ring-[#FF8A80]/30",
               )}
             >
               {result.ok ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" /> : <XCircle className="mt-0.5 h-4 w-4 shrink-0" />}
               <div className="min-w-0">
                 <p className="font-medium">{result.text}</p>
                 {result.sample && result.sample.length > 0 && (
-                  <ul className="mt-1.5 space-y-0.5 text-[12px] text-emerald-700">
+                  <ul className="mt-1.5 space-y-0.5 text-[12px] text-[#4BE3B0]">
                     {result.sample.map((s) => (
                       <li key={s} className="truncate">
                         · {s}
@@ -164,7 +164,7 @@ export function ToroxConnectDialog({ open, onOpenChange, setup }: { open: boolea
 
         <DialogFooter className="gap-2 sm:justify-between">
           {setup ? (
-            <Button type="button" variant="ghost" disabled={busy !== null} onClick={disconnect} className="text-rose-700 hover:bg-rose-50 hover:text-rose-800">
+            <Button type="button" variant="ghost" disabled={busy !== null} onClick={disconnect} className="text-[#FF8A80] hover:bg-[#FF8A80]/[0.12] hover:text-[#FF8A80]">
               {busy === "disconnect" ? <Loader2 className="animate-spin" /> : <Unplug />} Disconnect
             </Button>
           ) : (
@@ -200,7 +200,7 @@ function IpLock({ ipLock, ips }: { ipLock: boolean; ips: string }) {
       } else toast.error(r.message)
     })
   return (
-    <div className="mt-3 rounded-xl bg-[#F7F8FA] px-3 py-2.5 ring-1 ring-inset ring-ink/[0.05]">
+    <div className="mt-3 rounded-xl bg-white/[0.03] px-3 py-2.5 ring-1 ring-inset ring-ink/[0.05]">
       <div className="flex items-start gap-3">
         <Lock className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
         <div className="min-w-0 flex-1">
@@ -208,7 +208,7 @@ function IpLock({ ipLock, ips }: { ipLock: boolean; ips: string }) {
           <p className="text-[12px] leading-relaxed text-muted-foreground">
             {ipLock ? "On" : "Off"} · {ips.split(",").join(", ")}{" "}
             {!editing && (
-              <button type="button" className="font-semibold text-[#4C2EE6] hover:underline" onClick={() => setEditing(true)}>
+              <button type="button" className="font-semibold text-[#B9A9FF] hover:underline" onClick={() => setEditing(true)}>
                 Change
               </button>
             )}
@@ -238,7 +238,7 @@ export function ToroxPanel({ n, onEdit }: { n: NetworkEntry; onEdit: () => void 
 
   if (!n.configured || !n.setup) {
     return (
-      <div className="mt-4 rounded-2xl bg-[#F7F5FF] p-4 ring-1 ring-inset ring-[#4C2EE6]/10">
+      <div className="mt-4 rounded-2xl bg-[#8B6CFF]/[0.1] p-4 ring-1 ring-inset ring-[#8B6CFF]/10">
         <p className="text-[14px] font-semibold text-ink">Connect Torox to pull its offers</p>
         <p className="mt-1 text-[12.5px] leading-relaxed text-muted-foreground">
           You need your Publisher ID, and the App ID and App Key of an App Placement. OfferZoro fetches the offers, keeps them in sync every 30 minutes and checks
@@ -254,7 +254,7 @@ export function ToroxPanel({ n, onEdit }: { n: NetworkEntry; onEdit: () => void 
   const s = n.setup
   return (
     <div className="mt-4 space-y-3">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-2xl bg-[#F7F8FA] px-4 py-3 text-[12.5px] text-muted-foreground ring-1 ring-inset ring-ink/[0.05]">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-2xl bg-white/[0.03] px-4 py-3 text-[12.5px] text-muted-foreground ring-1 ring-inset ring-ink/[0.05]">
         <span>
           Publisher <b className="font-semibold text-ink">{s.pubId}</b>
         </span>
@@ -267,14 +267,14 @@ export function ToroxPanel({ n, onEdit }: { n: NetworkEntry; onEdit: () => void 
         <span>
           {s.countries === "all" ? "All countries" : s.countries.split(",").join(", ")} · {s.platform}
         </span>
-        <button type="button" onClick={onEdit} className="ml-auto font-semibold text-[#4C2EE6] hover:underline">
+        <button type="button" onClick={onEdit} className="ml-auto font-semibold text-[#B9A9FF] hover:underline">
           Edit
         </button>
       </div>
 
       <div className="rounded-2xl p-4 ring-1 ring-inset ring-ink/[0.06]">
         <p className="flex items-center gap-1.5 text-[13.5px] font-semibold text-ink">
-          <ShieldCheck className="h-4 w-4 text-emerald-600" /> Postback
+          <ShieldCheck className="h-4 w-4 text-[#4BE3B0]" /> Postback
         </p>
         <ol className="mt-2 list-decimal space-y-1 pl-5 text-[12.5px] leading-relaxed text-muted-foreground marker:font-semibold marker:text-ink">
           <li>
@@ -306,7 +306,7 @@ export function ToroxPanel({ n, onEdit }: { n: NetworkEntry; onEdit: () => void 
           )}
         </p>
         {check && (
-          <p className={cn("mt-2 rounded-xl px-3 py-2 text-[12.5px]", check.ok ? "bg-emerald-50 text-emerald-800" : "bg-rose-50 text-rose-800")}>{check.text}</p>
+          <p className={cn("mt-2 rounded-xl px-3 py-2 text-[12.5px]", check.ok ? "bg-[#4BE3B0]/[0.12] text-[#4BE3B0]" : "bg-[#FF8A80]/[0.12] text-[#FF8A80]")}>{check.text}</p>
         )}
         <Button
           size="sm"

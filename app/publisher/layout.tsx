@@ -1,5 +1,4 @@
 import { redirect } from "next/navigation"
-import localFont from "next/font/local"
 import Link from "next/link"
 import { getRequestRole, getRequestSession } from "@/lib/session"
 import { PublisherNav } from "@/components/publisher/publisher-nav"
@@ -12,27 +11,11 @@ import { SupportWidget } from "@/components/publisher/support-widget"
 import { ensurePanelIndexes } from "@/lib/db/ensure-indexes"
 import { background } from "@/lib/ops/background"
 import type { Viewport } from "next"
-import "./obsidian.css"
-
-// The panel's typeface (Obsidian look). Loaded here, not in the root layout,
-// so only panel pages download it.
-const geist = localFont({
-  src: "../fonts/Geist-Latin.woff2",
-  weight: "100 900",
-  display: "swap",
-  variable: "--font-geist",
-})
+import "@/app/obsidian.css"
+import { geist, ObsidianFont as PanelFont } from "@/components/shared/obsidian-font"
 
 // Near-black browser chrome to match the panel.
 export const viewport: Viewport = { themeColor: "#060609", colorScheme: "dark" }
-
-// Dialogs, menus and toasts render outside the panel frame, so the typeface
-// is also named on the page root while the panel is open.
-const FONT_ROOT = `:root{--font-geist:${geist.style.fontFamily}}`
-
-function PanelFont() {
-  return <style dangerouslySetInnerHTML={{ __html: FONT_ROOT }} />
-}
 
 export default async function PublisherRootLayout({
   children,

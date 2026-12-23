@@ -61,7 +61,7 @@ export function TagPills({ tags, className }: { tags?: string[]; className?: str
           key={t}
           className={cn(
             "rounded-md px-1.5 py-0.5 text-[11px] font-semibold",
-            t === "vip" ? "bg-[#F2F0FF] text-[#4C2EE6]" : t === "watch" ? "bg-[#FDECEC] text-[#C2272D]" : "bg-[#F2F3F7] text-[#3D4152]",
+            t === "vip" ? "bg-[#8B6CFF]/[0.12] text-[#B9A9FF]" : t === "watch" ? "bg-[#FF8A80]/[0.12] text-[#FF8A80]" : "bg-white/[0.04] text-[#CFCDE0]",
           )}
         >
           {t}
@@ -88,24 +88,24 @@ function AdjustDialog({ pub, open, onOpenChange }: { pub: OpsPublisher; open: bo
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
-          <div className="inline-flex rounded-lg border border-[#E4E7EE] p-0.5">
+          <div className="inline-flex rounded-lg border border-white/[0.1] p-0.5">
             {(["add", "remove"] as const).map((d) => (
               <button
                 key={d}
                 type="button"
                 onClick={() => setDirection(d)}
-                className={cn("rounded-md px-3.5 py-1.5 text-[13px] font-medium", direction === d ? (d === "add" ? "bg-[#047857] text-white" : "bg-[#C2272D] text-white") : "text-[#3D4152]")}
+                className={cn("rounded-md px-3.5 py-1.5 text-[13px] font-medium", direction === d ? (d === "add" ? "bg-[#047857] text-white" : "bg-[#D93D42] text-white") : "text-[#CFCDE0]")}
               >
                 {d === "add" ? "Add money" : "Take money off"}
               </button>
             ))}
           </div>
           <label className="block space-y-1.5">
-            <span className="text-[13px] font-medium text-[#3D4152]">Amount ($)</span>
+            <span className="text-[13px] font-medium text-[#CFCDE0]">Amount ($)</span>
             <Input type="number" min="0.01" step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0.00" autoFocus />
           </label>
           <label className="block space-y-1.5">
-            <span className="text-[13px] font-medium text-[#3D4152]">Reason</span>
+            <span className="text-[13px] font-medium text-[#CFCDE0]">Reason</span>
             <Textarea rows={2} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="e.g. December top-publisher bonus" />
           </label>
         </div>
@@ -188,9 +188,9 @@ function TagsDialog({ pub, open, onOpenChange }: { pub: OpsPublisher; open: bool
           <DialogTitle>Tags for {pub.name}</DialogTitle>
           <DialogDescription>Only admins see tags. Filter the publisher list by them.</DialogDescription>
         </DialogHeader>
-        <div className="flex min-h-10 flex-wrap gap-1.5 rounded-xl border border-[#E4E7EE] p-2">
+        <div className="flex min-h-10 flex-wrap gap-1.5 rounded-xl border border-white/[0.1] p-2">
           {tags.map((t) => (
-            <button key={t} type="button" onClick={() => setTags(tags.filter((x) => x !== t))} className="rounded-md bg-[#F2F0FF] px-2 py-1 text-[12.5px] font-medium text-[#4C2EE6] hover:bg-[#E7E3FF]">
+            <button key={t} type="button" onClick={() => setTags(tags.filter((x) => x !== t))} className="rounded-md bg-[#8B6CFF]/[0.12] px-2 py-1 text-[12.5px] font-medium text-[#B9A9FF] hover:bg-[#8B6CFF]/[0.16]">
               {t} ×
             </button>
           ))}
@@ -209,7 +209,7 @@ function TagsDialog({ pub, open, onOpenChange }: { pub: OpsPublisher; open: bool
         </div>
         <div className="flex flex-wrap gap-1.5">
           {TAG_SUGGESTIONS.filter((t) => !tags.includes(t)).map((t) => (
-            <button key={t} type="button" onClick={() => add(t)} className="rounded-md border border-dashed border-[#D3D7E1] px-2 py-0.5 text-[12px] text-[#5F6479] hover:border-[#5B3DF5] hover:text-[#4C2EE6]">
+            <button key={t} type="button" onClick={() => add(t)} className="rounded-md border border-dashed border-white/[0.16] px-2 py-0.5 text-[12px] text-[#A3A1B5] hover:border-[#8B6CFF] hover:text-[#B9A9FF]">
               + {t}
             </button>
           ))}
@@ -261,7 +261,7 @@ function EditDetailsDialog({ pub, open, onOpenChange }: { pub: OpsPublisher; ope
 
   const field = (key: keyof Details, label: string, placeholder = "") => (
     <label className="space-y-1.5">
-      <span className="block text-[12.5px] font-medium text-[#5F6479]">{label}</span>
+      <span className="block text-[12.5px] font-medium text-[#A3A1B5]">{label}</span>
       <Input value={form?.[key] ?? ""} onChange={(e) => form && setForm({ ...form, [key]: e.target.value })} placeholder={placeholder} disabled={!form} />
     </label>
   )
@@ -275,7 +275,7 @@ function EditDetailsDialog({ pub, open, onOpenChange }: { pub: OpsPublisher; ope
         </DialogHeader>
         {!form ? (
           <div className="flex justify-center py-10">
-            <Loader2 className="h-5 w-5 animate-spin text-[#5F6479]" />
+            <Loader2 className="h-5 w-5 animate-spin text-[#A3A1B5]" />
           </div>
         ) : (
           <div className="grid gap-3 sm:grid-cols-2">
@@ -446,7 +446,7 @@ export function PublisherOpsMenu({ pub, perms, trigger = "icon", onChanged }: { 
               </DropdownMenuItem>
               {pub.status === "active" ? (
                 <DropdownMenuItem
-                  className="text-[#C2272D] focus:text-[#C2272D]"
+                  className="text-[#FF8A80] focus:text-[#FF8A80]"
                   onSelect={() => {
                     if (confirm(`Suspend ${pub.name}? They can't use the panel and their links stop paying until reactivated.`)) status("suspended")
                   }}

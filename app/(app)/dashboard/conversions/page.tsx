@@ -50,7 +50,7 @@ export default async function ConversionsPage({
             : "Review pending conversions and inspect approved, rejected and charged-back records."
         }
       />
-      <div className="flex w-fit max-w-full rounded-lg border border-[#E4E7EE] bg-white p-0.5" role="tablist" aria-label="Conversions">
+      <div className="flex w-fit max-w-full rounded-lg border border-white/[0.1] bg-[#0C0C12] p-0.5" role="tablist" aria-label="Conversions">
         {[
           { href: "/dashboard/conversions", label: "Review & search", active: !reversedTab },
           {
@@ -65,7 +65,7 @@ export default async function ConversionsPage({
             href={t.href}
             role="tab"
             aria-selected={t.active}
-            className={cn("inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-[13px] font-medium", t.active ? "bg-[#0F1222] text-white" : "text-[#5F6479] hover:text-[#0F1222]")}
+            className={cn("inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-[13px] font-medium", t.active ? "bg-[#8B6CFF] text-white" : "text-[#A3A1B5] hover:text-[#ECEBF5]")}
           >
             {t.label}
             {t.alert && <span className="h-1.5 w-1.5 rounded-full bg-[#E5484D]" aria-label="needs attention" />}

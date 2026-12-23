@@ -62,12 +62,12 @@ function ApiConnect({ api }: { api: TI["api"] }) {
             <Input value={form.countries} onChange={(e) => set({ countries: e.target.value.toUpperCase() })} placeholder="Countries (blank = all)" aria-label="Countries" className="sm:col-span-2" />
           </div>
           {result && (
-            <div className={cn("flex gap-2 rounded-xl p-3 text-[12.5px] ring-1 ring-inset", result.ok ? "bg-emerald-50 text-emerald-800 ring-emerald-200" : "bg-rose-50 text-rose-800 ring-rose-200")}>
+            <div className={cn("flex gap-2 rounded-xl p-3 text-[12.5px] ring-1 ring-inset", result.ok ? "bg-[#4BE3B0]/[0.12] text-[#4BE3B0] ring-[#4BE3B0]/30" : "bg-[#FF8A80]/[0.12] text-[#FF8A80] ring-[#FF8A80]/30")}>
               {result.ok ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" /> : <XCircle className="mt-0.5 h-4 w-4 shrink-0" />}
               <div className="min-w-0">
                 <p className="font-medium">{result.text}</p>
                 {result.sample?.map((s) => (
-                  <p key={s} className="truncate text-emerald-700">
+                  <p key={s} className="truncate text-[#4BE3B0]">
                     · {s}
                   </p>
                 ))}
@@ -106,7 +106,7 @@ function ApiConnect({ api }: { api: TI["api"] }) {
               <Button
                 size="sm"
                 variant="ghost"
-                className="text-rose-700 hover:bg-rose-50 hover:text-rose-800"
+                className="text-[#FF8A80] hover:bg-[#FF8A80]/[0.12] hover:text-[#FF8A80]"
                 disabled={busy !== null}
                 onClick={async () => {
                   if (!window.confirm("Remove the API key? Synced offers leave the walls; offers you added by hand stay live.")) return
@@ -142,7 +142,7 @@ function PostbackOptions({ t }: { t: TI }) {
     })
   return (
     <div className="mt-3 space-y-2">
-      <div className="flex items-start gap-3 rounded-xl bg-[#F7F8FA] px-3 py-2.5 ring-1 ring-inset ring-ink/[0.05]">
+      <div className="flex items-start gap-3 rounded-xl bg-white/[0.03] px-3 py-2.5 ring-1 ring-inset ring-ink/[0.05]">
         <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
         <div className="min-w-0 flex-1">
           <p className="text-[13px] font-semibold text-ink">Credit only approved conversions</p>
@@ -154,7 +154,7 @@ function PostbackOptions({ t }: { t: TI }) {
         </div>
         <Switch checked={t.waitForApproval} disabled={pending} onCheckedChange={(v) => save({ waitForApproval: v })} aria-label="Credit only approved conversions" />
       </div>
-      <div className="rounded-xl bg-[#F7F8FA] px-3 py-2.5 ring-1 ring-inset ring-ink/[0.05]">
+      <div className="rounded-xl bg-white/[0.03] px-3 py-2.5 ring-1 ring-inset ring-ink/[0.05]">
         <div className="flex items-start gap-3">
           <Lock className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
           <div className="min-w-0 flex-1">
@@ -162,7 +162,7 @@ function PostbackOptions({ t }: { t: TI }) {
             <p className="text-[12px] leading-relaxed text-muted-foreground">
               {t.ipLock ? "On" : "Off"} · {t.ips ? t.ips.split(",").join(", ") : "no IPs added yet (ask your Traffic Icon manager)"}{" "}
               {!editing && (
-                <button type="button" className="font-semibold text-[#4C2EE6] hover:underline" onClick={() => setEditing(true)}>
+                <button type="button" className="font-semibold text-[#B9A9FF] hover:underline" onClick={() => setEditing(true)}>
                   {t.ips ? "Change" : "Add IPs"}
                 </button>
               )}
@@ -197,7 +197,7 @@ export function TrafficIconPanel({ n, postback }: { n: NetworkEntry; postback?: 
   return (
     <div className="mt-4 space-y-3">
       {n.offersTotal === 0 ? (
-        <div className="rounded-2xl bg-[#F7F5FF] p-4 ring-1 ring-inset ring-[#4C2EE6]/10">
+        <div className="rounded-2xl bg-[#8B6CFF]/[0.1] p-4 ring-1 ring-inset ring-[#8B6CFF]/10">
           <p className="text-[14px] font-semibold text-ink">Add your Traffic Icon offers</p>
           <p className="mt-1 text-[12.5px] leading-relaxed text-muted-foreground">
             No API key needed: paste each offer&apos;s tracking link from Traffic Icon with its payout. It goes live for publishers right away, and conversions come back
@@ -208,12 +208,12 @@ export function TrafficIconPanel({ n, postback }: { n: NetworkEntry; postback?: 
           </div>
         </div>
       ) : (
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl bg-[#F7F8FA] px-4 py-3 text-[12.5px] text-muted-foreground ring-1 ring-inset ring-ink/[0.05]">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl bg-white/[0.03] px-4 py-3 text-[12.5px] text-muted-foreground ring-1 ring-inset ring-ink/[0.05]">
           <span>
             <b className="font-semibold text-ink">{t.manualOffers}</b> added by hand
           </span>
           <span>{t.api ? "API syncing on" : "No API key"}</span>
-          <Link href="/dashboard/offers" className="font-semibold text-[#4C2EE6] hover:underline">
+          <Link href="/dashboard/offers" className="font-semibold text-[#B9A9FF] hover:underline">
             See offers
           </Link>
           <span className="ml-auto">
@@ -224,7 +224,7 @@ export function TrafficIconPanel({ n, postback }: { n: NetworkEntry; postback?: 
 
       <div className="rounded-2xl p-4 ring-1 ring-inset ring-ink/[0.06]">
         <p className="flex items-center gap-1.5 text-[13.5px] font-semibold text-ink">
-          <ShieldCheck className="h-4 w-4 text-emerald-600" /> Postback
+          <ShieldCheck className="h-4 w-4 text-[#4BE3B0]" /> Postback
         </p>
         <ol className="mt-2 list-decimal space-y-1 pl-5 text-[12.5px] leading-relaxed text-muted-foreground marker:font-semibold marker:text-ink">
           <li>
@@ -248,7 +248,7 @@ export function TrafficIconPanel({ n, postback }: { n: NetworkEntry; postback?: 
             "No postback from Traffic Icon yet."
           )}
         </p>
-        {check && <p className={cn("mt-2 rounded-xl px-3 py-2 text-[12.5px]", check.ok ? "bg-emerald-50 text-emerald-800" : "bg-rose-50 text-rose-800")}>{check.text}</p>}
+        {check && <p className={cn("mt-2 rounded-xl px-3 py-2 text-[12.5px]", check.ok ? "bg-[#4BE3B0]/[0.12] text-[#4BE3B0]" : "bg-[#FF8A80]/[0.12] text-[#FF8A80]")}>{check.text}</p>}
         <Button
           size="sm"
           variant="outline"

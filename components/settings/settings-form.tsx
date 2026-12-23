@@ -72,7 +72,7 @@ export function SettingsForm({
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Percent className="h-5 w-5 text-brand-600" />
+            <Percent className="h-5 w-5 text-[#B9A9FF]" />
             Your margin
           </CardTitle>
           <CardDescription>
@@ -101,20 +101,20 @@ export function SettingsForm({
             </div>
             <div className="space-y-2">
               <Label>Example</Label>
-              <div className="space-y-1.5 rounded-md border border-input bg-[#F7F8FA] px-3 py-2.5 text-[13.5px]">
+              <div className="space-y-1.5 rounded-md border border-input bg-white/[0.03] px-3 py-2.5 text-[13.5px]">
                 <div className="flex justify-between gap-3">
                   <span className="text-muted-foreground">AdBreak pays you</span>
                   <span className="font-semibold tabular-nums">$20.00</span>
                 </div>
                 <div className="flex justify-between gap-3">
                   <span className="text-muted-foreground">Publisher sees and gets</span>
-                  <span className="font-semibold tabular-nums text-brand-700">
+                  <span className="font-semibold tabular-nums text-[#B9A9FF]">
                     {publisherShare === null ? "—" : `$${(20 * (publisherShare / 100)).toFixed(2)}`}
                   </span>
                 </div>
                 <div className="flex justify-between gap-3 border-t border-input pt-1.5">
                   <span className="text-muted-foreground">You keep</span>
-                  <span className="font-semibold tabular-nums text-emerald-700">
+                  <span className="font-semibold tabular-nums text-[#4BE3B0]">
                     {publisherShare === null ? "—" : `$${(20 - 20 * (publisherShare / 100)).toFixed(2)}`}
                   </span>
                 </div>
@@ -136,7 +136,7 @@ export function SettingsForm({
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Zap className="h-5 w-5 text-brand-600" />
+            <Zap className="h-5 w-5 text-[#B9A9FF]" />
             When AdBreak confirms a conversion
           </CardTitle>
           <CardDescription>
@@ -163,19 +163,19 @@ export function SettingsForm({
                 onClick={() => setApprovalMode(option.value)}
                 aria-pressed={approvalMode === option.value}
                 className={`rounded-lg border p-3.5 text-left transition-colors ${
-                  approvalMode === option.value ? "border-brand-600 bg-brand-50 ring-1 ring-brand-600" : "border-input hover:bg-[#F7F8FA]"
+                  approvalMode === option.value ? "border-[#8B6CFF] bg-[#8B6CFF]/[0.12] ring-1 ring-[#8B6CFF]" : "border-input hover:bg-white/[0.03]"
                 }`}
               >
                 <span className="flex items-center gap-2 text-[14px] font-semibold">
                   <span
                     className={`flex h-4 w-4 items-center justify-center rounded-full border ${
-                      approvalMode === option.value ? "border-brand-600" : "border-[#0F1222]/25"
+                      approvalMode === option.value ? "border-[#8B6CFF]" : "border-white/25"
                     }`}
                   >
-                    {approvalMode === option.value && <span className="h-2 w-2 rounded-full bg-brand-600" />}
+                    {approvalMode === option.value && <span className="h-2 w-2 rounded-full bg-[#8B6CFF]" />}
                   </span>
                   {option.title}
-                  {option.value === "auto" && <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">Recommended</span>}
+                  {option.value === "auto" && <span className="rounded-full bg-[#4BE3B0]/[0.12] px-2 py-0.5 text-[11px] font-semibold text-[#4BE3B0]">Recommended</span>}
                 </span>
                 <span className="mt-1.5 block text-[13px] leading-relaxed text-muted-foreground">{option.text}</span>
               </button>

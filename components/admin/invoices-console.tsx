@@ -24,7 +24,7 @@ import type { InvoiceDraft, InvoiceRow } from "@/lib/invoices/core"
 import { cn } from "@/lib/utils"
 
 const money = (v: number) => `$${v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
-const field = "h-10 w-full rounded-lg border border-[#E4E7EE] bg-white px-3 text-[13.5px] outline-none focus:border-[#5B3DF5]"
+const field = "h-10 w-full rounded-lg border border-white/[0.1] bg-[#0C0C12] px-3 text-[13.5px] outline-none focus:border-[#8B6CFF]"
 
 function lastMonths(n: number) {
   const out: { value: string; label: string }[] = []
@@ -85,7 +85,7 @@ export function GenerateInvoices({ canManage, presetPublisher, presetOffer, auto
 
           <div className="grid gap-3.5 sm:grid-cols-2">
             <label className="space-y-1.5">
-              <span className="text-[13px] font-medium text-[#3D4152]">Period</span>
+              <span className="text-[13px] font-medium text-[#CFCDE0]">Period</span>
               <select className={field} value={req.month} onChange={(e) => update({ month: e.target.value })}>
                 {months.map((m) => (
                   <option key={m.value} value={m.value}>
@@ -98,11 +98,11 @@ export function GenerateInvoices({ canManage, presetPublisher, presetOffer, auto
             {req.month === "custom" ? (
               <div className="grid grid-cols-2 gap-2">
                 <label className="space-y-1.5">
-                  <span className="text-[13px] font-medium text-[#3D4152]">From</span>
+                  <span className="text-[13px] font-medium text-[#CFCDE0]">From</span>
                   <Input type="date" value={req.start ?? ""} onChange={(e) => update({ start: e.target.value })} />
                 </label>
                 <label className="space-y-1.5">
-                  <span className="text-[13px] font-medium text-[#3D4152]">To</span>
+                  <span className="text-[13px] font-medium text-[#CFCDE0]">To</span>
                   <Input type="date" value={req.end ?? ""} onChange={(e) => update({ end: e.target.value })} />
                 </label>
               </div>
@@ -110,7 +110,7 @@ export function GenerateInvoices({ canManage, presetPublisher, presetOffer, auto
               <span className="hidden sm:block" />
             )}
             <label className="space-y-1.5">
-              <span className="text-[13px] font-medium text-[#3D4152]">Publishers</span>
+              <span className="text-[13px] font-medium text-[#CFCDE0]">Publishers</span>
               <select className={field} value={req.affiliateId ?? ""} onChange={(e) => update({ affiliateId: e.target.value ? Number(e.target.value) : null })}>
                 <option value="">Everyone with earnings</option>
                 {pickers?.publishers.map((p) => (
@@ -122,7 +122,7 @@ export function GenerateInvoices({ canManage, presetPublisher, presetOffer, auto
               </select>
             </label>
             <label className="space-y-1.5">
-              <span className="text-[13px] font-medium text-[#3D4152]">Offers</span>
+              <span className="text-[13px] font-medium text-[#CFCDE0]">Offers</span>
               <select className={field} value={req.offerId ?? ""} onChange={(e) => update({ offerId: e.target.value ? Number(e.target.value) : null })}>
                 <option value="">All offers (with referral earnings)</option>
                 {pickers?.offers.map((o) => (
@@ -134,41 +134,41 @@ export function GenerateInvoices({ canManage, presetPublisher, presetOffer, auto
               </select>
             </label>
             <label className="space-y-1.5 sm:col-span-2">
-              <span className="text-[13px] font-medium text-[#3D4152]">Note on the invoice</span>
+              <span className="text-[13px] font-medium text-[#CFCDE0]">Note on the invoice</span>
               <Textarea rows={2} value={req.note ?? ""} onChange={(e) => setReq((r) => ({ ...r, note: e.target.value }))} placeholder="Optional, e.g. Thanks for a great month!" />
             </label>
-            <label className="flex items-center gap-2.5 text-[13.5px] text-[#3D4152] sm:col-span-2">
+            <label className="flex items-center gap-2.5 text-[13.5px] text-[#CFCDE0] sm:col-span-2">
               <Checkbox checked={req.email !== false} onCheckedChange={(v) => setReq((r) => ({ ...r, email: v === true }))} />
               Email each publisher a link to their invoice
             </label>
           </div>
 
           {drafts && (
-            <div className="rounded-xl border border-[#E6E8EF]">
-              <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#EEF0F4] px-4 py-3">
-                <p className="text-[14px] font-semibold text-[#0F1222]">
+            <div className="rounded-xl border border-white/[0.09]">
+              <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-white/[0.08] px-4 py-3">
+                <p className="text-[14px] font-semibold text-[#ECEBF5]">
                   {fresh.length ? `${fresh.length} new invoice${fresh.length === 1 ? "" : "s"} · ${money(total)}` : "Nothing new to invoice"}
                 </p>
-                {already.length > 0 && <p className="text-[12.5px] text-[#8A8FA3]">{already.length} already invoiced for this period</p>}
+                {already.length > 0 && <p className="text-[12.5px] text-[#8A889C]">{already.length} already invoiced for this period</p>}
               </div>
               {drafts.length === 0 ? (
-                <p className="px-4 py-6 text-center text-[13.5px] text-[#5F6479]">No approved earnings in this period{req.offerId ? " for this offer" : ""}.</p>
+                <p className="px-4 py-6 text-center text-[13.5px] text-[#A3A1B5]">No approved earnings in this period{req.offerId ? " for this offer" : ""}.</p>
               ) : (
-                <ul className="max-h-[280px] divide-y divide-[#EEF0F4] overflow-y-auto">
+                <ul className="max-h-[280px] divide-y divide-white/[0.08] overflow-y-auto">
                   {drafts.map((d) => (
                     <li key={d.affiliateId} className={cn("flex items-center gap-3 px-4 py-2.5 text-[13.5px]", d.existing && "opacity-55")}>
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate font-medium text-[#0F1222]">{d.publisher}</span>
-                        <span className="block text-[12px] text-[#8A8FA3]">
+                        <span className="block truncate font-medium text-[#ECEBF5]">{d.publisher}</span>
+                        <span className="block text-[12px] text-[#8A889C]">
                           {d.conversions.toLocaleString("en-US")} conversions · {d.lines.length} offer{d.lines.length === 1 ? "" : "s"}
                           {d.referral > 0 ? ` · ${money(d.referral)} referrals` : ""}
                           {d.reversedCount > 0 ? ` · ${d.reversedCount} reversed, not billed` : ""}
                         </span>
                       </span>
                       {d.existing ? (
-                        <span className="shrink-0 rounded-full bg-[#F2F3F7] px-2 py-0.5 text-[11.5px] font-medium text-[#5F6479]">{d.existing.number}</span>
+                        <span className="shrink-0 rounded-full bg-white/[0.04] px-2 py-0.5 text-[11.5px] font-medium text-[#A3A1B5]">{d.existing.number}</span>
                       ) : (
-                        <span className="shrink-0 font-semibold tabular-nums text-[#0F1222]">{money(d.total)}</span>
+                        <span className="shrink-0 font-semibold tabular-nums text-[#ECEBF5]">{money(d.total)}</span>
                       )}
                     </li>
                   ))}
@@ -282,7 +282,7 @@ export function InvoiceActions({ row, canManage }: { row: InvoiceRow; canManage:
               <DropdownMenuItem onSelect={() => setDialog("paid")}>
                 <CheckCircle2 /> Mark paid
               </DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => setDialog("void")} className="text-[#C2272D] focus:text-[#C2272D]">
+              <DropdownMenuItem onSelect={() => setDialog("void")} className="text-[#FF8A80] focus:text-[#FF8A80]">
                 <Ban /> Cancel invoice
               </DropdownMenuItem>
             </>
