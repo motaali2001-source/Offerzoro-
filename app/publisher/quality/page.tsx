@@ -52,13 +52,6 @@ export default async function QualityPage() {
       <ReportsHeader active="/publisher/quality" />
 
       <section className="mn-edge relative overflow-hidden rounded-[26px] bg-[#0C0D15] p-6 sm:p-8">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-28 -top-36 h-[400px] w-[500px] rounded-full"
-          style={{
-            background: `radial-gradient(closest-side, ${g.color}33, transparent)`,
-          }}
-        />
         <div aria-hidden="true" className="mn-grain" />
         <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center">
           <ScoreRing score={q.score} color={g.color} early={q.early} />

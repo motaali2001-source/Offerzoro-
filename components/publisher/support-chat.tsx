@@ -54,7 +54,7 @@ function Bubble({ m }: { m: Message }) {
       <div
         className={cn(
           "max-w-[85%] whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2.5 text-[14px] leading-relaxed",
-          mine ? "rounded-br-md bg-[linear-gradient(135deg,#7C5CFF,#5B3DF5)] text-white" : "rounded-bl-md border border-white/[0.08] bg-white/[0.06] text-white/90",
+          mine ? "rounded-br-md bg-[#8B6CFF] text-white" : "rounded-bl-md border border-white/[0.08] bg-white/[0.06] text-white/90",
         )}
       >
         {m.body}
@@ -217,7 +217,7 @@ export function SupportChat({ variant = "widget", openId, onUnread }: { variant?
               onClick={send}
               disabled={busy || !draft.trim()}
               aria-label="Send"
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#07080C] transition hover:bg-white/90 disabled:opacity-40"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-[#8B6CFF] text-white transition hover:bg-[#9C82FF] disabled:opacity-40"
             >
               {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
             </button>
@@ -290,7 +290,7 @@ export function SupportChat({ variant = "widget", openId, onUnread }: { variant?
             >
               {QUICK[t.key]?.length ? (
                 <div className="space-y-2">
-                  <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-white/40">Quick answers</p>
+                  <p className="text-[12.5px] font-medium text-[#A3A1B5]">Quick answers</p>
                   {QUICK[t.key].map((qa) => (
                     <details key={qa.q} className="group rounded-2xl border border-white/[0.08] bg-white/[0.03] px-4 py-3">
                       <summary className="cursor-pointer list-none text-[14px] font-medium text-white">{qa.q}</summary>
@@ -305,7 +305,7 @@ export function SupportChat({ variant = "widget", openId, onUnread }: { variant?
                 </div>
               ) : null}
               <div className="space-y-2">
-                <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-white/40">Still need help? Message us</p>
+                <p className="text-[12.5px] font-medium text-[#A3A1B5]">Still need help? Message us</p>
                 <input
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
@@ -324,7 +324,7 @@ export function SupportChat({ variant = "widget", openId, onUnread }: { variant?
               <button
                 type="submit"
                 disabled={busy || draft.trim().length < 2}
-                className="flex h-11 w-full items-center justify-center gap-2 rounded-full bg-white text-[14px] font-semibold text-[#07080C] transition hover:bg-white/90 disabled:opacity-40"
+                className="flex h-11 w-full items-center justify-center gap-2 rounded-[10px] bg-[#8B6CFF] text-[14px] font-semibold text-white transition hover:bg-[#9C82FF] disabled:opacity-40"
               >
                 {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />} Start chat
               </button>
@@ -344,7 +344,7 @@ export function SupportChat({ variant = "widget", openId, onUnread }: { variant?
           <p className="text-[15px] font-semibold text-white">Support</p>
           <p className="text-[12px] text-white/45">Real people from the OfferZoro team</p>
         </div>
-        <button type="button" onClick={() => setView("new")} className="flex h-9 items-center gap-1.5 rounded-full bg-white px-3.5 text-[13px] font-semibold text-[#07080C] hover:bg-white/90">
+        <button type="button" onClick={() => setView("new")} className="flex h-9 items-center gap-1.5 rounded-[10px] bg-[#8B6CFF] px-3.5 text-[13px] font-semibold text-white hover:bg-[#9C82FF]">
           <Plus className="h-4 w-4" /> New chat
         </button>
       </div>
@@ -360,7 +360,7 @@ export function SupportChat({ variant = "widget", openId, onUnread }: { variant?
             </span>
             <p className="mt-3 text-[15px] font-semibold text-white">How can we help?</p>
             <p className="mt-1 text-[13px] text-white/50">Ask about payouts, tracking, your offerwall or your account.</p>
-            <button type="button" onClick={() => setView("new")} className="mt-5 h-10 rounded-full bg-white px-5 text-[13.5px] font-semibold text-[#07080C]">
+            <button type="button" onClick={() => setView("new")} className="mt-5 h-10 rounded-[10px] bg-[#8B6CFF] px-5 text-[13.5px] font-semibold text-white">
               Start a chat
             </button>
           </div>

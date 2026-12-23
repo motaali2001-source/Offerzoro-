@@ -156,7 +156,7 @@ export function GetLinkButton({ offerId, offerName, offerImage, payout, category
         <DialogContent className="gap-0 overflow-hidden rounded-[26px] border border-white/10 bg-[#0E0F17] p-0 sm:max-w-lg">
           <div className="relative overflow-hidden px-6 pb-5 pt-7">
             <OfferIcon src={offerImage} name={offerName} className="pointer-events-none absolute inset-0 h-full w-full scale-150 opacity-30 blur-3xl" />
-            <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-[#0E0F17]/20 to-[#0E0F17]" />
+            <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-[#0C0C12]/20 to-[#0C0C12]" />
             <DialogHeader className="relative text-left">
               <div className="flex items-center gap-4 pr-8">
                 <OfferIcon src={offerImage} name={offerName} className="h-14 w-14 shrink-0 rounded-2xl text-lg shadow-[0_14px_30px_-12px_rgba(0,0,0,0.9)] ring-1 ring-white/20" />
@@ -173,7 +173,7 @@ export function GetLinkButton({ offerId, offerName, offerImage, payout, category
 
           <div className="space-y-4 px-6 pb-6">
             <div className="rounded-2xl border border-[#7C5CFF]/30 bg-[#7C5CFF]/[0.07] p-4">
-              <Label className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.12em] text-[#C2B6FF]">
+              <Label className="flex items-center gap-2 text-[12.5px] font-medium text-[#B9A9FF]">
                 <Link2 className="h-3.5 w-3.5" />
                 Tracking link
               </Label>

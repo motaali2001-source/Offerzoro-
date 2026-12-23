@@ -91,7 +91,7 @@ export function PayoutMethodEditor({
           <button
             type="submit"
             disabled={busy || code.length !== 6}
-            className="flex h-11 flex-[2] items-center justify-center gap-2 rounded-full bg-white text-[14px] font-semibold text-[#07080C] transition hover:bg-white/90 disabled:opacity-50"
+            className="flex h-11 flex-[2] items-center justify-center gap-2 rounded-[10px] bg-[#8B6CFF] text-[14px] font-semibold text-white transition hover:bg-[#9C82FF] disabled:opacity-50"
           >
             {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />} Confirm
           </button>
@@ -176,7 +176,7 @@ export function PayoutMethodEditor({
         <button
           type="submit"
           disabled={busy}
-          className="flex h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-white px-6 text-[14px] font-semibold text-[#07080C] transition hover:bg-white/90 disabled:opacity-50"
+          className="flex h-11 shrink-0 items-center justify-center gap-2 rounded-[10px] bg-[#8B6CFF] px-6 text-[14px] font-semibold text-white transition hover:bg-[#9C82FF] disabled:opacity-50"
         >
           {busy && <Loader2 className="h-4 w-4 animate-spin" />} Save {METHOD_INFO[method].short} details
         </button>
@@ -200,7 +200,7 @@ export function MethodCard({
   }
   return (
     <div className="flex flex-wrap items-center gap-4">
-      <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[linear-gradient(135deg,#7C5CFF,#4C2EE6)] text-white shadow-[0_10px_24px_-10px_rgba(124,92,255,0.8)]">
+      <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#8B6CFF] text-white shadow-[0_10px_24px_-10px_rgba(124,92,255,0.8)]">
         <Icon className="h-5 w-5" />
       </span>
       <span className="min-w-0 flex-1">

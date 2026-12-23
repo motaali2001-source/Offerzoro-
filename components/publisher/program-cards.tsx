@@ -28,7 +28,6 @@ export function ProgramCards({
       {level && (
         <Link href="/publisher/rewards" className="group block">
           <Surface className="relative h-full overflow-hidden p-5 transition-colors group-hover:border-white/[0.14] sm:p-6">
-            <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full" style={{ background: `radial-gradient(closest-side, ${theme.glow}, transparent)` }} />
             <div className="relative flex items-center gap-4">
               <LevelBadge index={idx} size={54} />
               <div className="min-w-0">

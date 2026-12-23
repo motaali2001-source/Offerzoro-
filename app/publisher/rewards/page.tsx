@@ -34,11 +34,6 @@ export default async function RewardsPage() {
       )}
 
       <section className="mn-edge relative overflow-hidden rounded-[26px] bg-[#0C0D15] p-6 sm:p-8">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-24 -top-32 h-[420px] w-[520px] rounded-full"
-          style={{ background: `radial-gradient(closest-side, ${theme.glow}, transparent)` }}
-        />
         <div aria-hidden="true" className="mn-grain" />
         <div className="relative grid gap-8 lg:grid-cols-12 lg:items-center">
           <div className="flex items-center gap-5 lg:col-span-7">
@@ -116,7 +111,7 @@ export default async function RewardsPage() {
                 )}
                 style={current ? { boxShadow: `0 18px 40px -24px ${levelTheme(i).glow}` } : undefined}
               >
-                {current && <span className="absolute -top-2.5 rounded-full bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#07080C]">You are here</span>}
+                {current && <span className="absolute -top-2.5 rounded-[10px] bg-[#8B6CFF] px-2.5 py-0.5 text-[11px] font-semibold text-white">You are here</span>}
                 <LevelBadge index={i} size={52} dim={!reached} />
                 <p className={cn("mt-3 text-[15px] font-semibold", reached ? "text-white" : "text-white/55")}>{l.name}</p>
                 <p className="mt-0.5 text-[12.5px] text-white/45">{l.min > 0 ? `${money(l.min)}+ a month` : "Everyone starts here"}</p>

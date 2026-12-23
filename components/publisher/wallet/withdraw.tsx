@@ -44,7 +44,7 @@ function quote(info: WithdrawInfo, amount: number) {
 }
 
 const WHITE =
-  "inline-flex items-center justify-center gap-2 rounded-full bg-white font-semibold text-[#07080C] shadow-[0_0_0_1px_rgba(255,255,255,0.2),0_10px_30px_-10px_rgba(124,92,255,0.85)] transition-[background-color,transform,opacity] hover:bg-white/90 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-45"
+  "inline-flex items-center justify-center gap-2 rounded-[10px] bg-[#8B6CFF] font-semibold text-white transition-[background-color,transform,opacity] hover:bg-[#9C82FF] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-45"
 
 export function WithdrawButton({ info, startOpen = false, className }: { info: WithdrawInfo; startOpen?: boolean; className?: string }) {
   const [open, setOpen] = useState(startOpen)
@@ -70,9 +70,8 @@ export function WithdrawButton({ info, startOpen = false, className }: { info: W
       <Dialog open={open} onOpenChange={change}>
         <DialogContent
           aria-describedby={undefined}
-          className="grid-cols-[minmax(0,1fr)] gap-0 overflow-hidden rounded-[24px] border-white/10 bg-[#0C0D15] p-0 text-white shadow-[0_30px_80px_-20px_rgba(0,0,0,0.8)] sm:max-w-[440px] max-sm:bottom-0 max-sm:left-0 max-sm:top-auto max-sm:w-full max-sm:max-w-none max-sm:translate-x-0 max-sm:translate-y-0 max-sm:rounded-b-none max-sm:pb-[env(safe-area-inset-bottom)]"
+          className="grid-cols-[minmax(0,1fr)] gap-0 overflow-hidden rounded-[16px] border-white/10 bg-[#0C0C12] p-0 text-white shadow-[0_30px_80px_-20px_rgba(0,0,0,0.8)] sm:max-w-[440px] max-sm:bottom-0 max-sm:left-0 max-sm:top-auto max-sm:w-full max-sm:max-w-none max-sm:translate-x-0 max-sm:translate-y-0 max-sm:rounded-b-none max-sm:pb-[env(safe-area-inset-bottom)]"
         >
-          <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-28 h-64 w-72 rounded-full bg-[radial-gradient(closest-side,rgba(124,92,255,0.35),transparent)]" />
           <WithdrawBody key={round} info={info} onClose={() => change(false)} />
         </DialogContent>
       </Dialog>
@@ -81,7 +80,7 @@ export function WithdrawButton({ info, startOpen = false, className }: { info: W
 }
 
 function Eyebrow() {
-  return <p className="text-[11.5px] font-semibold uppercase tracking-[0.14em] text-white/45">Withdraw now</p>
+  return <p className="text-[13px] font-medium text-[#A3A1B5]">Withdraw now</p>
 }
 
 function WithdrawBody({ info, onClose }: { info: WithdrawInfo; onClose: () => void }) {
@@ -96,10 +95,10 @@ function WithdrawBody({ info, onClose }: { info: WithdrawInfo; onClose: () => vo
   if (done && info.method) {
     return (
       <div className="relative flex min-w-0 flex-col items-center px-6 pb-7 pt-9 text-center sm:px-7">
-        <span className="flex h-16 w-16 items-center justify-center rounded-full bg-[#3DDC97]/15 text-[#3DDC97] ring-8 ring-[#3DDC97]/[0.06]">
+        <span className="flex h-16 w-16 items-center justify-center rounded-full bg-[#4BE3B0]/15 text-[#4BE3B0] ring-8 ring-[#4BE3B0]/[0.06]">
           <Check className="h-8 w-8" strokeWidth={2.6} />
         </span>
-        <DialogTitle className="mt-5 font-display text-[26px] font-semibold leading-tight tracking-[-0.035em] text-white">Withdrawal requested</DialogTitle>
+        <DialogTitle className="mt-5 text-[24px] font-semibold leading-tight tracking-[-0.025em] text-white">Withdrawal requested</DialogTitle>
         <DialogDescription className="mt-2.5 max-w-[330px] text-[14.5px] leading-relaxed text-white/60">
           {money(done.net)} is on its way to {info.method.label} {info.method.destination}. We send it within 2 business days{info.emails ? " and email you when it's sent" : ""}.
         </DialogDescription>

@@ -285,7 +285,7 @@ export function PublisherConversionsTable({
               type="button"
               onClick={() => handleSearch()}
               disabled={isSearching}
-              className="absolute right-1.5 top-1/2 flex h-8 -translate-y-1/2 items-center gap-1.5 rounded-full bg-white px-3.5 text-[13px] font-semibold text-[#07080C] disabled:opacity-60"
+              className="absolute right-1.5 top-1/2 flex h-8 -translate-y-1/2 items-center gap-1.5 rounded-[10px] bg-[#8B6CFF] px-3.5 text-[13px] font-semibold text-white disabled:opacity-60"
             >
               {isSearching ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : 'Search'}
             </button>
@@ -336,7 +336,7 @@ export function PublisherConversionsTable({
                   )}
                 >
                   {tab.label}
-                  {isActive && <span className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-[linear-gradient(90deg,#8C70FF,#5FD4FF)]" />}
+                  {isActive && <span className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-[#8B6CFF]" />}
                 </button>
               )
             })}
@@ -425,11 +425,11 @@ export function PublisherConversionsTable({
           {visibleGroups.map((g) => (
             <section key={g.key} aria-label={g.label}>
               <div className="mb-2 flex items-center gap-3">
-                <h3 className="text-[12px] font-semibold uppercase tracking-[0.14em] text-oz-muted">{g.label}</h3>
+                <h3 className="text-[12.5px] font-medium text-oz-muted">{g.label}</h3>
                 <span className="h-px flex-1 bg-white/[0.06]" />
                 <span className="text-[12px] tabular-nums text-oz-muted">Approved · {formatMoney(g.total)}</span>
               </div>
-              <ul className="overflow-hidden rounded-[20px] border border-white/[0.07] bg-[linear-gradient(180deg,rgba(255,255,255,0.035),rgba(255,255,255,0.012))]">
+              <ul className="overflow-hidden rounded-[20px] border border-white/[0.07] bg-[#0C0C12]">
                 {g.rows.map((conv, i) => {
                   const amount = parseFloat(conv.payout?.toString() || '0')
                   return (

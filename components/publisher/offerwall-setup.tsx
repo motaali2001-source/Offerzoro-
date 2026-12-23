@@ -115,7 +115,7 @@ export function OfferwallSetup({ rules, defaultRate = 100 }: { rules: WallRules;
                 disabled={i > step}
                 className="group w-full text-left disabled:cursor-default"
               >
-                <span className={cn("block h-1.5 rounded-full transition-colors", i <= step ? "bg-[linear-gradient(90deg,#8C70FF,#5FD4FF)]" : "bg-white/[0.08]")} />
+                <span className={cn("block h-1.5 rounded-full transition-colors", i <= step ? "bg-[#8B6CFF]" : "bg-white/[0.08]")} />
                 <span className={cn("mt-2 flex items-center gap-1.5 text-[12.5px] font-medium", i === step ? "text-white" : i < step ? "text-white/60 group-hover:text-white" : "text-white/30")}>
                   {i < step ? <Check className="h-3.5 w-3.5 text-[#3DDC97]" /> : <span className="tabular-nums">{i + 1}</span>}
                   {label}
@@ -317,7 +317,7 @@ export function OfferwallSetup({ rules, defaultRate = 100 }: { rules: WallRules;
                 type="button"
                 onClick={() => setStep((s) => s + 1)}
                 disabled={!canNext}
-                className="flex h-11 items-center gap-1.5 rounded-full bg-white px-6 text-[14px] font-semibold text-[#07080C] transition hover:bg-white/90 disabled:opacity-40"
+                className="flex h-11 items-center gap-1.5 rounded-[10px] bg-[#8B6CFF] px-6 text-[14px] font-semibold text-white transition hover:bg-[#9C82FF] disabled:opacity-40"
               >
                 Continue <ArrowRight className="h-4 w-4" />
               </button>
@@ -326,7 +326,7 @@ export function OfferwallSetup({ rules, defaultRate = 100 }: { rules: WallRules;
                 type="button"
                 onClick={create}
                 disabled={loading}
-                className="flex h-11 items-center gap-2 rounded-full bg-[linear-gradient(135deg,#8C70FF,#5B3DF5)] px-6 text-[14px] font-semibold text-white shadow-[0_12px_30px_-12px_rgba(124,92,255,0.9)] disabled:opacity-50"
+                className="flex h-11 items-center gap-2 rounded-full bg-[#8B6CFF] px-6 text-[14px] font-semibold text-white shadow-[0_12px_30px_-12px_rgba(124,92,255,0.9)] disabled:opacity-50"
               >
                 {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />} Create offerwall
               </button>

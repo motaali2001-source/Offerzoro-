@@ -187,7 +187,7 @@ export function QuickSearchDialog({ open, onOpenChange: setOpen, mac }: { open: 
               />
               <kbd className="hidden shrink-0 rounded-md border border-white/10 px-1.5 py-0.5 text-[11px] text-white/40 sm:block">Esc</kbd>
             </div>
-            <Cmdk.List className="max-h-[min(440px,60vh)] overflow-y-auto overscroll-contain p-2 [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:pb-1.5 [&_[cmdk-group-heading]]:pt-3 [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-[0.14em] [&_[cmdk-group-heading]]:text-white/35">
+            <Cmdk.List className="max-h-[min(440px,60vh)] overflow-y-auto overscroll-contain p-2 [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:pb-1.5 [&_[cmdk-group-heading]]:pt-3 [&_[cmdk-group-heading]]:text-[12.5px] [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:normal-case [&_[cmdk-group-heading]]:text-white/35">
               {nothing && <div className="px-4 py-10 text-center text-[14px] text-white/45">Nothing matches “{query.trim()}”.</div>}
 
               {results.offers.length > 0 && (

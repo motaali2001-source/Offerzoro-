@@ -34,13 +34,13 @@ export async function RecentPostbacks() {
           {days.map(([day, entries]) => (
             <div key={day}>
               <div className="mb-2 flex items-center gap-3">
-                <h3 className="text-[12px] font-semibold uppercase tracking-[0.14em] text-white/45">{dayLabel(day)}</h3>
+                <h3 className="text-[12.5px] font-medium text-[#A3A1B5]">{dayLabel(day)}</h3>
                 <span className="h-px flex-1 bg-white/[0.06]" />
                 <span className="text-[12px] text-white/35">
                   {entries.length} call{entries.length === 1 ? "" : "s"}
                 </span>
               </div>
-              <ul className="overflow-hidden rounded-[20px] border border-white/[0.07] bg-[linear-gradient(180deg,rgba(255,255,255,0.035),rgba(255,255,255,0.012))]">
+              <ul className="overflow-hidden rounded-[20px] border border-white/[0.07] bg-[#0C0C12]">
                 {entries.map((postback, i) => {
                   const status = postback.status || "pending"
                   const Icon = status === "sent" ? CheckCircle2 : status === "failed" ? XCircle : Clock3
@@ -67,7 +67,7 @@ export async function RecentPostbacks() {
                         </summary>
                         <div className="space-y-2 px-4 pb-4 sm:px-5">
                           <div className="rounded-2xl bg-[#05060A] p-3">
-                            <p className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-white/40">Resolved URL</p>
+                            <p className="text-[12.5px] font-medium text-[#A3A1B5]">Resolved URL</p>
                             <p className="mt-1 break-all font-mono text-[12px] leading-5 text-white/75">{postback.url || "No resolved URL recorded"}</p>
                           </div>
                           <p className="break-words text-[12.5px] text-white/50">

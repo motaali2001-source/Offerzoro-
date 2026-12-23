@@ -130,7 +130,7 @@ export function PayoutRules({
           className="relative mt-3 flex h-6 w-full touch-none select-none items-center"
         >
           <SliderPrimitive.Track className="relative h-1.5 grow overflow-hidden rounded-full bg-white/[0.08]">
-            <SliderPrimitive.Range className="absolute h-full rounded-full bg-[linear-gradient(90deg,#7C5CFF,#A090FF)]" />
+            <SliderPrimitive.Range className="absolute h-full rounded-full bg-[#8B6CFF]" />
           </SliderPrimitive.Track>
           <SliderPrimitive.Thumb
             aria-label="Smallest payout"
@@ -253,7 +253,7 @@ function MethodRow({ m, waiting }: { m: SavedMethod; waiting: boolean }) {
               onClick={() => run(ask)}
               className={cn(
                 "inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] font-semibold disabled:opacity-60",
-                ask === "remove" ? "bg-[#EF4444] text-white hover:bg-[#EF4444]/90" : "bg-white text-[#07080C] hover:bg-white/90",
+                ask === "remove" ? "bg-[#EF4444] text-white hover:bg-[#EF4444]/90" : "bg-[#8B6CFF] text-white hover:bg-[#9C82FF]",
               )}
             >
               {busy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}

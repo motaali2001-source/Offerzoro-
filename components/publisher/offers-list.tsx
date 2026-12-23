@@ -157,15 +157,11 @@ export function OffersList({ offers, myOffers, initialQuery = "", summary }: Off
   return (
     <div className="space-y-5">
       {/* Search hero */}
-      <section className="mn-edge relative overflow-hidden rounded-[26px] bg-[#0C0D15] px-5 pb-5 pt-6 sm:px-7 sm:pb-7 sm:pt-8">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-24 -top-36 h-[380px] w-[560px] rounded-full bg-[radial-gradient(closest-side,rgba(124,92,255,0.36),transparent)]"
-        />
+      <section className="relative overflow-hidden rounded-[14px] border border-white/[0.09] bg-[#0C0C12] p-4 sm:p-5">
         <div aria-hidden="true" className="mn-grain" />
         <div className="relative">
-          <h1 className="font-display text-[26px] font-semibold leading-[1.08] tracking-[-0.035em] text-white sm:text-[32px]">Find an offer to promote</h1>
-          <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[13.5px] text-white/55">
+          <h1 className="text-[24px] font-semibold leading-[1.15] tracking-[-0.025em] text-white sm:text-[26px]">Find an offer to promote</h1>
+          <p className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-[13.5px] tabular-nums text-[#A3A1B5]">
             <span>
               <b className="font-semibold text-white">{summary.total.toLocaleString("en-US")}</b> live offers
             </span>
@@ -179,7 +175,7 @@ export function OffersList({ offers, myOffers, initialQuery = "", summary }: Off
               /
             </span>
             <span>
-              top payout <b className="font-semibold text-[#3DDC97]">{formatMoney(summary.best)}</b>
+              top payout <b className="font-semibold text-[#4BE3B0]">{formatMoney(summary.best)}</b>
             </span>
             {summary.linked > 0 && (
               <>
@@ -192,8 +188,8 @@ export function OffersList({ offers, myOffers, initialQuery = "", summary }: Off
               </>
             )}
           </p>
-          <div className="relative mt-5">
-            <Search className="pointer-events-none absolute left-5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-white/40" />
+          <div className="relative mt-4">
+            <Search className="pointer-events-none absolute left-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-[#A3A1B5]" />
             <input
               type="search"
               inputMode="search"
@@ -201,7 +197,7 @@ export function OffersList({ offers, myOffers, initialQuery = "", summary }: Off
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               aria-label="Search offers"
-              className="h-14 w-full rounded-full border border-white/10 bg-white/[0.05] pl-12 pr-12 text-[16px] text-white outline-none transition-[border-color,box-shadow,background-color] placeholder:text-white/35 focus:border-[#8C70FF] focus:bg-white/[0.07] focus:shadow-[0_0_0_4px_rgba(124,92,255,0.18)] [&::-webkit-search-cancel-button]:hidden"
+              className="h-12 w-full rounded-[10px] border border-white/[0.12] bg-[#060609] pl-11 pr-12 text-[16px] text-white outline-none transition-[border-color,box-shadow,background-color] placeholder:text-[#8A889C] focus:border-[#8B6CFF] focus:shadow-[0_0_0_3px_rgba(139,108,255,0.2)] [&::-webkit-search-cancel-button]:hidden"
             />
             {search && (
               <button
@@ -216,14 +212,14 @@ export function OffersList({ offers, myOffers, initialQuery = "", summary }: Off
           </div>
           <Link
             href="/publisher/smart-link"
-            className="group mt-3 flex items-center gap-3 rounded-2xl border border-white/[0.07] bg-white/[0.03] px-3.5 py-2.5 transition-colors hover:border-[#8C70FF]/40 hover:bg-[#7C5CFF]/10"
+            className="group mt-3 flex items-center gap-3 rounded-[12px] border border-white/[0.09] bg-white/[0.02] px-3.5 py-2.5 transition-colors hover:border-[#8B6CFF]/40 hover:bg-[#8B6CFF]/[0.08]"
           >
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(135deg,#8C70FF,#5FD4FF)] text-[#07080C]">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] bg-[#8B6CFF] text-white">
               <Zap className="h-4 w-4" strokeWidth={2.4} />
             </span>
             <span className="min-w-0 flex-1">
               <span className="block text-[13.5px] font-medium text-white">Not sure which offer? Use your smart link</span>
-              <span className="block truncate text-[12px] text-white/45">One link that sends each visitor to the best offer for their country and device</span>
+              <span className="block truncate text-[12.5px] text-[#A3A1B5]">One link that sends each visitor to the best offer for their country and device</span>
             </span>
             <ArrowRight className="h-4 w-4 shrink-0 text-white/40 transition-transform group-hover:translate-x-0.5 group-hover:text-white" />
           </Link>
@@ -250,7 +246,7 @@ export function OffersList({ offers, myOffers, initialQuery = "", summary }: Off
                     )}
                   >
                     {cat === "all" ? "All offers" : titleCase(cat)}
-                    {on && <span className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-[linear-gradient(90deg,#8C70FF,#5FD4FF)]" />}
+                    {on && <span className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-[#8B6CFF]" />}
                   </button>
                 )
               })}
@@ -331,7 +327,7 @@ export function OffersList({ offers, myOffers, initialQuery = "", summary }: Off
           {shown.map((offer) => {
             const linked = linkFor.has(offer.id)
             return (
-              <li key={offer.id} className="group flex flex-col overflow-hidden rounded-[22px] border border-white/[0.07] bg-[linear-gradient(180deg,rgba(255,255,255,0.04),rgba(255,255,255,0.015))] transition-colors hover:border-white/[0.15]">
+              <li key={offer.id} className="group flex flex-col overflow-hidden rounded-[22px] border border-white/[0.07] bg-[#0C0C12] transition-colors hover:border-white/[0.15]">
                 <button type="button" onClick={() => setSelected(offer)} className="flex-1 p-4 text-left outline-none focus-visible:bg-white/[0.04]">
                   <div className="flex items-start gap-3.5">
                     <OfferIcon src={offer.image} name={offer.name} className="h-14 w-14 shrink-0 rounded-2xl text-[18px] ring-1 ring-white/10" />
@@ -343,7 +339,7 @@ export function OffersList({ offers, myOffers, initialQuery = "", summary }: Off
                     </div>
                     <div className="shrink-0 text-right">
                       <p className="font-display text-[18px] font-semibold tracking-[-0.03em] tabular-nums text-white">{formatMoney(num(offer.payoutAmount))}</p>
-                      <p className="text-[11px] uppercase tracking-[0.08em] text-white/35">{offer.payoutType || "CPA"}</p>
+                      <p className="text-[12px] uppercase text-[#A3A1B5]">{offer.payoutType || "CPA"}</p>
                     </div>
                   </div>
                   <div className="mt-4 flex flex-wrap gap-1.5">
@@ -396,7 +392,7 @@ export function OffersList({ offers, myOffers, initialQuery = "", summary }: Off
             <>
               <div className="relative overflow-hidden px-6 pb-6 pt-8">
                 <OfferIcon src={selected.image} name={selected.name} className="pointer-events-none absolute inset-0 h-full w-full scale-150 opacity-35 blur-3xl" />
-                <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-[#0E0F17]/30 to-[#0E0F17]" />
+                <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-[#0C0C12]/30 to-[#0C0C12]" />
                 <div className="relative flex flex-col items-center text-center">
                   <OfferIcon src={selected.image} name={selected.name} className="h-20 w-20 rounded-[22px] text-[26px] shadow-[0_18px_40px_-14px_rgba(0,0,0,0.9)] ring-1 ring-white/20" />
                   <DialogTitle className="mt-4 text-[20px] font-semibold tracking-[-0.02em] text-white">{selected.name}</DialogTitle>
@@ -438,14 +434,14 @@ export function OffersList({ offers, myOffers, initialQuery = "", summary }: Off
 
                 {selected.description && (
                   <div>
-                    <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-white/40">How to complete it</p>
+                    <p className="text-[12.5px] font-medium text-[#A3A1B5]">How to complete it</p>
                     <p className="mt-2 text-[14px] leading-relaxed text-white/75">{selected.description}</p>
                   </div>
                 )}
 
                 {selected.conversionEvents && selected.conversionEvents.length > 0 && (
                   <div>
-                    <p className="flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.12em] text-white/40">
+                    <p className="flex items-center gap-1.5 text-[12.5px] font-medium text-[#A3A1B5]">
                       <ListChecks className="h-3.5 w-3.5" /> Steps ({selected.conversionEvents.length})
                     </p>
                     <ol className="relative mt-3 space-y-3 border-l border-white/10 pl-5">

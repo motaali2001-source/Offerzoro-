@@ -1,0 +1,296 @@
+/*
+ * Obsidian: the publisher panel's look.
+ *
+ * A near-black desk with a faint grid, flat panels with hairline edges,
+ * Geist with even-width figures, and one violet (#8B6CFF) for actions and
+ * the current place. Green is money in, coral is money out or a problem,
+ * amber is "still in review".
+ *
+ * Everything is scoped to the panel shell (".portal-shell.obsidian").
+ * html:has() carries the colours and type to dialogs, menus and toasts,
+ * which render outside the shell. The selectors are deliberately a step
+ * more specific than the Midnight rules they replace, so the order the
+ * stylesheets load in never matters.
+ */
+
+:is(.portal-shell.obsidian, html:has(.portal-shell.obsidian)) {
+  --oz-ink: #ECEBF5;
+  --oz-body: #CFCDE0;
+  --oz-muted: #A3A1B5;
+  --oz-faint: #8A889C;
+  --oz-ghost: #5C5A6E;
+  --oz-line: rgba(255, 255, 255, 0.09);
+  --oz-line-soft: rgba(255, 255, 255, 0.06);
+  --oz-field: rgba(255, 255, 255, 0.12);
+  --oz-field-2: rgba(255, 255, 255, 0.2);
+  --oz-surface: #0C0C12;
+  --oz-raised: #13131B;
+  --oz-canvas: #060609;
+  --oz-mist: #0C0C12;
+  --oz-soft: rgba(255, 255, 255, 0.03);
+  --oz-soft-2: rgba(255, 255, 255, 0.05);
+  --oz-soft-3: rgba(255, 255, 255, 0.08);
+  --oz-brand: #8B6CFF;
+  --oz-brand-hover: #9C82FF;
+  --oz-brand-text: #B9A9FF;
+  --oz-brand-ink: #CBC0FF;
+  --oz-brand-soft: rgba(139, 108, 255, 0.16);
+  --oz-brand-soft-2: rgba(139, 108, 255, 0.24);
+  --oz-brand-line: rgba(139, 108, 255, 0.42);
+  --oz-good: #4BE3B0;
+  --oz-good-soft: rgba(75, 227, 176, 0.12);
+  --oz-good-line: rgba(75, 227, 176, 0.3);
+  --oz-warn: #FFC857;
+  --oz-warn-soft: rgba(255, 200, 87, 0.12);
+  --oz-warn-line: rgba(255, 200, 87, 0.3);
+  --oz-bad: #FF8A80;
+  --oz-bad-soft: rgba(255, 138, 128, 0.12);
+  --oz-bad-line: rgba(255, 138, 128, 0.32);
+  --oz-mint: #4BE3B0;
+  --oz-lilac: #B9A9FF;
+
+  --background: #060609;
+  --foreground: #ECEBF5;
+  --card: #0C0C12;
+  --card-foreground: #ECEBF5;
+  --popover: #111118;
+  --popover-foreground: #ECEBF5;
+  --primary: #8B6CFF;
+  --primary-foreground: #FFFFFF;
+  --muted-foreground: #A3A1B5;
+  --border: rgba(255, 255, 255, 0.09);
+  --input: rgba(255, 255, 255, 0.12);
+  --ring: #8B6CFF;
+  --chart-1: #8B6CFF;
+  --sidebar: #060609;
+  --sidebar-primary: #8B6CFF;
+  --sidebar-accent: rgba(139, 108, 255, 0.16);
+  --sidebar-border: rgba(255, 255, 255, 0.08);
+  --sidebar-ring: #8B6CFF;
+  --analytics-surface: #0C0C12;
+  --analytics-grid: rgba(255, 255, 255, 0.06);
+  --analytics-ink: #ECEBF5;
+}
+
+/* Type: Geist everywhere in the panel (the layout defines --font-geist). */
+html:has(.portal-shell.obsidian) {
+  --font-brand-sans: var(--font-geist);
+  --font-brand-display: var(--font-geist);
+  background-color: #060609;
+  scrollbar-color: #2B2A36 #060609;
+}
+html:has(.portal-shell.obsidian) ::selection { background: rgba(139, 108, 255, 0.45); color: #fff; }
+
+/* The desk: near-black with a 32px grid (24px on phones). */
+.portal-shell.obsidian.midnight {
+  background-color: #060609;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.032) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.032) 1px, transparent 1px);
+  background-size: 32px 32px;
+  background-repeat: repeat;
+  color: var(--oz-ink);
+  font-family: var(--font-geist), system-ui, sans-serif;
+}
+@media (max-width: 767px) {
+  .portal-shell.obsidian.midnight { background-size: 24px 24px; }
+}
+html:has(.portal-shell.obsidian) :is(.tabular-nums, table, [data-num]) {
+  letter-spacing: -0.01em;
+}
+
+/* ---------- Buttons: violet for the one main action, dark panels for the rest ---------- */
+html:has(.portal-shell.obsidian) [data-slot="button"] { border-radius: 10px; }
+html:has(.portal-shell.obsidian) [data-slot="button"]:is([data-variant="default"], [data-variant="fun"], [data-variant="bright"], [data-variant="white"]) {
+  background: #8B6CFF;
+  color: #fff;
+  box-shadow: none;
+  font-weight: 600;
+}
+html:has(.portal-shell.obsidian) [data-slot="button"]:is([data-variant="default"], [data-variant="fun"], [data-variant="bright"], [data-variant="white"]):hover {
+  background: #9C82FF;
+  box-shadow: none;
+}
+html:has(.portal-shell.obsidian) [data-slot="button"]:is([data-variant="frost"], [data-variant="outline"], [data-variant="glass"]) {
+  background: #0C0C12;
+  color: #ECEBF5;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: none;
+  backdrop-filter: none;
+  --tw-ring-shadow: 0 0 #0000;
+}
+html:has(.portal-shell.obsidian) [data-slot="button"]:is([data-variant="frost"], [data-variant="outline"], [data-variant="glass"]):hover {
+  background: #15151D;
+  border-color: rgba(255, 255, 255, 0.22);
+}
+html:has(.portal-shell.obsidian) [data-slot="button"]:is([data-variant="coin"], [data-variant="dark"]) {
+  background: #ECEBF5;
+  color: #060609;
+  box-shadow: none;
+}
+
+/* ---------- Panels that used purple gradients become flat Obsidian panels ---------- */
+html:has(.portal-shell.obsidian) :is(.oz-wallet, .oz-funds) {
+  background: #0C0C12;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 14px;
+  box-shadow: none;
+}
+html:has(.portal-shell.obsidian) .oz-wallet::before { display: none; }
+html:has(.portal-shell.obsidian) .oz-funds > svg { color: rgba(139, 108, 255, 0.16); }
+html:has(.portal-shell.obsidian) .oz-funds a { background: rgba(255, 255, 255, 0.04); border-color: rgba(255, 255, 255, 0.12); border-radius: 10px; }
+html:has(.portal-shell.obsidian) .oz-funds a:hover { background: rgba(255, 255, 255, 0.08); }
+html:has(.portal-shell.obsidian) .portal-glow {
+  background: #100D1E;
+  background-image: none;
+  box-shadow: inset 0 0 0 1px rgba(139, 108, 255, 0.38);
+}
+html:has(.portal-shell.obsidian) .mist-panel { background: #0C0C12; }
+html:has(.portal-shell.obsidian) .bg-oz-surface { background-image: none; }
+html:has(.portal-shell.obsidian) .oz-progress { background: #8B6CFF; }
+
+/* Rounder corners from the old look settle to Obsidian's 14 to 16px. */
+html:has(.portal-shell.obsidian) .portal-shell :is(.rounded-3xl, .rounded-\[28px\], .rounded-\[26px\], .rounded-\[24px\], .rounded-\[22px\], .rounded-\[20px\]) { border-radius: 16px; }
+html:has(.portal-shell.obsidian) .portal-shell :is(.rounded-\[18px\]) { border-radius: 14px; }
+
+/* ---------- Switches, tabs and number strips ---------- */
+html:has(.portal-shell.obsidian) .oz-switch {
+  border-color: rgba(255, 255, 255, 0.1);
+  background: transparent;
+  border-radius: 10px;
+  padding: 3px;
+}
+html:has(.portal-shell.obsidian) .oz-switch button { border-radius: 7px; }
+html:has(.portal-shell.obsidian) :is(.oz-switch button:is([aria-pressed="true"], [aria-selected="true"]), .oz-tabs a[aria-current]) {
+  background: rgba(139, 108, 255, 0.24);
+  color: #fff;
+  box-shadow: none;
+}
+html:has(.portal-shell.obsidian) :is(.oz-outcomes, .oz-metrics > div) {
+  background: #0C0C12;
+  border-color: rgba(255, 255, 255, 0.09);
+  border-radius: 14px;
+  box-shadow: none;
+}
+html:has(.portal-shell.obsidian) .oz-metrics dt { color: var(--oz-muted); font-weight: 500; }
+html:has(.portal-shell.obsidian) .oz-metrics dd:first-of-type { font-weight: 600; letter-spacing: -0.02em; }
+html:has(.portal-shell.obsidian) .oz-report-table :is(td, th):first-child { background: #0C0C12; }
+
+/* Tables: hairline rows and a quiet violet hover. */
+html:has(.portal-shell.obsidian) .portal-shell table tbody tr:hover { background-color: rgba(139, 108, 255, 0.06); }
+
+/* Fields: dark wells with a violet focus edge. */
+html:has(.portal-shell.obsidian) .portal-shell :is(input, textarea, select):not([type="checkbox"], [type="radio"], [type="range"]):focus-visible {
+  border-color: rgba(139, 108, 255, 0.7);
+  box-shadow: 0 0 0 3px rgba(139, 108, 255, 0.2);
+}
+
+/* Focus outline in the Obsidian violet. */
+html:has(.portal-shell.obsidian) :is(.portal-shell, [role="dialog"], [role="menu"]) :is(button, a, summary, [role="tab"]):focus-visible {
+  outline: 2px solid #B9A9FF;
+  outline-offset: 2px;
+}
+
+/* Menus and dialogs: flat dark panels with a hairline edge. */
+html:has(.portal-shell.obsidian) :is([data-slot="dropdown-menu-content"], [data-slot="popover-content"], [data-slot="select-content"]) {
+  background: #111118;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  box-shadow: 0 18px 40px -16px rgba(0, 0, 0, 0.9);
+}
+html:has(.portal-shell.obsidian) :is([data-slot="dialog-content"], [data-slot="alert-dialog-content"]) {
+  background: #0C0C12;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+}
+html:has(.portal-shell.obsidian) [data-slot="sheet-content"] { background: #0C0C12; }
+
+/* ---------- Navigation ---------- */
+.ob-rail {
+  background: rgba(6, 6, 9, 0.94);
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+}
+.ob-rail-link {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 64px;
+  min-height: 56px;
+  padding: 7px 2px 6px;
+  border-radius: 12px;
+  color: #A3A1B5;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.1;
+  text-align: center;
+  transition: background-color 0.15s, color 0.15s;
+}
+.ob-rail-link:hover { background: rgba(255, 255, 255, 0.05); color: #fff; }
+.ob-rail-link[aria-current="page"] {
+  background: rgba(139, 108, 255, 0.18);
+  color: #fff;
+}
+.ob-rail-link[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  left: -6px;
+  top: 12px;
+  bottom: 12px;
+  width: 2px;
+  border-radius: 2px;
+  background: #8B6CFF;
+}
+.ob-rail-link[aria-current="page"] svg { color: #CBC0FF; }
+
+.ob-bar {
+  background: #0A0A10;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+.ob-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 60px;
+  color: #A3A1B5;
+  font-size: 11.5px;
+  font-weight: 500;
+  -webkit-tap-highlight-color: transparent;
+}
+.ob-tab[aria-current="page"] {
+  color: #fff;
+  font-weight: 600;
+  box-shadow: inset 0 2px 0 #8B6CFF;
+}
+.ob-tab[aria-current="page"] svg { color: #CBC0FF; }
+
+/* Live conversions tape on the dashboard. Stops for reduced motion and on hover. */
+@keyframes ob-tape { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.ob-tape { display: inline-flex; animation: ob-tape var(--ob-tape-s, 48s) linear infinite; }
+.ob-tape-wrap { contain: paint; }
+.ob-tape-wrap:hover .ob-tape, .ob-tape-wrap:focus-within .ob-tape { animation-play-state: paused; }
+.ob-tape-mask {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 48px), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 48px), transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ob-tape { animation: none; }
+}
+
+/* Live dot */
+@keyframes ob-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(75, 227, 176, 0.5); } 50% { box-shadow: 0 0 0 5px rgba(75, 227, 176, 0); } }
+.ob-live { animation: ob-pulse 2.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .ob-live { animation: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .ob-tape > [data-copy] { display: none; }
+}
+
+/* Old Midnight textures: no grain, and plain hairline edges. */
+html:has(.portal-shell.obsidian) .portal-shell .mn-grain { display: none; }
+html:has(.portal-shell.obsidian) .portal-shell .mn-edge { border: 1px solid rgba(255, 255, 255, 0.09); }
+html:has(.portal-shell.obsidian) .portal-shell .mn-edge::before { display: none; }
+html:has(.portal-shell.obsidian) .portal-shell .bg-\[\#0C0D15\] { background-color: #0C0C12; }

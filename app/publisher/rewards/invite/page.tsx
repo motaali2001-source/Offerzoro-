@@ -31,8 +31,6 @@ export default async function InvitePage() {
       <RewardsHeader active="/publisher/rewards/invite" />
 
       <section className="mn-edge relative overflow-hidden rounded-[26px] bg-[#0C0D15] p-6 sm:p-8">
-        <div aria-hidden="true" className="pointer-events-none absolute -right-28 -top-36 h-[420px] w-[520px] rounded-full bg-[radial-gradient(closest-side,rgba(61,220,151,0.25),transparent)]" />
-        <div aria-hidden="true" className="pointer-events-none absolute -bottom-40 -left-24 h-[360px] w-[420px] rounded-full bg-[radial-gradient(closest-side,rgba(124,92,255,0.25),transparent)]" />
         <div aria-hidden="true" className="mn-grain" />
         <div className="relative grid gap-7 lg:grid-cols-12 lg:items-center">
           <div className="lg:col-span-6">

@@ -66,7 +66,7 @@ export function PublisherPostbackForm({ currentUrl }: { currentUrl?: string | nu
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
       <div className="space-y-2">
-        <Label htmlFor="postbackUrl" className="text-[12px] font-semibold uppercase tracking-[0.14em] text-white/45">
+        <Label htmlFor="postbackUrl" className="text-[12.5px] font-medium text-[#A3A1B5]">
           Endpoint
         </Label>
         <textarea
@@ -86,7 +86,7 @@ export function PublisherPostbackForm({ currentUrl }: { currentUrl?: string | nu
       </div>
 
       <div>
-        <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-white/45">Tap a macro to add it</p>
+        <p className="text-[12.5px] font-medium text-[#A3A1B5]">Tap a macro to add it</p>
         <div className="mt-2 flex flex-wrap gap-1.5">
           {MACROS.map((m) => (
             <button
@@ -147,7 +147,7 @@ export function PublisherPostbackForm({ currentUrl }: { currentUrl?: string | nu
             <div className="space-y-3">
               {testResult.status && (
                 <div className="rounded-2xl bg-white/[0.04] p-3.5">
-                  <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-white/45">HTTP status</p>
+                  <p className="text-[12.5px] font-medium text-[#A3A1B5]">HTTP status</p>
                   <p className="mt-1 font-mono text-[13px] text-[#3DDC97]">
                     {testResult.status} {testResult.statusText}
                   </p>
@@ -156,7 +156,7 @@ export function PublisherPostbackForm({ currentUrl }: { currentUrl?: string | nu
 
               {testResult.error && (
                 <div className="rounded-2xl border border-[#EF4444]/30 bg-[#EF4444]/10 p-3.5">
-                  <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-[#FF8080]">Error</p>
+                  <p className="text-[12.5px] font-medium text-[#FF8A80]">Error</p>
                   <p className="mt-1 font-mono text-[13px] text-[#FF9A9A]">{testResult.error}</p>
                 </div>
               )}
@@ -165,7 +165,7 @@ export function PublisherPostbackForm({ currentUrl }: { currentUrl?: string | nu
                 <div className="rounded-2xl bg-white/[0.04] p-3.5">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0 flex-1">
-                      <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-white/45">URL we called</p>
+                      <p className="text-[12.5px] font-medium text-[#A3A1B5]">URL we called</p>
                       <p className="mt-1 break-all font-mono text-[12px] text-white/70">{testResult.url}</p>
                     </div>
                     <button
@@ -182,7 +182,7 @@ export function PublisherPostbackForm({ currentUrl }: { currentUrl?: string | nu
 
               {testResult.macros && (
                 <div className="rounded-2xl bg-white/[0.04] p-3.5">
-                  <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-white/45">Values sent</p>
+                  <p className="text-[12.5px] font-medium text-[#A3A1B5]">Values sent</p>
                   <div className="mt-2 max-h-48 space-y-1 overflow-y-auto">
                     {Object.entries(testResult.macros).map(([key, value]) => (
                       <div key={key} className="flex justify-between gap-3 font-mono text-[12px]">

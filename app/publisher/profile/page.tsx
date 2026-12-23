@@ -55,12 +55,8 @@ export default async function PublisherProfilePage({ searchParams }: { searchPar
         <div className="space-y-4 lg:col-span-4">
           <Surface className="overflow-hidden">
             <div className="relative px-5 pb-5 pt-6 sm:px-6">
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -right-16 -top-24 h-64 w-72 rounded-full bg-[radial-gradient(closest-side,rgba(124,92,255,0.35),transparent)]"
-              />
               <div className="relative flex items-center gap-4">
-                <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(145deg,#8E73FF,#4B2FE0)] font-display text-[24px] font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.3)]">
+                <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-[#8B6CFF] font-display text-[24px] font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.3)]">
                   {profile.name?.charAt(0).toUpperCase() || "P"}
                 </span>
                 <div className="min-w-0">
@@ -141,7 +137,7 @@ export default async function PublisherProfilePage({ searchParams }: { searchPar
                 aria-current={tab === t.id ? "page" : undefined}
                 className={cn(
                   "flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-2 py-2 text-[13.5px] font-medium transition-colors sm:px-4",
-                  tab === t.id ? "bg-white text-[#07080C]" : "text-white/60 hover:text-white",
+                  tab === t.id ? "bg-[#8B6CFF]/25 text-white" : "text-white/60 hover:text-white",
                 )}
               >
                 <t.icon className="hidden h-4 w-4 sm:block" />

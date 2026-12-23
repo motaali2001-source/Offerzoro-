@@ -57,13 +57,8 @@ export function OfferwallList({ offerwalls, reviews = {}, maxWalls }: { offerwal
         return (
           <article
             key={wall.id}
-            className="relative overflow-hidden rounded-[22px] border border-white/[0.07] bg-[linear-gradient(180deg,rgba(255,255,255,0.04),rgba(255,255,255,0.014))]"
+            className="relative overflow-hidden rounded-[22px] border border-white/[0.07] bg-[#0C0C12]"
           >
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -left-16 -top-20 h-56 w-72 rounded-full opacity-30"
-              style={{ background: `radial-gradient(closest-side, ${color}, transparent)` }}
-            />
             <div className="relative flex flex-col gap-4 p-4 sm:p-5">
               <div className="flex min-w-0 flex-1 items-center gap-4">
                 <span

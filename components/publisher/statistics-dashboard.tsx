@@ -475,7 +475,7 @@ function BreakdownCard({ offers, countries }: { offers: Row[]; countries: Row[] 
               onClick={() => setTab(t)}
               className={cn(
                 "rounded-full px-3.5 py-1.5 text-[12.5px] font-medium capitalize transition-colors",
-                tab === t ? "bg-white text-[#07080C]" : "text-white/55 hover:text-white",
+                tab === t ? "bg-[#8B6CFF]/25 text-white" : "text-white/55 hover:text-white",
               )}
             >
               {t}
@@ -491,7 +491,7 @@ function BreakdownCard({ offers, countries }: { offers: Row[]; countries: Row[] 
             <li key={r.key} className="relative overflow-hidden rounded-2xl border border-white/[0.05] px-3 py-2.5">
               <div
                 aria-hidden="true"
-                className="absolute inset-y-0 left-0 bg-[linear-gradient(90deg,rgba(124,92,255,0.22),rgba(124,92,255,0.04))]"
+                className="absolute inset-y-0 left-0 bg-[#8B6CFF]/[0.16]"
                 style={{ width: `${Math.max(0, r.share * 100)}%` }}
               />
               <div className="relative flex items-center gap-3">

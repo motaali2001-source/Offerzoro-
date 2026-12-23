@@ -22,14 +22,9 @@ export function AccountStateCard({
   children: ReactNode
   action?: ReactNode
 }) {
-  const { icon: Icon, tint, glow, label } = STATES[state]
+  const { icon: Icon, tint, label } = STATES[state]
   return (
-    <div className="portal-enter relative mx-auto w-full max-w-[520px] overflow-hidden rounded-[28px] border border-white/[0.08] bg-[linear-gradient(180deg,rgba(255,255,255,0.05),rgba(255,255,255,0.015))] px-6 pb-7 pt-9 sm:px-9 sm:pb-9">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-0 h-56 w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full"
-        style={{ background: `radial-gradient(closest-side, ${glow}, transparent)` }}
-      />
+    <div className="portal-enter relative mx-auto w-full max-w-[520px] overflow-hidden rounded-[28px] border border-white/[0.08] bg-[#0C0C12] px-6 pb-7 pt-9 sm:px-9 sm:pb-9">
       <div className="relative">
         <span className={cn("inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] py-1.5 pl-2 pr-3 text-[12.5px] font-medium", tint)}>
           <Icon className="h-4 w-4" /> {label}
@@ -47,7 +42,7 @@ export function AccountStateCard({
                   <span
                     className={cn(
                       "block h-1.5 rounded-full",
-                      done ? "bg-[#8C70FF]" : current ? "bg-[linear-gradient(90deg,#8C70FF,rgba(140,112,255,0.15))]" : "bg-white/[0.08]",
+                      done ? "bg-[#8B6CFF]" : current ? "bg-[#8B6CFF]/60" : "bg-white/[0.08]",
                     )}
                   />
                   <span className={cn("mt-2 flex items-center gap-1 text-[12.5px]", done || current ? "text-white/80" : "text-white/35")}>

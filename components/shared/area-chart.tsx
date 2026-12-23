@@ -15,7 +15,7 @@ const W = 1000
 const H = 200
 
 /** A smooth line through the points that never overshoots them (monotone cubic). */
-function smoothPath(xs: number[], ys: number[]): string {
+export function smoothPath(xs: number[], ys: number[]): string {
   const n = xs.length
   if (!n) return ""
   if (n === 1) return `M${xs[0]},${ys[0]}`
@@ -46,7 +46,7 @@ function smoothPath(xs: number[], ys: number[]): string {
 }
 
 /** Round axis steps: 1, 2, 2.5 or 5 times a power of ten. */
-function niceTicks(max: number, wholeNumbers: boolean): number[] {
+export function niceTicks(max: number, wholeNumbers: boolean): number[] {
   if (!(max > 0)) return [0, 1]
   const rough = max / 4
   const power = Math.pow(10, Math.floor(Math.log10(rough)))
@@ -121,7 +121,7 @@ export function AreaChart({
         {ticks.map((t) => (
           <span
             key={t}
-            className="absolute right-2 -translate-y-1/2 text-[11.5px] tabular-nums text-white/65"
+            className="absolute right-2 -translate-y-1/2 text-[11.5px] tabular-nums text-[#A3A1B5]"
             style={{ top: `calc(6px + (100% - 30px) * ${1 - t / top})` }}
           >
             {formatTick(t)}
@@ -133,12 +133,12 @@ export function AreaChart({
         <svg role="img" aria-label={summary} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="absolute inset-0 h-full w-full overflow-visible">
           <defs>
             <linearGradient id={`${id}-fill`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#8C70FF" stopOpacity={0.45} />
-              <stop offset="100%" stopColor="#8C70FF" stopOpacity={0} />
+              <stop offset="0%" stopColor="#8B6CFF" stopOpacity={0.3} />
+              <stop offset="100%" stopColor="#8B6CFF" stopOpacity={0} />
             </linearGradient>
           </defs>
           <path d={area} fill={`url(#${id}-fill)`} />
-          <path d={line} fill="none" stroke="#b4a1ff" strokeWidth={3} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+          <path d={line} fill="none" stroke="#8B6CFF" strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
         </svg>
 
         {at && (
@@ -146,18 +146,18 @@ export function AreaChart({
             <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 w-px bg-white/[0.18]" style={{ left: `${at.x}%` }} />
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#8C70FF] bg-white"
+              className="pointer-events-none absolute size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#8B6CFF] bg-white"
               style={{ left: `${at.x}%`, top: `${at.y}%` }}
             />
             <div
               aria-hidden="true"
               className={cn(
-                "pointer-events-none absolute top-1 z-10 whitespace-nowrap rounded-[14px] border border-white/10 bg-[#13141C] px-3 py-2 text-[13px] text-[#F4F5F9] shadow-[0_18px_40px_-18px_rgba(0,0,0,0.9)]",
+                "pointer-events-none absolute top-1 z-10 whitespace-nowrap rounded-[10px] border border-white/10 bg-[#13131B] px-3 py-2 text-[13px] text-[#ECEBF5] shadow-[0_18px_40px_-18px_rgba(0,0,0,0.9)]",
                 at.x > 60 ? "-translate-x-[calc(100%+12px)]" : "translate-x-3",
               )}
               style={{ left: `${at.x}%` }}
             >
-              <p className="text-white/55">{formatKey(at.point.key)}</p>
+              <p className="text-[#A3A1B5]">{formatKey(at.point.key)}</p>
               <p className="mt-0.5 font-semibold tabular-nums">
                 {name}: {formatValue(at.point.value)}
               </p>
@@ -169,7 +169,7 @@ export function AreaChart({
           tabIndex={0}
           role="group"
           aria-label={`${name} chart. Use the left and right arrow keys to read each day.`}
-          className="absolute inset-0 cursor-crosshair rounded-md outline-none focus-visible:ring-2 focus-visible:ring-[#b4a1ff]/70"
+          className="absolute inset-0 cursor-crosshair rounded-md outline-none focus-visible:ring-2 focus-visible:ring-[#B9A9FF]/70"
           onPointerMove={pick}
           onPointerDown={pick}
           onPointerLeave={() => setActive(null)}
@@ -186,7 +186,7 @@ export function AreaChart({
           <span
             key={d.key}
             className={cn(
-              "absolute top-0 whitespace-nowrap text-[11.5px] text-white/65",
+              "absolute top-0 whitespace-nowrap text-[11.5px] text-[#A3A1B5]",
               i === 0 ? "translate-x-0" : "-translate-x-1/2",
               crowded && (n - 1 - i) % 3 !== 0 && "max-sm:hidden",
             )}

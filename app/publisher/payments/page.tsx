@@ -11,7 +11,6 @@ import {
   PauseCircle,
   Receipt,
   ShieldCheck,
-  Wallet,
   Zap,
 } from "lucide-react"
 import { EmptyNote, Label, MetricStrip, Screen, ScreenHeader, SegmentedLinks, Surface, SurfaceHead } from "@/components/publisher/studio"
@@ -166,32 +165,41 @@ function Overview({
   return (
     <>
       <div className="grid gap-4 lg:grid-cols-[1.16fr_1fr]">
-        <section aria-label="Balance" className="oz-funds">
-          <svg aria-hidden="true" viewBox="0 0 620 300" preserveAspectRatio="none" fill="none">
-            {Array.from({ length: 38 }, (_, i) => (
-              <path key={i} d={`M -20 ${210+i*3} C 220 ${350-i*3} 330 ${330-i*7} 480 ${102+i*3} S 690 ${136-i*7} 720 0`}
-                stroke="currentColor" strokeWidth=".85" />
-            ))}
-          </svg>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="flex items-center gap-2 text-sm font-semibold"><Wallet size={18} /> Unlocked balance</h2>
-            <span className="rounded-lg border border-white/20 bg-black/10 px-2 py-1 text-xs font-bold tracking-wider">USD</span>
+        <section aria-labelledby="wallet-ready" className="flex min-w-0 flex-col rounded-[14px] border border-white/[0.09] bg-[#0C0C12] p-4 sm:p-5">
+          <div className="flex items-baseline justify-between gap-3">
+            <h2 id="wallet-ready" className="text-[13px] font-medium text-[#A3A1B5]">Ready to withdraw</h2>
+            <span className="text-[12.5px] font-medium text-[#4BE3B0]">Unlocked, USD</span>
           </div>
-          <div className="my-7">
-            <p className="font-display text-[clamp(2rem,4vw,3.45rem)] leading-tight font-bold tracking-[-.045em] tabular-nums [overflow-wrap:anywhere]">{money(w.estimate.amount)}</p>
-            <p className="mt-1.5 text-sm text-white/90">Approved balance {money(w.balance)} including {money(w.maturing)} on hold</p>
-          </div>
-          <div className="mt-auto flex flex-wrap items-center gap-2">
-            <WithdrawButton info={withdraw} startOpen={startWithdraw} />
-            <Link href={href("history")}>Transactions <ArrowUpRight size={15} /></Link>
-            <Link href={href("invoices")}><FileText size={15} /> Invoices{openInvoices.length ? ` (${openInvoices.length})` : ""}</Link>
+          <p className="mt-2 text-[clamp(2.25rem,4vw,3rem)] font-semibold leading-none tracking-[-0.03em] tabular-nums text-white [overflow-wrap:anywhere]">{money(w.estimate.amount)}</p>
+          <dl className="mt-4 grid grid-cols-3 gap-2 text-[12.5px] tabular-nums">
+            <div className="min-w-0 rounded-[10px] bg-white/[0.04] px-2.5 py-2">
+              <dt className="truncate text-[#A3A1B5]">Balance</dt>
+              <dd className="mt-1 truncate text-[15px] font-semibold text-white">{money(w.balance)}</dd>
+            </div>
+            <div className="min-w-0 rounded-[10px] bg-white/[0.04] px-2.5 py-2">
+              <dt className="truncate text-[#A3A1B5]">Unlocking</dt>
+              <dd className="mt-1 truncate text-[15px] font-semibold text-white">{money(w.maturing)}</dd>
+            </div>
+            <div className="min-w-0 rounded-[10px] bg-white/[0.04] px-2.5 py-2">
+              <dt className="truncate text-[#A3A1B5]">In review</dt>
+              <dd className="mt-1 truncate text-[15px] font-semibold text-[#FFC857]">{money(w.pendingApproval)}</dd>
+            </div>
+          </dl>
+          <div className="mt-auto flex flex-wrap items-center gap-2 pt-4">
+            <WithdrawButton info={withdraw} startOpen={startWithdraw} className="h-11 px-5 text-[14.5px]" />
+            <Link href={href("history")} className="inline-flex h-11 items-center gap-1.5 rounded-[10px] border border-white/[0.12] px-4 text-[14px] font-medium text-[#ECEBF5] hover:border-white/[0.22] hover:bg-white/[0.04]">
+              Transactions <ArrowUpRight aria-hidden="true" size={15} />
+            </Link>
+            <Link href={href("invoices")} className="inline-flex h-11 items-center gap-1.5 rounded-[10px] border border-white/[0.12] px-4 text-[14px] font-medium text-[#ECEBF5] hover:border-white/[0.22] hover:bg-white/[0.04]">
+              <FileText aria-hidden="true" size={15} /> Invoices{openInvoices.length ? ` (${openInvoices.length})` : ""}
+            </Link>
           </div>
         </section>
         <Surface className="flex flex-col justify-between gap-4 p-5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <Label>Next payout date</Label>
-            <span className="flex items-center gap-1.5 text-xs font-semibold text-[#C2B6FF]">
-              <CalendarClock size={15} /> {formatRunDate(w.schedule.nextRun)} · {runIn <= 0 ? "Today" : runIn === 1 ? "Tomorrow" : `In ${runIn} days`}
+            <span className="flex items-center gap-1.5 text-[12.5px] font-medium text-[#CBC0FF]">
+              <CalendarClock size={15} /> {formatRunDate(w.schedule.nextRun)}, {runIn <= 0 ? "today" : runIn === 1 ? "tomorrow" : `in ${runIn} days`}
             </span>
           </div>
           <div>
@@ -207,11 +215,11 @@ function Overview({
             </p>
           </div>
           {w.estimate.ready && automatic ? (
-            <p className="flex items-center gap-2 text-sm text-[#54dfb7]"><CheckCircle2 size={16} /> Ready for automatic payout</p>
+            <p className="flex items-center gap-2 text-sm text-[#4BE3B0]"><CheckCircle2 size={16} /> Ready for automatic payout</p>
           ) : (
             <p className="flex items-start gap-2 text-sm text-oz-body"><Clock3 className="mt-0.5 shrink-0 text-[#F6C454]" size={16} /> {w.estimate.reason || "Automatic payouts are off."}</p>
           )}
-          <Link href={href("settings")} className="flex items-center gap-2 border-t border-white/10 pt-3 text-sm font-semibold text-[#c6bdff] hover:text-white">
+          <Link href={href("settings")} className="flex items-center gap-2 border-t border-white/10 pt-3 text-sm font-semibold text-[#CBC0FF] hover:text-white">
             <Landmark size={16} /><span className="min-w-0 flex-1 truncate">{w.method ? `${w.method.label} · ${w.method.destination}` : "Add payout method"}</span> <ArrowUpRight size={16} />
           </Link>
         </Surface>
@@ -232,10 +240,10 @@ function Overview({
                 const d = new Date(`${s.date}T00:00:00Z`)
                 return (
                   <div key={s.date} role="listitem" tabIndex={0} className="group relative flex h-full min-w-0 flex-1 flex-col justify-end" aria-label={`${formatRunDate(s.date)}: ${money(s.amount)}`}>
-                    <span className={cn("pointer-events-none absolute -top-1 z-10 -translate-y-full whitespace-nowrap rounded-lg border border-white/10 bg-[#15161F] px-2 py-1 text-[11.5px] text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus:opacity-100", tipSide(i, soon.length))}>
+                    <span className={cn("pointer-events-none absolute -top-1 z-10 -translate-y-full whitespace-nowrap rounded-lg border border-white/10 bg-[#13131B] px-2 py-1 text-[11.5px] text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus:opacity-100", tipSide(i, soon.length))}>
                       {formatRunDate(s.date)} · {money(s.amount)}
                     </span>
-                    <span className="block rounded-t-[4px] bg-[#F6C454]/80 transition-colors group-hover:bg-[#F6C454]" style={{ height: `${Math.max(4, (s.amount / soonMax) * 118)}px` }} />
+                    <span className="block rounded-t-[4px] bg-[#FFC857]/75 transition-colors group-hover:bg-[#FFC857]" style={{ height: `${Math.max(4, (s.amount / soonMax) * 118)}px` }} />
                     <span className="mt-1.5 block truncate text-center text-[10.5px] text-white/40">{d.getUTCDate()}</span>
                   </div>
                 )
@@ -248,10 +256,10 @@ function Overview({
 
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-1">
           <Surface className="p-5">
-            <SurfaceHead label="Latest invoice" action={invoices.length > 0 ? <Link href={href("invoices")} className="text-[13px] font-medium text-[#C2B6FF] hover:text-white">All</Link> : undefined} />
+            <SurfaceHead label="Latest invoice" action={invoices.length > 0 ? <Link href={href("invoices")} className="text-[13px] font-medium text-[#B9A9FF] hover:text-white">All</Link> : undefined} />
             {latestInvoice ? (
               <Link href={`/invoice/${latestInvoice.id}`} className="mt-3 flex items-center gap-3 rounded-xl p-1 -m-1 hover:bg-white/[0.03]">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#7C5CFF]/15 text-[#C2B6FF]">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#7C5CFF]/15 text-[#B9A9FF]">
                   <FileText className="h-5 w-5" />
                 </span>
                 <span className="min-w-0 flex-1">
@@ -268,7 +276,7 @@ function Overview({
             )}
           </Surface>
           <Surface className="p-5">
-            <SurfaceHead label="Last payment" action={w.payouts.length > 0 ? <Link href={href("history")} className="text-[13px] font-medium text-[#C2B6FF] hover:text-white">History</Link> : undefined} />
+            <SurfaceHead label="Last payment" action={w.payouts.length > 0 ? <Link href={href("history")} className="text-[13px] font-medium text-[#B9A9FF] hover:text-white">History</Link> : undefined} />
             {lastPaid ? (
               <div className="mt-3 flex items-center gap-3">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#3DDC97]/12 text-[#3DDC97]">
@@ -282,7 +290,7 @@ function Overview({
                 </span>
                 <Link href={`/receipt/payout/${lastPaid.id}`} target="_blank" className="text-right">
                   <span className="block font-display text-[15.5px] font-semibold tabular-nums text-white">{money(lastPaid.net)}</span>
-                  <span className="text-[11.5px] font-medium text-[#C2B6FF]">Receipt</span>
+                  <span className="text-[11.5px] font-medium text-[#B9A9FF]">Receipt</span>
                 </Link>
               </div>
             ) : (
@@ -324,7 +332,7 @@ function Earnings({ b }: { b: Breakdown }) {
                     <p className="shrink-0 font-display text-[15.5px] font-semibold tabular-nums text-white">{money(s.amount)}</p>
                   </div>
                   <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/[0.06]">
-                    <div className="h-full rounded-full bg-[linear-gradient(90deg,#7C5CFF,#A090FF)]" style={{ width: `${Math.max(share, 1)}%` }} />
+                    <div className="h-full rounded-full bg-[#8B6CFF]" style={{ width: `${Math.max(share, 1)}%` }} />
                   </div>
                   {c && <p className="mt-1 text-[12px] text-white/40">{c}</p>}
                 </li>
@@ -344,7 +352,7 @@ function Earnings({ b }: { b: Breakdown }) {
             return (
               <div key={m.month} role="listitem" aria-label={`${monthName(m.month)}${current ? " so far" : ""}: ${money(m.amount)}`} className="group relative flex h-full min-w-0 flex-1 flex-col justify-end">
                 {m.amount > 0 && <span className="mb-1 hidden truncate text-center text-[10.5px] tabular-nums text-white/50 sm:block">{short(m.amount)}</span>}
-                <span className={cn("pointer-events-none absolute top-0 z-10 -translate-y-full whitespace-nowrap rounded-lg border border-white/10 bg-[#15161F] px-2 py-1 text-[11.5px] text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus:opacity-100", tipSide(i, months.length))}>
+                <span className={cn("pointer-events-none absolute top-0 z-10 -translate-y-full whitespace-nowrap rounded-lg border border-white/10 bg-[#13131B] px-2 py-1 text-[11.5px] text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus:opacity-100", tipSide(i, months.length))}>
                   {monthName(m.month)}
                   {current ? " so far" : ""}: {money(m.amount)}
                 </span>
@@ -407,7 +415,7 @@ function History({ w, ledger, paymentsOnly }: { w: PublisherWallet; ledger: Ledg
           {months.map((m, i) => (
             <div key={m.key} role="listitem" aria-label={`${m.label}: ${money(m.value)}`} className="group relative flex h-full min-w-0 flex-1 flex-col justify-end">
               {m.value > 0 && <span className="mb-1 hidden truncate text-center text-[10.5px] tabular-nums text-white/50 sm:block">{short(m.value)}</span>}
-              <span className={cn("pointer-events-none absolute top-0 z-10 -translate-y-full whitespace-nowrap rounded-lg border border-white/10 bg-[#15161F] px-2 py-1 text-[11.5px] text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus:opacity-100", tipSide(i, months.length))}>
+              <span className={cn("pointer-events-none absolute top-0 z-10 -translate-y-full whitespace-nowrap rounded-lg border border-white/10 bg-[#13131B] px-2 py-1 text-[11.5px] text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus:opacity-100", tipSide(i, months.length))}>
                 {m.label}: {money(m.value)}
               </span>
               <span
@@ -455,7 +463,7 @@ function Invoices({ invoices, holdDays }: { invoices: InvoiceRow[]; holdDays: nu
               return (
                 <li key={i.id}>
                   <Link href={`/invoice/${i.id}`} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3.5 transition-colors hover:bg-white/[0.025] sm:px-6">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#7C5CFF]/15 text-[#C2B6FF]">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#7C5CFF]/15 text-[#B9A9FF]">
                       <FileText className="h-4 w-4" />
                     </span>
                     <span className="min-w-0 flex-1 basis-48">
@@ -469,7 +477,7 @@ function Invoices({ invoices, holdDays }: { invoices: InvoiceRow[]; holdDays: nu
                     </span>
                     <span className={cn("rounded-full px-2.5 py-0.5 text-[12px] font-medium", st.tone)}>{st.label}</span>
                     <span className="w-28 text-right font-display text-[16px] font-semibold tabular-nums text-white">{money(i.total)}</span>
-                    <span className="inline-flex items-center gap-1 text-[12.5px] font-medium text-[#C2B6FF]">
+                    <span className="inline-flex items-center gap-1 text-[12.5px] font-medium text-[#B9A9FF]">
                       View <ArrowUpRight className="h-3.5 w-3.5" />
                     </span>
                   </Link>
@@ -524,7 +532,7 @@ function Settings({ w }: { w: PublisherWallet }) {
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center gap-2 text-[14px] font-medium text-white">
                     {m.label}
-                    {w.method?.key === m.key && <span className="rounded-full bg-[#7C5CFF]/20 px-2 py-px text-[11px] font-semibold text-[#C2B6FF]">Yours</span>}
+                    {w.method?.key === m.key && <span className="rounded-full bg-[#7C5CFF]/20 px-2 py-px text-[11px] font-semibold text-[#B9A9FF]">Yours</span>}
                   </span>
                   <span className="block text-[12.5px] text-white/45">{m.blurb}</span>
                 </span>
@@ -541,18 +549,18 @@ function Settings({ w }: { w: PublisherWallet }) {
           <SurfaceHead label="How payouts work" title={w.schedule.label} />
           <ul className="mt-4 space-y-3 text-[13.5px] text-white/65">
             <li className="flex gap-3">
-              <CalendarClock className="mt-0.5 h-4 w-4 shrink-0 text-[#C2B6FF]" /> Payouts are created automatically on each payout day (India time) and usually arrive within 1–3 business days.
+              <CalendarClock className="mt-0.5 h-4 w-4 shrink-0 text-[#B9A9FF]" /> Payouts are created automatically on each payout day (India time) and usually arrive within 1–3 business days.
             </li>
             <li className="flex gap-3">
-              <Hourglass className="mt-0.5 h-4 w-4 shrink-0 text-[#C2B6FF]" /> Earnings join a payout once their conversion is {w.schedule.holdDays} days old, so advertisers can confirm them.
+              <Hourglass className="mt-0.5 h-4 w-4 shrink-0 text-[#B9A9FF]" /> Earnings join a payout once their conversion is {w.schedule.holdDays} days old, so advertisers can confirm them.
             </li>
             {w.early.enabled && (
               <li className="flex gap-3">
-                <Zap className="mt-0.5 h-4 w-4 shrink-0 text-[#C2B6FF]" /> Need it sooner? Withdraw now sends unlocked money before the payout day{fee ? ` for a ${fee} early fee` : ""}.
+                <Zap className="mt-0.5 h-4 w-4 shrink-0 text-[#B9A9FF]" /> Need it sooner? Withdraw now sends unlocked money before the payout day{fee ? ` for a ${fee} early fee` : ""}.
               </li>
             )}
             <li className="flex gap-3">
-              <FileText className="mt-0.5 h-4 w-4 shrink-0 text-[#C2B6FF]" /> You get an invoice for each month and an email when each payment is sent, with a receipt.
+              <FileText className="mt-0.5 h-4 w-4 shrink-0 text-[#B9A9FF]" /> You get an invoice for each month and an email when each payment is sent, with a receipt.
             </li>
           </ul>
         </Surface>

@@ -88,7 +88,7 @@ export function GoalCard({ initial, className }: { initial: GoalOverview; classN
           <div className="relative mt-4">
             <div className="h-2.5 overflow-hidden rounded-full bg-white/[0.07]">
               <div
-                className={cn("h-full rounded-full transition-[width] duration-700", reached ? "bg-[#3DDC97]" : "bg-[linear-gradient(90deg,#8C70FF,#5FD4FF)]")}
+                className={cn("h-full rounded-full transition-[width] duration-700", reached ? "bg-[#3DDC97]" : "bg-[#8B6CFF]")}
                 style={{ width: `${Math.max(pct, 1.5)}%` }}
               />
             </div>

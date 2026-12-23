@@ -82,14 +82,13 @@ export function SmartLinkPanel({ url, stats, initialPreview }: { url: string; st
   return (
     <div className="space-y-6 sm:space-y-7">
       {/* The link */}
-      <section className="mn-edge relative overflow-hidden rounded-[26px] bg-[linear-gradient(160deg,rgba(124,92,255,0.18),rgba(14,15,23,0.9)_55%)] p-5 sm:p-7">
-        <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-28 h-72 w-72 rounded-full bg-[radial-gradient(closest-side,rgba(140,112,255,0.4),transparent)]" />
+      <section className="relative overflow-hidden rounded-[14px] border border-[#8B6CFF]/30 bg-[#0C0C12] p-4 sm:p-5">
         <div className="relative">
           <div className="flex items-center gap-2">
             <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-white">
               <Sparkles className="h-4 w-4" />
             </span>
-            <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-white/60">Your smart link</p>
+            <p className="text-[12.5px] font-medium text-[#A3A1B5]">Your smart link</p>
           </div>
           <div className="mt-4 flex flex-col gap-2 sm:flex-row">
             <div className="flex min-w-0 flex-1 items-center rounded-2xl border border-white/10 bg-[#05060A]/70 px-4 py-3.5">
@@ -204,7 +203,7 @@ export function SmartLinkPanel({ url, stats, initialPreview }: { url: string; st
                 onClick={() => setDevice(d.id)}
                 className={cn(
                   "flex items-center justify-center gap-1.5 rounded-full py-1.5 text-[13px] font-medium transition-colors",
-                  device === d.id ? "bg-white text-[#07080C]" : "text-white/60 hover:text-white",
+                  device === d.id ? "bg-[#8B6CFF]/25 text-white" : "text-white/60 hover:text-white",
                 )}
               >
                 <d.icon className="hidden h-3.5 w-3.5 sm:block" />

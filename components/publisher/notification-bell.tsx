@@ -107,11 +107,11 @@ export function NotificationBell() {
         <button
           type="button"
           aria-label={unread > 0 ? `Notifications, ${unread} new` : "Notifications"}
-          className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/[0.08] bg-white/[0.04] text-white/65 transition-colors hover:border-white/[0.16] hover:text-white data-[state=open]:border-white/[0.16] data-[state=open]:text-white"
+          className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border border-white/10 bg-[#0C0C12] text-[#CFCDE0] transition-colors hover:border-white/20 hover:text-white data-[state=open]:border-white/20 data-[state=open]:text-white"
         >
           <Icon className={cn("h-[17px] w-[17px]", unread > 0 && "text-white")} />
           {unread > 0 && (
-            <span className="absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#FF5C7A] px-1 text-[10.5px] font-bold leading-none text-white ring-2 ring-[#05060A]">
+            <span className="absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#FF5C7A] px-1 text-[10.5px] font-bold leading-none text-white ring-2 ring-[#060609]">
               {unread > 9 ? "9+" : unread}
             </span>
           )}
@@ -120,7 +120,7 @@ export function NotificationBell() {
       <PopoverContent
         align="end"
         sideOffset={10}
-        className="w-[min(380px,calc(100vw-24px))] overflow-hidden rounded-[22px] border border-white/10 bg-[#0E0F17]/95 p-0 text-white shadow-[0_30px_80px_-24px_rgba(0,0,0,0.95)] backdrop-blur-xl"
+        className="w-[min(380px,calc(100vw-24px))] overflow-hidden rounded-[14px] border border-white/10 bg-[#111118] p-0 text-white shadow-[0_30px_80px_-24px_rgba(0,0,0,0.95)]"
       >
         <div className="flex items-center justify-between border-b border-white/[0.07] px-4 py-3">
           <p className="text-[14.5px] font-semibold">Notifications</p>

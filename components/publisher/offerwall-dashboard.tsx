@@ -321,7 +321,7 @@ fetch('${origin}/api/offerwall/rewards?api_key=${offerwall.apiKey}&user_id=YOUR_
             <span className="font-display text-[22px] font-semibold tabular-nums text-white">{Math.round((stepsDone / steps.length) * 100)}%</span>
           </div>
           <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/[0.07]">
-            <div className="h-full rounded-full bg-[linear-gradient(90deg,#8C70FF,#5FD4FF)] transition-all" style={{ width: `${(stepsDone / steps.length) * 100}%` }} />
+            <div className="h-full rounded-full bg-[#8B6CFF] transition-all" style={{ width: `${(stepsDone / steps.length) * 100}%` }} />
           </div>
           <ol className="mt-4 grid grid-cols-2 gap-2 lg:grid-cols-3">
             {steps.map((st) => (

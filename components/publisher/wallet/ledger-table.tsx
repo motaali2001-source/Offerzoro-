@@ -266,7 +266,7 @@ export function LedgerTable({ initial, initialFilter = "all", today }: { initial
             onClick={() => setFilter(f.key)}
             className={cn(
               "shrink-0 rounded-full px-3 py-1 text-[12.5px] font-medium transition-colors",
-              filter === f.key ? "bg-white text-[#07080C]" : "bg-white/[0.05] text-white/60 hover:text-white",
+              filter === f.key ? "bg-[#8B6CFF]/25 text-white" : "bg-white/[0.05] text-white/60 hover:text-white",
             )}
           >
             {f.label}
