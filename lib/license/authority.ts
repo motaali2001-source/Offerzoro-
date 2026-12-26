@@ -36,10 +36,31 @@ function getPrivateKeyB64(): string | null {
   }
 }
 
+/** Thrown when the key value is present but can't be parsed — carries buyer-safe guidance. */
+export class BadPrivateKeyError extends Error {}
+
 function privateKey(): crypto.KeyObject {
-  const b64 = getPrivateKeyB64()
-  if (!b64) throw new Error("Not a license authority: no private key available.")
-  return crypto.createPrivateKey({ key: Buffer.from(b64, "base64"), format: "der", type: "pkcs8" })
+  const raw = getPrivateKeyB64()
+  if (!raw) throw new Error("Not a license authority: no private key available.")
+  // Be forgiving about how the value was pasted: strip surrounding quotes and whitespace.
+  const cleaned = raw.replace(/^\s*['"]?|['"]?\s*$/g, "")
+  // PEM form (has BEGIN/END markers)?
+  if (cleaned.includes("BEGIN")) {
+    try {
+      return crypto.createPrivateKey({ key: cleaned, format: "pem" })
+    } catch {
+      /* fall through to the base64 path */
+    }
+  }
+  // base64-encoded DER (pkcs8). Drop any spaces or line breaks inside it.
+  const b64 = cleaned.replace(/\s+/g, "")
+  try {
+    return crypto.createPrivateKey({ key: Buffer.from(b64, "base64"), format: "der", type: "pkcs8" })
+  } catch {
+    throw new BadPrivateKeyError(
+      "LICENSE_PRIVATE_KEY is set but isn't a valid signing key. Re-copy the whole key from your key file into Vercel — one line, no quotes, no extra spaces or characters — then redeploy.",
+    )
+  }
 }
 
 // ---- registry table -----------------------------------------------------------

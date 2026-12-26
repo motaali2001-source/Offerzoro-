@@ -34,19 +34,30 @@ export async function createLicense(input: {
   domains?: string
   plan?: string
   expiresAt?: string | null
-}): Promise<LicenseRecord> {
+}): Promise<{ ok: true; license: LicenseRecord } | { ok: false; error: string }> {
   await guard()
-  if (!input.buyer?.trim()) throw new Error("Enter the buyer's name.")
+  if (!input.buyer?.trim()) return { ok: false, error: "Enter the buyer's name." }
   const domains = (input.domains ?? "")
     .split(/[\s,]+/)
     .map((d) => d.trim())
     .filter(Boolean)
-  return createLicenseLib({
-    buyer: input.buyer.trim(),
-    domains,
-    plan: input.plan?.trim() || "standard",
-    expiresAt: input.expiresAt || null,
-  })
+  try {
+    const license = await createLicenseLib({
+      buyer: input.buyer.trim(),
+      domains,
+      plan: input.plan?.trim() || "standard",
+      expiresAt: input.expiresAt || null,
+    })
+    return { ok: true, license }
+  } catch (e) {
+    // Surface a clear, buyer-safe message (production hides thrown errors).
+    const msg =
+      e instanceof Error && e.message.includes("LICENSE_PRIVATE_KEY")
+        ? e.message
+        : "Couldn't create the license. Check the server logs."
+    console.error("[licenses] create failed:", e)
+    return { ok: false, error: msg }
+  }
 }
 
 export async function revokeLicense(id: string): Promise<{ ok: true }> {

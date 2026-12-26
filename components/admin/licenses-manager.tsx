@@ -36,9 +36,13 @@ export function LicensesManager({ initial }: { initial: LicenseRecord[] }) {
   async function create() {
     setBusy(true); setErr(null); setNewKey(null)
     try {
-      const rec = await createLicense({ buyer, domains, plan, expiresAt: expiresAt || null })
-      setNewKey(rec); setBuyer(""); setDomains(""); setExpiresAt("")
-      router.refresh()
+      const res = await createLicense({ buyer, domains, plan, expiresAt: expiresAt || null })
+      if (res.ok) {
+        setNewKey(res.license); setBuyer(""); setDomains(""); setExpiresAt("")
+        router.refresh()
+      } else {
+        setErr(res.error)
+      }
     } catch (e) {
       setErr(e instanceof Error ? e.message : "Couldn't create the license.")
     }
