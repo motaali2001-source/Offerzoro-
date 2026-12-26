@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { ArrowRight, Settings, Trophy, Users, Wallet, Webhook } from "lucide-react"
+import { ArrowRight, KeyRound, Settings, Trophy, Users, Wallet, Webhook } from "lucide-react"
 import { PageHeader } from "@/components/layout/page-header"
 import { SettingsForm } from "@/components/settings/settings-form"
 import { SignInSetupCard } from "@/components/settings/sign-in-setup-card"
@@ -22,6 +22,7 @@ export default async function SettingsPage() {
 
       <div className="grid gap-3 sm:grid-cols-2">
         {[
+          { href: "/dashboard/licenses", icon: KeyRound, title: "Licenses (Offerlio)", text: "Issue single-use license keys for Offerlio buyers, see which are used, revoke or reset them." },
           { href: "/dashboard/payouts?tab=settings", icon: Wallet, title: "Payout schedule, minimums and hold", text: "Payout days, each method's minimum and fee, and how long new earnings wait." },
           { href: "/dashboard/postbacks", icon: Webhook, title: "Postback URL for networks", text: "Copy it, change the token or test it." },
           { href: "/dashboard/programs", icon: Trophy, title: "Levels and referrals", text: "Publisher levels, their bonuses and referral rates." },
