@@ -4,6 +4,8 @@ import { AppLayout } from '@/components/layout/app-layout'
 import { getAdminCounts } from '@/app/actions/admin-console'
 import { ensureAdbreakOnly, ensureNumericPublisherIds } from '@/lib/db/ensure-schema'
 import { kickOutboundQueue } from '@/lib/postback/outbound'
+import { ensurePanelIndexes } from '@/lib/db/ensure-indexes'
+import { background } from '@/lib/ops/background'
 import { areaForPath, canArea, getAdminIdentity } from '@/lib/ops/access'
 import { headers } from 'next/headers'
 
@@ -31,6 +33,8 @@ export default async function DashboardLayout({
   if (role !== 'admin') {
     redirect('/publisher')
   }
+  // Adds the lookup indexes the reports and badge counts rely on, once per server (after the page is sent).
+  background(ensurePanelIndexes)
 
   const me = await getAdminIdentity()
   if (!me) redirect('/admin/login')

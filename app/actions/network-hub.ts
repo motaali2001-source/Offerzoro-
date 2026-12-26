@@ -171,8 +171,12 @@ export async function getNetworkHub() {
     getToroxSyncState(),
     db
       .execute(sql`
-        select distinct on ("source") "source", "created_at", "outcome", "message" from "postback_log"
-        where "source" in ('network:torox', 'network:trafficicon', 'network:lootably', 'network:gemiad') order by "source", "created_at" desc
+        select s."source", l."created_at", l."outcome", l."message"
+        from unnest(array['network:torox', 'network:trafficicon', 'network:lootably', 'network:gemiad']) as s("source")
+        cross join lateral (
+          select p."created_at", p."outcome", p."message" from "postback_log" p
+          where p."source" = s."source" order by p."created_at" desc limit 1
+        ) l
       `)
       .catch(() => ({ rows: [] })),
     getTrafficIconSettings(),

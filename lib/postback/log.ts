@@ -108,14 +108,16 @@ export async function readPostbackLog(opts: { limit?: number; outcome?: string |
 
 export async function postbackLogStats(): Promise<{ total24h: number; recorded24h: number; unmatched24h: number; failed24h: number; lastAt: string | null }> {
   await ensurePostbackLog()
+  // Only the last day's rows (through the date index), plus the newest time.
   const res = await db.execute(sql`
     select
-      count(*) filter (where "created_at" > now() - interval '24 hours')::int as total,
-      count(*) filter (where "created_at" > now() - interval '24 hours' and "outcome" in ('recorded','reversed'))::int as recorded,
-      count(*) filter (where "created_at" > now() - interval '24 hours' and "outcome" in ('unmatched','affiliate-only'))::int as unmatched,
-      count(*) filter (where "created_at" > now() - interval '24 hours' and "outcome" in ('error','auth-failed','invalid'))::int as failed,
-      max("created_at") as last_at
+      count(*)::int as total,
+      count(*) filter (where "outcome" in ('recorded','reversed'))::int as recorded,
+      count(*) filter (where "outcome" in ('unmatched','affiliate-only'))::int as unmatched,
+      count(*) filter (where "outcome" in ('error','auth-failed','invalid'))::int as failed,
+      (select max("created_at") from "postback_log") as last_at
     from "postback_log"
+    where "created_at" > now() - interval '24 hours'
   `)
   const r = (res.rows[0] ?? {}) as Record<string, unknown>
   return {

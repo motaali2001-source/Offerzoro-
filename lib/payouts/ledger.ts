@@ -278,24 +278,29 @@ export async function loadBreakdown(affiliateId: number): Promise<Breakdown> {
   await ensureOpsSchema()
   const local = (col: SQL) => sql`((${col}) at time zone 'UTC') at time zone ${PAYOUT_TZ}`
   const monthStart = sql`date_trunc('month', now() at time zone ${PAYOUT_TZ})`
+  // The same moments in UTC, the way "createdAt" is stored, so the date
+  // condition can use the (publisher, date) index instead of converting every row.
+  const utc = (localTime: SQL) => sql`((${localTime}) at time zone ${PAYOUT_TZ}) at time zone 'UTC'`
+  const monthStartUtc = utc(monthStart)
   const [src, rev, hist] = await Promise.all([
     db.execute(sql`
-      with owc as materialized (
-        select distinct w."clickId" from "offerwall_click" w
-        join "offerwall" f on f."id" = w."offerwallId" and f."affiliateId" = ${affiliateId}
-      )
       select src, sum(amount) as amount, count(*)::int as n from (
-        select case when owc."clickId" is not null then 'offerwall' when s."click_id" is not null then 'smart' else 'link' end as src,
+        select case
+            when exists (
+              select 1 from "offerwall_click" w join "offerwall" f on f."id" = w."offerwallId"
+              where w."clickId" = c."clickId" and f."affiliateId" = ${affiliateId}
+            ) then 'offerwall'
+            when s."click_id" is not null then 'smart'
+            else 'link' end as src,
           c."payout"::numeric - coalesce(b."amount", 0)::numeric as amount
         from "conversion" c
         left join "conversion_bonus" b on b."conversion_id" = c."id"
-        left join owc on owc."clickId" = c."clickId"
         left join "smart_click" s on s."click_id" = c."clickId"
         where c."affiliateId" = ${affiliateId} and c."status" = 'approved' and coalesce(c."externalOfferId", '') <> 'publisher-postback-test'
-          and ${local(sql`c."createdAt"`)} >= ${monthStart}
+          and c."createdAt" >= ${monthStartUtc}
         union all
         select 'bonus', b."amount"::numeric from "conversion_bonus" b join "conversion" c on c."id" = b."conversion_id"
-        where c."affiliateId" = ${affiliateId} and c."status" = 'approved' and ${local(sql`c."createdAt"`)} >= ${monthStart}
+        where c."affiliateId" = ${affiliateId} and c."status" = 'approved' and c."createdAt" >= ${monthStartUtc}
         union all
         select case when x."created_by_name" = 'Referral program' then 'referral' else 'adjustment' end, x."amount"::numeric
         from "balance_adjustment" x where x."affiliate_id" = ${affiliateId} and x."amount" > 0 and (x."created_at" at time zone ${PAYOUT_TZ}) >= ${monthStart}
@@ -304,7 +309,7 @@ export async function loadBreakdown(affiliateId: number): Promise<Breakdown> {
     db.execute(sql`
       select coalesce(sum(amount), 0) as amount from (
         select "amount"::numeric as amount from "chargeback"
-        where "affiliateId" = ${affiliateId} and "status" = 'approved' and ${local(sql`"createdAt"`)} >= ${monthStart}
+        where "affiliateId" = ${affiliateId} and "status" = 'approved' and "createdAt" >= ${monthStartUtc}
         union all
         select -x."amount"::numeric from "balance_adjustment" x
         where x."affiliate_id" = ${affiliateId} and x."amount" < 0 and (x."created_at" at time zone ${PAYOUT_TZ}) >= ${monthStart}
@@ -315,7 +320,7 @@ export async function loadBreakdown(affiliateId: number): Promise<Breakdown> {
         select to_char(${local(sql`c."createdAt"`)}, 'YYYY-MM') as m, c."payout"::numeric as amount
         from "conversion" c
         where c."affiliateId" = ${affiliateId} and c."status" = 'approved' and coalesce(c."externalOfferId", '') <> 'publisher-postback-test'
-          and ${local(sql`c."createdAt"`)} >= ${monthStart} - interval '5 months'
+          and c."createdAt" >= ${utc(sql`${monthStart} - interval '5 months'`)}
         union all
         select to_char(x."created_at" at time zone ${PAYOUT_TZ}, 'YYYY-MM'), x."amount"::numeric
         from "balance_adjustment" x

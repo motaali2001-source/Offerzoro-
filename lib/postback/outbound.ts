@@ -538,19 +538,27 @@ export interface OutboundSummary {
 export async function outboundSummary(): Promise<OutboundSummary> {
   await ensureOutboundTable()
   const [counts, rows] = await Promise.all([
+    // Each count reads only its own rows through an index (not the whole
+    // table): unsent rows are few, and a row sent in the last day was also
+    // updated in the last day.
     db.execute(sql`
       select
-        count(*) filter (where "status" in ('queued', 'sending'))::int as waiting,
-        count(*) filter (where "status" = 'retry')::int as retrying,
-        count(*) filter (where "status" = 'failed')::int as failed,
-        count(*) filter (where "status" = 'sent' and "sent_at" > now() - interval '24 hours')::int as sent24h
-      from "outbound_postback"
+        (select count(*) from "outbound_postback" where "status" in ('queued', 'sending'))::int as waiting,
+        (select count(*) from "outbound_postback" where "status" = 'retry')::int as retrying,
+        (select count(*) from "outbound_postback" where "status" = 'failed')::int as failed,
+        (select count(*) from "outbound_postback"
+          where "status" = 'sent' and "sent_at" > now() - interval '24 hours' and "updated_at" > now() - interval '24 hours')::int as sent24h
     `),
+    // Unsent first, then the rest, newest first: the 40 newest of each, merged.
     db.execute(sql`
       select o."id", o."kind", o."conversion_id", o."event", o."status", o."attempts", o."next_attempt_at",
              o."last_response", o."last_url", o."updated_at",
              coalesce(a."visibleAffId", a."id"::text) as publisher, c."offerName" as offer_name, c."payout"
-      from "outbound_postback" o
+      from (
+        (select * from "outbound_postback" where "status" in ('failed', 'retry', 'queued', 'sending') order by "updated_at" desc limit 40)
+        union all
+        (select * from "outbound_postback" where "status" not in ('failed', 'retry', 'queued', 'sending') order by "updated_at" desc limit 40)
+      ) o
       left join "conversion" c on c."id" = o."conversion_id"
       left join "affiliate" a on a."id" = c."affiliateId"
       order by (o."status" in ('failed', 'retry', 'queued', 'sending')) desc, o."updated_at" desc

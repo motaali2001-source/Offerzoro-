@@ -385,9 +385,25 @@ export async function getOfferwallUsers(opts: { wallId?: number | null; search?:
   const wallId = opts.wallId ?? null
   const like = opts.search?.trim() ? `%${opts.search.trim()}%` : null
 
-  const res = await db.execute(sql`
-    with u as (
-      select oc."offerwallId" as wid, oc."externalUserId" as uid,
+  // The 300 most recently active users: found from the newest clicks (not by
+  // grouping every click ever), then their full numbers are read user by user.
+  // The window is exact whenever it holds 300 users; when it doesn't (and was
+  // full), a wider window is tried, then all clicks.
+  const wallCond = wallId !== null ? sql`oc."offerwallId" = ${wallId}` : sql`true`
+  const searchCond = like ? sql`(oc."externalUserId" ilike ${like} or oc."ipAddress" ilike ${like})` : sql`true`
+  const usersQuery = (window: number | null) => db.execute(sql`
+    with win as materialized (
+      select oc."offerwallId" as wid, oc."externalUserId" as uid, oc."createdAt" as created
+      from "offerwall_click" oc
+      where ${wallCond} and ${searchCond}
+      order by oc."createdAt" desc
+      ${window !== null ? sql`limit ${window}` : sql``}
+    ),
+    recent as (
+      select wid, uid from win group by 1, 2 order by max(created) desc limit 300
+    ),
+    u as (
+      select r.wid, r.uid,
         count(*)::int as clicks,
         count(*) filter (where oc."status" in ${CONVERTED})::int as conversions,
         coalesce(sum(oc."pointsAwarded") filter (where oc."status" in ${CONVERTED}), 0)::int as points,
@@ -398,17 +414,24 @@ export async function getOfferwallUsers(opts: { wallId?: number | null; search?:
         (array_agg(oc."ipAddress" order by oc."createdAt" desc))[1] as last_ip,
         (array_agg(oc."country" order by oc."createdAt" desc))[1] as last_country,
         avg(extract(epoch from (oc."convertedAt" - oc."createdAt"))) filter (where oc."convertedAt" >= oc."createdAt") as avg_ctit
-      from "offerwall_click" oc
-      where ${wallId !== null ? sql`oc."offerwallId" = ${wallId}` : sql`true`}
-        and ${like ? sql`(oc."externalUserId" ilike ${like} or oc."ipAddress" ilike ${like})` : sql`true`}
-      group by 1, 2
-      order by max(oc."createdAt") desc
-      limit 300
+      from recent r
+      join "offerwall_click" oc on oc."offerwallId" = r.wid and oc."externalUserId" = r.uid
+      where ${searchCond}
+      group by r.wid, r.uid
     )
-    select u.*, w."name" as wall_name,
+    select u.*, w."name" as wall_name, (select count(*) from win)::int as win_n,
       (select count(distinct x."externalUserId")::int from "offerwall_click" x where x."offerwallId" = u.wid and x."ipAddress" = u.last_ip) as shared_ip_users
     from u join "offerwall" w on w."id" = u.wid
     order by u.last_seen desc`)
+
+  const windows = [20_000, 200_000, null] as const
+  let res = await usersQuery(windows[0])
+  for (let i = 0; i < windows.length - 1; i++) {
+    const got = rowsOf(res)
+    const windowFull = got.length > 0 && num(got[0].win_n) >= (windows[i] ?? Infinity)
+    if (got.length >= 300 || !windowFull) break
+    res = await usersQuery(windows[i + 1])
+  }
 
   const blocks = await listBlocksInternal(wallId)
   const rows = rowsOf(res)
