@@ -1,20 +1,11 @@
 import type { Metadata } from "next"
 import { SiteHeader } from "@/components/home/site-header"
-import {
-  BuiltIn,
-  ContactBand,
-  FAQ_ITEMS,
-  Faq,
-  FeaturedOffers,
-  Hero,
-  HowItWorks,
-  LiveOffers,
-  Products,
-  SiteFooter,
-  UseCases,
-} from "@/components/home/landing"
+import { ContactBand, FAQ_ITEMS, Faq, SiteFooter } from "@/components/home/landing"
+import { MarketplaceHero } from "@/components/home/marketplace-hero"
+import { OfferGallery, ProductTour } from "@/components/home/product-tour"
+import { SAMPLE_OFFERS } from "@/components/marketing/mockups"
+import "./homepage.css"
 import { PartnerStrip } from "@/components/marketing/partner-strip"
-import { SpotlightTracker } from "@/components/home/spotlight"
 import { getLandingData } from "@/lib/landing-data"
 import { MIDNIGHT_VIEWPORT } from "@/lib/midnight"
 
@@ -73,26 +64,21 @@ export default async function HomePage() {
   }
 
   return (
-    <div className="site midnight min-h-screen bg-oz-canvas font-sans text-oz-ink antialiased">
+    <div className="oz-home site midnight min-h-screen bg-oz-canvas font-sans text-oz-ink antialiased">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <noscript>
         <style>{"[data-reveal]{opacity:1!important;transform:none!important}"}</style>
       </noscript>
       <SiteHeader />
       <main>
-        <Hero data={data} />
+        <MarketplaceHero stats={data.stats} />
         <PartnerStrip />
-        <LiveOffers offers={data.offers} />
-        <Products offers={data.offers} />
-        <FeaturedOffers data={data} />
-        <HowItWorks />
-        <BuiltIn data={data} />
-        <UseCases />
+        <OfferGallery offers={data.offers} />
+        <ProductTour samples={SAMPLE_OFFERS.slice(0, 3)} />
         <Faq />
-        <ContactBand />
+        <ContactBand title="Bring rewards to your app." text="Create your free publisher account or tell us about a campaign you want to run." />
       </main>
       <SiteFooter />
-      <SpotlightTracker />
     </div>
   )
 }
