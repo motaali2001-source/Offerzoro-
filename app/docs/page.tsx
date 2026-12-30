@@ -250,6 +250,8 @@ export default function DocsPage() {
               <p className="text-muted-foreground mb-3">
                 Set it in Publisher → Offerwall → Postback. We send <code>status=confirmed</code> when a conversion is approved: credit <code>{'{user_reward}'}</code> to <code>{'{user_id}'}</code>.
                 Conversions that wait for review are sent when they are approved. If a credited conversion is reversed later, we send it again with <code>status=rejected</code>: take that reward back.
+                Put <code>{'{status}'}</code>{' '}
+                in your URL for this. Without it the second call would look like a new reward, so we don&apos;t send it.
               </p>
               <CodeBlock
                 id="postback-url"

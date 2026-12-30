@@ -105,8 +105,8 @@ export function WallSettingsForm({ wall }: { wall: WallDetail["wall"] }) {
           </Field>
         </div>
 
-        <Field label="Reward postback URL" hint="We call this on the publisher's server when a conversion is approved (status=confirmed) and again if it is reversed (status=rejected).">
-          <Input value={form.postbackUrl} onChange={(e) => set("postbackUrl", e.target.value)} placeholder="https://their-app.com/reward?user={user_id}&amount={user_reward}" className="font-mono text-[13px]" />
+        <Field label="Reward postback URL" hint="We call this on the publisher's server when a conversion is approved (status=confirmed) and again if it is reversed (status=rejected), as long as the URL has {status}.">
+          <Input value={form.postbackUrl} onChange={(e) => set("postbackUrl", e.target.value)} placeholder="https://their-app.com/reward?user={user_id}&amount={user_reward}&status={status}" className="font-mono text-[13px]" />
           <div className="mt-2 flex flex-wrap gap-1.5">
             {REWARD_MACROS.map((m) => (
               <button
