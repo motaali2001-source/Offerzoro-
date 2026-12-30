@@ -57,3 +57,10 @@ export const REWARD_MACROS: MacroDoc[] = [
   { token: "{timestamp}", desc: "Unix time of the conversion" },
   { token: "{signature}", desc: "HMAC-SHA256 of user_id + payout + transaction_id with your secret key" },
 ]
+
+/**
+ * Whether an app at this address can tell "credit this reward" from "take it
+ * back". Without {status} both calls look the same, and the app would credit
+ * the user a second time, so the second one isn't sent there.
+ */
+export const canTakeBack = (address: string | null | undefined): boolean => /[{\[]status[}\]]/i.test(address ?? "")

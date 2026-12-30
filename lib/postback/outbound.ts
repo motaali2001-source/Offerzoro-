@@ -28,6 +28,7 @@ import { ensureConversionColumns } from "@/lib/db/ensure-schema"
 import { buildPostbackUrl, publisherMacros } from "@/lib/publisher-postback"
 import { buildOfferwallPostbackUrl, type OfferwallPostbackMacros } from "@/lib/offerwall-postback"
 import { logRewardPostback } from "@/lib/offerwall-admin/store"
+import { canTakeBack } from "@/lib/postback/macros"
 import { getPublisherSecret, postbackSignature } from "@/lib/postback/signing"
 import { guardedFetch } from "@/lib/postback/url-guard"
 
@@ -311,6 +312,10 @@ async function prepareReward(job: OutboundJob): Promise<Prepared> {
         throw new Error("The reward postback is being sent right now; trying again shortly")
       }
       return { url: null, skip: "Not sent: the reward was never delivered, so there is nothing to take back", mirror }
+    }
+    // The same address without {status} would read as a second reward.
+    if (!canTakeBack(template)) {
+      return { url: null, skip: "Not sent: the postback URL has no {status}, so the app would credit the user again", mirror }
     }
   }
   // Filled when sent: values the conversion has, and the signature with the

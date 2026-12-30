@@ -1,6 +1,6 @@
 "use client"
 
-import { REWARD_MACROS } from "@/lib/postback/macros"
+import { canTakeBack, REWARD_MACROS } from "@/lib/postback/macros"
 import { PostbackSecretKey } from "@/components/publisher/postback-secret-key"
 import { LocalTime } from "@/components/shared/local-time"
 import { useState, useEffect } from "react"
@@ -613,6 +613,12 @@ fetch('${origin}/api/offerwall/rewards?api_key=${offerwall.apiKey}&user_id=YOUR_
                   className="font-mono text-sm"
                 />
                 <p className="text-[12.5px] text-white/45">Must be HTTPS and reachable from the internet.</p>
+                {settings.postbackUrl.trim() && !canTakeBack(settings.postbackUrl) ? (
+                  <p className="text-[13px] leading-relaxed text-[#F6C454]">
+                    Add <code className="font-mono">{"{status}"}</code>{" "}
+                    to it. Without it your server can&apos;t tell a new reward from one to take back, so we only send the new ones.
+                  </p>
+                ) : null}
               </div>
               <div>
                 <CardLabel>Macros</CardLabel>
